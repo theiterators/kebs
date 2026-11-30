@@ -21,7 +21,7 @@ Instances are derived automatically for:
 - Tagged types (`String @@ MyTag`)
 - Opaque types (Scala 3)
 
-Values are built with the companion `apply`, so one that validates or normalizes is honoured (on Scala 3, a private one is not called).
+Values are built with the companion `apply` or the constructor, whichever is accessible where the instance is derived, `apply` first, so one that validates or normalizes is honoured. Kebs does not get around a private constructor with `Mirror.fromProduct` ([scala/scala3#27649](https://github.com/scala/scala3/issues/27649)): a type with one, which on Scala 3 makes the synthetic `apply` private too, needs a public `apply` or an instance in its companion.
 
 Modules read values through `from`: a value that `apply` rejects with an exception is the module's own error (a decoding failure, a 404 for a path segment, a 400 for a parameter, doobie's `InvalidValue`), with the exception's message. Derived instances build `from` that way. To validate without exceptions, define the instance in the companion; it wins over a derived one:
 

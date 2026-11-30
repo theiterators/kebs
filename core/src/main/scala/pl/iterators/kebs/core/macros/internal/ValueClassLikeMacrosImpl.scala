@@ -7,7 +7,8 @@ import pl.iterators.kebs.core.macros.ValueClassLike
 
 private[kebs] trait ValueClassLikeMacrosImpl { this: hearth.MacroCommons =>
 
-  final class ProductFallback[T, F](val construct: Expr[F] => Expr[T], val access: Expr[T] => Expr[F])
+  // Scala 3: a private field is read with productElement, as kebs 2 did there; on Scala 2 it has no instance, as in kebs 2
+  protected def readsPrivateField: Boolean = false
 
   def checkValueClass[T: Type]: Unit = {
     singleFieldOrAbort[T]
@@ -20,12 +21,7 @@ private[kebs] trait ValueClassLikeMacrosImpl { this: hearth.MacroCommons =>
     val fieldType: ?? = field.tpe
     import fieldType.Underlying as F
     implicit val ValueClassLikeType: Type[ValueClassLike[T, F]] = Type.of[ValueClassLike[T, F]]
-    build[T, F](Some(caseClass), None).as_??
-  }
-
-  def deriveValueClassLikeWithFallback[T: Type, F: Type](fallback: ProductFallback[T, F]): Expr[ValueClassLike[T, F]] = {
-    val caseClass = CaseClass.parse[T].toOption.filter(cc => singleField(cc).exists(_.tpe.Underlying =:= Type[F]))
-    build[T, F](caseClass, Some(fallback))
+    build[T, F](caseClass).as_??
   }
 
   private def singleFieldOrAbort[T: Type]: (CaseClass[T], Parameter) = {
@@ -45,26 +41,27 @@ private[kebs] trait ValueClassLikeMacrosImpl { this: hearth.MacroCommons =>
       case _             => None
     }
 
-  private def build[T: Type, F: Type](
-      caseClass: Option[CaseClass[T]],
-      fallback: Option[ProductFallback[T, F]]
-  ): Expr[ValueClassLike[T, F]] = {
-    // companion apply first, so that validating/normalising applys are honoured
+  private def build[T: Type, F: Type](caseClass: CaseClass[T]): Expr[ValueClassLike[T, F]] = {
+    // companion apply first, so that validating/normalising applys are honoured; never Mirror.fromProduct, which gets around
+    // a constructor that is not accessible here (the Scala team rules that a leak, scala/scala3#27649)
     def construct(arg: Expr[F]): Expr[T] =
       viaCompanionApply[T, F](arg)
-        .orElse(caseClass.flatMap(viaConstructor[T, F](_, arg)))
-        .orElse(fallback.map(_.construct(arg)))
-        .getOrElse(Environment.reportErrorAndAbort(s"${Type[T].prettyPrint} has no accessible apply or constructor"))
+        .orElse(viaConstructor[T, F](caseClass, arg))
+        .getOrElse(
+          Environment.reportErrorAndAbort(
+            s"${Type[T].prettyPrint} has neither an apply nor a constructor accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or a ValueClassLike in its companion"
+          )
+        )
 
     def access(value: Expr[T]): Expr[F] =
-      caseClass
-        .flatMap(_.caseFieldValuesAt(value).headOption)
-        .map { case (_, fieldValue) =>
+      caseClass.caseFieldValuesAt(value).headOption match {
+        case Some((_, fieldValue)) =>
           import fieldValue.{Underlying as G, value as extracted}
           extracted.asInstanceOf[Expr[F]]
-        }
-        .orElse(fallback.map(_.access(value)))
-        .getOrElse(Environment.reportErrorAndAbort(s"The field of ${Type[T].prettyPrint} is not accessible"))
+        case None if readsPrivateField =>
+          Expr.quote(Expr.splice(value).asInstanceOf[Product].productElement(0).asInstanceOf[F])
+        case None => Environment.reportErrorAndAbort(s"The field of ${Type[T].prettyPrint} is not accessible")
+      }
 
     Expr.quote {
       new ValueClassLike[T, F](
