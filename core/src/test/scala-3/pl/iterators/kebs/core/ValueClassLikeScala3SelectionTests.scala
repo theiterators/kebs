@@ -4,6 +4,8 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClassLike}
 
+import scala.compiletime.testing.typeCheckErrors
+
 object ValueClassLikeScala3SelectionDomain {
   // on Scala 3 their synthetic apply is as hidden as the constructor
   final case class ProtectedCtor protected (value: Int)
@@ -23,7 +25,10 @@ class ValueClassLikeScala3SelectionTests extends AnyFunSuite with Matchers with 
 
   test("private-constructor value class without a public apply falls back silently") {
     implicitly[Pick[PrivateCtor]].chosen shouldBe "fallback"
-    assertDoesNotCompile("implicitly[ValueClassLike[PrivateCtor, String]]")
+  }
+
+  test("a direct search for a ValueClassLike kebs cannot derive says what kebs needs") {
+    typeCheckErrors("implicitly[ValueClassLike[PrivateCtor, String]]").map(_.message).mkString should include("accessible here")
   }
 
   test("protected-constructor value class without a public apply falls back silently") {
