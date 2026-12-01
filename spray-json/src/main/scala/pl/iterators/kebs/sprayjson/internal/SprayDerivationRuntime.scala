@@ -15,9 +15,11 @@ object SprayDerivationRuntime {
 
     def result(): List[JsField] = members.result()
 
-    // the static type may be a type parameter that stands for an Option: spray's own formats look at the OptionFormat too
+    // the static type may be a type parameter that stands for an Option: spray's own formats look at the OptionFormat too.
+    // By reference: a value's equals may be costly (asked about None, BigDecimal's throws and catches an exception).
     def add[A](index: Int, value: A, writer: JsonWriter[A]): Unit =
-      if (value != None || fields.writeNull || !isOptionFormat(writer)) members += ((fields.names(index), writer.write(value)))
+      if ((value.asInstanceOf[AnyRef] ne None) || fields.writeNull || !isOptionFormat(writer))
+        members += ((fields.names(index), writer.write(value)))
 
     def option[A](index: Int, value: Option[A], writer: JsonWriter[A]): Unit = value match {
       case Some(a)                  => members += ((fields.names(index), writer.write(a)))
