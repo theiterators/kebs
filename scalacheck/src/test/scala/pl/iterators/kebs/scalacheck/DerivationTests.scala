@@ -143,18 +143,4 @@ class DerivationTests extends AnyFunSuite with Matchers {
     generated[Empty]().toSet shouldBe Set(Empty())
     generated[Wide]().map(_.f22).toSet.size should be > 1
   }
-
-  test("a case class that cannot be built here is not generated") {
-    SnippetCompiler.errors(DerivationSnippets.closed).mkString should include("Closed")
-  }
-}
-
-object DerivationSnippets {
-  val closed: String = """
-    object Snippet {
-      import pl.iterators.kebs.scalacheck.KebsArbitrarySupport._
-      final case class Closed private (value: String, n: Int)
-      object Closed { private def apply(value: String, n: Int): Closed = new Closed(value, n) }
-      val arbitrary = implicitly[org.scalacheck.Arbitrary[Closed]]
-    }"""
 }

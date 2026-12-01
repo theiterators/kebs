@@ -184,8 +184,6 @@ val jsoniterMacros = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %%% "js
 
 val jsonschema = "com.github.andyglow" %% "scala-jsonschema" % "0.7.11"
 
-val scalacheck = "org.scalacheck" %% "scalacheck" % "1.19.0"
-
 val enumeratumVersion  = "1.9.9"
 val enumeratum         = Def.setting("com.beachape" %%% "enumeratum" % enumeratumVersion)
 val optionalEnumeratum = Def.setting("com.beachape" %%% "enumeratum" % enumeratumVersion % "provided")
@@ -329,7 +327,7 @@ lazy val jsonschemaSettings = commonSettings ++ Seq(
 )
 
 lazy val scalacheckSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
-  libraryDependencies += scalacheck,
+  libraryDependencies += scalaCheck.value,
   libraryDependencies += (enumeratumInTest.value)
 )
 
@@ -579,14 +577,16 @@ lazy val jsonschemaSupport = project
   )
   .settings(deprecatedModulesTestSettings *)
 
-lazy val scalacheckSupport = project
+lazy val scalacheckSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
+  .withoutSuffixFor(JVMPlatform)
+  .crossType(CrossType.Pure)
   .in(file("scalacheck"))
   .dependsOn(
-    core.jvm,
-    enumSupport.jvm,
-    enumeratumSupport.jvm % "test -> compile",
-    opaque.jvm            % "test -> test",
-    testkit.jvm           % "test -> compile"
+    core,
+    enumSupport,
+    enumeratumSupport % "test -> compile",
+    opaque            % "test -> test",
+    testkit           % "test -> compile"
   )
   .settings(scalacheckSettings *)
   .settings(publishSettings *)
@@ -594,7 +594,9 @@ lazy val scalacheckSupport = project
     name               := "scalacheck",
     description        := "Automatic generation of scalacheck generators for case classes",
     moduleName         := "kebs-scalacheck",
-    crossScalaVersions := supportedScalaVersions,
+    crossScalaVersions := supportedScalaVersions
+  )
+  .jvmSettings(
     // for the tests that compile snippets to see the errors
     libraryDependencies += (if (scalaVersion.value.startsWith("3")) "org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test"
                             else "org.scala-lang"                                     % "scala-compiler"  % scalaVersion.value % "test"),
@@ -603,6 +605,10 @@ lazy val scalacheckSupport = project
       IO.write(file, (Test / dependencyClasspath).value.files.mkString(java.io.File.pathSeparator))
       Seq(file)
     }
+  )
+  .platformsSettings(JSPlatform, NativePlatform)(
+    libraryDependencies += scalaJavaTime.value,
+    Compile / unmanagedSourceDirectories += baseDirectory.value.getParentFile / "js-native" / "src" / "main" / "scala"
   )
 
 lazy val tagged = crossProject(JSPlatform, NativePlatform, JVMPlatform)
@@ -644,10 +650,10 @@ lazy val taggedMeta = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   )
   .jvmConfigure(
     _.dependsOn(
-      sprayJsonSupport  % "test -> test",
-      circeSupport.jvm  % "test -> test",
-      jsonschemaSupport % "test -> test",
-      scalacheckSupport % "test -> test"
+      sprayJsonSupport      % "test -> test",
+      circeSupport.jvm      % "test -> test",
+      jsonschemaSupport     % "test -> test",
+      scalacheckSupport.jvm % "test -> test"
     )
   )
   .settings(taggedMetaSettings *)
@@ -773,7 +779,9 @@ lazy val kebs = project
     jsoniterSupport.js,
     jsoniterSupport.native,
     jsonschemaSupport,
-    scalacheckSupport,
+    scalacheckSupport.jvm,
+    scalacheckSupport.js,
+    scalacheckSupport.native,
     pekkoHttpSupport,
     http4sSupport.jvm,
     http4sSupport.js,

@@ -52,7 +52,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **kebs-pekko-http** is built on pekko 2.0 and pekko-http 2.0. For pekko 1, stay on kebs 2.
 - **kebs-doobie** needs doobie 1.0.0-RC14, whose organization is `org.typelevel` and package `org.typelevel.doobie`.
 - **kebs-circe** no longer brings circe-generic and circe-generic-extras. Add them if you use `semiauto` or `@JsonCodec`.
-- **kebs-scalacheck** derives `Arbitrary` instances itself, and no longer brings magnolify (Scala 2) and scalacheck-derived (Scala 3). Add them if you use them directly.
+- **kebs-scalacheck** derives `Arbitrary` instances itself, and no longer brings magnolify (Scala 2) and scalacheck-derived (Scala 3). Add them if you use them directly. It is published for Scala.js and Scala Native too.
 - **kebs-jsoniter** is [new](jsoniter.md).
 - **kebs-jsonschema and kebs-tagged-meta are deprecated**, to be removed in a later release. scala-jsonschema is no longer maintained; instead of `@tagged`, use value classes, or opaque types on Scala 3.
 
