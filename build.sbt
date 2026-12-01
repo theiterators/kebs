@@ -254,7 +254,7 @@ lazy val hearthMacroSettings = Seq(
 
 // users may turn these on, and generated code has to pass
 lazy val generatedCodeTestSettings = Seq(
-  Test / scalacOptions ++= (if (scalaVersion.value.startsWith("3")) Seq("-Xcheck-macros")
+  Test / scalacOptions ++= (if (scalaVersion.value.startsWith("3")) Seq("-Xcheck-macros", "-Wconf:msg=cannot be checked at runtime:e")
                             else Seq("-Xlint:implicit-recursion", "-Wconf:msg=Implicit resolves to enclosing:e"))
 )
 

@@ -540,9 +540,10 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
     })
   }
 
-  // C is the concrete leaf type in the expansion; only this macro's own source sees it abstract
+  // C is the concrete leaf type in the expansion; only this macro's own source sees it abstract. Its class is what tells the
+  // cases apart: type arguments of a generic case (Left[String, Int]) cannot be checked, and must not warn in users' code.
   @nowarn("msg=is unchecked since it is eliminated by erasure")
-  private def caseTest[C: Type]: Expr[Any => Boolean] = Expr.quote((value: Any) => value.isInstanceOf[C])
+  private def caseTest[C: Type]: Expr[Any => Boolean] = Expr.quote((value: Any) => value.isInstanceOf[C @unchecked])
 
   private def placeholder[A: Type](key: String): Expr[A] = {
     val keyExpr = Expr(key)
