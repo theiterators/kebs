@@ -6,8 +6,8 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 import scala.reflect.ClassTag
 
 trait KebsBaklavaEnumsSchema {
-  // mixing the base trait with a preset must not compile (it would silently pick one of them)
-  protected def kebsEnumCodecs: Unit = ()
+  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
+  protected def kebsBaklavaEnumsSchema: Unit = ()
 
   implicit def enumLikeSchema[T](implicit enumLike: EnumLike[T], naming: EnumNaming, cls: ClassTag[T]): Schema[T] =
     new Schema[T] {
@@ -24,14 +24,14 @@ trait KebsBaklavaEnumsSchema {
     }
 
   trait KebsBaklavaEnumsUppercaseSchema {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsBaklavaEnumsSchema: Unit = ()
 
     implicit def enumLikeSchema[T](implicit enumLike: EnumLike[T], cls: ClassTag[T]): Schema[T] =
       KebsBaklavaEnumsSchema.this.enumLikeSchema(enumLike, EnumNaming.uppercase, cls)
   }
 
   trait KebsBaklavaEnumsLowercaseSchema {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsBaklavaEnumsSchema: Unit = ()
 
     implicit def enumLikeSchema[T](implicit enumLike: EnumLike[T], cls: ClassTag[T]): Schema[T] =
       KebsBaklavaEnumsSchema.this.enumLikeSchema(enumLike, EnumNaming.lowercase, cls)

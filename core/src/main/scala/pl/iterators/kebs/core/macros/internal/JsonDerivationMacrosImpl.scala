@@ -26,9 +26,6 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
 
   protected def withFreshSearch[A](search: => A): A = search
 
-  // code that uses the companion of F, or the object F
-  protected def withPath[F: Type, A](code: Expr[A]): Expr[A] = code
-
   protected def expansionOwner: AnyRef
   protected def isExpandedInside(owner: AnyRef): Boolean
 
@@ -71,8 +68,10 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
   // tells types apart; hearth prints with syntax highlighting, and the same types are asked about again and again. On Scala 2
   // a type of the empty package is printed with it or without it, depending on where it was found.
   private val keys                     = new java.util.HashMap[AnyRef, String]
-  protected def keyOf[A: Type]: String = keys.computeIfAbsent(compilerType[A], _ => Type[A].plainPrint.replace("`<empty>`.", ""))
-  private def keyOf(tpe: ??): String   = {
+  private val emptyPackage             = "`?<empty>`?\\.".r
+  protected def keyOf[A: Type]: String =
+    keys.computeIfAbsent(compilerType[A], _ => emptyPackage.replaceAllIn(Type[A].plainPrint, ""))
+  private def keyOf(tpe: ??): String = {
     import tpe.Underlying as A
     keyOf[A]
   }
@@ -170,7 +169,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
   private lazy val FieldNameType: Type[fieldName]           = Type.of[fieldName]
   private lazy val TransientFieldType: Type[transientField] = Type.of[transientField]
 
-  final class JsonField(val param: Parameter, val index: Int, owner: ??) {
+  final class JsonField(val param: Parameter, val index: Int) {
     val name: String            = param.name
     val tpe: ??                 = param.tpe
     val transient: Boolean      = param.hasAnnotationOfType[transientField](using TransientFieldType)
@@ -180,10 +179,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
         case _                         => Environment.reportErrorAndAbort(s"@fieldName on ${param.name} needs a literal String argument")
       }
     }
-    def default[A: Type]: Option[Expr[A]] = {
-      import owner.Underlying as T
-      defaultOf[A](param).map(withPath[T, A](_))
-    }
+    def default[A: Type]: Option[Expr[A]] = defaultOf[A](param)
   }
 
   // recursiveParts: the parts (fields or cases, by position) whose instances need this one, so that its values may nest endlessly
@@ -446,7 +442,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
           .orElse(leavesOf[F].map(leaves => () => withCodecs[F](leaves.map(_._2), areCases = true)(sumCodec[F](leaves))))
 
     private def objectCodec[F: Type]: Option[() => Expr[Codec[F]]] =
-      Expr.singletonOf[F].map(value => () => singletonCodec[F](withPath[F, F](value)))
+      Expr.singletonOf[F].map(value => () => singletonCodec[F](value))
 
     // nested sealed hierarchies are flattened to their leaves
     private def leavesOf[F: Type]: Option[List[(String, ??)]] =
@@ -469,7 +465,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
     final class ProductShape[T: Type](val caseClass: CaseClass[T]) {
       private val productType: Type[T] = Type[T]
       val fields: List[JsonField]      = parameters(caseClass).zipWithIndex.map { case (param, index) =>
-        new JsonField(param, index, Type[T].as_??)
+        new JsonField(param, index)
       }
       fields.find(field => field.transient && !field.param.hasDefault).foreach { field =>
         Environment.reportErrorAndAbort(s"@transientField ${field.name} of ${Type[T].prettyPrint} needs a default value")
@@ -508,11 +504,11 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
         }
 
       def construct(arguments: List[Expr_??]): Expr[T] =
-        withPath[T, T](constructed(caseClass, fields.map(_.name).zip(arguments).toMap).getOrElse {
+        constructed(caseClass, fields.map(_.name).zip(arguments).toMap).getOrElse {
           Environment.reportErrorAndAbort(
             s"${Type[T].prettyPrint} has neither a constructor nor an apply accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or an instance of its own"
           )
-        })
+        }
     }
   }
 
@@ -544,9 +540,10 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
     })
   }
 
-  // C is the concrete leaf type in the expansion; only this macro's own source sees it abstract
+  // C is the concrete leaf type in the expansion; only this macro's own source sees it abstract. Its class is what tells the
+  // cases apart: type arguments of a generic case (Left[String, Int]) cannot be checked, and must not warn in users' code.
   @nowarn("msg=is unchecked since it is eliminated by erasure")
-  private def caseTest[C: Type]: Expr[Any => Boolean] = Expr.quote((value: Any) => value.isInstanceOf[C])
+  private def caseTest[C: Type]: Expr[Any => Boolean] = Expr.quote((value: Any) => value.isInstanceOf[C @unchecked])
 
   private def placeholder[A: Type](key: String): Expr[A] = {
     val keyExpr = Expr(key)

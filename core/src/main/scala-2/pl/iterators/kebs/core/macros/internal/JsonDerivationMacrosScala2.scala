@@ -54,36 +54,6 @@ private[kebs] trait JsonDerivationMacrosScala2 extends JsonDerivationMacrosImpl 
   override protected def statements(parts: List[Expr[Unit]]): Expr[Unit] =
     c.Expr[Any](q"{ ..${parts.map(_.tree)}; () }").asInstanceOf[Expr[Unit]]
 
-  // hearth refers to them by their symbols, which is not enough inside classes
-  override protected def withPath[F: Type, A](code: Expr[A]): Expr[A] = {
-    val (prefix, module) = Type[F].tpe.asInstanceOf[c.Type].dealias match {
-      case TypeRef(pre, symbol, _) if symbol.isModuleClass => (pre, symbol.asClass.module)
-      case TypeRef(pre, symbol, _)                         => (pre, symbol.companion)
-      case SingleType(pre, symbol)                         => (pre, symbol)
-      case _                                               => (NoPrefix, NoSymbol)
-    }
-    if (prefix == NoPrefix || module == NoSymbol || module.isStatic) code
-    else {
-      def path     = c.internal.gen.mkAttributedRef(fromOutside(prefix), module)
-      val withPath = new Transformer {
-        override def transform(tree: Tree): Tree = tree match {
-          case Ident(_) if tree.symbol == module     => path
-          case Select(_, _) if tree.symbol == module => path
-          case _                                     => super.transform(tree)
-        }
-      }
-      c.Expr[Any](withPath.transform(code.tree)).asInstanceOf[Expr[A]]
-    }
-  }
-
-  // a case of a sealed hierarchy is known as a member of the object it is in: Domain.this.Case
-  private def fromOutside(prefix: c.Type): c.Type = prefix match {
-    case ThisType(owner) if owner.isModuleClass && !owner.isStatic =>
-      val outer = if (owner.owner.isClass) fromOutside(c.internal.thisType(owner.owner)) else NoPrefix
-      c.internal.singleType(outer, owner.asClass.module)
-    case _ => prefix
-  }
-
   // Without a fresh search, an outer one can make a search diverge, and an instance would be missed without a word. Failing
   // here would be taken for the lack of an instance too, so the search goes on with something that does not compile.
   protected def unlessInsideSearch(ownSearches: Int, result: c.Type)(derived: => Tree): Tree = {

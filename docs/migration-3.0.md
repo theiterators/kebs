@@ -42,7 +42,7 @@ To keep the old shape, define an instance that writes it.
 - Scala 2.13, or Scala **3.9** or newer
 - **JDK 17** or newer
 
-Kebs-core brings [hearth](https://github.com/kubuszok/hearth) (and, on Scala 2, `scala-compiler`).
+Kebs-core brings [hearth](https://github.com/kubuszok/hearth), the library its macros are written with. Only the macros use it, but it comes as an ordinary dependency, so it is on your runtime classpath as well. On Scala 2, hearth's own dependency on `scala-compiler` is excluded.
 
 Kebs 2 remains for older versions, on the `series/2.x` branch.
 

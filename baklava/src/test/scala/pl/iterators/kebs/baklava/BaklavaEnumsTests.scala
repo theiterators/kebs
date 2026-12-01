@@ -5,6 +5,8 @@ import enumeratum.{Enum, EnumEntry}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.baklava._
+import pl.iterators.kebs.baklava.params.enums.KebsBaklavaEnumsParams
+import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
 import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 
@@ -24,6 +26,8 @@ object BaklavaEnumsTests {
   }
 
   object BaklavaInstances extends BaklavaQueryParams with BaklavaPathParams with BaklavaHeaders
+
+  object ParamsAndSchemas extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema
 }
 
 class BaklavaEnumsTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
@@ -46,6 +50,13 @@ class BaklavaEnumsTests extends AnyFunSuite with Matchers with KebsEnumeratum wi
     implicitly[ToPathParam[Status]].apply(Status.Active) shouldBe "is-active"
     implicitly[ToHeader[Status]].apply(Status.Active) shouldBe Some("is-active")
     implicitly[ToHeader[Status]].unapply("is-active") shouldBe Some(Status.Active)
+  }
+
+  test("enum params and schemas mixed into one object") {
+    import ParamsAndSchemas._
+
+    implicitly[Schema[Status]].`enum` shouldBe Some(Set("is-active", "Inactive"))
+    implicitly[ToQueryParam[Status]].apply(Status.Active) shouldBe Seq("is-active")
   }
 
   test("enum schema and params use entryName - uppercase") {
