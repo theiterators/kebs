@@ -71,8 +71,10 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
   // tells types apart; hearth prints with syntax highlighting, and the same types are asked about again and again. On Scala 2
   // a type of the empty package is printed with it or without it, depending on where it was found.
   private val keys                     = new java.util.HashMap[AnyRef, String]
-  protected def keyOf[A: Type]: String = keys.computeIfAbsent(compilerType[A], _ => Type[A].plainPrint.replace("`<empty>`.", ""))
-  private def keyOf(tpe: ??): String   = {
+  private val emptyPackage             = "`?<empty>`?\\.".r
+  protected def keyOf[A: Type]: String =
+    keys.computeIfAbsent(compilerType[A], _ => emptyPackage.replaceAllIn(Type[A].plainPrint, ""))
+  private def keyOf(tpe: ??): String = {
     import tpe.Underlying as A
     keyOf[A]
   }
