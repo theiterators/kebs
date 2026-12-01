@@ -242,7 +242,8 @@ lazy val doobieSettings = commonSettings ++ Seq(
 )
 
 lazy val hearthMacroSettings = Seq(
-  libraryDependencies += "com.kubuszok" %%% "hearth" % hearthV,
+  // on Scala 2 hearth depends on scala-compiler: macros get it from the compiler that runs them, users' runtime never needs it
+  libraryDependencies += ("com.kubuszok" %%% "hearth" % hearthV).exclude("org.scala-lang", "scala-compiler"),
   libraryDependencies ++= (if (scalaVersion.value.startsWith("3"))
                              Seq(compilerPlugin("com.kubuszok" % "hearth-cross-quotes_3" % hearthV))
                            else Nil),
