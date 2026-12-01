@@ -33,7 +33,7 @@ An `Arbitrary` that is already in scope (in the type's companion, imported, or o
 
 - A case class is built through its companion's `apply`, or its constructor, as in your own code: an `apply` that validates or normalises is honoured, and a value that the `apply` or the constructor rejects with an exception is not generated. Kebs never builds it through `Mirror.fromProduct`, so a case class that cannot be built outside its companion needs an `Arbitrary` of its own.
 - Every case of a sealed hierarchy is equally likely; cases that are sealed hierarchies themselves are replaced by their cases.
-- Recursive types are finite: a field whose type leads back to its own type is generated at half the size, and at size 0 a recursive sealed hierarchy is one of its cases that does not lead back to it. For larger or smaller values, set the size (`Gen.resize`, or `minSize` / `maxSize` of the test parameters).
+- Recursive types are finite. A field that leads back to its own type is generated at half the size, or at a third if its type is generic (a `List` of it, say: each element of a collection is generated at the collection's size). An `Option` of it is `None` at size 0, and at size 0 a recursive sealed hierarchy is one of its cases that does not lead back to it. A `Rose(label: Int, children: List[Rose])` has about 300 nodes at size 100 and 40 at size 50. For larger or smaller values, set the size (`Gen.resize`, or `minSize` / `maxSize` of the test parameters).
 
 ### `generate[T]()` utility
 

@@ -47,6 +47,16 @@ private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl {
 
     private def partOf(field: JsonField): ?? = recursiveOption(field).getOrElse(field.tpe)
 
+    // A collection's elements are each generated at its size, so a field that leads back through one (a generic type) is
+    // generated at a third of the size, another one at half: a tree of lists then has hundreds of nodes at size 100.
+    private def divisorOf(field: JsonField): Int =
+      if (!recursive.contains(field.index) || recursiveOption(field).isDefined) 1
+      else {
+        val fieldType: ?? = field.tpe
+        import fieldType.Underlying as A
+        if (Type.typeArguments[A].nonEmpty) 3 else 2
+      }
+
     private implicit val IntType: Type[Int]           = Type.of[Int]
     private implicit val ListIntType: Type[List[Int]] = Type.of[List[Int]]
 
@@ -54,8 +64,8 @@ private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl {
       Expr.quote(ArbitraryDerivationRuntime.singleton[T](Expr.splice(value)))
 
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[Arbitrary[T]] = {
-      val recursiveFields = Expr(recursive)
-      val options         = Expr(product.fields.filter(recursiveOption(_).isDefined).map(_.index))
+      val divisors = Expr(product.fields.map(divisorOf))
+      val options  = Expr(product.fields.filter(recursiveOption(_).isDefined).map(_.index))
       codecs => {
         val fieldCodecs = Expr(product.fields.map { field =>
           val part: ?? = partOf(field)
@@ -65,7 +75,7 @@ private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl {
         Expr.quote {
           ArbitraryDerivationRuntime.product[T](
             Expr.splice(fieldCodecs),
-            Expr.splice(recursiveFields),
+            Expr.splice(divisors),
             Expr.splice(options),
             Expr.splice(codecs.local)
           )((values: ArbitraryDerivationRuntime.Values) => Expr.splice(construct(product, Expr.quote(values))))

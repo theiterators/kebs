@@ -597,6 +597,8 @@ lazy val scalacheckSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
     crossScalaVersions := supportedScalaVersions
   )
   .jvmSettings(
+    // the snippets' compiler runs in the tests' JVM; next to other compilations in sbt's, it saw jars closed under it
+    Test / fork := true,
     // for the tests that compile snippets to see the errors
     libraryDependencies += (if (scalaVersion.value.startsWith("3")) "org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test"
                             else "org.scala-lang"                                     % "scala-compiler"  % scalaVersion.value % "test"),

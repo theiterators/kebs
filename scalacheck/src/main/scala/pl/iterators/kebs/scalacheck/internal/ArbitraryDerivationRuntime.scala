@@ -13,16 +13,16 @@ object ArbitraryDerivationRuntime {
 
   def singleton[T](value: T): Arbitrary[T] = Arbitrary(Gen.const(value))
 
-  // codecs: the index of each field's Arbitrary (of the item, for options); recursive: the fields that lead back to the type,
-  // generated at half the size, so that values are finite; options: those of them that are Options of what the codec
+  // codecs: the index of each field's Arbitrary (of the item, for options); divisors: of the size each field is generated at,
+  // so that values that lead back to the type are finite; options: the fields that are Options of what their codec
   // generates, None at size 0. A value that the type rejects with an exception is not generated.
-  def product[T](codecs: List[Int], recursive: List[Int], options: List[Int], local: LocalCodecs)(build: Values => T): Arbitrary[T] = {
+  def product[T](codecs: List[Int], divisors: List[Int], options: List[Int], local: LocalCodecs)(build: Values => T): Arbitrary[T] = {
     // the Arbitraries are taken when the first value is generated: they may be created only after this one
     lazy val gen = Gen
-      .sequence[Vector[Any], Any](codecs.zipWithIndex.map { case (codec, field) =>
+      .sequence[Vector[Any], Any](codecs.zip(divisors).zipWithIndex.map { case ((codec, divisor), field) =>
         val arbitrary = local.get[Arbitrary[Any]](codec).arbitrary
         if (options.contains(field)) Gen.sized(size => if (size <= 0) Gen.const(None) else optional(size, arbitrary))
-        else if (recursive.contains(field)) Gen.sized(size => Gen.resize(size / 2, arbitrary))
+        else if (divisor > 1) Gen.sized(size => Gen.resize(size / divisor, arbitrary))
         else arbitrary
       })
       .flatMap { values =>

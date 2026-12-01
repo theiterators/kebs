@@ -101,8 +101,9 @@ class DerivationTests extends AnyFunSuite with Matchers {
     trees.map(depth).max should be > 1
     trees.count(_.isInstanceOf[Leaf]) should be > 0
     val roses = generated[Rose](n = 50)
-    all(roses.map(nodes)) should be < 100000
     roses.map(nodes).max should be > 1
+    // each element of a collection is generated at the collection's size: halving it, a rose had 20000 nodes on average
+    roses.map(nodes).sum / roses.size should be < 2000
     generated[Chain]().map(length).max should be > 1
     // ScalaCheck's Option is Some nine times in ten at any size
     all(generated[Bin]().map(size)) should be < 100000
