@@ -17,9 +17,28 @@ It is built on pekko 2.0 and pekko-http 2.0.
 
 ## Unmarshallers
 
+```scala mdoc:invisible
+import enumeratum.{Enum, EnumEntry}
+import java.time.YearMonth
+import org.apache.pekko.http.scaladsl.server.Directives._
+
+sealed trait Column extends EnumEntry
+object Column extends Enum[Column] {
+  case object Name extends Column
+  case object Date extends Column
+  val values = findValues
+}
+sealed trait SortOrder extends EnumEntry
+object SortOrder extends Enum[SortOrder] {
+  case object Asc  extends SortOrder
+  case object Desc extends SortOrder
+  val values = findValues
+}
+```
+
 Provides automatic `FromStringUnmarshaller` for value classes, enums, and instance types in `parameters`, `formFields`, and `entity` directives:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.pekkohttp.unmarshallers.KebsPekkoHttpUnmarshallers
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
@@ -32,18 +51,18 @@ object Unmarshallers extends KebsPekkoHttpUnmarshallers
     with CaseClass1ToValueClass with KebsEnumeratum with KebsValueEnumeratum with YearMonthString
 import Unmarshallers._
 
-case class Offset(value: Int) extends AnyVal
-case class Limit(value: Int) extends AnyVal
+case class Offset(value: Int)
+case class Limit(value: Int)
 
 val route = get {
   parameters("sortBy".as[Column], "order".as[SortOrder], "offset".as[Offset], "limit".as[Limit]) {
-    (sortBy, order, offset, limit) => // ...
+    (sortBy, order, offset, limit) => complete(s"$sortBy $order ${offset.value} ${limit.value}")
   }
 }
 
 // Also works with formFields:
 val formRoute = post {
-  formFields("yearMonth".as[YearMonth]) { yearMonth => // ... }
+  formFields("yearMonth".as[YearMonth]) { yearMonth => complete(yearMonth.toString) }
 }
 ```
 
@@ -51,18 +70,48 @@ val formRoute = post {
 
 A separate `matchers` package provides typed path segment extraction via extension methods on `PathMatcher1`:
 
-```scala
-import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers
-// or: import pl.iterators.kebs.pekkohttp.matchers._
+```scala mdoc:compile-only
+import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers // or: import pl.iterators.kebs.pekkohttp.matchers._
 ```
 
 A segment that cannot be converted (an unknown enum value, a value a class rejects) does not match, so other routes are tried and the answer is 404 if none matches.
+
+```scala mdoc:reset:invisible
+import enumeratum.values.{IntEnum, IntEnumEntry}
+import java.net.URI
+import java.time.{DayOfWeek, Instant, ZonedDateTime}
+import java.util.UUID
+import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.enumeratum.KebsValueEnumeratum
+import pl.iterators.kebs.enums.KebsEnum
+import pl.iterators.kebs.instances.net.URIString
+import pl.iterators.kebs.instances.time.{DayOfWeekInt, ZonedDateTimeString}
+import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
+import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers
+
+case class UserId(value: Long)
+case class ItemId(value: UUID)
+case class Name(value: String)
+case class Website(uri: URI)
+enum Greeting { case Hello, Bye }
+sealed abstract class LibraryItem(val value: Int) extends IntEnumEntry with ValueEnumLikeEntry[Int]
+object LibraryItem extends IntEnum[LibraryItem] {
+  case object Book  extends LibraryItem(1)
+  case object Movie extends LibraryItem(2)
+  val values = findValues
+}
+
+object Matchers extends org.apache.pekko.http.scaladsl.server.Directives with KebsPekkoHttpMatchers with CaseClass1ToValueClass with KebsEnum with KebsValueEnumeratum
+    with URIString with DayOfWeekInt with ZonedDateTimeString with InstantEpochMilliLong
+import Matchers._
+```
 
 ### `.as[T]` — value class wrapping
 
 Converts a path segment via `ValueClassLike`:
 
-```scala
+```scala mdoc:compile-only
 path("user" / LongNumber.as[UserId])          // Long → UserId
 path("item" / JavaUUID.as[ItemId])             // UUID → ItemId
 path("name" / Segment.as[Name])               // String → Name
@@ -72,7 +121,7 @@ path("name" / Segment.as[Name])               // String → Name
 
 Converts a path segment via `InstanceConverter`:
 
-```scala
+```scala mdoc:compile-only
 path("date" / Segment.to[ZonedDateTime])       // String → ZonedDateTime
 path("day" / IntNumber.to[DayOfWeek])          // Int → DayOfWeek
 path("ts" / LongNumber.to[Instant])            // Long → Instant (with InstantEpochMilliLong)
@@ -82,7 +131,7 @@ path("ts" / LongNumber.to[Instant])            // Long → Instant (with Instant
 
 Converts a string segment via `EnumLike` (case-insensitive):
 
-```scala
+```scala mdoc:compile-only
 path("greeting" / Segment.asEnum[Greeting])    // "hello" → Greeting.Hello
 ```
 
@@ -90,7 +139,7 @@ path("greeting" / Segment.asEnum[Greeting])    // "hello" → Greeting.Hello
 
 Converts a segment via `ValueEnumLike`:
 
-```scala
+```scala mdoc:compile-only
 path("item" / IntNumber.asValueEnum[LibraryItem])  // 1 → LibraryItem.Book
 ```
 
@@ -98,6 +147,6 @@ path("item" / IntNumber.asValueEnum[LibraryItem])  // 1 → LibraryItem.Book
 
 Matchers can be chained — first convert, then wrap:
 
-```scala
-path("uri" / Segment.to[URI].as[TaggedUri])    // String → URI → TaggedUri
+```scala mdoc:compile-only
+path("site" / Segment.to[URI].as[Website])    // String → URI → Website
 ```

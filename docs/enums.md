@@ -5,6 +5,14 @@ title: Enums
 
 # kebs-enum / kebs-enumeratum
 
+```scala mdoc:invisible
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
+import pl.iterators.kebs.enums.KebsEnum
+
+enum Shade { case DarkBlue }
+object EnumInstances extends KebsEnum
+```
+
 Enum support modules providing `EnumLike` / `ValueEnumLike` instances.
 
 ## Setup
@@ -19,7 +27,7 @@ libraryDependencies += "pl.iterators" %% "kebs-enumeratum" % kebsVersion
 
 ## Usage
 
-```scala
+```scala mdoc:compile-only
 // Scala 3 native enums and scala.Enumeration (the latter on Scala 2 too);
 // KebsValueEnum on Scala 2: sealed hierarchies of case objects with a value
 import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
@@ -34,15 +42,24 @@ The entries of an Enumeratum enum are those of its `values`.
 
 Every module that writes enums by name (circe, spray-json, play-json, jsoniter, doobie, slick, pekko-http, http4s, http4s-stir, baklava, pureconfig) takes an implicit `EnumNaming`:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.core.enums.EnumNaming
 
 implicit val enumNaming: EnumNaming = EnumNaming.screamingSnakeCase // DarkBlue <-> "DARK_BLUE"
 ```
 
+```scala mdoc:invisible
+{
+  import EnumInstances._
+  val named = EnumNaming.screamingSnakeCase.applyTo(implicitly[EnumLike[Shade]])
+  assert(named.getName(Shade.DarkBlue) == "DARK_BLUE")
+  assert(EnumNaming.screamingSnakeCase.lookup(named, "DARK_BLUE") == Some(Shade.DarkBlue))
+}
+```
+
 There are `default` (names as they are), `uppercase`, `lowercase`, `snakeCase`, `screamingSnakeCase` and `kebabCase`. For another style, give a `Naming`:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.core.naming.Naming
 
 implicit val enumNaming: EnumNaming = EnumNaming(Naming.custom(_.reverse), caseInsensitive = false)
@@ -56,7 +73,7 @@ The `uppercase` and `lowercase` presets of the modules keep their naming: they d
 
 For value enums, extend entries with `ValueEnumLikeEntry`:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
 
 // Scala 3
@@ -76,3 +93,5 @@ object LibraryItem extends IntEnum[LibraryItem] {
   val values = findValues
 }
 ```
+
+On Scala 3, Enumeratum's `findValues` for value enums needs `scalacOptions += "-Yretain-trees"` (an Enumeratum requirement).

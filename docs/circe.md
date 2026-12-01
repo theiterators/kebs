@@ -5,6 +5,10 @@ title: Circe
 
 # kebs-circe
 
+```scala mdoc:invisible
+import pl.iterators.kebs.circe.KebsCirce
+```
+
 Automatic `Encoder` / `Decoder` derivation for Circe, on JVM, Scala.js and Scala Native.
 
 ## Setup
@@ -17,7 +21,7 @@ kebs-circe does not depend on circe-generic. Add it yourself if you use `semiaut
 
 ## Basic usage
 
-```scala
+```scala mdoc:compile-only
 import io.circe.syntax._
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
@@ -33,7 +37,7 @@ Thing(ThingId("x"), List("a"), None).asJson // {"id":"x","tags":["a"],"size":nul
 
 Or use the package object directly:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.circe._
 ```
 
@@ -43,7 +47,7 @@ Import one protocol per scope: on Scala 2, two of them cancel each other's impli
 
 ## Snakified / capitalized field names
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.circe.KebsCirceSnakified
 
 object ThingProtocol extends KebsCirceSnakified
@@ -54,14 +58,13 @@ import pl.iterators.kebs.circe.snakified._
 
 Capitalized variant:
 
-```scala
-import pl.iterators.kebs.circe.KebsCirceCapitalized
-// or: import pl.iterators.kebs.circe.capitalized._
+```scala mdoc:compile-only
+import pl.iterators.kebs.circe.KebsCirceCapitalized // or: import pl.iterators.kebs.circe.capitalized._
 ```
 
 ## Enum support
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.circe.enums.{KebsCirceEnums, KebsCirceValueEnums}
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
@@ -72,7 +75,7 @@ object ThingProtocol extends KebsCirce
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`. Or via the enums package object, which needs them too:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.circe.enums._            // names as they are + value enums
 import pl.iterators.kebs.circe.enums.uppercase._  // UPPERCASE + value enums
 import pl.iterators.kebs.circe.enums.lowercase._  // lowercase + value enums
@@ -84,7 +87,7 @@ Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
 
 Mix in `kebs-instances` traits to get automatic codecs for common types:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.UtilInstances
 import pl.iterators.kebs.instances.net.URIString
@@ -94,7 +97,7 @@ object ThingProtocol extends KebsCirce with TimeInstances with UtilInstances wit
 
 Or use the aggregate:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.KebsInstances
 
 object ThingProtocol extends KebsCirce with KebsInstances

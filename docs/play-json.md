@@ -15,7 +15,21 @@ libraryDependencies += "pl.iterators" %% "kebs-play-json" % kebsVersion
 
 ## Usage
 
-```scala
+```scala mdoc:invisible
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.playjson.KebsPlayJson
+import play.api.libs.json._
+
+object ThingProtocol extends KebsPlayJson with CaseClass1ToValueClass
+
+case class ThingId(value: String)
+case class Thing(id: ThingId, tags: List[String], size: Option[Int])
+
+val thing = Thing(ThingId("x"), List("a"), None)
+val json  = """{"id":"x","tags":["a"]}"""
+```
+
+```scala mdoc:compile-only
 import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import play.api.libs.json._
@@ -30,9 +44,17 @@ Json.toJson(Thing(ThingId("x"), List("a"), None)) // {"id":"x","tags":["a"]}
 Json.parse(json).as[Thing]
 ```
 
+```scala mdoc:invisible
+{
+  import ThingProtocol._
+  assert(Json.stringify(Json.toJson(thing)) == """{"id":"x","tags":["a"]}""")
+  assert(Json.parse(json).as[Thing] == thing)
+}
+```
+
 Or use the package object directly:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.playjson._
 ```
 
@@ -46,10 +68,14 @@ Import one protocol per scope: on Scala 2, two of them cancel each other's impli
 
 `deriveReads`, `deriveWrites` and `deriveFormat` always derive, with the configuration of their protocol:
 
-```scala
+```scala mdoc:compile-only
 object Thing {
   implicit val format: OFormat[Thing] = ThingProtocol.deriveFormat[Thing]
 }
+```
+
+```scala mdoc:invisible
+assert(Json.stringify(ThingProtocol.deriveFormat[Thing].writes(thing)) == """{"id":{"value":"x"},"tags":["a"]}""")
 ```
 
 They take the configuration of their protocol, but look value classes and converters up in scope, so import the protocol that has them: without `import ThingProtocol._` in the example above, the `id` is written as `{"value":"x"}`.
@@ -58,14 +84,14 @@ They also tell why a type cannot be derived. Through an implicit search, play's 
 
 ## Snakified / capitalized field names
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.playjson.snakified._
 import pl.iterators.kebs.playjson.capitalized._
 ```
 
 ## Enum support
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.playjson.enums.{KebsPlayJsonEnums, KebsPlayJsonValueEnums}

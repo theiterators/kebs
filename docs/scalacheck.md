@@ -15,7 +15,7 @@ libraryDependencies += "pl.iterators" %%% "kebs-scalacheck" % kebsVersion
 
 ## Usage
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.scalacheck.KebsArbitrarySupport._
 ```
 
@@ -35,11 +35,34 @@ An `Arbitrary` that is already in scope (in the type's companion, imported, or o
 - Every case of a sealed hierarchy is equally likely; cases that are sealed hierarchies themselves are replaced by their cases.
 - Recursive types are finite. A field that leads back to its own type is generated at half the size, or at a third if its type is generic (a `List` of it, say: each element of a collection is generated at the collection's size). An `Option` of it is `None` at size 0, and at size 0 a recursive sealed hierarchy is one of its cases that does not lead back to it. A `Rose(label: Int, children: List[Rose])` has about 300 nodes at size 100 and 40 at size 50. For larger or smaller values, set the size (`Gen.resize`, or `minSize` / `maxSize` of the test parameters).
 
+```scala mdoc:invisible
+object RoseCheck {
+  import org.scalacheck.{Arbitrary, Gen}
+  import org.scalacheck.rng.Seed
+  import pl.iterators.kebs.scalacheck.KebsArbitrarySupport._
+
+  final case class Rose(label: Int, children: List[Rose])
+  def nodes(rose: Rose): Int = 1 + rose.children.map(nodes).sum
+  def averageNodes(size: Int): Double = {
+    val gen = Gen.resize(size, implicitly[Arbitrary[Rose]].arbitrary)
+    (1 to 200).map(i => nodes(gen.pureApply(Gen.Parameters.default, Seed(i.toLong)))).sum / 200.0
+  }
+}
+assert(RoseCheck.averageNodes(100) > 150 && RoseCheck.averageNodes(100) < 600, RoseCheck.averageNodes(100))
+assert(RoseCheck.averageNodes(50) > 20 && RoseCheck.averageNodes(50) < 80, RoseCheck.averageNodes(50))
+```
+
 ### `generate[T]()` utility
+
+```scala mdoc:invisible
+import org.scalacheck.rng.Seed
+
+final case class User(name: String, age: Int)
+```
 
 A convenience function to produce a single value without `.sample.get`:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.scalacheck._
 import pl.iterators.kebs.scalacheck.KebsArbitrarySupport._
 
