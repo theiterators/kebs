@@ -30,7 +30,13 @@ object SprayUsageTestDomain {
   final case class `other+case`(`f-f`: Int) extends Special
 
   final case class Hidden private (a: Int, b: Int = 3)
-  object Hidden { def of(a: Int, b: Int): Hidden = new Hidden(a, b) }
+  object Hidden { def apply(a: Int, b: Int): Hidden = new Hidden(a, b.max(0)) }
+  // neither the constructor nor the apply of these can be called here
+  final case class Closed private (a: Int, b: Int)
+  object Closed { private def apply(a: Int, b: Int): Closed = new Closed(a, b) }
+  final case class Token private (value: String)
+  object Token { private def apply(value: String): Token = new Token(value) }
+  final case class Session(token: Token, n: Int)
 
   class Suite {
     object Domain {
@@ -122,11 +128,23 @@ class SprayUsageTests extends AnyFunSuite with Matchers {
     format.read("""{"my-case":{}}""".parseJson) shouldBe `my-case`
   }
 
-  test("a private constructor with default values") {
+  test("a private constructor with default values, read through the public apply") {
     import Protocol._
     val format = implicitly[RootJsonFormat[Hidden]]
-    format.write(Hidden.of(1, 2)).compactPrint shouldBe """{"a":1,"b":2}"""
-    format.read("""{"a":1,"b":2}""".parseJson) shouldBe Hidden.of(1, 2)
+    format.write(Hidden(1, 2)).compactPrint shouldBe """{"a":1,"b":2}"""
+    format.read("""{"a":1,"b":-2}""".parseJson) shouldBe Hidden(1, 0)
+  }
+
+  // not built through Mirror.fromProduct, which the Scala team rules a leak (scala/scala3#27649)
+  test("a case class with neither a constructor nor an apply to call is not derived") {
+    import Protocol._
+    assertDoesNotCompile("implicitly[RootJsonFormat[Closed]]")
+  }
+
+  test("a value class that cannot be built is not written as an object") {
+    import Flat._
+    assertDoesNotCompile("implicitly[RootJsonFormat[Session]]")
+    assertDoesNotCompile("implicitly[JsonFormat[Token]]")
   }
 
   test("a case class with an InstanceConverter") {

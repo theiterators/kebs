@@ -19,7 +19,12 @@ object ValueClassLikeSelectionDomain {
   final class NotCase(val value: Int)
   final case class PrivateCtor private (value: String)
   object PrivateCtor {
-    def from(value: String): PrivateCtor = new PrivateCtor(value)
+    def apply(value: String): PrivateCtor = new PrivateCtor(value.trim)
+  }
+  final case class Closed private (value: String)
+  object Closed {
+    private def apply(value: String): Closed = new Closed(value)
+    def from(value: String): Closed          = apply(value)
   }
   final case class MultiList(a: Int)(val b: Int)
 }
@@ -39,10 +44,16 @@ class ValueClassLikeSelectionTests extends AnyFunSuite with Matchers with CaseCl
     implicitly[Pick[NotCase]].chosen shouldBe "fallback"
   }
 
-  test("private-constructor value class gets the flat instance and round-trips") {
+  test("private-constructor value class with a public apply gets the flat instance, built through the apply") {
     implicitly[Pick[PrivateCtor]].chosen shouldBe "flat"
     val rep = implicitly[ValueClassLike[PrivateCtor, String]]
-    rep.unapply(rep.apply("x")) shouldBe "x"
+    rep.unapply(rep.apply(" x ")) shouldBe "x"
+  }
+
+  // not built through Mirror.fromProduct, which the Scala team rules a leak (scala/scala3#27649)
+  test("value class with neither a constructor nor an apply to call falls back silently") {
+    implicitly[Pick[Closed]].chosen shouldBe "fallback"
+    assertDoesNotCompile("implicitly[ValueClassLike[Closed, String]]")
   }
 
   test("case class with several parameter lists never fails compilation") {

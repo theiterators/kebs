@@ -3,6 +3,7 @@ package pl.iterators.kebs.playjson.formats
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.json.JsonConfig
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.testkit.large._
 import pl.iterators.kebs.testkit.nested._
@@ -10,6 +11,7 @@ import play.api.libs.json._
 
 object PlayUsageTestDomain {
   object Protocol extends KebsPlayJson
+  object Flat     extends KebsPlayJson with CaseClass1ToValueClass
   import Protocol._
 
   class Suite {
@@ -53,7 +55,13 @@ object PlayUsageTestDomain {
   final case class `other+case`(`f-f`: Int) extends Special
 
   final case class Hidden private (a: Int, b: Int = 3)
-  object Hidden { def of(a: Int, b: Int): Hidden = new Hidden(a, b) }
+  object Hidden { def apply(a: Int, b: Int): Hidden = new Hidden(a, b.max(0)) }
+  // neither the constructor nor the apply of these can be called here
+  final case class Closed private (a: Int, b: Int)
+  object Closed { private def apply(a: Int, b: Int): Closed = new Closed(a, b) }
+  final case class Token private (value: String)
+  object Token { private def apply(value: String): Token = new Token(value) }
+  final case class Session(token: Token, n: Int)
 
   object EarlyProtocol extends KebsPlayJson {
     val early: OFormat[HasList]             = deriveFormat[HasList]
@@ -127,10 +135,22 @@ class PlayUsageTests extends AnyFunSuite with Matchers {
     Json.parse("""{"my-case":{}}""").as[Special] shouldBe `my-case`
   }
 
-  test("a private constructor with default values") {
+  test("a private constructor with default values, read through the public apply") {
     import Protocol._
-    written(Hidden.of(1, 2)) shouldBe """{"a":1,"b":2}"""
-    Json.parse("""{"a":1,"b":2}""").as[Hidden] shouldBe Hidden.of(1, 2)
+    written(Hidden(1, 2)) shouldBe """{"a":1,"b":2}"""
+    Json.parse("""{"a":1,"b":-2}""").as[Hidden] shouldBe Hidden(1, 0)
+  }
+
+  // not built through Mirror.fromProduct, which the Scala team rules a leak (scala/scala3#27649)
+  test("a case class with neither a constructor nor an apply to call is not read") {
+    import Protocol._
+    assertDoesNotCompile("implicitly[Reads[Closed]]")
+  }
+
+  test("a value class that cannot be built is not written as an object") {
+    import Flat._
+    assertDoesNotCompile("implicitly[Writes[Session]]")
+    assertDoesNotCompile("implicitly[Writes[Token]]")
   }
 
   test("a config that is initialised after the format") {

@@ -5,7 +5,7 @@ import hearth.fp.effect.MIO
 import hearth.fp.instances.*
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.annotations.{fieldName, transientField}
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.macros.{ValueClass, ValueClassLike}
 
 import scala.annotation.nowarn
 import scala.collection.mutable
@@ -23,9 +23,6 @@ private[kebs] object EntryPointRole {
 // no instance, a local implicit instance, and each of those derives one level: its fields are found by ordinary implicit
 // search. So users' instances see derived and recursive types like any other, and nothing is derived inside a search.
 private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
-
-  // Scala 3: a private constructor is still reachable through the Mirror's fromProduct
-  protected def constructViaMirror[F: Type](arguments: List[Expr_??]): Option[Expr[F]] = None
 
   protected def withFreshSearch[A](search: => A): A = search
 
@@ -154,8 +151,10 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
           EntryPointRole.StepAside
         }
       } else if (JsonDerivationState.isSearching) EntryPointRole.StepAside
-      else if (!exists) EntryPointRole.Derive
-      else if (stepsAsideForExisting) EntryPointRole.StepAside
+      else if (!exists) {
+        rejectUnbuildableValueClass[T]()
+        EntryPointRole.Derive
+      } else if (stepsAsideForExisting) EntryPointRole.StepAside
       else EntryPointRole.UseExisting
     }
 
@@ -370,6 +369,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
             Environment.reportErrorAndAbort(
               s"${Type[A].prettyPrint} is written as its only field, and there is no ${codecOf[F].prettyPrint} without one of ${Type[A].prettyPrint}"
             )
+          else rejectUnbuildable[A](caseClass, field.param, hasValueClassLike = false)
         case _ => ()
       }
 
@@ -498,20 +498,12 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
           Expr.quote(Expr.splice(obj).asInstanceOf[Product].productElement(Expr.splice(index)).asInstanceOf[A])
         }
 
-      // companion apply first (validating/normalising applys are honoured), then the constructor, an overload of apply that
-      // only accepts the arguments, and the Mirror
-      def construct(arguments: List[Expr_??]): Expr[T] = {
-        val byName      = fields.map(_.name).zip(arguments).toMap
-        val constructed = viaCompanionApply[T](byName, exactly = true)
-          .orElse(caseClass.construct[MIO](param => MIO.pure(byName(param.name))).unsafe.runSync._2 match {
-            case Right(Some(constructed)) => Some(constructed)
-            case _                        => None
-          })
-          .orElse(viaCompanionApply[T](byName, exactly = false))
-          .orElse(constructViaMirror[T](arguments))
-          .getOrElse(Environment.reportErrorAndAbort(s"${Type[T].prettyPrint} has no accessible constructor or apply"))
-        withPath[T, T](constructed)
-      }
+      def construct(arguments: List[Expr_??]): Expr[T] =
+        withPath[T, T](constructed(caseClass, fields.map(_.name).zip(arguments).toMap).getOrElse {
+          Environment.reportErrorAndAbort(
+            s"${Type[T].prettyPrint} has neither a constructor nor an apply accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or an instance of its own"
+          )
+        })
     }
   }
 
@@ -625,6 +617,37 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
         .toOption
         .map(_.value.asInstanceOf[Expr[A]])
     }
+
+  // Companion apply first (validating/normalising applys are honoured), then the constructor and an overload of apply that
+  // only accepts the arguments. Never Mirror.fromProduct: it gets around a constructor that is not accessible here, and the
+  // Scala team rules that a leak (scala/scala3#27649).
+  private def constructed[F: Type](caseClass: CaseClass[F], byName: Map[String, Expr_??]): Option[Expr[F]] =
+    viaCompanionApply[F](byName, exactly = true)
+      .orElse(caseClass.construct[MIO](param => MIO.pure(byName(param.name))).unsafe.runSync._2 match {
+        case Right(Some(constructed)) => Some(constructed)
+        case _                        => None
+      })
+      .orElse(viaCompanionApply[F](byName, exactly = false))
+
+  private def rejectUnbuildableValueClass[A: Type](): Unit =
+    for (caseClass <- CaseClass.parse[A].toOption)
+      caseClass.primaryConstructor.parameters match {
+        case List(single) if single.size == 1 =>
+          rejectUnbuildable[A](caseClass, single.values.head, hasValueClassLike = valueClassOf[A].isDefined)
+        case _ => ()
+      }
+
+  // a value class that cannot be built here: derived as an object instead, it would change shape
+  private def rejectUnbuildable[A: Type](caseClass: CaseClass[A], field: Parameter, hasValueClassLike: => Boolean): Unit = {
+    val fieldType: ?? = field.tpe
+    import fieldType.Underlying as F
+    implicit val Marked: Type[ValueClass[A]] = Type.of[ValueClass[A]]
+    val probe                                = Map(field.name -> Expr.quote(null.asInstanceOf[F]).as_??)
+    if (constructed(caseClass, probe).isEmpty && summonInstance[ValueClass[A]](nothingIgnored).isDefined && !hasValueClassLike)
+      Environment.reportErrorAndAbort(
+        s"${Type[A].prettyPrint} is marked as a value class, but neither its apply nor its constructor is accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or a ValueClassLike in its companion"
+      )
+  }
 
   private def viaCompanionApply[F: Type](arguments: Map[String, Expr_??], exactly: Boolean): Option[Expr[F]] = {
     def walk(method: Method): Option[Expr[F]] = method match {

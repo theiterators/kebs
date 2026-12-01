@@ -15,7 +15,7 @@ object model {
 
   final case class Email private (value: String)
   object Email {
-    def from(value: String): Email = new Email(value.toLowerCase)
+    def apply(value: String): Email = new Email(value.toLowerCase)
   }
   final case class Contact(email: Email, name: String)
 

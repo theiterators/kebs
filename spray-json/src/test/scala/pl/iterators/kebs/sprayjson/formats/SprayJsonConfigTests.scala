@@ -37,7 +37,7 @@ object SprayJsonConfigTestDomain {
   final case class Tagged(tags: List[Tag], first: Option[Tag])
   final case class Rng private (from: Int, to: Int)
   object Rng {
-    def of(from: Int, to: Int): Rng = new Rng(from, to)
+    def apply(from: Int, to: Int): Rng = new Rng(from.min(to), from.max(to))
   }
   final case class MultiList(a: Int)(val b: String)
 }
@@ -129,10 +129,10 @@ class SprayJsonConfigTests extends AnyFunSuite with Matchers {
     implicitly[RootJsonFormat[Tagged]].read(json) shouldBe tagged
   }
 
-  test("a case class with a private constructor") {
+  test("a case class with a private constructor, read through the public apply") {
     import Default._
-    implicitly[RootJsonFormat[Rng]].write(Rng.of(1, 2)) shouldBe """{"from":1,"to":2}""".parseJson
-    implicitly[RootJsonFormat[Rng]].read("""{"from":1,"to":2}""".parseJson) shouldBe Rng.of(1, 2)
+    implicitly[RootJsonFormat[Rng]].write(Rng(1, 2)) shouldBe """{"from":1,"to":2}""".parseJson
+    implicitly[RootJsonFormat[Rng]].read("""{"from":2,"to":1}""".parseJson) shouldBe Rng(1, 2)
   }
 
   test("a case class with more than one parameter list is rejected") {
