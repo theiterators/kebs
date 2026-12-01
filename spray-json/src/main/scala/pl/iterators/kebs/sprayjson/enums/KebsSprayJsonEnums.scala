@@ -4,8 +4,8 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 import spray.json.{JsString, JsValue, JsonFormat}
 
 trait KebsSprayJsonEnums {
-  // mixing the base trait with a preset must not compile (it would silently pick one of them)
-  protected def kebsEnumCodecs: Unit = ()
+  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
+  protected def kebsSprayJsonEnums: Unit = ()
 
   @inline protected final def enumNameDeserializationError[E](`enum`: EnumLike[E], name: String) = {
     val enumNames = `enum`.names.mkString(", ")
@@ -37,13 +37,13 @@ trait KebsSprayJsonEnums {
   implicit def jsonEnumFormat[E](implicit ev: EnumLike[E], naming: EnumNaming): JsonFormat[E] = namedJsonFormat(ev, naming)
 
   trait KebsSprayJsonEnumsUppercase {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsSprayJsonEnums: Unit = ()
 
     implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = uppercaseJsonFormat(ev)
   }
 
   trait KebsSprayJsonEnumsLowercase {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsSprayJsonEnums: Unit = ()
 
     implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = lowercaseJsonFormat(ev)
   }

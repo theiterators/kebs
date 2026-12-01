@@ -4,8 +4,8 @@ import com.github.plokhotnyuk.jsoniter_scala.core.{JsonReader, JsonValueCodec, J
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
 trait KebsJsoniterEnums {
-  // mixing the base trait with a preset must not compile (it would silently pick one of them)
-  protected def kebsEnumCodecs: Unit = ()
+  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
+  protected def kebsJsoniterEnums: Unit = ()
 
   def namedEnumCodec[E](`enum`: EnumLike[E], naming: EnumNaming): JsonValueCodec[E] = {
     val named = naming.applyTo(`enum`)
@@ -27,13 +27,13 @@ trait KebsJsoniterEnums {
   implicit def enumCodecImpl[E](implicit ev: EnumLike[E], naming: EnumNaming): JsonValueCodec[E] = namedEnumCodec(ev, naming)
 
   trait KebsJsoniterEnumsUppercase {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsJsoniterEnums: Unit = ()
 
     implicit def enumCodecImpl[E](implicit ev: EnumLike[E]): JsonValueCodec[E] = uppercaseEnumCodec(ev)
   }
 
   trait KebsJsoniterEnumsLowercase {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsJsoniterEnums: Unit = ()
 
     implicit def enumCodecImpl[E](implicit ev: EnumLike[E]): JsonValueCodec[E] = lowercaseEnumCodec(ev)
   }

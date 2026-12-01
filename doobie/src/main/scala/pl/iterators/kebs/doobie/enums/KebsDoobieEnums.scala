@@ -6,8 +6,8 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 import scala.reflect.ClassTag
 
 trait KebsDoobieEnums {
-  // mixing the base trait with a preset must not compile (it would silently pick one of them)
-  protected def kebsEnumCodecs: Unit = ()
+  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
+  protected def kebsDoobieEnums: Unit = ()
 
   implicit def enumMeta[E](implicit e: EnumLike[E], naming: EnumNaming, m: Meta[String]): Meta[E] = {
     val named = naming.applyTo(e)
@@ -33,7 +33,7 @@ trait KebsDoobieEnums {
   }
 
   trait KebsDoobieEnumsUppercase {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsDoobieEnums: Unit = ()
 
     implicit def enumUppercaseMeta[E](implicit e: EnumLike[E], m: Meta[String]): Meta[E] =
       enumMeta(e, EnumNaming.uppercase, m)
@@ -48,7 +48,7 @@ trait KebsDoobieEnums {
   }
 
   trait KebsDoobieEnumsLowercase {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsDoobieEnums: Unit = ()
 
     implicit def enumLowercaseMeta[E](implicit e: EnumLike[E], m: Meta[String]): Meta[E] =
       enumMeta(e, EnumNaming.lowercase, m)
