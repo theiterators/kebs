@@ -186,9 +186,6 @@ val jsonschema = "com.github.andyglow" %% "scala-jsonschema" % "0.7.11"
 
 val scalacheck = "org.scalacheck" %% "scalacheck" % "1.19.0"
 
-val scalacheckMagnolify = "com.spotify"         % "magnolify-scalacheck" % "0.9.8"
-val scalacheckDerived   = "io.github.martinhh" %% "scalacheck-derived"   % "0.11.0"
-
 val enumeratumVersion  = "1.9.9"
 val enumeratum         = Def.setting("com.beachape" %%% "enumeratum" % enumeratumVersion)
 val optionalEnumeratum = Def.setting("com.beachape" %%% "enumeratum" % enumeratumVersion % "provided")
@@ -331,12 +328,9 @@ lazy val jsonschemaSettings = commonSettings ++ Seq(
   Compile / scalacOptions += "-Wconf:cat=deprecation:s"
 )
 
-lazy val scalacheckSettings = commonSettings ++ Seq(
+lazy val scalacheckSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   libraryDependencies += scalacheck,
   libraryDependencies += (enumeratumInTest.value)
-) ++ Seq(
-  libraryDependencies ++= (if (scalaVersion.value.startsWith("3")) Seq(scalacheckDerived)
-                           else Seq(scalacheckMagnolify.cross(CrossVersion.for3Use2_13)))
 )
 
 lazy val taggedSettings = commonSettings ++ Seq(
@@ -600,7 +594,15 @@ lazy val scalacheckSupport = project
     name               := "scalacheck",
     description        := "Automatic generation of scalacheck generators for case classes",
     moduleName         := "kebs-scalacheck",
-    crossScalaVersions := supportedScalaVersions
+    crossScalaVersions := supportedScalaVersions,
+    // for the tests that compile snippets to see the errors
+    libraryDependencies += (if (scalaVersion.value.startsWith("3")) "org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test"
+                            else "org.scala-lang"                                     % "scala-compiler"  % scalaVersion.value % "test"),
+    Test / resourceGenerators += Def.task {
+      val file = (Test / resourceManaged).value / "kebs-test-classpath.txt"
+      IO.write(file, (Test / dependencyClasspath).value.files.mkString(java.io.File.pathSeparator))
+      Seq(file)
+    }
   )
 
 lazy val tagged = crossProject(JSPlatform, NativePlatform, JVMPlatform)

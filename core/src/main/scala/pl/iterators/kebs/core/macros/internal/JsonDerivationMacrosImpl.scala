@@ -142,7 +142,10 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
   protected def summonInstance[A: Type](ignored: Ignored): Option[Expr[A]] = found(search[A](ignored))
 
   // an implicit entry point that is tried inside a level's search has nothing to offer: what it could derive is local already
-  protected def entryPointRole[T: Type](typeClass: String, stepsAsideForExisting: Boolean)(hasInstance: => Boolean): EntryPointRole =
+  // rejectsUnbuildable: off where an abort would only skip a candidate, and deriving reports it anyway
+  protected def entryPointRole[T: Type](typeClass: String, stepsAsideForExisting: Boolean, rejectsUnbuildable: Boolean = true)(
+      hasInstance: => Boolean
+  ): EntryPointRole =
     entryPoint {
       def exists = JsonDerivationState.exists(s"$typeClass ${keyOf[T]}")(hasInstance)
       if (JsonDerivationState.isDiscovering) {
@@ -153,7 +156,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
         }
       } else if (JsonDerivationState.isSearching) EntryPointRole.StepAside
       else if (!exists) {
-        rejectUnbuildableValueClass[T]()
+        if (rejectsUnbuildable) rejectUnbuildableValueClass[T]()
         EntryPointRole.Derive
       } else if (stepsAsideForExisting) EntryPointRole.StepAside
       else EntryPointRole.UseExisting
@@ -183,7 +186,10 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
     }
   }
 
-  final class LocalInstance(val typeClass: String, val tpe: ??, val isCollection: Boolean)
+  // recursiveParts: the parts (fields or cases, by position) whose instances need this one, so that its values may nest endlessly
+  final class LocalInstance(val typeClass: String, val tpe: ??, val isCollection: Boolean, recursive: => List[Int] = Nil) {
+    lazy val recursiveParts: List[Int] = recursive
+  }
 
   // rootIsImplicit: whether nested uses of the root's type go through its own local instance, the first one
   // refersToRoot: whether the root's type is among the types it needs, so that its instance must be in scope
@@ -231,9 +237,11 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[Codec[T]]
     // leaves of a sealed hierarchy (nested hierarchies flattened), by case name
     protected def sumCodec[T: Type](leaves: List[(String, ??)]): Codecs => Expr[Codec[T]]
+    // the fields that are read and written
+    protected def fieldsOf[T](product: ProductShape[T]): List[JsonField] = product.fields.filterNot(_.transient)
     // whose codecs productCodec uses
     protected def partsOf[T](product: ProductShape[T]): List[??] =
-      product.fields.filterNot(_.transient).map(field => product.optionItem(field).getOrElse(field.tpe))
+      fieldsOf(product).map(field => product.optionItem(field).getOrElse(field.tpe))
 
     private val derivable = mutable.Map.empty[String, Boolean]
 
@@ -390,7 +398,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
       else if (Expr.singletonOf[A].isDefined) Nil
       else
         CaseClass.parse[A].toOption match {
-          case Some(caseClass) => new ProductShape[A](caseClass).fields.filterNot(_.transient).map(_.tpe)
+          case Some(caseClass) => fieldsOf(new ProductShape[A](caseClass)).map(_.tpe)
           case None            => elementOf[A].map(List(_)).orElse(leavesOf[A].map(_.map(_._2))).getOrElse(Nil)
         }
 
@@ -516,7 +524,8 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
   private def creator[C: Type](instance: Expr[C]): Expr[() => Any] = Expr.quote((() => Expr.splice(instance)): (() => Any))
 
   private def withLocalCodecs[C: Type](creators: List[Expr[() => Any]])(build: Expr[LocalCodecs] => Expr[C]): Expr[C] =
-    if (creators.isEmpty) build(Expr.quote(null.asInstanceOf[LocalCodecs]))
+    // through the companion: on Scala 2, a type in a cross-quote is written unqualified in the user's code
+    if (creators.isEmpty) build(Expr.quote(LocalCodecs(Nil)))
     else {
       implicit val Creator: Type[() => Any] = Type.of[() => Any]
       val list                              = listOf(creators)
@@ -546,17 +555,39 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
 
   // Types are walked, not only searched for: before the local instances exist, the search for a recursive container may fail.
   final private class Discovery(root: => String, derivations: List[Discoverable], hidden: Option[??]) {
-    private val seen                   = mutable.Set.empty[(String, String, Boolean)]
-    private val locals                 = mutable.ListBuffer.empty[LocalInstance]
-    def instances: List[LocalInstance] = locals.toList
-    private var rootType               = Option.empty[String]
-    var refersToRoot                   = false
+    private val seen     = mutable.Set.empty[(String, String, Boolean)]
+    private val locals   = mutable.ListBuffer.empty[LocalInstance]
+    private var rootType = Option.empty[String]
+    var refersToRoot     = false
+
+    // the types whose instances each type's instance needs, and the parts of the local ones
+    private val needs                                   = mutable.Map.empty[String, mutable.Set[String]]
+    private val partKeys                                = mutable.Map.empty[String, List[String]]
+    private def need(of: String, types: List[??]): Unit = needs.getOrElseUpdate(of, mutable.Set.empty) ++= types.map(keyOf(_))
+
+    def instances: List[LocalInstance] = locals.toList.map { local =>
+      val key = keyOf(local.tpe)
+      new LocalInstance(
+        local.typeClass,
+        local.tpe,
+        local.isCollection,
+        partKeys(key).zipWithIndex.collect {
+          case (part, index) if cycles.get(part) == cycles.get(key) => index
+        }
+      )
+    }
+
+    // a part of a local instance needs it back exactly when both are in one cycle, as the instance needs the part
+    private lazy val cycles: Map[String, Int] = Cycles(needs.view.mapValues(_.toList).toMap)
 
     def derive[A: Type](derivation: Discoverable): Unit = {
       if (rootType.isEmpty) rootType = Some(keyOf[A])
       seen ++= List(true, false).map((derivation.typeClass, keyOf[A], _))
       locals += new LocalInstance(derivation.typeClass, Type[A].as_??, derivation.isCollection[A])
-      derivation.parts[A].foreach(visit(derivation, _))
+      val parts = derivation.parts[A]
+      partKeys(keyOf[A]) = parts.map(keyOf(_))
+      need(keyOf[A], parts)
+      parts.foreach(visit(derivation, _))
     }
 
     def visit(request: (String, ??)): Unit =
@@ -575,12 +606,17 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
           lazy val isInline = derivation.isInline[A]
           if (!lookUp.exists && (lookUp.isDerivable || isWanted && isInline)) derive[A](derivation)
           else {
+            need(keyOf[A], lookUp.requests.map(_._2))
             lookUp.requests.foreach(visit)
             if (lookUp.usesHidden) for (tpe <- hidden) {
               import tpe.Underlying as T
               derivations.filter(_.hides[T]).foreach(visit(_, tpe))
             }
-            if (!lookUp.exists) (if (isInline) derivation.parts[A] else Type.typeArguments[A]).foreach(visit(derivation, _))
+            if (!lookUp.exists) {
+              val parts = if (isInline) derivation.parts[A] else Type.typeArguments[A]
+              need(keyOf[A], parts)
+              parts.foreach(visit(derivation, _))
+            }
           }
         }
       }
