@@ -23,18 +23,25 @@ import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.slick.KebsSlickSupport
 ```
 
-```scala mdoc:compile-only
+```scala mdoc:silent
 import com.github.tminglei.slickpg._
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.slick.KebsSlickSupport
 
 // with a profile of slick-pg
-object MyPostgresProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+trait MyPostgresProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
   override val api: API = new API {}
   trait API extends ExtPostgresAPI with ArrayImplicits
       with KebsBasicImplicits with KebsValueClassLikeImplicits with CaseClass1ToValueClass
 }
+object MyPostgresProfile extends MyPostgresProfile
 ```
+
+```scala mdoc:invisible
+assert(MyPostgresProfile.api ne null)
+```
+
+The profile is a trait, and its object extends it: an object that overrides `api` itself fails when it is initialized, on Scala 2 and 3.
 
 `KebsValueClassLikeImplicits` derives `BaseColumnType[CC]` for every type with a `ValueClassLike`: value classes (here all single-field case classes, through `CaseClass1ToValueClass`) and opaque types. With `ArrayImplicits`, there are `List[CC]` column types for Postgres arrays too. Tagged types have their [own support](tagged.md#slick-support).
 
@@ -55,11 +62,12 @@ When `kebs-instances` traits are mixed into the API, types with an `InstanceConv
 ```scala mdoc:compile-only
 import pl.iterators.kebs.instances.time.YearMonthString
 
-object MyPostgresProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+trait MyPostgresProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
   override val api: API = new API {}
   trait API extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsValueClassLikeImplicits
       with KebsInstanceConverterImplicits with CaseClass1ToValueClass with YearMonthString
 }
+object MyPostgresProfile extends MyPostgresProfile
 ```
 
 ## Postgres array support
@@ -67,15 +75,17 @@ object MyPostgresProfile extends ExPostgresProfile with PgArraySupport with Kebs
 Works automatically for value classes, enums, and instance types:
 
 ```scala mdoc:invisible
-object ArrayProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+trait ArrayProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
   override val api: API = new API {}
   trait API extends ExtPostgresAPI with ArrayImplicits
       with KebsBasicImplicits with KebsValueClassLikeImplicits with CaseClass1ToValueClass
 }
+object ArrayProfile extends ArrayProfile
 import ArrayProfile.api._
 
 case class Institution(value: Long)
 case class MarketFinancialProduct(value: String)
+assert(implicitly[BaseColumnType[List[Institution]]] ne null)
 ```
 
 ```scala mdoc:compile-only
@@ -97,11 +107,12 @@ Mix in `HStoreImplicits` alongside `KebsSlickSupport` and the appropriate instan
 ```scala mdoc:compile-only
 import pl.iterators.kebs.instances.time.YearMonthString
 
-object MyPostgresProfile extends ExPostgresProfile with PgHStoreSupport with KebsSlickSupport {
+trait MyPostgresProfile extends ExPostgresProfile with PgHStoreSupport with KebsSlickSupport {
   override val api: APIWithHstore = new APIWithHstore {}
   trait APIWithHstore extends ExtPostgresAPI with HStoreImplicits with KebsBasicImplicits with KebsValueClassLikeImplicits
       with KebsInstanceConverterImplicits with CaseClass1ToValueClass with YearMonthString
 }
+object MyPostgresProfile extends MyPostgresProfile
 ```
 
 Hstore columns gain rich query operators: `+>` (get value), `??` (key exists), `?&` (all keys exist), `@>` (contains), `@+` (concatenate), `--` (delete keys), `slice`, and more.
@@ -115,10 +126,11 @@ For Enumeratum (Scala 2 & 3):
 ```scala mdoc:compile-only
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 
-object MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
+trait MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
   override val api: API = new API {}
   trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits with KebsEnumeratum with KebsValueEnumeratum
 }
+object MyPostgresProfile extends MyPostgresProfile
 ```
 
 For Scala 3 native enums:
@@ -126,10 +138,11 @@ For Scala 3 native enums:
 ```scala mdoc:compile-only
 import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
 
-object MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
+trait MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
   override val api: API = new API {}
   trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits with KebsEnum with KebsValueEnum
 }
+object MyPostgresProfile extends MyPostgresProfile
 ```
 
 ### Enum casing strategies

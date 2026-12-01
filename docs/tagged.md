@@ -111,10 +111,11 @@ val value = PositiveInt(10)            // 10 (throws on invalid input)
 import com.github.tminglei.slickpg.ExPostgresProfile
 import pl.iterators.kebs.tagged.slick.KebsTaggedSlickSupport
 
-object MyProfile extends ExPostgresProfile with KebsTaggedSlickSupport {
+trait MyProfile extends ExPostgresProfile with KebsTaggedSlickSupport {
   override val api: API = new API {}
   trait API extends ExtPostgresAPI with KebsTaggedImplicits  // inner trait of KebsTaggedSlickSupport
 }
+object MyProfile extends MyProfile
 ```
 
 ## Circe support
