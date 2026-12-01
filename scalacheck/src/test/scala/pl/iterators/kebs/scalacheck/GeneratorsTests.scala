@@ -3,7 +3,7 @@ package pl.iterators.kebs.scalacheck
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 
-import java.net.{URI, URL}
+import java.net.URI
 import java.time._
 
 case class CollectionsSample(
@@ -22,7 +22,6 @@ case class NonStandardTypesSample(
     localDate: LocalDate,
     localTime: LocalTime,
     duration: Duration,
-    url: URL,
     uri: URI
 )
 
