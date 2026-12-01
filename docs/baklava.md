@@ -15,7 +15,7 @@ libraryDependencies += "pl.iterators" %% "kebs-baklava" % kebsVersion
 
 ## Usage
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.baklava.params.KebsBaklavaParams
 import pl.iterators.kebs.baklava.schema.KebsBaklavaSchema
 import pl.iterators.kebs.baklava.params.enums.KebsBaklavaEnumsParams
@@ -26,7 +26,7 @@ Supports value classes, instance converter types, enums, and value enums. For va
 
 ### Enum casing
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.baklava.params.enums.uppercase._   // UPPERCASE
 import pl.iterators.kebs.baklava.params.enums.lowercase._   // lowercase
 import pl.iterators.kebs.baklava.schema.enums.uppercase._

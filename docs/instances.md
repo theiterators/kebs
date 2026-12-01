@@ -5,6 +5,10 @@ title: Instances
 
 # kebs-instances
 
+```scala mdoc:invisible
+import pl.iterators.kebs.circe.KebsCirce
+```
+
 Pre-built `InstanceConverter` instances for common types. Used by other modules to support `java.time`, `java.util`, and `java.net` types.
 
 ## Setup
@@ -15,13 +19,13 @@ libraryDependencies += "pl.iterators" %% "kebs-instances" % kebsVersion
 
 ## Import everything
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.KebsInstances._
 ```
 
 Or use the aggregate trait as a mixin:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.KebsInstances
 
 object MyProtocol extends KebsCirce with KebsInstances
@@ -29,7 +33,7 @@ object MyProtocol extends KebsCirce with KebsInstances
 
 ## Import by category
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.TimeInstances   // all java.time types
 import pl.iterators.kebs.instances.UtilInstances    // UUID, Currency, Locale
 import pl.iterators.kebs.instances.NetInstances     // URI
@@ -37,7 +41,7 @@ import pl.iterators.kebs.instances.NetInstances     // URI
 
 ## Import individual types
 
-```scala
+```scala mdoc:compile-only
 // java.time (default: String representation)
 import pl.iterators.kebs.instances.time.InstantString
 import pl.iterators.kebs.instances.time.LocalDateString
@@ -72,7 +76,7 @@ import pl.iterators.kebs.instances.net.URIString
 Override the default String representation with a numeric one by mixing in these traits:
 
 **Duration:**
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.time.mixins.DurationNanosLong    // Duration as nanoseconds
 import pl.iterators.kebs.instances.time.mixins.DurationMillisLong   // Duration as milliseconds
 import pl.iterators.kebs.instances.time.mixins.DurationSecondsLong  // Duration as seconds
@@ -80,13 +84,13 @@ import pl.iterators.kebs.instances.time.mixins.DurationMinutesLong  // Duration 
 ```
 
 **Instant:**
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong   // Instant as epoch millis
 import pl.iterators.kebs.instances.time.mixins.InstantEpochSecondLong  // Instant as epoch seconds
 ```
 
 **Period:**
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.time.mixins.PeriodDays       // Period as days (Int)
 import pl.iterators.kebs.instances.time.mixins.PeriodMonthsInt   // Period as months (Int)
 import pl.iterators.kebs.instances.time.mixins.PeriodYearsInt    // Period as years (Int)
@@ -94,7 +98,7 @@ import pl.iterators.kebs.instances.time.mixins.PeriodYearsInt    // Period as ye
 
 Example usage:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.time.mixins.{InstantEpochMilliLong, DurationNanosLong}
 

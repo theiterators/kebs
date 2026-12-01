@@ -23,26 +23,42 @@ Both modules also publish Scala.js artifacts.
 
 ### Usage (Scala 3)
 
-```scala
+```scala mdoc:invisible
+import cats.effect.IO
+import java.time.{DayOfWeek, Instant, Year}
+import java.util.{Currency, UUID}
+import org.http4s.HttpRoutes
+import org.http4s.dsl.io._
+import pl.iterators.kebs.core.macros.ValueClass
+```
+
+```scala mdoc:silent
 import pl.iterators.kebs.http4s.{given, *}
 import pl.iterators.kebs.opaque.Opaque
-import pl.iterators.kebs.enums.KebsEnum
-import pl.iterators.kebs.instances.KebsInstances._
+import pl.iterators.kebs.enums._
+import pl.iterators.kebs.instances.KebsInstances
+import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
 
-opaque type Age = Int
-object Age extends Opaque[Age, Int]
+object Domain {
+  opaque type Age = Int
+  object Age extends Opaque[Age, Int]
 
-case class UserId(id: UUID)
+  case class UserId(id: UUID) derives ValueClass
 
-enum Color { case Red, Blue, Green }
+  enum Color { case Red, Blue, Green }
+}
+import Domain._
+
+object Instances extends KebsInstances with InstantEpochMilliLong // Instant as epoch millis
+import Instances._
 
 val routes = HttpRoutes.of[IO] {
-  case GET -> Root / "user" / WrappedUUID[UserId](userId)        => ...
-  case GET -> Root / "age" / WrappedInt[Age](age)                => ...
-  case GET -> Root / "color" / EnumString[Color](color)          => ...
-  case GET -> Root / "currency" / InstanceString[Currency](curr) => ...
-  case GET -> Root / "day" / InstanceInt[DayOfWeek](dow)         => ...
-  case GET -> Root / "ts" / InstanceLong[Instant](ts)            => ...
+  case GET -> Root / "user" / WrappedUUID[UserId](userId)        => Ok(userId.id.toString)
+  case GET -> Root / "age" / WrappedInt[Age](age)                => Ok(age.toString)
+  case GET -> Root / "color" / EnumString[Color](color)          => Ok(color.toString)
+  case GET -> Root / "currency" / InstanceString[Currency](curr) => Ok(curr.getCurrencyCode)
+  case GET -> Root / "day" / InstanceInt[DayOfWeek](dow)         => Ok(dow.toString)
+  case GET -> Root / "ts" / InstanceLong[Instant](ts)            => Ok(ts.toString)
 }
 ```
 
@@ -68,13 +84,13 @@ The same import also provides automatic `QueryParamDecoder` instances for:
 - Any type with an `InstanceConverter` (java.time types, UUID, etc.)
 - Any type with an `EnumLike` or a `ValueEnumLike`
 
-```scala
+```scala mdoc:compile-only
 object AgeQueryParamMatcher extends QueryParamDecoderMatcher[Age]("age")
 object ColorQueryParamMatcher extends ValidatingQueryParamDecoderMatcher[Color]("color")
 object OptionalYearMatcher extends OptionalQueryParamDecoderMatcher[Year]("year")
 
 val routes = HttpRoutes.of[IO] {
-  case GET -> Root / "query" :? AgeQueryParamMatcher(age) +& ColorQueryParamMatcher(color) => ...
+  case GET -> Root / "query" :? AgeQueryParamMatcher(age) +& ColorQueryParamMatcher(color) => Ok(s"$age $color")
 }
 ```
 
@@ -88,23 +104,37 @@ http4s-stir provides Pekko HTTP-style directives for http4s. Kebs integrates via
 
 ### Unmarshallers
 
-```scala
-import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
-// or: import pl.iterators.kebs.http4sstir.unmarshallers._
+```scala mdoc:compile-only
+import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers // or: import pl.iterators.kebs.http4sstir.unmarshallers._
 ```
 
 Provides `FromStringUnmarshaller` for value classes, enums, value enums, and instance types. Works with `parameters`, `formFields`, and `entity` directives:
 
-```scala
-parameters("sortBy".as[Column], "order".as[SortOrder], "offset".as[Offset]) { ... }
-formFields("yearMonth".as[YearMonth]) { ... }
+```scala mdoc:invisible
+import java.time.YearMonth
+import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+import pl.iterators.kebs.instances.time.YearMonthString
+import pl.iterators.stir.server.Directives._
+
+enum Column { case Name, Date }
+enum SortOrder { case Asc, Desc }
+case class Offset(value: Int) derives ValueClass
+
+object StirUnmarshallers extends KebsHttp4sStirUnmarshallers with KebsEnum with YearMonthString
+import StirUnmarshallers._
+```
+
+```scala mdoc:compile-only
+parameters("sortBy".as[Column], "order".as[SortOrder], "offset".as[Offset]) { (sortBy, order, offset) =>
+  complete(s"$sortBy $order ${offset.value}")
+}
+formFields("yearMonth".as[YearMonth]) { yearMonth => complete(yearMonth.toString) }
 ```
 
 ### Path matchers
 
-```scala
-import pl.iterators.kebs.http4sstir.matchers.KebsHttp4sStirMatchers
-// or: import pl.iterators.kebs.http4sstir.matchers._
+```scala mdoc:compile-only
+import pl.iterators.kebs.http4sstir.matchers.KebsHttp4sStirMatchers // or: import pl.iterators.kebs.http4sstir.matchers._
 ```
 
-Same extension methods as [Pekko HTTP matchers](pekko-http.md#path-matchers): `.as[T]`, `.to[T]`, `.asEnum[T]`, `.asValueEnum[T]`, and chaining (`.to[URI].as[TaggedUri]`).
+Same extension methods as [Pekko HTTP matchers](pekko-http.md#path-matchers): `.as[T]`, `.to[T]`, `.asEnum[T]`, `.asValueEnum[T]`, and chaining (`.to[URI].as[Website]`).

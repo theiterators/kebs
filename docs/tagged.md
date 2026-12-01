@@ -16,7 +16,7 @@ libraryDependencies += "pl.iterators" %% "kebs-tagged-meta" % kebsVersion // for
 
 ## Basic tagging
 
-```scala
+```scala mdoc:silent
 import pl.iterators.kebs.tagged._
 
 trait UserIdTag
@@ -33,20 +33,23 @@ val userIds: List[Int @@ UserIdTag] = List(10, 15, 20).@@@[UserIdTag]
 
 You can add additional tags to already-tagged values:
 
-```scala
+```scala mdoc:invisible
+trait ActiveTag
+```
+
+```scala mdoc:compile-only
 val both: Int @@ (UserIdTag with ActiveTag) = userId.andTaggedWith[ActiveTag]
 // or: userId.+@[ActiveTag]
 
 // Inside containers:
-val bothList: List[Int @@ (UserIdTag with ActiveTag)] = userIds.andTaggedWithF[ActiveTag]
-// or: userIds.+@@[ActiveTag]
+val bothList: List[Int @@ (UserIdTag with ActiveTag)] = userIds.andTaggedWithF[ActiveTag] // or: userIds.+@@[ActiveTag]
 ```
 
 ## Mapping tagged values
 
 Transform the underlying value while preserving the tag:
 
-```scala
+```scala mdoc:compile-only
 val doubled: Int @@ UserIdTag = userId.map(_ * 2)
 ```
 
@@ -104,20 +107,21 @@ val value = PositiveInt(10)            // 10 (throws on invalid input)
 
 ## Slick support
 
-```scala
+```scala mdoc:compile-only
+import com.github.tminglei.slickpg.ExPostgresProfile
 import pl.iterators.kebs.tagged.slick.KebsTaggedSlickSupport
 
-object MyProfile extends ExPostgresDriver {
+trait MyProfile extends ExPostgresProfile with KebsTaggedSlickSupport {
   override val api: API = new API {}
-  trait API extends super.API with KebsTaggedImplicits  // inner trait of KebsTaggedSlickSupport
+  trait API extends ExtPostgresAPI with KebsTaggedImplicits  // inner trait of KebsTaggedSlickSupport
 }
+object MyProfile extends MyProfile
 ```
 
 ## Circe support
 
-```scala
-import pl.iterators.kebs.tagged.circe.KebsTaggedCirce
-// or: import pl.iterators.kebs.tagged.circe._
+```scala mdoc:compile-only
+import pl.iterators.kebs.tagged.circe.KebsTaggedCirce // or: import pl.iterators.kebs.tagged.circe._
 ```
 
 Provides automatic `Codec` instances for common tagged base types: `String`, `UUID`, `BigDecimal`, `Int`, and `Json`.
