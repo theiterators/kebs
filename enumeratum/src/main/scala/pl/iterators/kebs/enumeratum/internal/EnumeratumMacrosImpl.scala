@@ -1,7 +1,7 @@
 package pl.iterators.kebs.enumeratum.internal
 
 import enumeratum.EnumEntry
-import pl.iterators.kebs.core.enums.EnumLike
+import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.core.macros.internal.EnumCasesMacrosImpl
 
 private[kebs] trait EnumeratumMacrosImpl extends EnumCasesMacrosImpl { this: hearth.MacroCommons =>
@@ -26,6 +26,9 @@ private[kebs] trait EnumeratumMacrosImpl extends EnumCasesMacrosImpl { this: hea
       EnumLike[E](Expr.splice(entries), (e: E) => Expr.splice(Expr.quote(e).upcast[EnumEntry]).entryName)
     }
   }
+
+  def deriveValueEnumLike[V: Type, E <: ValueEnumLikeEntry[V]: Type](entries: Expr[List[E]]): Expr[ValueEnumLike[V, E]] =
+    Expr.quote(ValueEnumLike[V, E](Expr.splice(entries)))
 
   private def companionValues[E: Type]: Option[Expr[List[E]]] = {
     implicit val SeqOfE: Type[Seq[E]] = Type.of[Seq[E]]
