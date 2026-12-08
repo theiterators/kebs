@@ -82,6 +82,15 @@ const config: Config = {
   themeConfig: {
     // Replace with your project's social card
     image: 'img/social-card.png',
+    metadata: [
+      {property: 'og:type', content: 'website'},
+      {property: 'og:site_name', content: 'Kebs'},
+      {property: 'og:image:width', content: '1280'},
+      {property: 'og:image:height', content: '640'},
+      {property: 'og:image:alt', content: 'Kebs by Iterators. No hand-written codecs or mappings for your own types.'},
+      {name: 'twitter:image:alt', content: 'Kebs by Iterators. No hand-written codecs or mappings for your own types.'},
+      {name: 'twitter:site', content: '@iteratorshq'},
+    ],
     navbar: {
       title: 'Kebs',
       logo: {
