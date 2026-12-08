@@ -23,15 +23,27 @@ const config: Config = {
   },
 
   // Set the production url of your site here
-  url: 'https://theiterators.github.io',
+  url: 'https://www.iteratorshq.com',
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/kebs/',
+  baseUrl: '/open-source/kebs/',
+  trailingSlash: true,
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
   organizationName: 'theiterators', // Usually your GitHub org/user name.
   projectName: 'kebs', // Usually your repo name.
+
+  // Built for www.iteratorshq.com/open-source/kebs/ and hosted on GitHub Pages, which iteratorshq.com
+  // reads from. The github.io address sends visitors to the same page there.
+  headTags: [
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML:
+        "if (location.hostname.endsWith('github.io')) { location.replace('https://www.iteratorshq.com/open-source' + location.pathname + location.search + location.hash); }",
+    },
+  ],
 
   onBrokenLinks: 'throw',
   markdown: {
@@ -59,6 +71,7 @@ const config: Config = {
           editUrl: editDocsUrl,
           path: docsPath
         },
+        blog: false,
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -81,6 +94,11 @@ const config: Config = {
           sidebarId: 'tutorialSidebar',
           position: 'left',
           label: 'Documentation',
+        },
+        {
+          href: 'https://www.iteratorshq.com/open-source/',
+          label: 'Iterators open source',
+          position: 'right',
         },
         {
           href: 'https://github.com/theiterators/kebs',
@@ -120,6 +138,14 @@ const config: Config = {
             {
               label: 'GitHub',
               href: 'https://github.com/theiterators/kebs',
+            },
+            {
+              label: 'Iterators open source',
+              href: 'https://www.iteratorshq.com/open-source/',
+            },
+            {
+              label: 'Work with Iterators',
+              href: 'https://www.iteratorshq.com/contact/',
             },
           ],
         },
