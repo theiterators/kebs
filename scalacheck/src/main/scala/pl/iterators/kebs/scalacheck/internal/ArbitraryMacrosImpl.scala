@@ -11,6 +11,9 @@ private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl {
 
   private lazy val derivationEntryPoints = methodsNamed(Set("kebsAutoArbitrary"))(using Type.of[ScalacheckInstancesSupport])
 
+  // pekko's sealed types are left to pekko-http's marshalling, which has nothing to do with generating them
+  override protected def derivesPekkoHierarchies: Boolean = true
+
   def isDerived[T: Type]: Boolean = !isLeftToItsLibrary[T] || StandardLibrary.derived(fullName[T])
 
   // a type that cannot be built is reported when it is derived; on Scala 3 an abort here would only skip this candidate
