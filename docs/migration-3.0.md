@@ -96,6 +96,14 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - The implicit methods of the enum traits have an `EnumNaming` parameter. This matters only where they are called or overridden explicitly: `enumDecoderImpl`, `enumEncoderImpl` (circe, play-json), `jsonEnumFormat` (spray-json), `enumMeta` and its array variants (doobie), `enumValueColumn`, its list variants and `enumToFromStringForHstore` (slick), `kebsEnumUnmarshaller`, `asEnum` (pekko-http, http4s-stir), `EnumString`, `enumQueryParamDecoder` (http4s), `toQueryParamEnum`, `toPathParamEnum`, `toHeaderEnum` and `enumLikeSchema` (baklava).
 - Mixing an enum trait with its `Uppercase` / `Lowercase` variant does not compile.
 
+### Scala 3: case classes with a private constructor
+
+On Scala 3, kebs 2 built case classes through `Mirror.fromProduct`, also when neither their constructor nor their `apply` was accessible. Kebs 3 does not: the Scala core team [concluded](https://contributors.scala-lang.org/t/smart-constructors-bypassed-by-fromproduct-method-when-combined-with-mirrors/7586/32) that a synthetic `Mirror` should only be generated for public constructors, and that types with special validation needs should not use Mirror derivation ([scala/scala3#27649](https://github.com/scala/scala3/issues/27649)). On Scala 3 the synthetic `apply` is as private as the constructor, so such a type is not read by the JSON modules and has no derived `ValueClassLike`. Where it is marked as a value class (`derives ValueClass`, `CaseClass1ToValueClass`), the JSON modules report an error instead of writing it as an object.
+
+Give the type a public `apply` (it may validate), or an instance of its own: a `ValueClassLike` in its companion for a value class (see [core concepts](core-concepts.md#valueclasslikevc-f1)). On Scala 2 the synthetic `apply` stays public (unless `-Xsource-features:case-apply-copy-access` makes it private), so there this only concerns a type whose own `apply` is private.
+
+Kebs-scalacheck on Scala 3 still generates such a type with scalacheck-derived, which uses `Mirror.fromProduct`: the generated values skip its checks.
+
 ### All JSON modules: rare compile errors
 
 - a generic codec of your own that needs an instance a type does not have, such as a `RootJsonFormat` or an `Encoder.AsObject` of a type with only a `JsonFormat` or `Encoder` (kebs 2 ignored the codec)

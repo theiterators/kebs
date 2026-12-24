@@ -7,6 +7,10 @@ import pl.iterators.kebs.core.macros.{ValueClass, ValueClassLike}
 object ValueClassDerivesTestDomain {
   final case class Email(value: String) derives ValueClass
   final case class Id(value: Long) extends AnyVal derives ValueClass
+  final case class Code private (value: String) derives ValueClass
+  object Code {
+    def apply(value: String): Code = new Code(value.toUpperCase)
+  }
 }
 
 class ValueClassDerivesTests extends AnyFunSuite with Matchers {
@@ -15,6 +19,10 @@ class ValueClassDerivesTests extends AnyFunSuite with Matchers {
   test("derives ValueClass") {
     summon[ValueClassLike[Email, String]].apply("a") shouldBe Email("a")
     summon[ValueClassLike[Id, Long]].unapply(Id(2L)) shouldBe 2L
+  }
+
+  test("derives ValueClass on a private constructor builds through the public apply") {
+    summon[ValueClassLike[Code, String]].apply("ab").value shouldBe "AB"
   }
 
   test("derives ValueClass needs exactly one field") {

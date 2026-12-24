@@ -2,51 +2,33 @@ package pl.iterators.kebs.core.macros
 
 import pl.iterators.kebs.core.macros.internal.ValueClassLikeMacrosImpl
 
-import scala.deriving.Mirror
 import scala.quoted.*
 
 private[macros] trait ValueClassLikeCompat {
-  // selected via the Mirror, so the macro must not abort: a private/protected constructor or field is not accessible at
-  // the call site, but the Mirror's fromProduct (generated in the companion) is
-  inline implicit def repFromCaseClass[T <: Product, F1](using
-      marked: ValueClass[T],
-      m: Mirror.ProductOf[T],
-      teq: m.MirroredElemTypes =:= F1 *: EmptyTuple.type
-  ): ValueClassLike[T, F1] = ${ ValueClassLikeMacros.materialize[T, F1]('m) }
-
-  // Scala 3 synthesises no Mirror for AnyVal case classes; transparent, so that a non-matching T skips this candidate and
-  // the expansion's type fixes F1
-  transparent inline implicit def repFromValueClass[T <: AnyVal, F1](using marked: ValueClass[T]): ValueClassLike[T, F1] =
-    ${ ValueClassLikeMacros.materializeValueClass[T, F1] }
+  // Not guarded by a Mirror: Mirror.fromProduct is not used to build it, and the Scala team rules that a Mirror should only be
+  // synthesised for public constructors (scala/scala3#27649). Transparent, so that a type kebs cannot build skips this
+  // candidate (silently, as on Scala 2), and the expansion's type fixes F1.
+  transparent inline implicit def repFromCaseClass[T <: Product, F1](using marked: ValueClass[T]): ValueClassLike[T, F1] =
+    ${ ValueClassLikeMacros.materialize[T, F1] }
 }
 
 private[macros] trait ValueClassCompat {
   inline def derived[VC]: ValueClass[VC] = ${ ValueClassLikeMacros.marker[VC] }
 }
 
-final private[macros] class ValueClassLikeMacros(q: Quotes) extends hearth.MacroCommonsScala3(using q), ValueClassLikeMacrosImpl
+final private[macros] class ValueClassLikeMacros(q: Quotes) extends hearth.MacroCommonsScala3(using q), ValueClassLikeMacrosImpl {
+  override protected def readsPrivateField: Boolean = true
+}
 
 private[macros] object ValueClassLikeMacros {
-  def materialize[T <: Product: Type, F1: Type](m: Expr[Mirror.ProductOf[T]])(using q: Quotes): Expr[ValueClassLike[T, F1]] =
-    plain[T].filter(_.isExprOf[ValueClassLike[T, F1]]).map(_.asExprOf[ValueClassLike[T, F1]]).getOrElse(viaHearth[T, F1](m))
-
-  private def viaHearth[T <: Product: Type, F1: Type](m: Expr[Mirror.ProductOf[T]])(using q: Quotes): Expr[ValueClassLike[T, F1]] = {
-    val macros = new ValueClassLikeMacros(q)
-    macros.deriveValueClassLikeWithFallback[T, F1](
-      // used inside another quote
-      new macros.ProductFallback[T, F1](
-        f => macros.withQuotes('{ $m.fromProduct(Tuple1($f)) }),
-        t => macros.withQuotes('{ $t.productElement(0).asInstanceOf[F1] })
-      )
-    )
-  }
-
-  // tried in every search for a ValueClassLike of an AnyVal, primitives included, so it gives up before hearth's set-up
-  def materializeValueClass[T <: AnyVal: Type, F1: Type](using q: Quotes): Expr[ValueClassLike[T, F1]] = {
+  // tried in every search for a ValueClassLike of a Product, tuples included, so it gives up before hearth's set-up
+  def materialize[T <: Product: Type, F1: Type](using q: Quotes): Expr[ValueClassLike[T, F1]] = {
     import q.reflect.*
     val symbol = TypeRepr.of[T].dealias.typeSymbol
     if (!symbol.isClassDef || !symbol.flags.is(Flags.Case) || symbol.flags.is(Flags.Module))
       report.errorAndAbort(s"${symbol.name} is not a case class") // Type.show would cost more than the rest
+    if (symbol.primaryConstructor.paramSymss.filterNot(_.headOption.exists(_.isType)).flatten.size != 1)
+      report.errorAndAbort(s"To derive ValueClassLike, ${symbol.name} must have exactly one field")
     plain[T].getOrElse(new ValueClassLikeMacros(q).deriveValueClassLike[T].value).asInstanceOf[Expr[ValueClassLike[T, F1]]]
   }
 

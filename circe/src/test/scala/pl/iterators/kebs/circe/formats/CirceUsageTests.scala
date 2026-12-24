@@ -38,7 +38,16 @@ object CirceUsageTestDomain {
   final case class `other+case`(`f-f`: Int) extends Special
 
   final case class Hidden private (a: Int, b: Int = 3)
-  object Hidden { def of(a: Int, b: Int): Hidden = new Hidden(a, b) }
+  object Hidden { def apply(a: Int, b: Int): Hidden = new Hidden(a, b.max(0)) }
+  // neither the constructor nor the apply of these can be called here
+  final case class Closed private (a: Int, b: Int)
+  object Closed { private def apply(a: Int, b: Int): Closed = new Closed(a, b) }
+  final case class Token private (value: String)
+  object Token {
+    private def apply(value: String): Token = new Token(value)
+    def of(value: String): Token            = new Token(value)
+  }
+  final case class Session(token: Token, n: Int)
 
   object EarlyProtocol extends KebsCirce {
     val early: Encoder[HasList]             = Encoder[HasList]
@@ -97,10 +106,27 @@ class CirceUsageTests extends AnyFunSuite with Matchers {
     io.circe.parser.decode[Special]("""{"my-case":{}}""") shouldBe Right(`my-case`)
   }
 
-  test("a private constructor with default values") {
+  test("a private constructor with default values, read through the public apply") {
     import Protocol._
-    Encoder[Hidden].apply(Hidden.of(1, 2)).noSpaces shouldBe """{"a":1,"b":2}"""
-    io.circe.parser.decode[Hidden]("""{"a":1,"b":2}""") shouldBe Right(Hidden.of(1, 2))
+    Encoder[Hidden].apply(Hidden(1, 2)).noSpaces shouldBe """{"a":1,"b":2}"""
+    io.circe.parser.decode[Hidden]("""{"a":1,"b":-2}""") shouldBe Right(Hidden(1, 0))
+  }
+
+  // not built through Mirror.fromProduct, which the Scala team rules a leak (scala/scala3#27649)
+  test("a case class with neither a constructor nor an apply to call is not decoded") {
+    import Protocol._
+    assertDoesNotCompile("Decoder[Closed]")
+  }
+
+  test("a value class that cannot be built is not written as an object") {
+    import Flat._
+    assertDoesNotCompile("Encoder[Session]")
+    assertDoesNotCompile("Encoder[Token]")
+  }
+
+  test("a case class that cannot be built and is not a value class is still written") {
+    import Protocol._
+    Encoder[Session].apply(Session(Token.of("x"), 1)).noSpaces shouldBe """{"token":{"value":"x"},"n":1}"""
   }
 
   test("a config that is initialised after the codec") {

@@ -101,6 +101,6 @@ class CirceGoldenTests extends AnyFunSuite with Matchers {
 
   test("private-constructor value class (flat)") {
     import Flat._
-    golden(Contact(Email.from("a@b.pl"), "n"), """{"email":"a@b.pl","name":"n"}""")
+    golden(Contact(Email("A@b.pl"), "n"), """{"email":"a@b.pl","name":"n"}""")
   }
 }
