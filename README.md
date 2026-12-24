@@ -28,7 +28,7 @@ implicit val userIdEnc: Encoder[UserId] = Encoder[String].contramap(_.value)
 
 ### Documentation
 
-**[https://theiterators.github.io/kebs/](https://theiterators.github.io/kebs/)**
+**[https://www.iteratorshq.com/open-source/kebs/](https://www.iteratorshq.com/open-source/kebs/)**
 
 ### Quick start
 
@@ -71,7 +71,7 @@ libraryDependencies ++= Seq(
 * Mix in `CaseClass1ToValueClass` if you use value classes.
 * Extend value-enums with `ValueEnumLikeEntry[V]`.
 * Use `KebsEnumeratum` / `KebsValueEnumeratum` for Enumeratum, `KebsEnum` / `KebsValueEnum` for native enums.
-* See the [full documentation](https://theiterators.github.io/kebs/) for details.
+* See the [full documentation](https://www.iteratorshq.com/open-source/kebs/) for details.
 
 ### IntelliJ support
 
