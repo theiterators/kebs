@@ -50,6 +50,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 - **kebs-akka-http is gone.** Use [kebs-pekko-http](pekko-http.md), or stay on kebs 2.
 - **kebs-pekko-http** is built on pekko 2.0 and pekko-http 2.0. For pekko 1, stay on kebs 2.
+- **kebs-baklava** is built on baklava 2.4. Move all baklava modules and the baklava sbt plugin to 2.4 or newer: kebs-baklava brings baklava-core 2.4, which would otherwise be mixed with the older versions of the others.
 - **kebs-doobie** needs doobie 1.0.0-RC14, whose organization is `org.typelevel` and package `org.typelevel.doobie`.
 - **kebs-circe** no longer brings circe-generic and circe-generic-extras. Add them if you use `semiauto` or `@JsonCodec`.
 - **kebs-scalacheck** derives `Arbitrary` instances itself, and no longer brings magnolify (Scala 2) and scalacheck-derived (Scala 3). Add them if you use them directly. It is published for Scala.js and Scala Native too.
