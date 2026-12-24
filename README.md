@@ -28,7 +28,7 @@ implicit val userIdEnc: Encoder[UserId] = Encoder[String].contramap(_.value)
 
 ### Documentation
 
-**[https://theiterators.github.io/kebs/](https://theiterators.github.io/kebs/)**
+**[https://www.iteratorshq.com/open-source/kebs/](https://www.iteratorshq.com/open-source/kebs/)**
 
 ### Quick start
 

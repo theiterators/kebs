@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 title: Introduction to Kebs
+description: Kebs derives JSON codecs, database mappings and HTTP parameter readers for your own Scala types at compile time.
 ---
 ## Kebs
 ##### Scala library to eliminate boilerplate
