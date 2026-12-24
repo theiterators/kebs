@@ -1,6 +1,6 @@
 package pl.iterators.kebs.testkit
 
-import enumeratum.values.{IntEnum, IntEnumEntry}
+import enumeratum.values.{IntEnum, IntEnumEntry, StringEnum, StringEnumEntry}
 import enumeratum.{Enum, EnumEntry}
 import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
 
@@ -63,6 +63,21 @@ object model {
   }
 
   final case class Paint(color: Color, level: Level)
+
+  // an entry named apart from its object
+  sealed abstract class Shipping extends EnumEntry
+  object Shipping                extends Enum[Shipping] {
+    case object Express  extends Shipping { override val entryName = "express-delivery" }
+    case object Standard extends Shipping
+    val values = findValues
+  }
+
+  sealed abstract class Grade(val value: String) extends StringEnumEntry with ValueEnumLikeEntry[String]
+  object Grade                                   extends StringEnum[Grade] {
+    case object A extends Grade("a")
+    case object B extends Grade("b")
+    val values = findValues
+  }
 
   object Priority extends Enumeration {
     val Zeta: Value  = Value(3)
