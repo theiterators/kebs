@@ -123,7 +123,7 @@ private[kebs] trait JsonDerivationMacrosScala3 extends JsonDerivationMacrosImpl 
     LocalInstances.Needed(
       needed.instances.map { instance =>
         import instance.tpe.Underlying as X
-        LocalInstances.Untyped(instance.typeClass, TypeRepr.of(using summon[Type[X]]), instance.isCollection)
+        LocalInstances.Untyped(instance.typeClass, TypeRepr.of(using summon[Type[X]]), instance.isCollection, instance.recursiveParts)
       },
       needed.rootIsImplicit,
       needed.refersToRoot
@@ -145,7 +145,9 @@ private[kebs] object Members {
 }
 
 private[kebs] object LocalInstances {
-  final class Untyped(val typeClass: String, val typeRepr: Any, val isCollection: Boolean)
+  final class Untyped(val typeClass: String, val typeRepr: Any, val isCollection: Boolean, recursive: => List[Int]) {
+    lazy val recursiveParts: List[Int] = recursive
+  }
 
   final class Needed(val instances: List[Untyped], val rootIsImplicit: Boolean, val refersToRoot: Boolean)
 
