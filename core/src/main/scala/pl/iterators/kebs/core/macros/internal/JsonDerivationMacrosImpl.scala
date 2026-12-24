@@ -520,8 +520,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
   private def creator[C: Type](instance: Expr[C]): Expr[() => Any] = Expr.quote((() => Expr.splice(instance)): (() => Any))
 
   private def withLocalCodecs[C: Type](creators: List[Expr[() => Any]])(build: Expr[LocalCodecs] => Expr[C]): Expr[C] =
-    // through the companion: on Scala 2, a type in a cross-quote is written unqualified in the user's code
-    if (creators.isEmpty) build(Expr.quote(LocalCodecs(Nil)))
+    if (creators.isEmpty) build(Expr.quote(null.asInstanceOf[LocalCodecs]))
     else {
       implicit val Creator: Type[() => Any] = Type.of[() => Any]
       val list                              = listOf(creators)

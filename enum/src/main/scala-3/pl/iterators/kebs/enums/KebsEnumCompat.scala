@@ -1,7 +1,6 @@
 package pl.iterators.kebs.enums
 
 import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
-import pl.iterators.kebs.core.macros.internal.MirrorCases
 import pl.iterators.kebs.enums.internal.EnumMacrosImpl
 
 import scala.deriving.Mirror
@@ -22,8 +21,10 @@ trait KebsValueEnum {
 final private[enums] class EnumMacros(q: Quotes) extends hearth.MacroCommonsScala3(using q), EnumMacrosImpl
 
 private[enums] object EnumMacros {
-  def enumLike[E: Type](using q: Quotes): Expr[EnumLike[E]] =
-    new EnumMacros(q).deriveEnumLike[E](mirrorCases[E])
+  def enumLike[E: Type](using q: Quotes): Expr[EnumLike[E]] = {
+    val macros = new EnumMacros(q)
+    macros.deriveEnumLike[E](macros.enumCases[E])
+  }
 
   def enumerationLike[E: Type](using q: Quotes): Expr[EnumLike[E]] = {
     import q.reflect.*
@@ -39,12 +40,7 @@ private[enums] object EnumMacros {
   }
 
   def valueEnumLike[V: Type, E <: ValueEnumLikeEntry[V]: Type](using q: Quotes): Expr[ValueEnumLike[V, E]] = {
-    val cases = mirrorCases[E]
-    '{ ValueEnumLike[V, E]($cases) }
+    val macros = new EnumMacros(q)
+    macros.deriveValueEnumLike[V, E](macros.enumCases[E])
   }
-
-  private def mirrorCases[E: Type](using q: Quotes): Expr[List[E]] =
-    MirrorCases
-      .of[E]
-      .getOrElse(q.reflect.report.errorAndAbort(s"${Type.show[E]} must be an enum whose cases are all objects (no parameters)"))
 }

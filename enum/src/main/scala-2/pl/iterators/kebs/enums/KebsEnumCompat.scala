@@ -33,9 +33,7 @@ final private[enums] class EnumMacros(val c: whitebox.Context) extends hearth.Ma
   def valueEnumLikeImpl[V: c.WeakTypeTag, E <: ValueEnumLikeEntry[V]: c.WeakTypeTag]: c.Expr[ValueEnumLike[V, E]] = {
     val entry = weakTypeOf[E].baseType(symbolOf[ValueEnumLikeEntry[_]])
     val value = entry.typeArgs.headOption.getOrElse(c.abort(c.enclosingPosition, s"${weakTypeOf[E]} is not a ValueEnumLikeEntry"))
-    c.Expr[ValueEnumLike[V, E]](
-      q"_root_.pl.iterators.kebs.core.enums.ValueEnumLike.apply[$value, ${weakTypeOf[E]}](${enumCases[E].tree})"
-    )
+    deriveValueEnumLike[V, E](enumCases[E])(value.asInstanceOf[UntypedType].asTyped[V], weakTypeTag[E])
   }
 
   // Obj.values, as in kebs 2: id order, inherited values, alias vals listed once

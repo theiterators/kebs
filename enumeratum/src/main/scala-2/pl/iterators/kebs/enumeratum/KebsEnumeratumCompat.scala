@@ -25,15 +25,8 @@ trait KebsValueEnumeratum {
 
 // an abort (e.g. no Enum companion) only skips this implicit candidate
 final private[enumeratum] class EnumeratumMacros(val c: blackbox.Context) extends hearth.MacroCommonsScala2 with EnumeratumMacrosImpl {
-  import c.universe._
-
   def enumLikeImpl[E <: EnumEntry: c.WeakTypeTag]: c.Expr[EnumLike[E]] = deriveEnumLike[E](enumeratumEntries[E](None))
 
-  def valueEnumLikeImpl[V: c.WeakTypeTag, E <: ValueEnumEntry[V] with ValueEnumLikeEntry[V]: c.WeakTypeTag]
-      : c.Expr[ValueEnumLike[V, E]] = {
-    val entries = enumeratumEntries[E](None)
-    c.Expr[ValueEnumLike[V, E]](
-      q"_root_.pl.iterators.kebs.core.enums.ValueEnumLike.apply[${weakTypeOf[V]}, ${weakTypeOf[E]}](${entries.tree})"
-    )
-  }
+  def valueEnumLikeImpl[V: c.WeakTypeTag, E <: ValueEnumEntry[V] with ValueEnumLikeEntry[V]: c.WeakTypeTag]: c.Expr[ValueEnumLike[V, E]] =
+    deriveValueEnumLike[V, E](enumeratumEntries[E](None))
 }

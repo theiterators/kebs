@@ -168,7 +168,7 @@ def paradiseFlag(scalaVersion: String): Seq[String] =
   else
     Seq("-Ymacro-annotations")
 
-val hearthV = "0.4.6"
+val hearthV = "0.4.7"
 
 val scalaTest  = Def.setting("org.scalatest" %%% "scalatest" % "3.2.20")
 val scalaCheck = Def.setting("org.scalacheck" %%% "scalacheck" % "1.19.0")
@@ -250,8 +250,7 @@ lazy val doobieSettings = commonSettings ++ Seq(
 )
 
 lazy val hearthMacroSettings = Seq(
-  // on Scala 2 hearth depends on scala-compiler: macros get it from the compiler that runs them, users' runtime never needs it
-  libraryDependencies += ("com.kubuszok" %%% "hearth" % hearthV).exclude("org.scala-lang", "scala-compiler"),
+  libraryDependencies += "com.kubuszok" %%% "hearth" % hearthV,
   libraryDependencies ++= (if (scalaVersion.value.startsWith("3"))
                              Seq(compilerPlugin("com.kubuszok" % "hearth-cross-quotes_3" % hearthV))
                            else Nil),
