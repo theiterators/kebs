@@ -28,9 +28,15 @@ lazy val baseSettings = Seq(
   organizationName     := "Iterators",
   organizationHomepage := Some(url("https://iterato.rs")),
   homepage             := Some(url("https://github.com/theiterators/kebs")),
-  scalacOptions ++= Seq("-deprecation", "-unchecked", "-feature", "-encoding", "utf8") ++ (if (scalaVersion.value.startsWith("3"))
-                                                                                             Seq("-Xmax-inlines", "64", "-Yretain-trees")
-                                                                                           else Seq("-Xsource:3", "-Wconf:cat=scala3-migration:s"))
+  scalacOptions ++= Seq(
+    "-deprecation",
+    "-unchecked",
+    "-feature",
+    "-encoding",
+    "utf8"
+  ) ++ (if (scalaVersion.value.startsWith("3"))
+          Seq("-Xmax-inlines", "64", "-Yretain-trees")
+        else Seq("-Xsource:3", "-Wconf:cat=scala3-migration:s"))
 )
 
 lazy val commonMacroSettings = baseSettings ++ Seq(
@@ -115,19 +121,23 @@ val hearthV = "0.4.5"
 val scalaTest  = Def.setting("org.scalatest" %%% "scalatest" % "3.2.20")
 val scalaCheck = Def.setting("org.scalacheck" %%% "scalacheck" % "1.19.0")
 
-val baklava         = "pl.iterators"        %% "baklava-core"    % "2.4.0"
-val slick           = "com.typesafe.slick"  %% "slick"           % "3.6.1"
-val optionalSlick   = optional(slick)
-val playJson        = Def.setting("org.playframework" %%% "play-json" % "3.0.6")
-val slickPg         = "com.github.tminglei" %% "slick-pg"        % "0.23.1"
-val doobie          = "org.typelevel"       %% "doobie-core"     % "1.0.0-RC14"
-val doobiePg        = "org.typelevel"       %% "doobie-postgres" % "1.0.0-RC14"
-val sprayJson       = "io.spray"            %% "spray-json"      % "1.3.6"
-val circeV          = "0.14.17"
-val circe           = Def.setting("io.circe" %%% "circe-core" % circeV)
-val circeAuto       = Def.setting("io.circe" %%% "circe-generic" % circeV)
-val circeAutoExtras = Def.setting("io.circe" %%% "circe-generic-extras" % "0.14.4")
-val circeParser     = Def.setting("io.circe" %%% "circe-parser" % circeV)
+val baklava       = "pl.iterators"        %% "baklava-core"    % "2.4.0"
+val slick         = "com.typesafe.slick"  %% "slick"           % "3.6.1"
+val optionalSlick = optional(slick)
+val playJson      = Def.setting("org.playframework" %%% "play-json" % "3.0.6")
+val slickPg       = "com.github.tminglei" %% "slick-pg"        % "0.23.1"
+val doobie        = "org.typelevel"       %% "doobie-core"     % "1.0.0-RC14"
+val h2            = "com.h2database"       % "h2"              % "2.5.252"
+val doobiePg      = "org.typelevel"       %% "doobie-postgres" % "1.0.0-RC14"
+val sprayJson     = "io.spray"            %% "spray-json"      % "1.3.6"
+val circeV        = "0.14.17"
+val circe         = Def.setting("io.circe" %%% "circe-core" % circeV)
+val circeAuto     = Def.setting("io.circe" %%% "circe-generic" % circeV)
+val circeParser   = Def.setting("io.circe" %%% "circe-parser" % circeV)
+
+val jsoniterV      = "2.43.0"
+val jsoniter       = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %%% "jsoniter-scala-core" % jsoniterV)
+val jsoniterMacros = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %%% "jsoniter-scala-macros" % jsoniterV)
 
 val jsonschema = "com.github.andyglow" %% "scala-jsonschema" % "0.7.11"
 
@@ -149,13 +159,15 @@ val enumeratumInTest   = Def.setting("com.beachape" %%% "enumeratum" % enumeratu
 val pekkoVersion       = "2.0.0"
 val pekkoHttpVersion   = "2.0.1"
 val pekkoHttpJsonV     = "2.0.0"
-val pekkoStream        = "org.apache.pekko" %% "pekko-stream"         % pekkoVersion
-val pekkoStreamTestkit = "org.apache.pekko" %% "pekko-stream-testkit" % pekkoVersion
-val pekkoHttp          = "org.apache.pekko" %% "pekko-http"           % pekkoHttpVersion
-val pekkoHttpTestkit   = "org.apache.pekko" %% "pekko-http-testkit"   % pekkoHttpVersion
+val pekkoStream        = "org.apache.pekko"     %% "pekko-stream"              % pekkoVersion
+val pekkoStreamTestkit = "org.apache.pekko"     %% "pekko-stream-testkit"      % pekkoVersion
+val pekkoHttp          = "org.apache.pekko"     %% "pekko-http"                % pekkoHttpVersion
+val pekkoHttpTestkit   = "org.apache.pekko"     %% "pekko-http-testkit"        % pekkoHttpVersion
+val pekkoHttpSprayJson = "org.apache.pekko"     %% "pekko-http-spray-json"     % pekkoHttpVersion
+val pekkoHttpCirce     = "com.github.pjfanning" %% "pekko-http-circe"          % pekkoHttpJsonV
+val pekkoHttpJsoniter  = "com.github.pjfanning" %% "pekko-http-jsoniter-scala" % pekkoHttpJsonV
 
 def pekkoHttpInExamples = {
-  val pekkoHttpSprayJson = "org.apache.pekko" %% "pekko-http-spray-json" % pekkoHttpVersion
   Seq(pekkoStream, pekkoHttp, pekkoHttpSprayJson)
 }
 
@@ -195,6 +207,7 @@ lazy val slickSettings = commonSettings ++ Seq(
 
 lazy val doobieSettings = commonSettings ++ Seq(
   libraryDependencies += doobie,
+  libraryDependencies += (h2       % "test"),
   libraryDependencies += (doobiePg % "test"),
   libraryDependencies += (enumeratumInTest.value)
 )
@@ -209,7 +222,13 @@ lazy val hearthMacroSettings = Seq(
                      else Seq("-Wconf:msg=The outer reference in this type test cannot be checked at run time:s"))
 )
 
-lazy val coreSettings = commonMacroSettings ++ hearthMacroSettings ++ Seq(
+// users may turn these on, and generated code has to pass
+lazy val generatedCodeTestSettings = Seq(
+  Test / scalacOptions ++= (if (scalaVersion.value.startsWith("3")) Seq("-Xcheck-macros")
+                            else Seq("-Xlint:implicit-recursion", "-Wconf:msg=Implicit resolves to enclosing:e"))
+)
+
+lazy val coreSettings = commonMacroSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   libraryDependencies += (scalaCheck.value % "test"),
   libraryDependencies += (scalaTest.value  % "test")
 )
@@ -227,24 +246,23 @@ lazy val enumeratumSettings = commonMacroSettings ++ hearthMacroSettings ++ Seq(
   scalacOptions ++= paradiseFlag(scalaVersion.value)
 )
 
-lazy val sprayJsonSettings = commonSettings ++ Seq(
+lazy val sprayJsonSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   libraryDependencies += sprayJson,
-  libraryDependencies += optionalEnumeratum.value
+  libraryDependencies += optionalEnumeratum.value,
+  libraryDependencies += pekkoStream        % "test",
+  libraryDependencies += pekkoHttpSprayJson % "test"
 )
 
-lazy val playJsonSettings = commonSettings ++ Seq(
+lazy val playJsonSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
+  Test / scalacOptions -= "-Xcheck-macros", // play's Json.format does not pass
   libraryDependencies += playJson.value,
   libraryDependencies += (enumeratumInTest.value)
 )
 
-lazy val circeSettings = commonSettings ++ Seq(
+lazy val circeSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   libraryDependencies += circe.value,
-  libraryDependencies += circeAuto.value,
   libraryDependencies += optionalEnumeratum.value,
   libraryDependencies += (circeParser.value % "test")
-) ++ Seq(
-  libraryDependencies ++= (if (scalaVersion.value.startsWith("3")) Nil
-                           else Seq(circeAutoExtras.value))
 )
 
 lazy val pekkoHttpSettings = commonSettings ++ Seq(
@@ -289,6 +307,7 @@ lazy val opaqueSettings = commonSettings
 
 lazy val examplesSettings = commonSettings ++ Seq(
   libraryDependencies += slickPg,
+  libraryDependencies += circeAuto.value,
   libraryDependencies += circeParser.value,
   libraryDependencies ++= enumeratumInExamples,
   libraryDependencies ++= pekkoHttpInExamples,
@@ -321,7 +340,7 @@ lazy val core = crossProject(JSPlatform, NativePlatform, JVMPlatform)
 
 lazy val baklavaSupport = project
   .in(file("baklava"))
-  .dependsOn(core.jvm, enumeratumSupport.jvm, instances.jvm % "test -> test")
+  .dependsOn(core.jvm, enumeratumSupport.jvm, instances.jvm % "test -> test", testkit.jvm % "test -> compile")
   .settings(baklavaSettings *)
   .settings(publishSettings *)
   .settings(
@@ -333,7 +352,7 @@ lazy val baklavaSupport = project
 
 lazy val slickSupport = project
   .in(file("slick"))
-  .dependsOn(core.jvm, enumeratumSupport.jvm, instances.jvm % "test -> test")
+  .dependsOn(core.jvm, enumeratumSupport.jvm, instances.jvm % "test -> test", testkit.jvm % "test -> compile")
   .settings(slickSettings *)
   .settings(publishSettings *)
   .settings(
@@ -345,7 +364,7 @@ lazy val slickSupport = project
 
 lazy val doobieSupport = project
   .in(file("doobie"))
-  .dependsOn(instances.jvm, enumeratumSupport.jvm, enumSupport.jvm, opaque.jvm % "test -> test")
+  .dependsOn(instances.jvm, enumeratumSupport.jvm, enumSupport.jvm, opaque.jvm % "test -> test", testkit.jvm % "test -> compile")
   .settings(doobieSettings *)
   .settings(publishSettings *)
   .settings(
@@ -394,6 +413,54 @@ lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     description := "Automatic generation of circe formats for case-classes",
     moduleName  := "kebs-circe"
   )
+  .jvmSettings(
+    libraryDependencies += pekkoStream    % "test",
+    libraryDependencies += pekkoHttp      % "test",
+    libraryDependencies += pekkoHttpCirce % "test",
+    // a test compiles snippets to see kebs' warnings
+    libraryDependencies ++= (if (scalaVersion.value.startsWith("3"))
+                               Seq("org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test")
+                             else Nil),
+    Test / resourceGenerators += Def.task {
+      val file = (Test / resourceManaged).value / "kebs-test-classpath.txt"
+      IO.write(file, (Test / dependencyClasspath).value.files.mkString(java.io.File.pathSeparator))
+      Seq(file)
+    }
+  )
+
+lazy val jsoniterSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
+  libraryDependencies += jsoniter.value,
+  libraryDependencies += optionalEnumeratum.value,
+  libraryDependencies += (circeParser.value % "test")
+)
+lazy val jsoniterSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
+  .withoutSuffixFor(JVMPlatform)
+  .crossType(CrossType.Pure)
+  .in(file("jsoniter"))
+  .dependsOn(
+    core,
+    enumSupport,
+    enumeratumSupport % "test -> test",
+    instances         % "test -> test",
+    opaque            % "test -> test",
+    tagged            % "test -> compile",
+    testkit           % "test -> compile",
+    circeSupport      % "test -> compile"
+  )
+  .settings(jsoniterSettings *)
+  .settings(crossBuildSettings *)
+  .settings(publishSettings *)
+  .settings(
+    name        := "jsoniter",
+    description := "Automatic generation of jsoniter-scala codecs for case classes, sealed hierarchies, value classes and enums",
+    moduleName  := "kebs-jsoniter"
+  )
+  .jvmSettings(
+    libraryDependencies += jsoniterMacros.value % "test",
+    libraryDependencies += pekkoStream          % "test",
+    libraryDependencies += pekkoHttp            % "test",
+    libraryDependencies += pekkoHttpJsoniter    % "test"
+  )
 
 lazy val pekkoHttpSupport = project
   .in(file("pekko-http"))
@@ -403,7 +470,8 @@ lazy val pekkoHttpSupport = project
     enumSupport.jvm,
     instances.jvm  % "test -> test",
     tagged.jvm     % "test -> test",
-    taggedMeta.jvm % "test -> test"
+    taggedMeta.jvm % "test -> test",
+    testkit.jvm    % "test -> compile"
   )
   .settings(pekkoHttpSettings *)
   .settings(publishSettings *)
@@ -418,7 +486,15 @@ lazy val http4sSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .withoutSuffixFor(JVMPlatform)
   .crossType(CrossType.Full)
   .in(file("http4s"))
-  .dependsOn(core, instances, enumSupport % "test -> test", opaque % "test -> test", tagged % "test -> test", taggedMeta % "test -> test")
+  .dependsOn(
+    core,
+    instances,
+    enumSupport % "test -> test",
+    opaque      % "test -> test",
+    tagged      % "test -> test",
+    taggedMeta  % "test -> test",
+    testkit     % "test -> compile"
+  )
   .settings(http4sSettings *)
   .nativeSettings(
     tlVersionIntroduced := List("2.13", "3").map(_ -> "2.2.0").toMap
@@ -442,7 +518,8 @@ lazy val http4sStirSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
     circeSupport % "test -> test",
     opaque       % "test -> test",
     tagged       % "test -> test",
-    taggedMeta   % "test -> test"
+    taggedMeta   % "test -> test",
+    testkit      % "test -> compile"
   )
   .settings(http4sStirSettings *)
   .jvmSettings(
@@ -474,7 +551,13 @@ lazy val jsonschemaSupport = project
 
 lazy val scalacheckSupport = project
   .in(file("scalacheck"))
-  .dependsOn(core.jvm, enumSupport.jvm, opaque.jvm % "test -> test")
+  .dependsOn(
+    core.jvm,
+    enumSupport.jvm,
+    enumeratumSupport.jvm % "test -> compile",
+    opaque.jvm            % "test -> test",
+    testkit.jvm           % "test -> compile"
+  )
   .settings(scalacheckSettings *)
   .settings(publishSettings *)
   .settings(
@@ -604,7 +687,7 @@ lazy val enumeratumSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
 
 lazy val pureConfigSupport = project
   .in(file("pureconfig"))
-  .dependsOn(core.jvm)
+  .dependsOn(core.jvm, enumeratumSupport.jvm % "test -> compile", instances.jvm % "test -> compile", testkit.jvm % "test -> compile")
   .settings(pureConfigSettings *)
   .settings(publishSettings *)
   .settings(
@@ -667,6 +750,9 @@ lazy val kebs = project
     circeSupport.jvm,
     circeSupport.js,
     circeSupport.native,
+    jsoniterSupport.jvm,
+    jsoniterSupport.js,
+    jsoniterSupport.native,
     jsonschemaSupport,
     scalacheckSupport,
     pekkoHttpSupport,
