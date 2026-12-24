@@ -20,6 +20,8 @@ ThisBuild / publishTo          := {
 ThisBuild / tlBaseVersion                       := "3.0"
 ThisBuild / tlCiHeaderCheck                     := false
 ThisBuild / githubWorkflowJavaVersions          := Seq(JavaSpec.temurin("17"), JavaSpec.temurin("21"))
+// Scala Native 0.5.14+ links with clang 15+; ubuntu-22.04 has clang 14
+ThisBuild / githubWorkflowOSes                  := Seq("ubuntu-24.04")
 ThisBuild / githubWorkflowPublishTargetBranches := Seq(RefPredicate.StartsWith(Ref.Tag("v")), RefPredicate.Equals(Ref.Branch("master")))
 
 // coverage needs sbt-scoverage, which only this job loads, so that published classes are never instrumented:
@@ -64,7 +66,8 @@ ThisBuild / githubWorkflowAddedJobs += WorkflowJob(
     )
   ),
   scalas = List("2.13", "3"),
-  javas = List(JavaSpec.temurin("17"))
+  javas = List(JavaSpec.temurin("17")),
+  oses = githubWorkflowOSes.value.toList
 )
 
 ThisBuild / githubWorkflowAddedJobs += WorkflowJob(
@@ -72,7 +75,8 @@ ThisBuild / githubWorkflowAddedJobs += WorkflowJob(
   name = "Docs",
   steps = githubWorkflowJobSetup.value.toList :+ WorkflowStep.Sbt(List("docs/mdoc"), name = Some("Compile the examples")),
   scalas = List("3"),
-  javas = List(JavaSpec.temurin("17"))
+  javas = List(JavaSpec.temurin("17")),
+  oses = githubWorkflowOSes.value.toList
 )
 
 lazy val baseSettings = Seq(
