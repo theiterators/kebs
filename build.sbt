@@ -160,7 +160,7 @@ def paradiseFlag(scalaVersion: String): Seq[String] =
   else
     Seq("-Ymacro-annotations")
 
-val hearthV = "0.4.5"
+val hearthV = "0.4.6"
 
 val scalaTest  = Def.setting("org.scalatest" %%% "scalatest" % "3.2.20")
 val scalaCheck = Def.setting("org.scalacheck" %%% "scalacheck" % "1.19.0")
@@ -242,7 +242,8 @@ lazy val doobieSettings = commonSettings ++ Seq(
 )
 
 lazy val hearthMacroSettings = Seq(
-  libraryDependencies += "com.kubuszok" %%% "hearth" % hearthV,
+  // on Scala 2 hearth depends on scala-compiler: macros get it from the compiler that runs them, users' runtime never needs it
+  libraryDependencies += ("com.kubuszok" %%% "hearth" % hearthV).exclude("org.scala-lang", "scala-compiler"),
   libraryDependencies ++= (if (scalaVersion.value.startsWith("3"))
                              Seq(compilerPlugin("com.kubuszok" % "hearth-cross-quotes_3" % hearthV))
                            else Nil),
@@ -253,7 +254,7 @@ lazy val hearthMacroSettings = Seq(
 
 // users may turn these on, and generated code has to pass
 lazy val generatedCodeTestSettings = Seq(
-  Test / scalacOptions ++= (if (scalaVersion.value.startsWith("3")) Seq("-Xcheck-macros")
+  Test / scalacOptions ++= (if (scalaVersion.value.startsWith("3")) Seq("-Xcheck-macros", "-Wconf:msg=cannot be checked at runtime:e")
                             else Seq("-Xlint:implicit-recursion", "-Wconf:msg=Implicit resolves to enclosing:e"))
 )
 

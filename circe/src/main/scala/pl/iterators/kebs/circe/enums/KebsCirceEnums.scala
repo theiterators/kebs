@@ -4,8 +4,8 @@ import io.circe._
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
 trait KebsCirceEnums {
-  // mixing the base trait with a preset must not compile (it would silently pick one of them)
-  protected def kebsEnumCodecs: Unit = ()
+  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
+  protected def kebsCirceEnums: Unit = ()
 
   @inline protected final def enumValueDeserializationError[E](`enum`: EnumLike[E], value: Json): String = {
     val enumNames = `enum`.names.mkString(", ")
@@ -39,14 +39,14 @@ trait KebsCirceEnums {
   implicit def enumEncoderImpl[E](implicit ev: EnumLike[E], naming: EnumNaming): Encoder[E] = namedEnumEncoder(ev, naming)
 
   trait KebsCirceEnumsUppercase {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsCirceEnums: Unit = ()
 
     implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Decoder[E] = uppercaseEnumDecoder(ev)
     implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Encoder[E] = uppercaseEnumEncoder(ev)
   }
 
   trait KebsCirceEnumsLowercase {
-    protected def kebsEnumCodecs: Unit = ()
+    protected def kebsCirceEnums: Unit = ()
 
     implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Decoder[E] = lowercaseEnumDecoder(ev)
     implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Encoder[E] = lowercaseEnumEncoder(ev)
