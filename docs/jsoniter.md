@@ -15,7 +15,25 @@ libraryDependencies += "pl.iterators" %% "kebs-jsoniter" % kebsVersion
 
 ## Basic usage
 
-```scala
+```scala mdoc:invisible
+import com.github.plokhotnyuk.jsoniter_scala.core._
+import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.jsoniter.KebsJsoniter
+
+object ThingProtocol extends KebsJsoniter with CaseClass1ToValueClass
+import ThingProtocol._
+
+final case class ThingId(value: String)
+final case class Thing(id: ThingId, tags: List[String], size: Option[Int])
+final case class Holder(thing: Thing, n: Int)
+enum Color { case Red, Green }
+
+val thing = Thing(ThingId("x"), List("a"), None)
+val json  = """[{"id":"x","tags":["a"],"size":null}]"""
+```
+
+```scala mdoc:compile-only
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.jsoniter.KebsJsoniter
@@ -30,9 +48,15 @@ writeToString(Thing(ThingId("x"), List("a"), None)) // {"id":"x","tags":["a"],"s
 readFromString[List[Thing]](json)
 ```
 
+```scala mdoc:invisible
+assert(writeToString(thing) == """{"id":"x","tags":["a"],"size":null}""")
+assert(readFromString[List[Thing]](json) == List(thing))
+assert(writeToString[Color](Color.Red) == """{"Red":{}}""")
+```
+
 Or use the package object directly:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.jsoniter._
 ```
 
@@ -47,7 +71,7 @@ A codec of your own (in scope, or in a companion object) wins, for fields and el
 
 An implicit codec is created where it is used. Keep the ones you use often as values:
 
-```scala
+```scala mdoc:compile-only
 object Thing {
   implicit val codec: JsonValueCodec[Thing] = ThingProtocol.deriveCodec[Thing]
 }
@@ -59,7 +83,7 @@ them.
 There is no implicit codec of a `String`, a number, an `Option` or a tuple on its own, so that other libraries keep handling them in their own
 way. Derive these explicitly:
 
-```scala
+```scala mdoc:compile-only
 implicit val codec: JsonValueCodec[Option[Thing]] = deriveCodec[Option[Thing]]
 ```
 
@@ -84,7 +108,7 @@ Case objects and enum values are derived only as cases of their sealed hierarchy
 
 The settings and annotations are those of all JSON modules, see [JSON derivation](json.md):
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.naming.Naming
 
@@ -101,14 +125,14 @@ object ThingProtocol extends KebsJsoniter {
 
 Snakified and capitalized field names have presets:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.jsoniter.snakified._
 import pl.iterators.kebs.jsoniter.capitalized._
 ```
 
 Single fields can be renamed or left out:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.jsoniter.annotations._
 
 final case class User(@fieldName("user_name") name: String, @transientField cache: List[String] = Nil)
@@ -116,7 +140,7 @@ final case class User(@fieldName("user_name") name: String, @transientField cach
 
 ## Enum support
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterValueEnums}
@@ -130,7 +154,12 @@ object ThingProtocol extends KebsJsoniter with KebsEnumeratum with KebsValueEnum
 
 With [pekko-http-json](https://github.com/pjfanning/pekko-http-json), the same on Scala 2 and 3:
 
-```scala
+```scala mdoc:invisible
+import org.apache.pekko.http.scaladsl.model.StatusCodes
+import org.apache.pekko.http.scaladsl.server.Directives._
+```
+
+```scala mdoc:compile-only
 import com.github.pjfanning.pekkohttpjsoniterscala.JsoniterScalaSupport
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 
@@ -139,7 +168,7 @@ import ThingProtocol._
 
 complete(thing)
 complete(StatusCodes.Created -> List(thing))
-entity(as[Thing]) { thing => ... }
+entity(as[Thing]) { thing => complete(thing) }
 ```
 
 Strings, `Done`, entities, form data, status codes and empty options are still sent as pekko-http sends them.
@@ -150,7 +179,7 @@ A codec made by `JsonCodecMaker` is used like any other of your own. Where `Json
 kebs' codecs of the nested types, with kebs' configuration. Define them as values: Scala 2 needs that, and Scala 3 would create them anew on each
 use.
 
-```scala
+```scala mdoc:compile-only
 implicit val thing: JsonValueCodec[Thing]   = deriveCodec[Thing]
 implicit val holder: JsonValueCodec[Holder] = JsonCodecMaker.make
 ```

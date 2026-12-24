@@ -5,6 +5,11 @@ title: PureConfig
 
 # kebs-pureconfig
 
+```scala mdoc:invisible
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.pureconfig.KebsPureConfig
+```
+
 PureConfig `ConfigReader` / `ConfigWriter` instances.
 
 ## Setup
@@ -15,14 +20,14 @@ libraryDependencies += "pl.iterators" %% "kebs-pureconfig" % kebsVersion
 
 ## Usage
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.pureconfig._
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
 ```
 
 Or as a mixin:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.pureconfig.KebsPureConfig
 
 object MyConf extends KebsPureConfig with CaseClass1ToValueClass {
@@ -35,7 +40,7 @@ Besides value classes, there are readers and writers of:
 - types with an `InstanceConverter` (see [instances](instances.md))
 - enums and value enums (see [enums](enums.md)); an `EnumNaming` in scope changes the names
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.UtilInstances
 

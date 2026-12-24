@@ -17,7 +17,7 @@ libraryDependencies += "pl.iterators" %% "kebs-doobie" % kebsVersion
 
 ## Usage
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.doobie._
 import pl.iterators.kebs.doobie.enums._
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
@@ -43,7 +43,7 @@ Via Doobie's own machinery, this also enables `List[A]`, `Vector[A]`, etc.
 
 The default `import pl.iterators.kebs.doobie.enums._` stores enums by their entry name. For case-normalized storage:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.doobie.enums.uppercase._  // stores as UPPERCASE
 import pl.iterators.kebs.doobie.enums.lowercase._  // stores as lowercase
 ```
@@ -58,9 +58,9 @@ Value enums (entries with a typed `.value`) are supported via `KebsDoobieValueEn
 
 Instead of wildcard imports, you can mix traits directly:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.doobie.KebsDoobie
 import pl.iterators.kebs.doobie.enums.{KebsDoobieEnums, KebsDoobieValueEnums}
 
-class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums { ... }
+class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums
 ```

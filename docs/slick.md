@@ -15,20 +15,35 @@ libraryDependencies += "pl.iterators" %% "kebs-slick" % kebsVersion
 
 ## Value class mappings
 
-Instead of writing manual `MappedColumnType.base` for every wrapper type, mix in `KebsSlickSupport`:
+Instead of writing manual `MappedColumnType.base` for every wrapper type, mix `KebsSlickSupport` into your profile and its traits into the profile's `api`:
 
-```scala
-import pl.iterators.kebs.slick.KebsSlickSupport
+```scala mdoc:invisible
+import com.github.tminglei.slickpg._
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
-
-// With a custom driver (e.g. slick-pg):
-object MyPostgresProfile extends ExPostgresDriver with PgArraySupport {
-  override val api: API = new API {}
-  trait API extends super.API with ArrayImplicits with KebsSlickSupport with CaseClass1ToValueClass
-}
+import pl.iterators.kebs.slick.KebsSlickSupport
 ```
 
-This derives `BaseColumnType[CC]` for any single-field case class, tagged type, or opaque type. It also derives `List[CC]` column types for Postgres arrays.
+```scala mdoc:silent
+import com.github.tminglei.slickpg._
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.slick.KebsSlickSupport
+
+// with a profile of slick-pg
+trait MyPostgresProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+  override val api: API = new API {}
+  trait API extends ExtPostgresAPI with ArrayImplicits
+      with KebsBasicImplicits with KebsValueClassLikeImplicits with CaseClass1ToValueClass
+}
+object MyPostgresProfile extends MyPostgresProfile
+```
+
+```scala mdoc:invisible
+assert(MyPostgresProfile.api ne null)
+```
+
+The profile is a trait, and its object extends it: an object that overrides `api` itself fails when it is initialized, on Scala 2 and 3.
+
+`KebsValueClassLikeImplicits` derives `BaseColumnType[CC]` for every type with a `ValueClassLike`: value classes (here all single-field case classes, through `CaseClass1ToValueClass`) and opaque types. With `ArrayImplicits`, there are `List[CC]` column types for Postgres arrays too. Tagged types have their [own support](tagged.md#slick-support).
 
 ### Column extension methods
 
@@ -44,17 +59,36 @@ You can also compare a `Rep[CC]` directly against its unwrapped base type withou
 
 When `kebs-instances` traits are mixed into the API, types with an `InstanceConverter` (e.g. `java.time.YearMonth`, `URI`, `UUID`) also get automatic column types and array support:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.time.YearMonthString
 
-trait API extends super.API with KebsSlickSupport with CaseClass1ToValueClass with YearMonthString
+trait MyPostgresProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+  override val api: API = new API {}
+  trait API extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsValueClassLikeImplicits
+      with KebsInstanceConverterImplicits with CaseClass1ToValueClass with YearMonthString
+}
+object MyPostgresProfile extends MyPostgresProfile
 ```
 
 ## Postgres array support
 
 Works automatically for value classes, enums, and instance types:
 
-```scala
+```scala mdoc:invisible
+trait ArrayProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+  override val api: API = new API {}
+  trait API extends ExtPostgresAPI with ArrayImplicits
+      with KebsBasicImplicits with KebsValueClassLikeImplicits with CaseClass1ToValueClass
+}
+object ArrayProfile extends ArrayProfile
+import ArrayProfile.api._
+
+case class Institution(value: Long)
+case class MarketFinancialProduct(value: String)
+assert(implicitly[BaseColumnType[List[Institution]]] ne null)
+```
+
+```scala mdoc:compile-only
 class ArrayTestTable(tag: Tag)
     extends Table[(Long, List[Institution], Option[List[MarketFinancialProduct]])](tag, "ArrayTest") {
   def id                   = column[Long]("id", O.AutoInc, O.PrimaryKey)
@@ -70,14 +104,15 @@ class ArrayTestTable(tag: Tag)
 
 Mix in `HStoreImplicits` alongside `KebsSlickSupport` and the appropriate instance traits:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.time.YearMonthString
 
-object MyPostgresProfile extends ExPostgresProfile with PgHStoreSupport {
+trait MyPostgresProfile extends ExPostgresProfile with PgHStoreSupport with KebsSlickSupport {
   override val api: APIWithHstore = new APIWithHstore {}
-  trait APIWithHstore extends super.API with HStoreImplicits
-      with KebsSlickSupport with CaseClass1ToValueClass with YearMonthString
+  trait APIWithHstore extends ExtPostgresAPI with HStoreImplicits with KebsBasicImplicits with KebsValueClassLikeImplicits
+      with KebsInstanceConverterImplicits with CaseClass1ToValueClass with YearMonthString
 }
+object MyPostgresProfile extends MyPostgresProfile
 ```
 
 Hstore columns gain rich query operators: `+>` (get value), `??` (key exists), `?&` (all keys exist), `@>` (contains), `@+` (concatenate), `--` (delete keys), `slice`, and more.
@@ -88,22 +123,30 @@ Value classes, instance types, and enums can all be used as hstore map keys and 
 
 For Enumeratum (Scala 2 & 3):
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 
-trait API extends super.API with KebsSlickSupport with KebsEnumeratum with KebsValueEnumeratum
+trait MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
+  override val api: API = new API {}
+  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits with KebsEnumeratum with KebsValueEnumeratum
+}
+object MyPostgresProfile extends MyPostgresProfile
 ```
 
 For Scala 3 native enums:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
 
-trait API extends super.API with KebsSlickSupport with KebsEnum with KebsValueEnum
+trait MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
+  override val api: API = new API {}
+  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits with KebsEnum with KebsValueEnum
+}
+object MyPostgresProfile extends MyPostgresProfile
 ```
 
 ### Enum casing strategies
 
-By default, enums are stored using their entry name. For lowercase or uppercase storage, use the casing variant inner traits instead of the default enum implicits. These are available as inner traits within `KebsSlickSupport` (e.g. `KebsLowercaseEnumImplicits`, `KebsUppercaseEnumImplicits`). Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+By default, enums are stored using their entry name. For lowercase or uppercase storage, use the casing variants of `KebsEnumImplicits`, also inner traits of `KebsSlickSupport`: `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
 
 Enum types also work as Postgres array column types (`List[MyEnum]`, `Seq[MyEnum]`) and as hstore map keys/values.

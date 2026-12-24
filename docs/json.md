@@ -5,19 +5,69 @@ title: JSON derivation
 
 # JSON derivation
 
+```scala mdoc:invisible
+import io.circe.{Codec, Encoder}
+import pl.iterators.kebs.circe.KebsCirceSemiauto
+
+final case class Thing(name: String, size: Option[Int])
+
+object JsonChecks {
+  import pl.iterators.kebs.core.json.JsonConfig
+  import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+
+  sealed trait Shape
+  final case class Rect(w: Double, h: Double) extends Shape
+  case object Empty                           extends Shape
+  final case class Dot(r: Double)             extends Shape
+  enum Color { case Red }
+  final case class Holder(b: Int, a: Option[Int])
+  final case class HasEither(e: Either[String, Int], n: Int)
+
+  object Circe              extends pl.iterators.kebs.circe.KebsCirce with CaseClass1ToValueClass
+  object CirceNotFlat       extends pl.iterators.kebs.circe.KebsCirce
+  object CirceDiscriminated extends pl.iterators.kebs.circe.KebsCirce {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
+  }
+  object Spray              extends spray.json.DefaultJsonProtocol with pl.iterators.kebs.sprayjson.KebsSprayJson
+  object SprayDiscriminated extends spray.json.DefaultJsonProtocol with pl.iterators.kebs.sprayjson.KebsSprayJson {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
+  }
+  object Play               extends pl.iterators.kebs.playjson.KebsPlayJson
+  object PlayDiscriminated  extends pl.iterators.kebs.playjson.KebsPlayJson {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
+  }
+  object Jsoniter              extends pl.iterators.kebs.jsoniter.KebsJsoniter
+  object JsoniterDiscriminated extends pl.iterators.kebs.jsoniter.KebsJsoniter {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
+  }
+}
+```
+
 [kebs-circe](circe.md), [kebs-spray-json](spray-json.md), [kebs-play-json](play-json.md) and [kebs-jsoniter](jsoniter.md) share one derivation. It works the same on Scala 2.13 and 3, and the four modules write the same JSON, up to the conventions of each library (listed [below](#differences-between-the-modules)).
 
 ## What is derived
 
 - **Case classes**, generic ones, recursive ones and those with more than 22 fields included.
 - **Sealed hierarchies**, as an object with the name of the case: `{"Rect":{"w":1.0,"h":2.0}}`, `{"Empty":{}}`. Nested hierarchies are flattened to their leaves.
-- **Value classes** (single-field case classes), as the wrapped value, when [marked](core-concepts.md#valueclasslikevc-f1) with `derives ValueClass` or `CaseClass1ToValueClass` is mixed in; [opaque](opaque.md) and [tagged](tagged.md) types too. That includes a single-field case of a sealed hierarchy: `{"Dot":2.0}`. With a discriminator, writing such a case fails.
+- **Value classes** (single-field case classes), as the wrapped value, when [marked](core-concepts.md#valueclasslikevc-f1) with `derives ValueClass` or `CaseClass1ToValueClass` is mixed in; [opaque](opaque.md) types too, and on Scala 2 [tagged](tagged.md) types declared with `@tagged`. That includes a single-field case of a sealed hierarchy: `{"Dot":2.0}`. With a discriminator, writing such a case fails.
 - **Types with an `InstanceConverter`**, as the converted value (see [instances](instances.md)).
 - **Enums and value enums**, as their name or value, when both the module's enum traits and the support of the enum (`KebsEnum` / `KebsValueEnum`, `KebsEnumeratum` / `KebsValueEnumeratum`, see [enums](enums.md)) are mixed in. Without that support an enum is a sealed hierarchy: `{"Red":{}}`.
 
+```scala mdoc:invisible
+{
+  import io.circe.syntax._
+  import JsonChecks._
+  import Circe._
+  assert((Rect(1, 2): Shape).asJson.noSpaces == """{"Rect":{"w":1.0,"h":2.0}}""")
+  assert((Empty: Shape).asJson.noSpaces == """{"Empty":{}}""")
+  assert((Dot(2): Shape).asJson.noSpaces == """{"Dot":2.0}""")
+  assert((Color.Red: Color).asJson.noSpaces == """{"Red":{}}""")
+}
+```
+
 Recursive types need nothing extra:
 
-```scala
+```scala mdoc:compile-only
 case class Node(value: Int, children: List[Node])
 ```
 
@@ -25,11 +75,11 @@ case class Node(value: Int, children: List[Node])
 
 An instance that exists is used instead of a derived one. One in scope (imported, mixed in or defined by you) always wins, also a generic one of your own over derived types. One in a companion object, or of the library, wins over a derived object. In circe, spray-json and play-json it does not win over the protocol's codec of a value class, of a type with an `InstanceConverter` or of an enum (in jsoniter: of an enum); put it in scope to use it there.
 
-```scala
+```scala mdoc:compile-only
 case class Page[A](items: List[A], next: Option[String])
 object Page {
   // used for Page[Thing], also where Thing itself is derived or recursive
-  implicit def encoder[A: Encoder]: Encoder[Page[A]] = ...
+  implicit def encoder[A: Encoder]: Encoder[Page[A]] = Encoder.forProduct2("items", "next")(page => (page.items, page.next))
 }
 ```
 
@@ -39,7 +89,7 @@ Every protocol can also derive an instance where you ask for it: `deriveEncoder`
 
 To derive nothing implicitly, use the semi-automatic protocol of the module: `KebsCirceSemiauto`, `KebsSprayJsonSemiauto`, `KebsPlayJsonSemiauto`, `KebsJsoniterSemiauto` (or import `circe.semiauto._` and so on). It has everything of the full protocol (value classes, converters, configuration, the methods above) except the implicit derivation, so every instance is made once, where you define it:
 
-```scala
+```scala mdoc:compile-only
 object Protocol extends KebsCirceSemiauto
 import Protocol._
 
@@ -52,7 +102,7 @@ On Scala 3 each of them is expanded where it is written, so keep them in the com
 
 Override `kebsJsonConfig` in the protocol object:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.naming.Naming
@@ -73,7 +123,7 @@ object ThingProtocol extends KebsCirce {
 | `withFieldNaming` | names as they are | renames fields |
 | `withConstructorNaming` | names as they are | renames the cases of sealed hierarchies |
 | `withNoneHandling` | `WriteNull` (circe, jsoniter), `Omit` (spray-json, play-json) | `None` is written as `null`, or left out |
-| `withDiscriminator` | none | `{"type":"Rect","w":1.0,"h":2.0}` instead of the wrapper object |
+| `withDiscriminator` | none | a member `"type":"Rect"` instead of the wrapper object |
 | `withDefaults` | off | a missing key takes the default value of the field |
 
 Start from `super.kebsJsonConfig`: `JsonConfig.default` writes `null`s, in spray-json and play-json too.
@@ -86,7 +136,7 @@ The presets `snakified` and `capitalized` of each module set the field naming.
 
 Each module has `fieldName` and `transientField` in its `annotations` package:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.circe.annotations._
 
 case class User(@fieldName("user_name") name: String, @transientField cache: List[String] = Nil)
@@ -101,6 +151,42 @@ A `@transientField` is neither written nor read, and needs a default value.
 | `None` by default | `null` | left out | left out | `null` |
 | order of members | declaration | by name | declaration | declaration |
 | a discriminator is written | last | by name | last | first |
-| `Either` | `{"Right":{"value":1}}` | the bare value | not supported | not supported |
+| `Either` | `{"Right":{"value":1}}` (`{"Right":1}` with `CaseClass1ToValueClass`) | the bare value | not supported | not supported |
 | a case object at its own type | `{}` | `{}` | not derived | not derived |
 | explicit derivation | `deriveEncoder`, `deriveDecoder`, `deriveCodec` | `deriveFormat` | `deriveReads`, `deriveWrites`, `deriveFormat` | `deriveCodec` |
+
+```scala mdoc:invisible
+{
+  import com.github.plokhotnyuk.jsoniter_scala.core.writeToString
+  import io.circe.syntax._
+  import spray.json._
+  import JsonChecks._
+  def circe[A](a: A)(implicit e: io.circe.Encoder[A]): String          = e(a).noSpaces
+  def sprayJson[A](a: A)(implicit w: JsonWriter[A]): String            = w.write(a).compactPrint
+  def playJson[A](a: A)(implicit w: _root_.play.api.libs.json.Writes[A]): String = _root_.play.api.libs.json.Json.stringify(w.writes(a))
+  def same(actual: String, expected: String): Unit = assert(actual == expected, s"wrote $actual, the page says $expected")
+  def jsoniter[A](a: A)(implicit c: com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec[A]): String = writeToString(a)
+
+  // None, order of members
+  { import Circe._; same(circe(Holder(2, None)), """{"b":2,"a":null}""") }
+  { import Spray._; same(sprayJson(Holder(2, None)), """{"b":2}""") }
+  { import Play._; same(playJson(Holder(2, None)), """{"b":2}""") }
+  { import Jsoniter._; same(jsoniter(Holder(2, None)), """{"b":2,"a":null}""") }
+  { import Spray._; same(sprayJson(Holder(2, Some(1))), """{"a":1,"b":2}""") }
+  { import Play._; same(playJson(Holder(2, Some(1))), """{"b":2,"a":1}""") }
+
+  // where the discriminator is written
+  val rect: Shape = Rect(1.5, 2.5)
+  { import CirceDiscriminated._; same(circe(rect), """{"w":1.5,"h":2.5,"type":"Rect"}""") }
+  { import SprayDiscriminated._; same(sprayJson(rect), """{"h":2.5,"type":"Rect","w":1.5}""") }
+  { import PlayDiscriminated._; same(playJson(rect), """{"w":1.5,"h":2.5,"type":"Rect"}""") }
+  { import JsoniterDiscriminated._; same(jsoniter(rect), """{"type":"Rect","w":1.5,"h":2.5}""") }
+
+  // Either, a case object at its own type
+  { import CirceNotFlat._; same(circe(HasEither(Right(1), 2)), """{"e":{"Right":{"value":1}},"n":2}""") }
+  { import Circe._; same(circe(HasEither(Right(1), 2)), """{"e":{"Right":1},"n":2}""") }
+  { import Spray._; same(sprayJson(HasEither(Right(1), 2)), """{"e":1,"n":2}""") }
+  { import Circe._; same(circe(Empty), "{}") }
+  { import Spray._; same(sprayJson(Empty), "{}") }
+}
+```

@@ -67,6 +67,14 @@ ThisBuild / githubWorkflowAddedJobs += WorkflowJob(
   javas = List(JavaSpec.temurin("17"))
 )
 
+ThisBuild / githubWorkflowAddedJobs += WorkflowJob(
+  id = "docs",
+  name = "Docs",
+  steps = githubWorkflowJobSetup.value.toList :+ WorkflowStep.Sbt(List("docs/mdoc"), name = Some("Compile the examples")),
+  scalas = List("3"),
+  javas = List(JavaSpec.temurin("17"))
+)
+
 lazy val baseSettings = Seq(
   organization         := "pl.iterators",
   organizationName     := "Iterators",
@@ -723,15 +731,50 @@ lazy val pureConfigSupport = project
     moduleName := "kebs-pureconfig"
   )
 
+// the examples in docs/ are compiled by mdoc, on Scala 3
 lazy val docs = project
   .in(file("kebs-docs"))
-  .dependsOn(core.jvm % "test->test;compile->compile")
+  .dependsOn(
+    core.jvm,
+    enumSupport.jvm,
+    enumeratumSupport.jvm,
+    instances.jvm,
+    opaque.jvm,
+    tagged.jvm,
+    circeSupport.jvm,
+    sprayJsonSupport,
+    playJsonSupport.jvm,
+    jsoniterSupport.jvm,
+    pekkoHttpSupport,
+    http4sSupport.jvm,
+    http4sStirSupport.jvm,
+    doobieSupport,
+    slickSupport,
+    pureConfigSupport,
+    baklavaSupport,
+    scalacheckSupport.jvm
+  )
   .enablePlugins(MdocPlugin, DocusaurusPlugin)
   .settings(noPublishSettings *)
   .settings(
-    name        := "docs",
-    description := "Kebs documentation",
-    moduleName  := "kebs-docs"
+    name               := "docs",
+    description        := "Kebs documentation",
+    moduleName         := "kebs-docs",
+    scalaVersion       := scala_3,
+    crossScalaVersions := Seq(scala_3),
+    // Enumeratum's value enums need it on Scala 3, as the enums page says
+    scalacOptions += "-Yretain-trees",
+    libraryDependencies ++= Seq(
+      enumeratum.value,
+      circeParser.value,
+      jsoniterMacros.value,
+      pekkoHttp,
+      pekkoStream,
+      pekkoHttpJsoniter,
+      slickPg
+    ),
+    // pekko-http-jsoniter-scala 2.0.0 is built against pekko-http 1.0 and works with 2.0 (kebs-jsoniter's tests use both)
+    libraryDependencySchemes += "org.apache.pekko" %% "pekko-http" % VersionScheme.Always
   )
   .settings(
     mdocVariables := Map(

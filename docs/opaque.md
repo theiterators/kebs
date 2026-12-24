@@ -15,7 +15,7 @@ libraryDependencies += "pl.iterators" %% "kebs-opaque" % kebsVersion
 
 ## Basic usage
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.opaque.Opaque
 
 opaque type ISBN = String
@@ -33,7 +33,7 @@ This generates:
 
 Override `validate` to add validation or normalization logic:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.opaque.Opaque
 
 opaque type ISBN = String
@@ -44,7 +44,27 @@ object ISBN extends Opaque[ISBN, String] {
     else Left(s"Invalid ISBN: $trimmed")
   }
 }
+```
 
+```scala mdoc:invisible
+import pl.iterators.kebs.opaque.Opaque
+
+object Isbns {
+  opaque type ISBN = String
+  object ISBN extends Opaque[ISBN, String] {
+    override protected def validate(unwrapped: String): Either[String, ISBN] = {
+      val trimmed = unwrapped.trim
+      if (trimmed.forall(_.isDigit) && trimmed.length == 10) Right(trimmed)
+      else Left(s"Invalid ISBN: $trimmed")
+    }
+  }
+}
+import Isbns._
+```
+
+Elsewhere, where `ISBN` is opaque:
+
+```scala mdoc:compile-only
 ISBN.from("1234567890")  // Right(ISBN("1234567890"))
 ISBN.from("foo")          // Left("Invalid ISBN: foo")
 ISBN("1234567890")        // ISBN("1234567890")
@@ -54,4 +74,12 @@ val isbn = ISBN("1234567890")
 isbn.unwrap               // "1234567890"
 
 ISBN.unsafe("anything")   // bypasses validate — use with care
+```
+
+```scala mdoc:invisible
+assert(ISBN.from("1234567890").map(_.unwrap) == Right("1234567890"))
+assert(ISBN.from("foo") == Left("Invalid ISBN: foo"))
+assert(ISBN(" 1234567890 ").unwrap == "1234567890")
+assert(scala.util.Try(ISBN("foo")).failed.toOption.exists(_.isInstanceOf[IllegalArgumentException]))
+assert(ISBN.unsafe("anything").unwrap == "anything")
 ```

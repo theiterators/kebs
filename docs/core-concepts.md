@@ -5,6 +5,13 @@ title: Core Concepts
 
 # Core Concepts
 
+```scala mdoc:invisible
+import java.util.UUID
+import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
+import pl.iterators.kebs.core.instances.InstanceConverter
+import pl.iterators.kebs.core.macros.ValueClassLike
+```
+
 Kebs is built on four typeclasses. Each integration module (circe, slick, pekko-http, etc.) provides implicit derivation rules that delegate to these.
 
 ## ValueClassLike[VC, F1]
@@ -15,17 +22,16 @@ Represents an isomorphism between a wrapper type `VC` and its underlying type `F
 final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, val from: F1 => Either[String, VC])
 ```
 
-Instances are derived automatically for:
-- Value classes (`case class Foo(value: String) extends AnyVal`)
-- Single-field case classes
-- Tagged types (`String @@ MyTag`)
+Instances are derived for:
+- Case classes with exactly one field (value classes among them) that are marked as value classes (below)
+- Tagged types (`String @@ MyTag`) declared with kebs-tagged-meta's `@tagged` (Scala 2)
 - Opaque types (Scala 3)
 
 Values are built with the companion `apply` or the constructor, whichever is accessible where the instance is derived, `apply` first, so one that validates or normalizes is honoured. Kebs does not get around a private constructor with `Mirror.fromProduct` ([scala/scala3#27649](https://github.com/scala/scala3/issues/27649)): a type with one, which on Scala 3 makes the synthetic `apply` private too, needs a public `apply` or an instance in its companion.
 
 Modules read values through `from`: a value that `apply` rejects with an exception is the module's own error (a decoding failure, a 404 for a path segment, a 400 for a parameter, doobie's `InvalidValue`), with the exception's message. Derived instances build `from` that way. To validate without exceptions, define the instance in the companion; it wins over a derived one:
 
-```scala
+```scala mdoc:compile-only
 final case class Code(value: String)
 object Code {
   implicit val valueClassLike: ValueClassLike[Code, String] =
@@ -37,22 +43,27 @@ kebs-slick and the `support` typeclasses have no way to report an error: they us
 
 To have the instance derived, mark the type:
 
-```scala
+```scala mdoc:silent
 import pl.iterators.kebs.core.macros.ValueClass
 
 final case class Email(value: String) derives ValueClass // Scala 3
 
-final case class Email(value: String) // Scala 2 and 3
-object Email { implicit val valueClass: ValueClass[Email] = ValueClass.derived }
+final case class Phone(value: String) // Scala 2 and 3
+object Phone { implicit val valueClass: ValueClass[Phone] = ValueClass.derived }
+```
+
+```scala mdoc:invisible
+assert(implicitly[ValueClassLike[Email, String]].apply("a@b.c") == Email("a@b.c"))
+assert(implicitly[ValueClassLike[Phone, String]].unapply(Phone("123")) == "123")
 ```
 
 Only a type with exactly one field can be marked. To treat every single-field case class as its field, mix in `CaseClass1ToValueClass` instead, or import its companion's members:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 
 // as a mixin
-class MyService extends CaseClass1ToValueClass { ... }
+class MyService extends CaseClass1ToValueClass
 
 // or as an import
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
@@ -87,6 +98,14 @@ trait EnumLike[T] {
 }
 ```
 
+```scala mdoc:invisible
+def enumLikeMembers[T](e: EnumLike[T], t: T): Unit = {
+  e.values; e.valuesToNamesMap; e.withName(""); e.withNameOption(""); e.withNameIgnoreCase(""); e.withNameIgnoreCaseOption("")
+  e.withNameUppercaseOnly(""); e.withNameLowercaseOnly(""); e.valueOf(""); e.valueOfIgnoreCase(""); e.fromOrdinal(0)
+  e.indexOf(t); e.names; e.getName(t); e.getNamesToValuesMap; e.withNameUppercaseOnlyOption(""); e.withNameLowercaseOnlyOption("")
+}
+```
+
 Instances are provided for Scala 3 `enum` types and `scala.Enumeration` (via `kebs-enum`), and Enumeratum enums (via `kebs-enumeratum`).
 
 An entry's name comes from `getName`: `entryName` for Enumeratum enums (including custom `entryName` overrides and casing mixins such as `EnumEntry.Uppercase`), and `toString` for Scala 3 `enum`s and `scala.Enumeration`. All integration modules serialize and look up enums by this name, changed by an implicit `EnumNaming` if there is one (see [naming styles](enums.md#naming-styles)). `values` keeps the order of declaration, of the ids for `scala.Enumeration`, and of the companion's `values` for Enumeratum.
@@ -112,6 +131,13 @@ trait ValueEnumLike[ValueType, EntryType <: ValueEnumLikeEntry[ValueType]] {
 }
 ```
 
+```scala mdoc:invisible
+def valueEnumLikeMembers[V, E <: ValueEnumLikeEntry[V]](e: ValueEnumLike[V, E], v: V, entry: E): Unit = {
+  entry.value; e.values; e.withValue(v); e.withValueOption(v); e.valueOf(v); e.valueOfOption(v); e.fromOrdinal(0); e.indexOf(entry)
+  e.getValuesToEntriesMap
+}
+```
+
 Useful when you need to store/serialize enums as numeric codes or other non-string values.
 
 ## InstanceConverter[Obj, Val]
@@ -122,12 +148,17 @@ Bidirectional conversion between a complex type and a simpler representation, wi
 trait InstanceConverter[Obj, Val] {
   def encode(obj: Obj): Val
   def decode(value: Val): Obj
+  def decodeEither(value: Val): Either[String, Obj]
 }
+```
+
+```scala mdoc:invisible
+def instanceConverterMembers[O, V](c: InstanceConverter[O, V], o: O, v: V): Unit = { c.encode(o); c.decode(v); c.decodeEither(v) }
 ```
 
 Factory method:
 
-```scala
+```scala mdoc:compile-only
 InstanceConverter[UUID, String](_.toString, UUID.fromString, Some("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"))
 ```
 
@@ -145,7 +176,7 @@ Field and constructor naming, `None` handling, discriminator and default values 
 
 The `kebs-core` `support` package automatically derives standard Scala typeclasses for wrapper types:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.core.support._
 ```
 
@@ -157,11 +188,20 @@ This provides:
 - `PartialOrdering[A]` — partial order derivation
 - `Equiv[A]` — equivalence derivation
 
-```scala
-case class Price(amount: BigDecimal) extends AnyVal
+```scala mdoc:invisible
+import pl.iterators.kebs.core.support._
+```
+
+```scala mdoc:silent
+case class Price(amount: BigDecimal) derives ValueClass
 // with kebs support._ in scope:
 List(Price(3), Price(1), Price(2)).sorted  // works
 List(Price(10), Price(20)).sum             // works
+```
+
+```scala mdoc:invisible
+assert(List(Price(3), Price(1), Price(2)).sorted == List(Price(1), Price(2), Price(3)))
+assert(List(Price(10), Price(20)).sum == Price(30))
 ```
 
 ## How they fit together

@@ -5,6 +5,12 @@ title: Spray JSON
 
 # kebs-spray-json
 
+```scala mdoc:invisible
+import pl.iterators.kebs.enumeratum.KebsEnumeratum
+import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonValueEnums}
+import spray.json._
+```
+
 Automatic `JsonFormat` derivation for spray-json.
 
 ## Setup
@@ -17,7 +23,7 @@ libraryDependencies += "pl.iterators" %% "kebs-spray-json" % kebsVersion
 
 Mix in `KebsSprayJson` to get automatic format derivation:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json.DefaultJsonProtocol
 
@@ -26,7 +32,7 @@ object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson
 
 Or use the package object directly (it extends `DefaultJsonProtocol` + `KebsSprayJson`):
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.sprayjson._
 ```
 
@@ -39,7 +45,7 @@ What exactly is derived, the configuration and the annotations are the same in a
 
 ## Snakified / capitalized field names
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.sprayjson.KebsSprayJsonSnakified
 
 object ThingProtocol extends DefaultJsonProtocol with KebsSprayJsonSnakified
@@ -50,16 +56,15 @@ import pl.iterators.kebs.sprayjson.snakified._
 
 Capitalized variant:
 
-```scala
-import pl.iterators.kebs.sprayjson.KebsSprayJsonCapitalized
-// or: import pl.iterators.kebs.sprayjson.capitalized._
+```scala mdoc:compile-only
+import pl.iterators.kebs.sprayjson.KebsSprayJsonCapitalized // or: import pl.iterators.kebs.sprayjson.capitalized._
 ```
 
 ## NullOptions support
 
 Mix in spray-json's `NullOptions` to serialize `None` as `null` instead of omitting the field:
 
-```scala
+```scala mdoc:compile-only
 import spray.json.NullOptions
 
 object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson with NullOptions
@@ -67,7 +72,7 @@ object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson with NullOpt
 
 ## Enum support
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonEnums, KebsSprayJsonValueEnums}
 
@@ -79,7 +84,7 @@ object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson
 
 For uppercase/lowercase enum serialization:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnumsUppercase, KebsSprayJsonEnumsLowercase}
 
 object ThingProtocol extends DefaultJsonProtocol
@@ -90,7 +95,7 @@ Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
 
 Or via the enums package object, which needs the enum's support too:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.sprayjson.enums._            // default casing
 import pl.iterators.kebs.sprayjson.enums.uppercase._   // UPPERCASE
 import pl.iterators.kebs.sprayjson.enums.lowercase._   // lowercase
@@ -100,7 +105,7 @@ import pl.iterators.kebs.sprayjson.enums.lowercase._   // lowercase
 
 Mix in `kebs-instances` traits to get automatic `JsonFormat` for common types:
 
-```scala
+```scala mdoc:compile-only
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.UtilInstances
 import pl.iterators.kebs.instances.net.URIString
@@ -117,9 +122,24 @@ For alternative encodings (e.g. `Instant` as epoch millis instead of ISO string)
 
 Formats are implicit, but can also be made explicitly (see [explicit derivation](json.md#explicit-derivation)). `deriveFormat` always derives, with the configuration of its protocol, also when the type has a format. For example, to serialize a 1-field case class as an object (not flat):
 
-```scala
+```scala mdoc:invisible
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+
+object FlatProtocol extends DefaultJsonProtocol with KebsSprayJson with CaseClass1ToValueClass
+import FlatProtocol._
+```
+
+```scala mdoc:silent
 case class Chapter(name: String)
 implicit val chapterRootFormat: RootJsonFormat[Chapter] = deriveFormat[Chapter]
+```
+
+```scala mdoc:invisible
+assert(Chapter("x").toJson.compactPrint == """{"name":"x"}""")
+{
+  final case class Section(name: String)
+  assert(Section("x").toJson.compactPrint == "\"x\"")
+}
 ```
 
 An explicit format takes the configuration of its protocol, but looks value classes and converters up in scope, so import the protocol that has them.
