@@ -98,7 +98,9 @@ lazy val baseSettings = Seq(
     "-unchecked",
     "-feature",
     "-encoding",
-    "utf8"
+    "utf8",
+    "-release",
+    "17"
   ) ++ (if (tlIsScala3.value)
           Seq("-Xmax-inlines", "64", "-Yretain-trees")
         else Seq("-Xsource:3", "-Wconf:cat=scala3-migration:s"))
