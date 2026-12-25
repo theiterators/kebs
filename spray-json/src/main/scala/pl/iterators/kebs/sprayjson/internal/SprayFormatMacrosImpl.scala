@@ -13,7 +13,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
 
   private lazy val derivationEntryPoints = protocolMethods("kebsAutoJsonFormat", "kebsAutoJsonFormatSealed")
   // kebs' own generic formats do not count as an existing root instance: a root request derives an object (kebs 2)
-  private lazy val ignoredAtRoot = derivationEntryPoints ++ protocolMethods("jsonFlatFormat", "jsonConversionFormat2")
+  private lazy val ignoredAtRoot = derivationEntryPoints ++ protocolMethods("jsonFlatFormat", "instanceConverterFormat")
   private lazy val containers    =
     implicitsOf(using Type.of[CollectionFormats]) ++
       methodsNamed(Set("optionFormat"))(using Type.of[StandardFormats])
@@ -29,7 +29,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
   def isDerived[T: Type](config: Expr[JsonConfig]): Boolean = !isLeftToItsLibrary[T] || new SprayDerivation(config).isDerivable[T]
 
   def existingFormat[T: Type]: Expr[RootJsonFormat[T]] =
-    asRoot(existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonFormat of ${Type[T].prettyPrint}")))
+    asRoot(existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonFormat of ${Type[T].plainPrint}")))
 
   // an explicit derivation leaves nested uses of T to another instance of it, if there is one
   def neededFormats[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean = false): Needed =

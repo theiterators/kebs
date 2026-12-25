@@ -15,6 +15,12 @@ private[kebs] object EntryPointRole {
   case object Record      extends EntryPointRole
   case object UseExisting extends EntryPointRole
   case object Derive      extends EntryPointRole
+
+  // why an implicit entry point steps aside; the compiler says it only where one is called by name, or on Scala 2 with -Vimplicits
+  def leftToLibrary(tpe: String): String =
+    s"$tpe belongs to the standard library, pekko or akka, and kebs leaves their types to other instances: define or import one"
+  def leftToInstance(tpe: String): String =
+    s"$tpe has an instance already, and kebs leaves it to that one. The derive methods of the protocol derive another"
 }
 
 // Derivation shared by the JSON modules; a backend generates the codec code. A root gives every type it needs, and that has
@@ -28,7 +34,12 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
   protected def isExpandedInside(owner: AnyRef): Boolean
 
   protected def implicitEntry[A](body: => A): A = JsonDerivationState.entering(isExpandedInside)(body)
-  protected def explicitEntry[A](body: => A): A = JsonDerivationState.asRoot(body)
+  protected def explicitEntry[A](body: => A): A = {
+    isExplicit = true
+    JsonDerivationState.asRoot(body)
+  }
+
+  private var isExplicit = false
 
   // the keys of the JsonPlaceholders in an expression
   protected def placeholderKeys[A](expr: Expr[A]): Set[String]
@@ -104,6 +115,25 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
     Type.isSealed[T] && !Type.isCaseClass[T] && Set("org.apache.pekko.", "akka.").exists(fullName[T].startsWith)
 
   def isLeftToItsLibrary[T: Type]: Boolean = isStandardLibrary[T] || (isPekkoHierarchy[T] && !derivesPekkoHierarchies)
+
+  private lazy val MapOf = Type.Ctor2.of[scala.collection.Map]
+
+  private def reasonNotToDerive[T: Type]: String = {
+    val name     = Type[T].plainPrint
+    val isObject = Type.isCaseObject[T] || Type.isCaseVal[T]
+    if (!isObject && !Type.isCaseClass[T] && !Type.isSealed[T]) s"$name is not a case class or a sealed hierarchy"
+    else if (isStandardLibrary[T]) s"$name belongs to the standard library"
+    else if (isPekkoHierarchy[T]) s"$name belongs to ${if (fullName[T].startsWith("akka.")) "akka" else "pekko"}"
+    else if (isObject) s"$name is an object, which is derived only as a case of a sealed hierarchy"
+    else s"$name has no cases"
+  }
+
+  protected def rejectUnderivable[T: Type](instance: String): Nothing = rejectExplicit(instance, reasonNotToDerive[T])
+
+  // asked for by name, so there may well be an instance
+  private def rejectExplicit(instance: String, reason: String): Nothing = Environment.reportErrorAndAbort(
+    s"Kebs cannot derive $instance: $reason. Use the instance in scope, if there is one, or define an implicit $instance"
+  )
 
   // An expansion's searches share its scope, so a search made again finds the same, and so does one made while discovering,
   // unless an entry point recorded a type on the way: then the instance found has a placeholder. An instance is handed out
@@ -305,22 +335,41 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       val instance  = codecOf[F].plainPrint
       val needed    = neededBy.fold("")(user => s", and $user needs it")
       val libraries = if (isPekkoHierarchy[F]) "the standard library, pekko and akka" else "the standard library"
-      val orInside  = if (Type.typeArguments[F].isEmpty) "" else ", or one for the type argument that has none"
       Environment.reportErrorAndAbort(
-        s"No $instance in scope$needed. Kebs derives one only for case classes and sealed hierarchies outside $libraries: define or import an implicit $instance$orInside"
+        s"No $instance in scope$needed. Kebs derives one only for case classes and sealed hierarchies outside $libraries: define or import an implicit $instance${orInside[F]}"
       )
     }
 
+    // of the keys of a map
+    protected def keyTypeClass: Option[String] = None
+
+    private def orInside[F: Type]: String = (Type[F], keyTypeClass) match {
+      case (MapOf(key, value), Some(ofKeys)) =>
+        import value.Underlying as V
+        s", or what it lacks: $ofKeys[${key.Underlying.plainPrint}] for its keys or ${codecOf[V].plainPrint} for its values"
+      case _ => if (Type.typeArguments[F].isEmpty) "" else ", or one for the type argument that has none"
+    }
+
+    protected def whyUnderivable[T: Type]: String =
+      if (isCollection[T] && !isStandardLibrary[T]) s"${Type[T].plainPrint} is a collection, which is not written as an object"
+      else reasonNotToDerive[T]
+
     final def recorded[A: Type]: Expr[Codec[A]] = entryPoint {
-      if (!isDerivable[A] && !isInline[A]) Environment.reportErrorAndAbort(s"${Type[A].plainPrint} is not derived here")
+      if (!isDerivable[A] && !isInline[A]) rejectMissing[A]
       val key = s"$typeClass ${keyOf[A]}"
       JsonDerivationState.request(JsonDerivationState.Request(typeClass, key, UntypedType.fromTyped[A].asInstanceOf[AnyRef]))
       placeholder[Codec[A]](key)(using codecOf[A])
     }
 
+    // the instance of a collection is not one of an object, which a root is
+    final def requireDerivable[T: Type](): Unit =
+      if (isCollection[T] || !isDerivable[T] && !isInline[T]) {
+        if (isExplicit) rejectExplicit(codecOf[T].plainPrint, whyUnderivable[T]) else rejectMissing[T]
+      }
+
     // the instances a root needs as local ones, its own first; hidesExisting: it has the name of the implicit being defined
     final def needed[T: Type](preferExisting: Boolean, hidesExisting: Boolean = false): Needed = JsonDerivationState.inOneScope {
-      if (!isDerivable[T] && !isInline[T]) rejectMissing[T]
+      requireDerivable[T]()
       val hidden    = if (hidesExisting) Some(Type[T].as_??) else None
       val discovery = new Discovery(Type[T].plainPrint, this :: siblings, hidden)
       discovery.derive[T](this)
@@ -394,7 +443,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       JsonDerivationState.discovering(JsonDerivationState.insistingOn(search[Codec[A]](entryPoints)))._1 match {
         case SummoningResult.Found(_) =>
           Environment.reportErrorAndAbort(
-            s"There is a ${CodecA.plainPrint}, but what it needs is in scope only as a less specific type class (a RootJsonFormat that is a JsonFormat, an OWrites that is a Writes)"
+            s"There is a ${CodecA.plainPrint}, but what it needs is in scope only as $typeClass, not as the more specific type class that it asks for. Let it ask for $typeClass"
           )
         case _ => ()
       }

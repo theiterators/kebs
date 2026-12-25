@@ -153,6 +153,8 @@ class SprayUsageTests extends AnyFunSuite with Matchers {
     implicitly[JsonFormat[Money]].write(money) shouldBe JsString("1 x")
     implicitly[JsonFormat[List[Money]]].write(List(money)).compactPrint shouldBe """["1 x"]"""
     implicitly[RootJsonFormat[HasMoney]].write(HasMoney(money, 1)).compactPrint shouldBe """{"money":"1 x","n":1}"""
+    // a RootJsonFormat is that of an object
+    implicitly[RootJsonFormat[Money]].write(money).compactPrint shouldBe """{"amount":1,"currency":"x"}"""
   }
 
   test("a config that is initialised after the format") {

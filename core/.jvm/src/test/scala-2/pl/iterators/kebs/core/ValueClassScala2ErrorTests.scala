@@ -30,4 +30,20 @@ class ValueClassScala2ErrorTests extends AnyFunSuite with Matchers {
     closed should include("Closed cannot be built here")
     two + closed should not include "\u001b"
   }
+
+  test("a missing ValueClassLike is explained in Scala 2's terms") {
+    val message = error("implicitly[ValueClassLike[Two, Int]]")
+    message should include("(CaseClass1ToValueClass in scope, or an implicit ValueClass.derived in its companion)")
+    message should include("accessible here. Otherwise, define one in the type's companion")
+    message should (not include "derives ValueClass" and not include "opaque")
+  }
+
+  test("a derivation inside another search does not name one module's methods only") {
+    val toolBox = currentMirror.mkToolBox()
+    val message = intercept[ToolBoxError](
+      toolBox.compile(toolBox.parse("pl.iterators.kebs.core.macros.internal.JsonPlaceholder.unavailable[Int]"))
+    ).getMessage
+    message should include("Define the instance outside it, as an implicit val with its type written out")
+    message should not include "JsonValueCodec"
+  }
 }

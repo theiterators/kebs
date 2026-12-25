@@ -35,7 +35,7 @@ final private[jsoniter] class KebsJsoniterMacros(val c: whitebox.Context)
         block[T](ownSearches = 1, neededBesideExisting[T](config), rootName = None)(Some(existing))
       case EntryPointRole.UseExisting                         => insideJsonCodecMaker[T]
       case EntryPointRole.Derive if !isOfferedStandardType[T] => insideJsonCodecMaker[T]
-      case _                                                  => c.abort(c.enclosingPosition, s"${weakTypeOf[T]} is not derived here")
+      case _                                                  => c.abort(c.enclosingPosition, notOffered(weakTypeOf[T].toString))
     }
   }
 

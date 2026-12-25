@@ -31,6 +31,21 @@ Instances are derived for:
 
 Values are built with the companion `apply` or the constructor, whichever is accessible where the instance is derived, `apply` first, so one that validates or normalizes is honoured. Kebs does not get around a private constructor with `Mirror.fromProduct` ([scala/scala3#27649](https://github.com/scala/scala3/issues/27649)): a type with one, which on Scala 3 makes the synthetic `apply` private too, needs a public `apply` or an instance in its companion.
 
+An `apply` is used only if its parameters are the fields and it returns the type. One with an additional implicit or `using` parameter list, or with another result type, such as `Either[String, T]`, is not: kebs calls the constructor, so nothing is validated and nothing warns about it. Where the constructor is not accessible, nothing is derived and the code does not compile, so make it private if every value has to be validated. (On Scala 2, the synthetic `apply` that remains next to one with an implicit parameter list stays public, and is used then.) For a value class whose `apply` returns an `Either`, define the instance yourself:
+
+```scala mdoc:compile-only
+final case class Percent private (value: Int)
+object Percent {
+  def apply(value: Int): Either[String, Percent] =
+    if (value >= 0 && value <= 100) Right(new Percent(value)) else Left("not between 0 and 100")
+
+  implicit val valueClassLike: ValueClassLike[Percent, Int] =
+    new ValueClassLike[Percent, Int](Percent(_).fold(message => throw new IllegalArgumentException(message), identity), _.value, Percent(_))
+}
+```
+
+A case class with more fields and such an `apply` needs a codec of your own, in its companion.
+
 Modules read values through `from`: a value that `apply` rejects with an exception is the module's own error (a decoding failure, a 404 for a path segment, a 400 for a parameter, doobie's `InvalidValue`), with the exception's message. Derived instances build `from` that way. To validate without exceptions, define the instance in the companion; it wins over a derived one:
 
 ```scala mdoc:compile-only

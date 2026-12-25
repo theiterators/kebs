@@ -5,6 +5,11 @@ import pl.iterators.kebs.core.macros.internal.ValueClassLikeMacrosImpl
 import scala.language.experimental.macros
 import scala.reflect.macros.whitebox
 
+private[macros] object ValueClassLikeHints {
+  final val mark       = "CaseClass1ToValueClass in scope, or an implicit ValueClass.derived in its companion"
+  final val opaqueType = ""
+}
+
 private[macros] trait ValueClassLikeCompat {
   implicit def repFromCaseClass[T <: Product, F](implicit m: ValueClass[T]): ValueClassLike[T, F] = macro ValueClassRepMacros.rep[T, F]
 }

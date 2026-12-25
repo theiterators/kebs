@@ -17,7 +17,7 @@ private[kebs] trait EnumeratumMacrosImpl extends EnumCasesMacrosImpl { this: hea
       case (Some(values), None)      => values
       case (None, Some(caseObjects)) => caseObjects
       case (None, None)              =>
-        Environment.reportErrorAndAbort(s"${Type[E].prettyPrint} has no companion object extending enumeratum.Enum or ValueEnum")
+        Environment.reportErrorAndAbort(s"${Type[E].plainPrint} has no companion object extending enumeratum.Enum or ValueEnum")
     }
 
   def deriveEnumLike[E: Type](entries: Expr[List[E]]): Expr[EnumLike[E]] = {

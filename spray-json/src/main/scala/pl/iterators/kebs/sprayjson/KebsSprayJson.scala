@@ -17,7 +17,7 @@ trait KebsSprayJsonSemiauto extends KebsSprayJsonDeriveCompat { self: DefaultJso
     val writer: T => JsValue = obj => baseJsonFormat.write(rep.unapply(obj))
     jsonFormat[T](reader, writer)
   }
-  implicit def jsonConversionFormat2[T, A](implicit rep: InstanceConverter[T, A], baseJsonFormat: JsonFormat[A]): JsonFormat[T] = {
+  implicit def instanceConverterFormat[T, A](implicit rep: InstanceConverter[T, A], baseJsonFormat: JsonFormat[A]): JsonFormat[T] = {
     val reader: JsValue => T = json => rep.decodeEither(baseJsonFormat.read(json)).fold(deserializationError(_), identity)
     val writer: T => JsValue = obj => baseJsonFormat.write(rep.encode(obj))
     jsonFormat[T](reader, writer)
@@ -28,8 +28,11 @@ trait KebsSprayJson extends KebsSprayJsonSemiauto with KebsSprayJsonAutoCompat {
   // defined in a subclass of KebsSprayJsonAutoCompat, so that they win a JsonFormat request for a value class (as in kebs 2)
   implicit override def jsonFlatFormat[T, A](implicit rep: ValueClassLike[T, A], baseJsonFormat: JsonFormat[A]): JsonFormat[T] =
     super.jsonFlatFormat[T, A](rep, baseJsonFormat)
-  implicit override def jsonConversionFormat2[T, A](implicit rep: InstanceConverter[T, A], baseJsonFormat: JsonFormat[A]): JsonFormat[T] =
-    super.jsonConversionFormat2[T, A](rep, baseJsonFormat)
+  implicit override def instanceConverterFormat[T, A](implicit
+      rep: InstanceConverter[T, A],
+      baseJsonFormat: JsonFormat[A]
+  ): JsonFormat[T] =
+    super.instanceConverterFormat[T, A](rep, baseJsonFormat)
 }
 
 trait KebsSprayJsonSnakified extends KebsSprayJson { self: DefaultJsonProtocol =>

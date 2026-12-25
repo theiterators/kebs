@@ -4,6 +4,11 @@ import pl.iterators.kebs.core.macros.internal.ValueClassLikeMacrosImpl
 
 import scala.quoted.*
 
+private[macros] object ValueClassLikeHints {
+  final val mark       = "derives ValueClass, CaseClass1ToValueClass in scope, or an implicit ValueClass.derived in its companion"
+  final val opaqueType = "An opaque type has one if its companion extends Opaque of kebs-opaque. "
+}
+
 private[macros] trait ValueClassLikeCompat {
   // Not guarded by a Mirror: Mirror.fromProduct is not used to build it, and the Scala team rules that a Mirror should only be
   // synthesised for public constructors (scala/scala3#27649). Transparent, so that a type kebs cannot build skips this

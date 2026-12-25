@@ -37,8 +37,11 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
     summonInstance[JsonValueCodec[T]](derivationEntryPoints)
   }
 
+  def notOffered(tpe: String): String =
+    s"Kebs offers an implicit JsonValueCodec only of case classes, sealed hierarchies and collections that have none, not of $tpe: use deriveCodec, or define one"
+
   def existingCodec[T: Type]: Expr[JsonValueCodec[T]] =
-    existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonValueCodec of ${Type[T].prettyPrint}"))
+    existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonValueCodec of ${Type[T].plainPrint}"))
 
   // a user's generic codec may need one of a String or an Option, which the compiler's search would not find
   private def needsWhatIsNotOffered[T: Type](config: Expr[JsonConfig]): Boolean =
@@ -150,13 +153,20 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
 
   final private class JsoniterDerivation(config: Expr[JsonConfig]) extends JsonDerivation[JsonValueCodec]("JsonValueCodec") {
     protected def codecType[A: Type]: Type[JsonValueCodec[A]] = Type.of[JsonValueCodec[A]]
+    override protected def keyTypeClass: Option[String]       = Some("com.github.plokhotnyuk.jsoniter_scala.core.JsonKeyCodec")
     protected def entryPoints: Ignored                        = derivationEntryPoints
     protected def libraryContainers: Ignored                  = nothingIgnored
 
     private val composites: mutable.Map[String, Option[Composite[Any]]] = mutable.Map.empty
     private val wrappers: mutable.Map[String, Option[Composite[Any]]]   = mutable.Map.empty
 
-    override protected def derivesObjects: Boolean                  = false
+    override protected def derivesObjects: Boolean         = false
+    override protected def whyUnderivable[T: Type]: String = Type[T] match {
+      case MapOf(key, _) =>
+        import key.Underlying as K
+        if (keyCodec[K].isEmpty) s"its keys have no ${Type.of[JsonKeyCodec[K]].plainPrint}" else super.whyUnderivable[T]
+      case _ => super.whyUnderivable[T]
+    }
     override protected def isConverted[F: Type]: Boolean            = wrapper[F].isDefined
     override protected def composite[F: Type]: Option[Composite[F]] =
       if (isBottom[F]) None else once(composites)(wrapper[F].orElse(standard[F]))
