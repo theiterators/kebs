@@ -10,6 +10,7 @@ object PlayUnderivableTypesTestDomain {
   object Protocol extends KebsPlayJson
 
   trait Open
+  sealed trait Tree[A] extends Iterable[A]
 }
 
 class PlayUnderivableTypesTests extends AnyFunSuite with Matchers {
@@ -26,5 +27,15 @@ class PlayUnderivableTypesTests extends AnyFunSuite with Matchers {
     compileErrors("deriveReads[Open]") shouldBe List(cannotDerive("Reads", s"$domain.Open", notDerived))
     compileErrors("deriveWrites[Open]") shouldBe List(cannotDerive("Writes", s"$domain.Open", notDerived))
     compileErrors("deriveFormat[Open]") shouldBe List(cannotDerive("Reads", s"$domain.Open", notDerived))
+  }
+
+  test("a collection is not written as an object") {
+    val list = "scala.collection.immutable.List[scala.Int]"
+    val tree = s"$domain.Tree[scala.Int]"
+    compileErrors("deriveWrites[List[Int]]") shouldBe List(cannotDerive("Writes", list, "belongs to the standard library"))
+    compileErrors("deriveFormat[List[Int]]") shouldBe List(cannotDerive("Reads", list, "belongs to the standard library"))
+    compileErrors("deriveWrites[Tree[Int]]") shouldBe List(
+      cannotDerive("Writes", tree, "is a collection, which is not written as an object")
+    )
   }
 }

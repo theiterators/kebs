@@ -350,7 +350,9 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       case _ => if (Type.typeArguments[F].isEmpty) "" else ", or one for the type argument that has none"
     }
 
-    protected def whyUnderivable[T: Type]: String = reasonNotToDerive[T]
+    protected def whyUnderivable[T: Type]: String =
+      if (isCollection[T] && !isStandardLibrary[T]) s"${Type[T].plainPrint} is a collection, which is not written as an object"
+      else reasonNotToDerive[T]
 
     final def recorded[A: Type]: Expr[Codec[A]] = entryPoint {
       if (!isDerivable[A] && !isInline[A]) rejectMissing[A]
@@ -359,8 +361,9 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       placeholder[Codec[A]](key)(using codecOf[A])
     }
 
+    // the instance of a collection is not one of an object, which a root is
     final def requireDerivable[T: Type](): Unit =
-      if (!isDerivable[T] && !isInline[T]) {
+      if (isCollection[T] || !isDerivable[T] && !isInline[T]) {
         if (isExplicit) rejectExplicit(codecOf[T].plainPrint, whyUnderivable[T]) else rejectMissing[T]
       }
 
