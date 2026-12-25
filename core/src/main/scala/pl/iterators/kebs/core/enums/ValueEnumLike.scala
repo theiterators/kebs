@@ -13,7 +13,7 @@ trait ValueEnumLike[ValueType, EntryType <: ValueEnumLikeEntry[ValueType]] {
 
   def getValuesToEntriesMap: Map[ValueType, EntryType] = entriesByValue
   def withValue(i: ValueType): EntryType               =
-    withValueOption(i).getOrElse(throw new NoSuchElementException(buildNotFoundMessage(i)))
+    withValueOption(i).getOrElse(throw new NoSuchElementException(unknownValueMessage(i)))
   def withValueOption(i: ValueType): Option[EntryType] = entriesByValue.get(i)
   def valueOf(value: ValueType): EntryType             =
     values.find(entry => value == entry.value).getOrElse(throw new IllegalArgumentException(s"enum case not found: $value"))
@@ -21,7 +21,7 @@ trait ValueEnumLike[ValueType, EntryType <: ValueEnumLikeEntry[ValueType]] {
   def fromOrdinal(ordinal: Int): EntryType = values.lift(ordinal).getOrElse(throw new NoSuchElementException(ordinal.toString))
   def indexOf(member: EntryType): Int      = values.indexOf(member)
 
-  private def buildNotFoundMessage(i: ValueType): String = s"$i is not a member of ValueEnum (${values.map(_.value).mkString(", ")})"
+  def unknownValueMessage(value: ValueType): String = s"$value is not a member of ${values.map(_.value).mkString(", ")}"
 }
 
 object ValueEnumLike {
