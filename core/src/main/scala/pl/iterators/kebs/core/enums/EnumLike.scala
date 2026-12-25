@@ -10,8 +10,8 @@ trait EnumLike[T] {
   private lazy val namesByValue: Map[T, String]          = values.map(v => v -> getName(v)).toMap
   private lazy val valuesByName: Map[String, T]          = values.map(v => getName(v) -> v).toMap
   private lazy val valuesByFoldedName: Map[String, T]    = firstByKey(EnumLike.foldCase)
-  private lazy val valuesByLowercaseName: Map[String, T] = firstByKey(_.toLowerCase)
-  private lazy val valuesByUppercaseName: Map[String, T] = firstByKey(_.toUpperCase)
+  private lazy val valuesByLowercaseName: Map[String, T] = firstByKey(EnumLike.lowercase)
+  private lazy val valuesByUppercaseName: Map[String, T] = firstByKey(EnumLike.uppercase)
   private lazy val indices: Map[T, Int]                  = values.zipWithIndex.toMap
 
   def names: immutable.Seq[String]                         = allNames
@@ -55,4 +55,10 @@ object EnumLike {
 
   // what equalsIgnoreCase compares, independent of the default locale
   private def foldCase(name: String): String = name.map(c => Character.toLowerCase(Character.toUpperCase(c)))
+
+  // String's case mappings follow the default locale, Character's do not. String's still do the one-to-many ones and the
+  // final sigma, which are the same in every locale
+  private def lowercase(name: String): String =
+    name.replace("\u0130", "i\u0307").map(c => if (c == '\u03a3') c else Character.toLowerCase(c)).toLowerCase
+  private def uppercase(name: String): String = name.map(c => Character.toUpperCase(c)).toUpperCase
 }
