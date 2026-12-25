@@ -15,6 +15,6 @@ trait KebsJsoniter extends KebsJsoniterSemiauto with KebsJsoniterAutoCompat {
   }
 
   trait KebsJsoniterCapitalized extends KebsJsoniter {
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.pascalCase)
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
   }
 }

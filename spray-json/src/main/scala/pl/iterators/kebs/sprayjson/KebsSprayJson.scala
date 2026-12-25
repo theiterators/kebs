@@ -35,6 +35,6 @@ trait KebsSprayJson extends KebsSprayJsonSemiauto with KebsSprayJsonAutoCompat {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
   }
   trait KebsSprayJsonCapitalized extends KebsSprayJson { self: DefaultJsonProtocol =>
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.pascalCase)
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
   }
 }

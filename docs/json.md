@@ -128,7 +128,7 @@ object ThingProtocol extends KebsCirce {
 
 Start from `super.kebsJsonConfig`: `JsonConfig.default` writes `null`s, in spray-json and play-json too.
 
-`Naming` has `identity`, `snakeCase`, `screamingSnakeCase`, `kebabCase`, `camelCase`, `pascalCase`, `lowercase`, `uppercase` and `custom(f)`.
+`Naming` has `identity`, `snakeCase`, `screamingSnakeCase`, `kebabCase`, `camelCase`, `pascalCase` (`httpURL` becomes `HttpUrl`), `capitalized` (only the first letter changes: `HttpURL`), `lowercase`, `uppercase` and `custom(f)`. None of the built-in ones depends on the JVM's default locale.
 
 The presets `snakified` and `capitalized` of each module set the field naming.
 

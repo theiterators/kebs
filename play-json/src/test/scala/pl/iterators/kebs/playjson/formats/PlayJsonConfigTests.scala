@@ -69,6 +69,12 @@ class PlayJsonConfigTests extends AnyFunSuite with Matchers {
     Json.parse("""{"some_field":1,"another_field_name":"a","field1_name":2,"http_url":"u"}""")
   }
 
+  test("capitalized preset") {
+    import pl.iterators.kebs.playjson.capitalized._
+    Json.toJson(Naming(1, "a", 2, "u")) shouldBe
+    Json.parse("""{"SomeField":1,"AnotherFieldName":"a","Field1Name":2,"HttpURL":"u"}""")
+  }
+
   test("defaults from JsonConfig") {
     import WithDefaults._
     Json.parse("""{"a":1}""").validate[WithDefault] shouldBe JsSuccess(WithDefault(1, "x"))

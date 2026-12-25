@@ -2,14 +2,15 @@ package pl.iterators.kebs.core
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.namingconventions.SnakifyVariant
+import pl.iterators.kebs.core.macros.namingconventions.{CapitalizeVariant, SnakifyVariant}
 import pl.iterators.kebs.core.naming.Naming
+
+import scala.annotation.nowarn
 
 class NamingTests extends AnyFunSuite with Matchers {
   private val words = List("someField", "field1Name", "httpURL", "HTTPServer", "InProgress", "already_snake")
 
-  test("snakeCase is kebs' snakify") {
-    words.map(Naming.snakeCase(_)) shouldBe words.map(SnakifyVariant.snakify)
+  test("snake case") {
     words.map(Naming.snakeCase(_)) shouldBe List("some_field", "field1_name", "http_url", "http_server", "in_progress", "already_snake")
   }
 
@@ -21,10 +22,17 @@ class NamingTests extends AnyFunSuite with Matchers {
   }
 
   test("pascal case, upper and lower case") {
-    Naming.pascalCase("someField") shouldBe "SomeField"
+    List("someField", "in_progress", "userId", "httpURL", "field-name").map(Naming.pascalCase(_)) shouldBe
+    List("SomeField", "InProgress", "UserId", "HttpUrl", "FieldName")
+    Naming.pascalCase("__") shouldBe "__"
     Naming.uppercase("DarkBlue") shouldBe "DARKBLUE"
     Naming.lowercase("DarkBlue") shouldBe "darkblue"
     Naming.identity("DarkBlue") shouldBe "DarkBlue"
+  }
+
+  test("capitalized changes only the first letter") {
+    List("someField", "in_progress", "httpURL", "field-name", "").map(Naming.capitalized(_)) shouldBe
+    List("SomeField", "In_progress", "HttpURL", "Field-name", "")
   }
 
   test("styles compose and custom ones are allowed") {
@@ -39,4 +47,9 @@ class NamingTests extends AnyFunSuite with Matchers {
     naming("abc") shouldBe "cba"
     calls shouldBe 1
   }
+
+  test("kebs 2's SnakifyVariant and CapitalizeVariant still work") {
+    words.map(SnakifyVariant.snakify) shouldBe words.map(Naming.snakeCase(_))
+    words.map(CapitalizeVariant.capitalize) shouldBe words.map(Naming.capitalized(_))
+  }: @nowarn("cat=deprecation")
 }

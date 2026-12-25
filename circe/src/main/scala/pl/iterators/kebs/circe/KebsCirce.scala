@@ -28,6 +28,6 @@ trait KebsCirce extends KebsCirceSemiauto with KebsCirceAutoCompat {
   }
 
   trait KebsCirceCapitalized extends KebsCirce {
-    override def kebsJsonConfig: JsonConfig = JsonConfig.default.withFieldNaming(Naming.pascalCase)
+    override def kebsJsonConfig: JsonConfig = JsonConfig.default.withFieldNaming(Naming.capitalized)
   }
 }

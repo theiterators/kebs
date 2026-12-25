@@ -41,6 +41,6 @@ trait KebsPlayJson extends KebsPlayJsonSemiauto with KebsPlayJsonAutoCompat {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
   }
   trait KebsPlayJsonCapitalized extends KebsPlayJson {
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.pascalCase)
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
   }
 }
