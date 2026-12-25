@@ -8,13 +8,16 @@ import hearth.fp.instances.*
 // not accessible here, and the Scala team rules that a leak (scala/scala3#27649).
 private[kebs] trait CaseClassConstruction { this: MacroCommons =>
 
-  protected def viaConstructor[T: Type](caseClass: CaseClass[T], fields: List[(String, Expr_??)]): Option[Expr[T]] = {
-    val byName = fields.toMap
-    caseClass.construct[MIO](param => MIO.pure(byName(param.name))).unsafe.runSync._2 match {
-      case Right(Some(constructed)) => Some(constructed)
-      case _                        => None
+  // Scala 3 compiles `new` of an abstract class in a macro's result, and it fails when it runs
+  protected def viaConstructor[T: Type](caseClass: CaseClass[T], fields: List[(String, Expr_??)]): Option[Expr[T]] =
+    if (Type.isAbstract[T]) None
+    else {
+      val byName = fields.toMap
+      caseClass.construct[MIO](param => MIO.pure(byName(param.name))).unsafe.runSync._2 match {
+        case Right(Some(constructed)) => Some(constructed)
+        case _                        => None
+      }
     }
-  }
 
   // The apply with the types of the fields in their order: any other is an overload next to the synthetic one, which hearth
   // does not list on Scala 3. Its parameters may have names of their own, but one named after a field takes that field.

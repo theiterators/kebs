@@ -28,6 +28,14 @@ object ValueClassLikeTestDomain {
     }
   }
   final class NotCase(val value: Int)
+  sealed abstract case class Doubled private (value: Int)
+  object Doubled {
+    def apply(value: Int): Doubled = {
+      require(value % 2 == 0, "odd")
+      new Doubled(value) {}
+    }
+  }
+  sealed abstract case class NeverBuilt(value: Int)
   final case class Trimmed(value: String)
   object Trimmed {
     def apply(text: String): Trimmed = new Trimmed(text.trim)
@@ -128,6 +136,13 @@ class ValueClassLikeTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     def find[T, A](implicit rep: ValueClassLike[T, A]): ValueClassLike[T, A] = rep
     find[Wrapped, String].unapply(Wrapped("c")) shouldBe "c"
     an[IllegalArgumentException] should be thrownBy find[Validated, Int].apply(0)
+  }
+
+  test("an abstract case class is built through its companion's apply, and is no value class without one") {
+    import CaseClass1ToValueClass._
+    implicitly[ValueClassLike[Doubled, Int]].from(2) shouldBe Right(Doubled(2))
+    implicitly[ValueClassLike[Doubled, Int]].from(1) shouldBe Left("requirement failed: odd")
+    "implicitly[ValueClassLike[NeverBuilt, Int]]" shouldNot compile
   }
 
   test("from turns apply's exception into its message") {
