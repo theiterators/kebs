@@ -22,7 +22,7 @@ final class EnumNaming private (val naming: Naming, val caseInsensitive: Boolean
     }
 
   def lookupOrThrow[E](named: EnumLike[E], name: String): E =
-    lookup(named, name).getOrElse(throw new NoSuchElementException(s"$name should be one of ${named.names.mkString(", ")}"))
+    lookup(named, name).getOrElse(throw new NoSuchElementException(named.unknownNameMessage(name)))
 
   override def toString: String = s"EnumNaming($naming, caseInsensitive = $caseInsensitive)"
 }

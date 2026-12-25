@@ -15,12 +15,7 @@ trait KebsPekkoHttpEnumUnmarshallers {
     Unmarshaller { _ => name =>
       naming.lookup(named, name) match {
         case Some(enumEntry) => FastFuture.successful(enumEntry)
-        case None            =>
-          FastFuture.failed(
-            new IllegalArgumentException(
-              s"""Invalid value '$name'. Expected one of: ${named.getNamesToValuesMap.keysIterator.mkString(", ")}"""
-            )
-          )
+        case None            => FastFuture.failed(new IllegalArgumentException(named.unknownNameMessage(name)))
       }
     }
   }
@@ -34,11 +29,7 @@ private[kebs] trait LowerPriorityKebsPekkoHttpValueEnumUnmarshallers {
     _ => v =>
       `enum`.values.find(e => e.value == v) match {
         case Some(enumEntry) => FastFuture.successful(enumEntry)
-        case None            =>
-          FastFuture.failed(
-            new IllegalArgumentException(s"""Invalid value '$v'. Expected one of: ${`enum`.getValuesToEntriesMap.keysIterator
-                .mkString(", ")}""")
-          )
+        case None            => FastFuture.failed(new IllegalArgumentException(`enum`.unknownValueMessage(v)))
       }
   }
 

@@ -2,7 +2,7 @@ package pl.iterators.kebs.pekkohttp.matchers
 
 import org.apache.pekko.http.scaladsl.model.StatusCodes
 import org.apache.pekko.http.scaladsl.server.{Directives, Route}
-import org.apache.pekko.http.scaladsl.testkit.ScalatestRouteTest
+import org.apache.pekko.http.scaladsl.testkit.{RouteTestTimeout, ScalatestRouteTest}
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
@@ -15,6 +15,7 @@ import pl.iterators.kebs.pekkohttp.{KebsEnumForTests, KebsValueEnumForTests}
 
 import java.net.URI
 import java.time.{DayOfWeek, Instant, ZonedDateTime}
+import scala.concurrent.duration._
 
 object PekkoHttpMatchersTests {
   final case class Positive(value: Int) { require(value > 0, "not positive") }
@@ -33,8 +34,12 @@ class PekkoHttpMatchersTests
     with CaseClass1ToValueClass
     with KebsEnumForTests
     with KebsValueEnumForTests {
+  // the first request of a suite can take over the 1s default on a cold CI JVM
+  implicit val routeTestTimeout: RouteTestTimeout = RouteTestTimeout(5.seconds)
 
   test("No ValueClassLike implicits derived") {
+    import pl.iterators.kebs.core.macros.ValueClassLike
+
     "implicitly[ValueClassLike[DayOfWeek, Int]]" shouldNot typeCheck
     "implicitly[ValueClassLike[Int, DayOfWeek]]" shouldNot typeCheck
     "implicitly[ValueClassLike[Instant, Long]]" shouldNot typeCheck

@@ -15,12 +15,7 @@ trait KebsHttp4sStirEnumUnmarshallers {
     Unmarshaller { name =>
       naming.lookup(named, name) match {
         case Some(enumEntry) => IO.pure(enumEntry)
-        case None            =>
-          IO.raiseError(
-            new IllegalArgumentException(
-              s"""Invalid value '$name'. Expected one of: ${named.getNamesToValuesMap.keysIterator.mkString(", ")}"""
-            )
-          )
+        case None            => IO.raiseError(new IllegalArgumentException(named.unknownNameMessage(name)))
       }
     }
   }
@@ -33,11 +28,7 @@ private[kebs] trait LowerPriorityKebsHttp4sStirValueEnumUnmarshallers {
   final def valueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E]): Unmarshaller[V, E] = Unmarshaller { v =>
     `enum`.values.find(e => e.value == v) match {
       case Some(enumEntry) => IO.pure(enumEntry)
-      case None            =>
-        IO.raiseError(
-          new IllegalArgumentException(s"""Invalid value '$v'. Expected one of: ${`enum`.getValuesToEntriesMap.keysIterator
-              .mkString(", ")}""")
-        )
+      case None            => IO.raiseError(new IllegalArgumentException(`enum`.unknownValueMessage(v)))
     }
   }
 
@@ -69,7 +60,7 @@ trait KebsHttp4sStirValueEnumUnmarshallers extends LowerPriorityKebsHttp4sStirVa
 }
 
 trait KebsHttp4sStirUnmarshallers
-    extends LowPriorityKebsUnmarshallers
+    extends LowPriorityKebsHttp4sStirUnmarshallers
     with KebsHttp4sStirEnumUnmarshallers
     with KebsHttp4sStirValueEnumUnmarshallers {
   implicit def kebsFromStringUnmarshaller[A, B](implicit
@@ -89,7 +80,7 @@ trait KebsHttp4sStirUnmarshallers
     valueEnumUnmarshaller(ev)
 }
 
-private[kebs] trait LowPriorityKebsUnmarshallers {
+private[kebs] trait LowPriorityKebsHttp4sStirUnmarshallers {
   implicit def kebsInstancesUnmarshaller[A, B](implicit ico: InstanceConverter[B, A]): Unmarshaller[A, B] =
     eitherUnmarshaller(ico.decodeEither)
 

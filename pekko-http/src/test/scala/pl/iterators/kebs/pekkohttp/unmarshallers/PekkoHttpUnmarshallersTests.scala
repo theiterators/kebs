@@ -2,7 +2,7 @@ package pl.iterators.kebs.pekkohttp.unmarshallers
 
 import org.apache.pekko.http.scaladsl.model.FormData
 import org.apache.pekko.http.scaladsl.server.{Directives, MalformedQueryParamRejection}
-import org.apache.pekko.http.scaladsl.testkit.ScalatestRouteTest
+import org.apache.pekko.http.scaladsl.testkit.{RouteTestTimeout, ScalatestRouteTest}
 import org.apache.pekko.http.scaladsl.unmarshalling.{FromStringUnmarshaller, Unmarshal, Unmarshaller}
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
@@ -15,6 +15,7 @@ import pl.iterators.kebs.instances.time.{DayOfWeekInt, YearMonthString}
 import pl.iterators.kebs.pekkohttp.domain.Domain._
 
 import java.time.{DayOfWeek, YearMonth}
+import scala.concurrent.duration._
 
 class PekkoHttpUnmarshallersTests
     extends AnyFunSuite
@@ -29,9 +30,12 @@ class PekkoHttpUnmarshallersTests
     with KebsEnumForTests
     with KebsValueEnumForTests
     with CaseClass1ToValueClass {
+  // the first request of a suite can take over the 1s default on a cold CI JVM
+  implicit val routeTestTimeout: RouteTestTimeout = RouteTestTimeout(5.seconds)
 
   test("No ValueClassLike implicits derived") {
     import pl.iterators.kebs.core.macros.ValueClassLike
+    import java.net.URI
 
     "implicitly[ValueClassLike[URI, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, URI]]" shouldNot typeCheck
@@ -104,7 +108,7 @@ class PekkoHttpUnmarshallersTests
     Get("/?greeting=blah") ~> testRoute ~> check {
       rejection shouldEqual MalformedQueryParamRejection(
         "greeting",
-        "Invalid value 'blah'. Expected one of: Hello, GoodBye, Hi, Bye",
+        "blah should be one of Hello, GoodBye, Hi, Bye",
         None
       )
     }
@@ -118,7 +122,7 @@ class PekkoHttpUnmarshallersTests
       responseAs[String] shouldEqual "Book"
     }
     Get("/?libraryItem=10") ~> testRoute ~> check {
-      rejection shouldEqual MalformedQueryParamRejection("libraryItem", "Invalid value '10'. Expected one of: 1, 2, 3, 4", None)
+      rejection shouldEqual MalformedQueryParamRejection("libraryItem", "10 is not a member of 1, 2, 3, 4", None)
     }
   }
 
@@ -153,7 +157,7 @@ class PekkoHttpUnmarshallersTests
       responseAs[String] shouldEqual "Medium"
     }
     Get("/?shirtSize=XL") ~> testRoute ~> check {
-      rejection shouldEqual MalformedQueryParamRejection("shirtSize", "Invalid value 'XL'. Expected one of: S, M, L", None)
+      rejection shouldEqual MalformedQueryParamRejection("shirtSize", "XL is not a member of S, M, L", None)
     }
   }
 

@@ -1,8 +1,10 @@
 package pl.iterators.kebs.http4sstir.unmarshallers
 
+import cats.effect.IO
 import org.http4s.UrlForm
 import pl.iterators.stir.server.{Directives, MalformedQueryParamRejection}
 import pl.iterators.stir.testkit.{RouteTestTimeout, ScalatestRouteTest}
+import pl.iterators.stir.unmarshalling.Unmarshaller
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
@@ -36,6 +38,7 @@ class Http4sStirUnmarshallersTests
 
   test("No ValueClassLike implicits derived") {
     import pl.iterators.kebs.core.macros.ValueClassLike
+    import java.net.URI
 
     "implicitly[ValueClassLike[URI, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, URI]]" shouldNot typeCheck
@@ -43,6 +46,43 @@ class Http4sStirUnmarshallersTests
     "implicitly[ValueClassLike[String, YearMonth]]" shouldNot typeCheck
     "implicitly[ValueClassLike[DayOfWeek, Int]]" shouldNot typeCheck
     "implicitly[ValueClassLike[Int, DayOfWeek]]" shouldNot typeCheck
+  }
+
+  private def unmarshal[A, B](value: A)(implicit unmarshaller: Unmarshaller[A, B]): IO[B] = unmarshaller(value)
+
+  test("Unmarshal") {
+    unmarshal[Int, I](42).unsafeRunSync() shouldBe I(42)
+    unmarshal[String, S]("42").unsafeRunSync() shouldBe S("42")
+  }
+
+  test("Unmarshal parametrized") {
+    unmarshal[String, P[String]]("42").unsafeRunSync() shouldBe P("42")
+  }
+
+  test("Unmarshal case object") {
+    "unmarshal[Int, O.type](42)" shouldNot typeCheck
+  }
+
+  test("Unmarshal enum") {
+    unmarshal[String, Greeting]("hello").unsafeRunSync() shouldBe Greeting.Hello
+    an[IllegalArgumentException] should be thrownBy unmarshal[String, Greeting]("blah").unsafeRunSync()
+  }
+
+  test("Unmarshal value enum") {
+    unmarshal[Int, LibraryItem](3).unsafeRunSync() shouldBe LibraryItem.Magazine
+    an[IllegalArgumentException] should be thrownBy unmarshal[Int, LibraryItem](5).unsafeRunSync()
+  }
+
+  test("No unmarshaller for case-classes of arity > 1") {
+    """unmarshal[String, CantUnmarshall]("42")""" shouldNot typeCheck
+  }
+
+  test("Unmarshalling value enums is type-safe") {
+    "unmarshal[Long, LibraryItem](1L)" shouldNot typeCheck
+  }
+
+  test("Unmarshal from string") {
+    unmarshal[String, I]("42").unsafeRunSync() shouldBe I(42)
   }
 
   test("Unmarshalling parameter") {
@@ -73,7 +113,7 @@ class Http4sStirUnmarshallersTests
     Get("/?greeting=blah") ~> testRoute ~> check {
       rejection shouldEqual MalformedQueryParamRejection(
         "greeting",
-        "Invalid value 'blah'. Expected one of: Hello, GoodBye, Hi, Bye",
+        "blah should be one of Hello, GoodBye, Hi, Bye",
         None
       )
     }
@@ -87,7 +127,7 @@ class Http4sStirUnmarshallersTests
       responseAs[String] shouldEqual "Book"
     }
     Get("/?libraryItem=10") ~> testRoute ~> check {
-      rejection shouldEqual MalformedQueryParamRejection("libraryItem", "Invalid value '10'. Expected one of: 1, 2, 3, 4", None)
+      rejection shouldEqual MalformedQueryParamRejection("libraryItem", "10 is not a member of 1, 2, 3, 4", None)
     }
   }
 
@@ -120,7 +160,7 @@ class Http4sStirUnmarshallersTests
       responseAs[String] shouldEqual "Medium"
     }
     Get("/?shirtSize=XL") ~> testRoute ~> check {
-      rejection shouldEqual MalformedQueryParamRejection("shirtSize", "Invalid value 'XL'. Expected one of: S, M, L", None)
+      rejection shouldEqual MalformedQueryParamRejection("shirtSize", "XL is not a member of S, M, L", None)
     }
   }
 

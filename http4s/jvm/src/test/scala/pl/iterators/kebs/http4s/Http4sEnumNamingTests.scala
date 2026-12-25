@@ -15,6 +15,8 @@ class Http4sEnumNamingTests extends AnyFunSuite with Matchers with KebsEnumeratu
   }
 
   test("enum query parameters use the EnumNaming in scope") {
-    implicitly[QueryParamDecoder[Color]].decode(QueryParameterValue("DARK_BLUE")).toOption shouldBe Some(Color.DarkBlue)
+    def decoded(name: String) = QueryParamDecoder[Color].decode(QueryParameterValue(name)).toEither.left.map(_.head.sanitized)
+    decoded("DARK_BLUE") shouldBe Right(Color.DarkBlue)
+    decoded("DarkBlue") shouldBe Left("DarkBlue should be one of RED, DARK_BLUE")
   }
 }

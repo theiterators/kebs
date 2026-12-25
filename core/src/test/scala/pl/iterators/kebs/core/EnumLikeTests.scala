@@ -2,7 +2,7 @@ package pl.iterators.kebs.core
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.enums.EnumLike
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
 object EnumLikeTestDomain {
   sealed trait Tone
@@ -32,6 +32,9 @@ object HandWrittenEnumLikeTestDomain {
     def values: List[Weekday]       = weekdays
     def getName(e: Weekday): String = e.label
   }
+
+  final case class Grade(value: Int) extends ValueEnumLikeEntry[Int]
+  val grades: ValueEnumLike[Int, Grade] = ValueEnumLike(List(Grade(3), Grade(1), Grade(2)))
 }
 
 class EnumLikeTests extends AnyFunSuite with Matchers {
@@ -87,5 +90,21 @@ class EnumLikeTests extends AnyFunSuite with Matchers {
     handWritten.withNameOption("sun") shouldBe None
     handWritten.valuesToNamesMap should be theSameInstanceAs handWritten.valuesToNamesMap
     handWritten.getNamesToValuesMap should be theSameInstanceAs handWritten.getNamesToValuesMap
+  }
+
+  test("the message for an unknown name lists the names in declaration order") {
+    import HandWrittenEnumLikeTestDomain._
+    handWritten.unknownNameMessage("sun") shouldBe "sun should be one of mon, tue, wed, thu, fri, sat"
+    the[NoSuchElementException] thrownBy handWritten.withName(
+      "sun"
+    ) should have message "sun should be one of mon, tue, wed, thu, fri, sat"
+    the[NoSuchElementException] thrownBy EnumNaming.uppercase.lookupOrThrow(EnumNaming.uppercase.applyTo(handWritten), "sun") should
+    have message "sun should be one of MON, TUE, WED, THU, FRI, SAT"
+  }
+
+  test("the message for an unknown value lists the values in declaration order") {
+    import HandWrittenEnumLikeTestDomain._
+    grades.unknownValueMessage(4) shouldBe "4 is not a member of 3, 1, 2"
+    the[NoSuchElementException] thrownBy grades.withValue(4) should have message "4 is not a member of 3, 1, 2"
   }
 }

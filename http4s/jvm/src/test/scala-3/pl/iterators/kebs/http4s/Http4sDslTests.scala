@@ -81,6 +81,6 @@ class Http4sDslTests extends AnyFunSuite with Matchers with KebsEnum with CaseCl
     runPathGetBody(uri"/EnumStringParam?color=RED") shouldBe "Valid(Red)"
     runPathGetBody(
       uri"/EnumStringParam?color=YELLow"
-    ) shouldBe "Invalid(NonEmptyList(org.http4s.ParseFailure: enum case not found: YELLow: enum case not found: YELLow))"
+    ) shouldBe "Invalid(NonEmptyList(org.http4s.ParseFailure: YELLow should be one of Red, Blue, Green: YELLow should be one of Red, Blue, Green))"
   }
 }

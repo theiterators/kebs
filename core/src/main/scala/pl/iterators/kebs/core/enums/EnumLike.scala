@@ -24,22 +24,23 @@ trait EnumLike[T] {
   def withNameInsensitiveOption(name: String): Option[T]   = valuesByFoldedName.get(EnumLike.foldCase(name))
   def withNameLowercaseOnlyOption(name: String): Option[T] = valuesByLowercaseName.get(name)
   def withNameUppercaseOnly(name: String): T               =
-    withNameUppercaseOnlyOption(name).getOrElse(throw new NoSuchElementException(buildNotFoundMessage(name)))
+    withNameUppercaseOnlyOption(name).getOrElse(throw new NoSuchElementException(unknownNameMessage(name)))
   def withNameLowercaseOnly(name: String): T =
-    withNameLowercaseOnlyOption(name).getOrElse(throw new NoSuchElementException(buildNotFoundMessage(name)))
+    withNameLowercaseOnlyOption(name).getOrElse(throw new NoSuchElementException(unknownNameMessage(name)))
   def withName(name: String): T =
-    withNameOption(name).getOrElse(throw new NoSuchElementException(buildNotFoundMessage(name)))
+    withNameOption(name).getOrElse(throw new NoSuchElementException(unknownNameMessage(name)))
   def valueOf(name: String): T =
     withNameOption(name).getOrElse(throw new IllegalArgumentException(s"enum case not found: $name"))
   def valueOfIgnoreCase(name: String): T =
     withNameInsensitiveOption(name).getOrElse(throw new IllegalArgumentException(s"enum case not found: $name"))
   def withNameIgnoreCase(name: String): T =
-    withNameInsensitiveOption(name).getOrElse(throw new NoSuchElementException(buildNotFoundMessage(name)))
+    withNameInsensitiveOption(name).getOrElse(throw new NoSuchElementException(unknownNameMessage(name)))
   def withNameIgnoreCaseOption(name: String): Option[T] = withNameInsensitiveOption(name)
   def fromOrdinal(ordinal: Int): T = values.lift(ordinal).getOrElse(throw new NoSuchElementException(ordinal.toString))
   def indexOf(member: T): Int      = indices.getOrElse(member, -1)
 
-  private def buildNotFoundMessage(name: String): String = s"$name should be one of ${names.mkString(", ")}"
+  // the wording of every integration for a name that no entry has
+  def unknownNameMessage(name: String): String = s"$name should be one of ${names.mkString(", ")}"
 
   // declaration order, the first entry wins when two names map to the same key
   private def firstByKey(key: String => String): Map[String, T] =

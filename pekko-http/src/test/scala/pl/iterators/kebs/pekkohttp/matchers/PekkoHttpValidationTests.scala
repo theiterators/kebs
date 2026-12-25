@@ -2,13 +2,15 @@ package pl.iterators.kebs.pekkohttp.matchers
 
 import org.apache.pekko.http.scaladsl.model.{FormData, StatusCodes}
 import org.apache.pekko.http.scaladsl.server.{Directives, MalformedFormFieldRejection, MalformedQueryParamRejection, Route}
-import org.apache.pekko.http.scaladsl.testkit.ScalatestRouteTest
+import org.apache.pekko.http.scaladsl.testkit.{RouteTestTimeout, ScalatestRouteTest}
 import pl.iterators.kebs.pekkohttp.unmarshallers.KebsPekkoHttpUnmarshallers
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClassLike}
+
+import scala.concurrent.duration._
 
 object PekkoHttpValidationTestsDomain {
   final case class Code(value: String)
@@ -30,6 +32,15 @@ object PekkoHttpValidationTestsDomain {
     implicit val valueClassLike: ValueClassLike[Broken, String] =
       new ValueClassLike[Broken, String](new Broken(_), _.value, _ => throw new IllegalStateException("broken from"))
   }
+
+  final class BrokenConverted(val value: String)
+  object BrokenConverted {
+    implicit val converter: InstanceConverter[BrokenConverted, String] = new InstanceConverter[BrokenConverted, String] {
+      def encode(broken: BrokenConverted): String                               = broken.value
+      def decode(value: String): BrokenConverted                                = new BrokenConverted(value)
+      override def decodeEither(value: String): Either[String, BrokenConverted] = throw new IllegalStateException("broken decodeEither")
+    }
+  }
 }
 
 // Code's own instance wins over CaseClass1ToValueClass
@@ -42,6 +53,7 @@ class PekkoHttpValidationTests
     with KebsPekkoHttpUnmarshallers
     with CaseClass1ToValueClass {
   import PekkoHttpValidationTestsDomain._
+  implicit val routeTestTimeout: RouteTestTimeout = RouteTestTimeout(5.seconds)
 
   test("a value class's own from decides in paths") {
     val testRoute = path("test" / Segment.as[Code])(code => complete(code.value)) ~
@@ -84,10 +96,29 @@ class PekkoHttpValidationTests
     }
   }
 
-  test("a from that throws") {
+  test("a from or a decodeEither that throws") {
     Get("/?broken=x") ~> parameters("broken".as[Broken])(broken => complete(broken.value)) ~> check {
       rejection shouldEqual MalformedQueryParamRejection("broken", "broken from", None)
     }
+    Get("/?broken=x") ~> parameters("broken".as[BrokenConverted])(broken => complete(broken.value)) ~> check {
+      rejection shouldEqual MalformedQueryParamRejection("broken", "broken decodeEither", None)
+    }
+  }
+
+  test("a path segment whose from throws does not match") {
+    val testRoute = path("test" / Segment.as[Broken])(broken => complete(broken.value))
+    Get("/test/x") ~> (testRoute ~ path("test" / Segment)(other => complete(s"other $other"))) ~> check {
+      responseAs[String] shouldEqual "other x"
+    }
+    Get("/test/x") ~> Route.seal(testRoute) ~> check(status shouldEqual StatusCodes.NotFound)
+  }
+
+  test("a path segment whose decodeEither throws does not match") {
+    val testRoute = path("test" / Segment.to[BrokenConverted])(broken => complete(broken.value))
+    Get("/test/x") ~> (testRoute ~ path("test" / Segment)(other => complete(s"other $other"))) ~> check {
+      responseAs[String] shouldEqual "other x"
+    }
+    Get("/test/x") ~> Route.seal(testRoute) ~> check(status shouldEqual StatusCodes.NotFound)
   }
 
   test("what the client gets for a rejected value") {

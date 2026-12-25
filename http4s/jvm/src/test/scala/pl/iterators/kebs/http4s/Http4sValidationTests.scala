@@ -31,10 +31,14 @@ object Http4sValidationTestDomain {
   object Broken {
     implicit val valueClassLike: ValueClassLike[Broken, String] =
       new ValueClassLike[Broken, String](new Broken(_), _.value, _ => throw new IllegalStateException("broken from"))
-    implicit val converter: InstanceConverter[Broken, Long] = new InstanceConverter[Broken, Long] {
-      def encode(broken: Broken): Long                               = broken.value.toLong
-      def decode(value: Long): Broken                                = new Broken(value.toString)
-      override def decodeEither(value: Long): Either[String, Broken] = throw new IllegalStateException("broken decodeEither")
+  }
+
+  final class BrokenConverted(val value: Long)
+  object BrokenConverted {
+    implicit val converter: InstanceConverter[BrokenConverted, Long] = new InstanceConverter[BrokenConverted, Long] {
+      def encode(broken: BrokenConverted): Long                               = broken.value
+      def decode(value: Long): BrokenConverted                                = new BrokenConverted(value)
+      override def decodeEither(value: Long): Either[String, BrokenConverted] = throw new IllegalStateException("broken decodeEither")
     }
   }
 
@@ -49,17 +53,21 @@ class Http4sValidationTests extends AnyFunSuite with Matchers {
 
   implicit private val runtime: IORuntime = IORuntime.global
 
-  private object CodeParam extends QueryParamDecoderMatcher[Code]("code")
+  private object CodeParam            extends QueryParamDecoderMatcher[Code]("code")
+  private object BrokenParam          extends QueryParamDecoderMatcher[Broken]("from")
+  private object BrokenConvertedParam extends QueryParamDecoderMatcher[BrokenConverted]("decode")
   private val CodeVar   = WrappedString[Code]
   private val TicksVar  = InstanceInt[Ticks]
   private val BrokenVar = WrappedString[Broken]
 
   private val routes = HttpRoutes.of[IO] {
-    case GET -> Root / "path" / CodeVar(code)       => Ok(code.value)
-    case GET -> Root / "path" / other               => Ok(s"other $other")
-    case GET -> Root / "ticks" / TicksVar(ticks)    => Ok(ticks.value.toString)
-    case GET -> Root / "broken" / BrokenVar(broken) => Ok(broken.value)
-    case GET -> Root / "query" :? CodeParam(code)   => Ok(code.value)
+    case GET -> Root / "path" / CodeVar(code)                   => Ok(code.value)
+    case GET -> Root / "path" / other                           => Ok(s"other $other")
+    case GET -> Root / "ticks" / TicksVar(ticks)                => Ok(ticks.value.toString)
+    case GET -> Root / "broken" / BrokenVar(broken)             => Ok(broken.value)
+    case GET -> Root / "query" :? CodeParam(code)               => Ok(code.value)
+    case GET -> Root / "broken" :? BrokenParam(broken)          => Ok(broken.value)
+    case GET -> Root / "broken" :? BrokenConvertedParam(broken) => Ok(broken.value.toString)
   }
 
   private def run(uri: Uri): (Status, String) = {
@@ -85,7 +93,15 @@ class Http4sValidationTests extends AnyFunSuite with Matchers {
 
   test("a path segment whose from or decodeEither throws does not match") {
     run(uri"/broken/x") shouldBe ((Status.NotFound, "Not found"))
-    InstanceLong[Broken].unapply("1") shouldBe None
+    InstanceLong[BrokenConverted].unapply("1") shouldBe None
+  }
+
+  test("a query parameter whose from or decodeEither throws is a ParseFailure") {
+    def failure[T: QueryParamDecoder](value: String) = QueryParamDecoder[T].decode(QueryParameterValue(value)).swap.toOption.map(_.head)
+    failure[Broken]("x") shouldBe Some(ParseFailure("broken from", "broken from"))
+    failure[BrokenConverted]("1") shouldBe Some(ParseFailure("broken decodeEither", "broken decodeEither"))
+    run(uri"/broken?from=x") shouldBe ((Status.NotFound, "Not found"))
+    run(uri"/broken?decode=1") shouldBe ((Status.NotFound, "Not found"))
   }
 
   test("a path segment that is not of the wrapped type does not match") {
