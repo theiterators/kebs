@@ -79,7 +79,7 @@ class BaklavaSchemaTests
 
   test("instance converter schema keeps the encoded default and description") {
     val base   = Schema.stringSchema.withDefault("2024-05").withDescription("a month")
-    val schema = instanceConverter[YearMonth, String](implicitly, base, implicitly)
+    val schema = instanceConverterSchema[YearMonth, String](implicitly, base, implicitly)
     schema.default shouldBe Some(YearMonth.of(2024, 5))
     schema.description shouldBe Some("a month")
   }
@@ -87,7 +87,7 @@ class BaklavaSchemaTests
   test("an underlying default that the type rejects is left out") {
     valueClassLikeSchema[Positive, Int](implicitly, Schema.intSchema.withDefault(0), implicitly).default shouldBe None
     valueClassLikeSchema[Code, String](implicitly, Schema.stringSchema.withDefault("abcd"), implicitly).default shouldBe None
-    instanceConverter[YearMonth, String](implicitly, Schema.stringSchema.withDefault("May"), implicitly).default shouldBe None
+    instanceConverterSchema[YearMonth, String](implicitly, Schema.stringSchema.withDefault("May"), implicitly).default shouldBe None
   }
 
   test("an optional value class or converted type is nullable") {

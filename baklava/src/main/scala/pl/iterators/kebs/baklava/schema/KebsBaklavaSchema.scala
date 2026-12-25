@@ -28,7 +28,7 @@ trait KebsBaklavaSchema {
     }
   }
 
-  implicit def instanceConverter[T, A](implicit
+  implicit def instanceConverterSchema[T, A](implicit
       instanceConverter: InstanceConverter[T, A],
       schema: Schema[A],
       cls: ClassTag[T]
