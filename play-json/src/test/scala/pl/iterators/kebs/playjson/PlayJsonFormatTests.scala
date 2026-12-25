@@ -9,13 +9,11 @@ import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import play.api.libs.json._
 
-import java.util.UUID
-
 class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToValueClass with KebsEnumeratum with KebsValueEnumeratum {
 
   case class C(i: Int)
   case class D(s: String)
-  case class E(noFormat: UUID)
+  case class E(noFormat: Thread)
 
   case class Parametrized[T](field: T)
 
@@ -50,7 +48,7 @@ class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToVal
   }
 
   test("Flat format - no implicit JsonFormat") {
-    "implicitly[JsonFormat[E]]" shouldNot typeCheck
+    "implicitly[Format[E]]" shouldNot typeCheck
   }
 
   test("Flat format - parametrized") {
