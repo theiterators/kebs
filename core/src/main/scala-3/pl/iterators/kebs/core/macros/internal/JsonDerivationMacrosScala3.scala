@@ -145,7 +145,7 @@ private[core] object Members {
 }
 
 private[kebs] object LocalInstances {
-  final class Untyped(val typeClass: String, val typeRepr: Any, val isCollection: Boolean, recursive: => List[Int]) {
+  final class Untyped(val typeClass: TypeClass, val typeRepr: Any, val isCollection: Boolean, recursive: => List[Int]) {
     lazy val recursiveParts: List[Int] = recursive
   }
 

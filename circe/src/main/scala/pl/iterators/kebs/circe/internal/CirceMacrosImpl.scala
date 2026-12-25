@@ -4,9 +4,14 @@ import hearth.MacroCommons
 import hearth.std.StdExtensions
 import io.circe.{Decoder, Encoder}
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, TypeClass}
 
 import scala.annotation.nowarn
+
+private[circe] object CirceTypeClass {
+  case object Encoder extends TypeClass("Encoder")
+  case object Decoder extends TypeClass("Decoder")
+}
 
 private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
@@ -17,16 +22,16 @@ private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: Ma
   private lazy val encoderOptions = implicitsOf(using Type.of[Encoder.type])
 
   // Exported instances have the lowest priority, so an existing one was preferred already
-  private def role[T: Type](typeClass: String): EntryPointRole =
+  private def role[T: Type](typeClass: TypeClass): EntryPointRole =
     entryPointRole[T](typeClass, stepsAsideForExisting = false)(hasInstance = false)
 
   def encoderRole[T: Type](config: Expr[JsonConfig]): EntryPointRole = {
     new EncoderDerivation(config).requireDerivable[T]()
-    role[T]("Encoder")
+    role[T](CirceTypeClass.Encoder)
   }
   def decoderRole[T: Type](config: Expr[JsonConfig]): EntryPointRole = {
     new DecoderDerivation(config).requireDerivable[T]()
-    role[T]("Decoder")
+    role[T](CirceTypeClass.Decoder)
   }
 
   // an Encoder.AsObject request derives T although it may have an Encoder, which nested uses of T prefer
@@ -64,7 +69,7 @@ private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: Ma
     Expr(leaves.map(_._1))
   }
 
-  final private class EncoderDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Encoder]("Encoder") {
+  final private class EncoderDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Encoder](CirceTypeClass.Encoder) {
     override protected def siblings: List[Discoverable]            = List(new DecoderDerivation(config))
     protected def codecType[A: Type]: Type[Encoder[A]]             = Type.of[Encoder[A]]
     override protected def keyTypeClass: Option[String]            = Some("io.circe.KeyEncoder")
@@ -120,7 +125,7 @@ private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: Ma
     }
   }
 
-  final private class DecoderDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Decoder]("Decoder") {
+  final private class DecoderDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Decoder](CirceTypeClass.Decoder) {
     override protected def siblings: List[Discoverable]            = List(new EncoderDerivation(config))
     protected def codecType[A: Type]: Type[Decoder[A]]             = Type.of[Decoder[A]]
     override protected def keyTypeClass: Option[String]            = Some("io.circe.KeyDecoder")

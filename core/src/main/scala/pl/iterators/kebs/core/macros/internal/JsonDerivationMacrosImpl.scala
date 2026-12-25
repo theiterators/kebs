@@ -23,6 +23,9 @@ private[kebs] object EntryPointRole {
     s"$tpe has an instance already, and kebs leaves it to that one. The derive methods of the protocol derive another"
 }
 
+// what a derivation makes instances of; the name is printed, and part of the keys that cross macro expansions
+private[kebs] abstract class TypeClass(val name: String)
+
 // Derivation shared by the JSON modules; a backend generates the codec code. A root gives every type it needs, and that has
 // no instance, a local implicit instance, and each of those derives one level: its fields are found by ordinary implicit
 // search. So users' instances see derived and recursive types like any other, and nothing is derived inside a search.
@@ -170,11 +173,11 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
 
   // an implicit entry point that is tried inside a level's search has nothing to offer: what it could derive is local already
   // rejectsUnbuildable: off where an abort would only skip a candidate, and deriving reports it anyway
-  protected def entryPointRole[T: Type](typeClass: String, stepsAsideForExisting: Boolean, rejectsUnbuildable: Boolean = true)(
+  protected def entryPointRole[T: Type](typeClass: TypeClass, stepsAsideForExisting: Boolean, rejectsUnbuildable: Boolean = true)(
       hasInstance: => Boolean
   ): EntryPointRole =
     entryPoint {
-      def exists = JsonDerivationState.exists(s"$typeClass ${keyOf[T]}")(hasInstance)
+      def exists = JsonDerivationState.exists(s"${typeClass.name} ${keyOf[T]}")(hasInstance)
       if (JsonDerivationState.isDiscovering) {
         if (JsonDerivationState.isInsisting || !exists) EntryPointRole.Record
         else {
@@ -211,7 +214,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
   }
 
   // recursiveParts: the parts (fields or cases, by position) whose instances need this one, so that its values may nest endlessly
-  final class LocalInstance(val typeClass: String, val tpe: ??, val isCollection: Boolean, recursive: => List[Int] = Nil) {
+  final class LocalInstance(val typeClass: TypeClass, val tpe: ??, val isCollection: Boolean, recursive: => List[Int] = Nil) {
     lazy val recursiveParts: List[Int] = recursive
   }
 
@@ -224,7 +227,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
   }
 
   trait Discoverable {
-    def typeClass: String
+    def typeClass: TypeClass
     def lookUp[A: Type]: LookUp
     def parts[A: Type]: List[??]
     def isCollection[A: Type]: Boolean
@@ -232,7 +235,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
     def hides[A: Type]: Boolean
   }
 
-  abstract class JsonDerivation[Codec[_]](val typeClass: String) extends Discoverable {
+  abstract class JsonDerivation[Codec[_]](val typeClass: TypeClass) extends Discoverable {
     // of the library's other type classes: a user's instance may need them too (a Format needs a Reads and a Writes)
     protected def siblings: List[Discoverable] = Nil
     protected def codecType[A: Type]: Type[Codec[A]]
@@ -356,8 +359,8 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
 
     final def recorded[A: Type]: Expr[Codec[A]] = entryPoint {
       if (!isDerivable[A] && !isInline[A]) rejectMissing[A]
-      val key = s"$typeClass ${keyOf[A]}"
-      JsonDerivationState.request(JsonDerivationState.Request(typeClass, key, UntypedType.fromTyped[A].asInstanceOf[AnyRef]))
+      val key = s"${typeClass.name} ${keyOf[A]}"
+      JsonDerivationState.request(JsonDerivationState.Request(typeClass.name, key, UntypedType.fromTyped[A].asInstanceOf[AnyRef]))
       placeholder[Codec[A]](key)(using codecOf[A])
     }
 
@@ -397,7 +400,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       result match {
         case SummoningResult.Found(instance) =>
           requests.toList.filter(request => placeholderKeys(instance).contains(request.key)).map(typed) ++
-          madeBy(libraryCollections, instance).map(typeClass -> _)
+          madeBy(libraryCollections, instance).map(typeClass.name -> _)
         case _ => requests.toList.map(typed)
       }
     }
@@ -411,7 +414,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
         case SummoningResult.Found(_) => true
         case _                        => derivable && found(result).isDefined
       }
-      val needsItself = requested.exists { case (of, tpe) => of == typeClass && tpe.Underlying =:= Type[A] }
+      val needsItself = requested.exists { case (of, tpe) => of == typeClass.name && tpe.Underlying =:= Type[A] }
       if ((!exists || needsItself) && derivable && !isCollection[A] && composite[A].isEmpty) {
         rejectFlat[A]()
         if (!exists && requests.yielded) rejectUnusable[A]()
@@ -443,7 +446,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       JsonDerivationState.discovering(JsonDerivationState.insistingOn(search[Codec[A]](entryPoints)))._1 match {
         case SummoningResult.Found(_) =>
           Environment.reportErrorAndAbort(
-            s"There is a ${CodecA.plainPrint}, but what it needs is in scope only as $typeClass, not as the more specific type class that it asks for. Let it ask for $typeClass"
+            s"There is a ${CodecA.plainPrint}, but what it needs is in scope only as ${typeClass.name}, not as the more specific type class that it asks for. Let it ask for ${typeClass.name}"
           )
         case _ => ()
       }
@@ -611,7 +614,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
 
   // Types are walked, not only searched for: before the local instances exist, the search for a recursive container may fail.
   final private class Discovery(root: => String, derivations: List[Discoverable], hidden: Option[??]) {
-    private val seen     = mutable.Set.empty[(String, String, Boolean)]
+    private val seen     = mutable.Set.empty[(TypeClass, String, Boolean)]
     private val locals   = mutable.ListBuffer.empty[LocalInstance]
     private var rootType = Option.empty[String]
     var refersToRoot     = false
@@ -647,7 +650,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
     }
 
     def visit(request: (String, ??)): Unit =
-      derivations.find(_.typeClass == request._1).foreach(visit(_, request._2, requested = true))
+      derivations.find(_.typeClass.name == request._1).foreach(visit(_, request._2, requested = true))
 
     private def visit(derivation: Discoverable, tpe: ??, requested: Boolean = false): Unit = {
       import tpe.Underlying as A

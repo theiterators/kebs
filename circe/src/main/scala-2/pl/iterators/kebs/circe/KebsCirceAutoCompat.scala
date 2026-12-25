@@ -2,7 +2,7 @@ package pl.iterators.kebs.circe
 
 import io.circe.`export`.Exported
 import io.circe.{Codec, Decoder, Encoder}
-import pl.iterators.kebs.circe.internal.CirceMacrosImpl
+import pl.iterators.kebs.circe.internal.{CirceMacrosImpl, CirceTypeClass}
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2}
 
@@ -107,7 +107,7 @@ final private[circe] class KebsCirceMacros(val c: whitebox.Context)
   private def codecBlock(needed: Needed, rootName: Option[TermName]): Tree = {
     val codecs = q"_root_.pl.iterators.kebs.circe.internal.CirceLocalCodecs"
     localInstances(config.tree, needed, rootName) { (instance, config, tpe) =>
-      if (instance.typeClass == "Encoder") (tq"_root_.io.circe.Encoder.AsObject[$tpe]", q"$codecs.encoder[$tpe]($config)")
+      if (instance.typeClass == CirceTypeClass.Encoder) (tq"_root_.io.circe.Encoder.AsObject[$tpe]", q"$codecs.encoder[$tpe]($config)")
       else (tq"_root_.io.circe.Decoder[$tpe]", q"$codecs.decoder[$tpe]($config)")
     }(None)
   }
@@ -115,7 +115,9 @@ final private[circe] class KebsCirceMacros(val c: whitebox.Context)
   override protected def ownLevel(instance: LocalInstance, config: Tree): Option[Tree] = {
     import instance.tpe.Underlying as X
     val configExpr = c.Expr[JsonConfig](config)
-    Some(c.untypecheck((if (instance.typeClass == "Encoder") encoderLevel[X](configExpr) else decoderLevel[X](configExpr)).tree))
+    Some(
+      c.untypecheck((if (instance.typeClass == CirceTypeClass.Encoder) encoderLevel[X](configExpr) else decoderLevel[X](configExpr)).tree)
+    )
   }
 
   def oneEncoder[T: c.WeakTypeTag](config: c.Expr[JsonConfig]): c.Expr[Encoder.AsObject[T]] = retyped(encoderLevel[T](config))

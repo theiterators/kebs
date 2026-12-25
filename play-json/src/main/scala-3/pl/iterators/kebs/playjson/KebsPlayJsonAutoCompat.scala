@@ -2,7 +2,7 @@ package pl.iterators.kebs.playjson
 
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances}
-import pl.iterators.kebs.playjson.internal.PlayJsonMacrosImpl
+import pl.iterators.kebs.playjson.internal.{PlayJsonMacrosImpl, PlayTypeClass}
 import play.api.libs.json.{OFormat, OWrites, Reads, Writes}
 
 import scala.deriving.Mirror
@@ -136,13 +136,13 @@ private[playjson] object KebsPlayJsonMacros {
     LocalInstances.block[R](config, needed)(
       new LocalInstances.Define {
         def apply[X: Type](instance: LocalInstances.Untyped, config: Expr[JsonConfig])(using Quotes): LocalInstances.Definition[?] =
-          if (instance.typeClass == "Reads") new LocalInstances.Definition('{ KebsPlayJsonMacros.oneReads[X]($config) })
+          if (instance.typeClass == PlayTypeClass.Reads) new LocalInstances.Definition('{ KebsPlayJsonMacros.oneReads[X]($config) })
           else if (instance.isCollection) new LocalInstances.Definition('{ KebsPlayJsonMacros.oneCollectionWrites[X]($config) })
           else new LocalInstances.Definition('{ KebsPlayJsonMacros.oneWrites[X]($config) })
         override def ownLevel[X: Type](instance: LocalInstances.Untyped, config: Expr[JsonConfig])(using
             Quotes
         ): Option[LocalInstances.Definition[?]] =
-          if (instance.typeClass == "Reads") Some(new LocalInstances.Definition(m.readsLevel[X](config)))
+          if (instance.typeClass == PlayTypeClass.Reads) Some(new LocalInstances.Definition(m.readsLevel[X](config)))
           else if (instance.isCollection) Some(new LocalInstances.Definition(m.collectionWritesLevel[X](config)))
           else Some(new LocalInstances.Definition(m.writesLevel[X](config)))
       }

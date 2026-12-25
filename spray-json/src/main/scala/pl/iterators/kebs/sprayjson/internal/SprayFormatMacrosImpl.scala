@@ -3,9 +3,11 @@ package pl.iterators.kebs.sprayjson.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, TypeClass}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json.{CollectionFormats, JsValue, JsonFormat, RootJsonFormat, StandardFormats}
+
+private[sprayjson] case object SprayTypeClass extends TypeClass("JsonFormat")
 
 private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
@@ -24,7 +26,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
   }
 
   def formatRole[T: Type](stepsAsideForExisting: Boolean): EntryPointRole =
-    entryPointRole[T]("JsonFormat", stepsAsideForExisting)(existing[T].isDefined)
+    entryPointRole[T](SprayTypeClass, stepsAsideForExisting = stepsAsideForExisting)(existing[T].isDefined)
 
   def isDerived[T: Type](config: Expr[JsonConfig]): Boolean = !isLeftToItsLibrary[T] || new SprayDerivation(config).isDerivable[T]
 
@@ -44,7 +46,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
   private def asRoot[T: Type](format: Expr[JsonFormat[T]]): Expr[RootJsonFormat[T]] =
     Expr.quote(SprayDerivationRuntime.asRoot(Expr.splice(format)))
 
-  final private class SprayDerivation(config: Expr[JsonConfig]) extends JsonDerivation[JsonFormat]("JsonFormat") {
+  final private class SprayDerivation(config: Expr[JsonConfig]) extends JsonDerivation[JsonFormat](SprayTypeClass) {
     protected def codecType[A: Type]: Type[JsonFormat[A]] = Type.of[JsonFormat[A]]
     protected def entryPoints: Ignored                    = derivationEntryPoints
     // spray has no formats of these; kebs 2 derived them

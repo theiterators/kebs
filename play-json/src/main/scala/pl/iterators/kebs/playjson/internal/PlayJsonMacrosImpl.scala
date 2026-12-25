@@ -3,11 +3,16 @@ package pl.iterators.kebs.playjson.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, TypeClass}
 import pl.iterators.kebs.playjson.KebsPlayJson
 import play.api.libs.json._
 
 import scala.annotation.nowarn
+
+private[playjson] object PlayTypeClass {
+  case object Reads  extends TypeClass("Reads")
+  case object Writes extends TypeClass("Writes")
+}
 
 private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
@@ -32,11 +37,11 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
   }
 
   def readsRole[T: Type](stepsAsideForExisting: Boolean): EntryPointRole =
-    entryPointRole[T]("Reads", stepsAsideForExisting)(existingInstance[T].isDefined)
+    entryPointRole[T](PlayTypeClass.Reads, stepsAsideForExisting = stepsAsideForExisting)(existingInstance[T].isDefined)
 
   def writesRole[T: Type]: EntryPointRole = {
     implicit val WritesT: Type[Writes[T]] = Type.of[Writes[T]]
-    entryPointRole[T]("Writes", stepsAsideForExisting = true)(summonInstance[Writes[T]](writesEntryPoints).isDefined)
+    entryPointRole[T](PlayTypeClass.Writes, stepsAsideForExisting = true)(summonInstance[Writes[T]](writesEntryPoints).isDefined)
   }
 
   def existingReads[T: Type]: Expr[Reads[T]] =
@@ -72,7 +77,7 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
     Expr(leaves.map(_._1))
   }
 
-  final private class ReadsDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Reads]("Reads") {
+  final private class ReadsDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Reads](PlayTypeClass.Reads) {
     override protected def siblings: List[Discoverable] = List(new WritesDerivation(config))
     protected def codecType[A: Type]: Type[Reads[A]]    = Type.of[Reads[A]]
     override protected def keyTypeClass: Option[String] = Some("play.api.libs.json.KeyReads")
@@ -172,7 +177,7 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
     }
   }
 
-  final private class WritesDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Writes]("Writes") {
+  final private class WritesDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Writes](PlayTypeClass.Writes) {
     override protected def siblings: List[Discoverable] = List(new ReadsDerivation(config))
     protected def codecType[A: Type]: Type[Writes[A]]   = Type.of[Writes[A]]
     override protected def keyTypeClass: Option[String] = Some("play.api.libs.json.KeyWrites")

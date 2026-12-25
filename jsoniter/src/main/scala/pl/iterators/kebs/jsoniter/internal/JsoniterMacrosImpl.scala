@@ -6,13 +6,15 @@ import hearth.std.StdExtensions
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.ValueClassLike
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, TypeClass}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 
 import java.time._
 import java.util.UUID
 import scala.collection.{Factory, mutable}
 import scala.reflect.ClassTag
+
+private[jsoniter] case object JsoniterTypeClass extends TypeClass("JsonValueCodec")
 
 private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
@@ -24,7 +26,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
       val derivation = new JsoniterDerivation(config)
       def isMade     = derivation.isDerivable[T] || derivation.isInline[T]
       // an existing instance first: another search may be ambiguous
-      entryPointRole[T]("JsonValueCodec", stepsAsideForExisting = false)(existing[T].isDefined) match {
+      entryPointRole[T](JsoniterTypeClass, stepsAsideForExisting = false)(existing[T].isDefined) match {
         case EntryPointRole.Record if isMade                                => EntryPointRole.Record
         case EntryPointRole.Derive if isOffered[T] && isMade                => EntryPointRole.Derive
         case EntryPointRole.UseExisting if needsWhatIsNotOffered[T](config) => EntryPointRole.UseExisting
@@ -151,7 +153,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
   private lazy val IterableOf = Type.Ctor1.of[Iterable]
   private lazy val MapOf      = Type.Ctor2.of[scala.collection.Map]
 
-  final private class JsoniterDerivation(config: Expr[JsonConfig]) extends JsonDerivation[JsonValueCodec]("JsonValueCodec") {
+  final private class JsoniterDerivation(config: Expr[JsonConfig]) extends JsonDerivation[JsonValueCodec](JsoniterTypeClass) {
     protected def codecType[A: Type]: Type[JsonValueCodec[A]] = Type.of[JsonValueCodec[A]]
     override protected def keyTypeClass: Option[String]       = Some("com.github.plokhotnyuk.jsoniter_scala.core.JsonKeyCodec")
     protected def entryPoints: Ignored                        = derivationEntryPoints

@@ -2,7 +2,7 @@ package pl.iterators.kebs.playjson
 
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2}
-import pl.iterators.kebs.playjson.internal.PlayJsonMacrosImpl
+import pl.iterators.kebs.playjson.internal.{PlayJsonMacrosImpl, PlayTypeClass}
 import play.api.libs.json.{OFormat, OWrites, Reads, Writes}
 
 import scala.language.experimental.macros
@@ -116,7 +116,7 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
     unlessInsideSearch(ownSearches, result) {
       val instances = q"_root_.pl.iterators.kebs.playjson.internal.PlayLocalInstances"
       localInstances(config.tree, needed, rootName) { (instance, config, tpe) =>
-        if (instance.typeClass == "Reads") (tq"_root_.play.api.libs.json.Reads[$tpe]", q"$instances.reads[$tpe]($config)")
+        if (instance.typeClass == PlayTypeClass.Reads) (tq"_root_.play.api.libs.json.Reads[$tpe]", q"$instances.reads[$tpe]($config)")
         else if (instance.isCollection) (tq"_root_.play.api.libs.json.Writes[$tpe]", q"$instances.collectionWrites[$tpe]($config)")
         else (tq"_root_.play.api.libs.json.OWrites[$tpe]", q"$instances.writes[$tpe]($config)")
       }(None)
@@ -126,7 +126,7 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
     import instance.tpe.Underlying as X
     val configExpr = c.Expr[JsonConfig](config)
     val level      =
-      if (instance.typeClass == "Reads") readsLevel[X](configExpr).tree
+      if (instance.typeClass == PlayTypeClass.Reads) readsLevel[X](configExpr).tree
       else if (instance.isCollection) collectionWritesLevel[X](configExpr).tree
       else writesLevel[X](configExpr).tree
     Some(c.untypecheck(level))

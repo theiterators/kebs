@@ -79,7 +79,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
   }
 
   private def auto[T: c.WeakTypeTag](stepsAsideForExisting: Boolean): c.Expr[RootJsonFormat[T]] =
-    formatRole[T](stepsAsideForExisting) match {
+    formatRole[T](stepsAsideForExisting = stepsAsideForExisting) match {
       case EntryPointRole.StepAside => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
       case EntryPointRole.Record    => recordedFormat[T](config)
       case EntryPointRole.Derive    =>

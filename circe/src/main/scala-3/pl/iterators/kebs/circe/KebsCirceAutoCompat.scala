@@ -2,7 +2,7 @@ package pl.iterators.kebs.circe
 
 import io.circe.`export`.Exported
 import io.circe.{Codec, Decoder, Encoder}
-import pl.iterators.kebs.circe.internal.CirceMacrosImpl
+import pl.iterators.kebs.circe.internal.{CirceMacrosImpl, CirceTypeClass}
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances}
 
@@ -125,12 +125,12 @@ private[circe] object KebsCirceMacros {
     LocalInstances.block[R](config, needed)(
       new LocalInstances.Define {
         def apply[X: Type](instance: LocalInstances.Untyped, config: Expr[JsonConfig])(using Quotes): LocalInstances.Definition[?] =
-          if (instance.typeClass == "Encoder") new LocalInstances.Definition('{ KebsCirceMacros.oneEncoder[X]($config) })
+          if (instance.typeClass == CirceTypeClass.Encoder) new LocalInstances.Definition('{ KebsCirceMacros.oneEncoder[X]($config) })
           else new LocalInstances.Definition('{ KebsCirceMacros.oneDecoder[X]($config) })
         override def ownLevel[X: Type](instance: LocalInstances.Untyped, config: Expr[JsonConfig])(using
             Quotes
         ): Option[LocalInstances.Definition[?]] =
-          if (instance.typeClass == "Encoder") Some(new LocalInstances.Definition(m.encoderLevel[X](config)))
+          if (instance.typeClass == CirceTypeClass.Encoder) Some(new LocalInstances.Definition(m.encoderLevel[X](config)))
           else Some(new LocalInstances.Definition(m.decoderLevel[X](config)))
       }
     )(None)
