@@ -81,14 +81,14 @@ trait KebsHttp4s {
   }
 
   implicit def valueClassLikeQueryParamDecoder[T, U](implicit rep: ValueClassLike[T, U], qpd: QueryParamDecoder[U]): QueryParamDecoder[T] =
-    qpd.emap(u => rep.from(u).left.map(e => ParseFailure(e, e)))
+    qpd.emap(orParseFailure(rep.from))
   @deprecated("use valueClassLikeQueryParamDecoder", "3.0.0")
   def vcLikeQueryParamDecoder[T, U](implicit rep: ValueClassLike[T, U], qpd: QueryParamDecoder[U]): QueryParamDecoder[T] =
     valueClassLikeQueryParamDecoder[T, U]
   implicit def instanceConverterQueryParamDecoder[T, U](implicit
       rep: InstanceConverter[T, U],
       qpd: QueryParamDecoder[U]
-  ): QueryParamDecoder[T] = qpd.emap(u => rep.decodeEither(u).left.map(e => ParseFailure(e, e)))
+  ): QueryParamDecoder[T] = qpd.emap(orParseFailure(rep.decodeEither))
   implicit def enumQueryParamDecoder[E](implicit e: EnumLike[E], naming: EnumNaming): QueryParamDecoder[E] = {
     val named = naming.applyTo(e)
     QueryParamDecoder[String].emap(str =>
@@ -98,8 +98,11 @@ trait KebsHttp4s {
   implicit def valueEnumQueryParamDecoder[V, E <: ValueEnumLikeEntry[V]](implicit
       e: ValueEnumLike[V, E],
       qpd: QueryParamDecoder[V]
-  ): QueryParamDecoder[E] = qpd.emap { value =>
-    val message = s"$value is not a member of ${e.values.map(_.value).mkString(", ")}"
-    e.withValueOption(value).toRight(ParseFailure(message, message))
-  }
+  ): QueryParamDecoder[E] = qpd.emap(value => e.withValueOption(value).toRight(parseFailure(e.unknownValueMessage(value))))
+
+  // a hand-written from or decodeEither can throw
+  private def orParseFailure[U, T](read: U => Either[String, T]): U => Either[ParseFailure, T] =
+    ValueClassLike.catching(read)(_).flatten.left.map(parseFailure)
+
+  private def parseFailure(message: String): ParseFailure = ParseFailure(message, message)
 }

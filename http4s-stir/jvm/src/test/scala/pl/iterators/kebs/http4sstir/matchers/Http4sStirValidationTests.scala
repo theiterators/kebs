@@ -32,6 +32,15 @@ object Http4sStirValidationTestsDomain {
     implicit val valueClassLike: ValueClassLike[Broken, String] =
       new ValueClassLike[Broken, String](new Broken(_), _.value, _ => throw new IllegalStateException("broken from"))
   }
+
+  final class BrokenConverted(val value: String)
+  object BrokenConverted {
+    implicit val converter: InstanceConverter[BrokenConverted, String] = new InstanceConverter[BrokenConverted, String] {
+      def encode(broken: BrokenConverted): String                               = broken.value
+      def decode(value: String): BrokenConverted                                = new BrokenConverted(value)
+      override def decodeEither(value: String): Either[String, BrokenConverted] = throw new IllegalStateException("broken decodeEither")
+    }
+  }
 }
 
 // Code's own instance wins over CaseClass1ToValueClass
@@ -88,10 +97,29 @@ class Http4sStirValidationTests
     }
   }
 
-  test("a from that throws") {
+  test("a from or a decodeEither that throws") {
     Get("/?broken=x") ~> parameters("broken".as[Broken])(broken => complete(broken.value)) ~> check {
       rejection shouldEqual MalformedQueryParamRejection("broken", "broken from", None)
     }
+    Get("/?broken=x") ~> parameters("broken".as[BrokenConverted])(broken => complete(broken.value)) ~> check {
+      rejection shouldEqual MalformedQueryParamRejection("broken", "broken decodeEither", None)
+    }
+  }
+
+  test("a path segment whose from throws does not match") {
+    val testRoute = path("test" / Segment.as[Broken])(broken => complete(broken.value))
+    Get("/test/x") ~> (testRoute ~ path("test" / Segment)(other => complete(s"other $other"))) ~> check {
+      responseAs[String] shouldEqual "other x"
+    }
+    Get("/test/x") ~> Route.seal(testRoute) ~> check(status shouldEqual Status.NotFound)
+  }
+
+  test("a path segment whose decodeEither throws does not match") {
+    val testRoute = path("test" / Segment.to[BrokenConverted])(broken => complete(broken.value))
+    Get("/test/x") ~> (testRoute ~ path("test" / Segment)(other => complete(s"other $other"))) ~> check {
+      responseAs[String] shouldEqual "other x"
+    }
+    Get("/test/x") ~> Route.seal(testRoute) ~> check(status shouldEqual Status.NotFound)
   }
 
   test("what the client gets for a rejected value") {
