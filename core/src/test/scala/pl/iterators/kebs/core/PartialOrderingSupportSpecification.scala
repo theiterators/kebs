@@ -45,10 +45,10 @@ object PartialOrderingSupportSpecification extends Properties("PartialOrderingSu
     forAll(stringAtLeast10Length, stringLessThan10Length) { (longString, shortString) =>
       maybeCompare(TaggedString(longString), TaggedString(shortString)).isEmpty
     }
-  property("partial ordering should not be defined for long and short tagged strings") =
-    forAll(stringAtLeast10Length, stringAtLeast10Length) { (longString1, longString2) =>
+  property("partial ordering should not be defined for two long tagged strings") = forAll(stringAtLeast10Length, stringAtLeast10Length) {
+    (longString1, longString2) =>
       maybeCompare(TaggedString(longString1), TaggedString(longString2)).isEmpty
-    }
+  }
 
   property("partial ordering should be defined for short boxed strings") = forAll(stringLessThan10Length, stringLessThan10Length) {
     (shortString1, shortString2) =>
@@ -62,8 +62,8 @@ object PartialOrderingSupportSpecification extends Properties("PartialOrderingSu
     forAll(stringAtLeast10Length, stringLessThan10Length) { (longString, shortString) =>
       maybeCompare(BoxedString(longString), BoxedString(shortString)).isEmpty
     }
-  property("partial ordering should not be defined for long and short boxed strings") =
-    forAll(stringAtLeast10Length, stringAtLeast10Length) { (longString1, longString2) =>
+  property("partial ordering should not be defined for two long boxed strings") = forAll(stringAtLeast10Length, stringAtLeast10Length) {
+    (longString1, longString2) =>
       maybeCompare(BoxedString(longString1), BoxedString(longString2)).isEmpty
-    }
+  }
 }
