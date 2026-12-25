@@ -2,13 +2,15 @@ package pl.iterators.kebs.pekkohttp.matchers
 
 import org.apache.pekko.http.scaladsl.model.{FormData, StatusCodes}
 import org.apache.pekko.http.scaladsl.server.{Directives, MalformedFormFieldRejection, MalformedQueryParamRejection, Route}
-import org.apache.pekko.http.scaladsl.testkit.ScalatestRouteTest
+import org.apache.pekko.http.scaladsl.testkit.{RouteTestTimeout, ScalatestRouteTest}
 import pl.iterators.kebs.pekkohttp.unmarshallers.KebsPekkoHttpUnmarshallers
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClassLike}
+
+import scala.concurrent.duration._
 
 object PekkoHttpValidationTestsDomain {
   final case class Code(value: String)
@@ -51,6 +53,7 @@ class PekkoHttpValidationTests
     with KebsPekkoHttpUnmarshallers
     with CaseClass1ToValueClass {
   import PekkoHttpValidationTestsDomain._
+  implicit val routeTestTimeout: RouteTestTimeout = RouteTestTimeout(5.seconds)
 
   test("a value class's own from decides in paths") {
     val testRoute = path("test" / Segment.as[Code])(code => complete(code.value)) ~
