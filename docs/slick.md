@@ -164,4 +164,32 @@ Value enums (entries with a typed `.value`) are stored by their value with all t
 
 A Scala 3 enum with a value is also a plain enum where both `KebsEnum` and `KebsValueEnum` are in scope. Its value is then stored only by `KebsEnumImplicits`, in ordinary and hstore columns; `List` and `Seq` columns, and the casing variants, store its name. Without `KebsEnum`, it is stored by value everywhere.
 
-Enums and value enums also work as Postgres array column types (`List[MyEnum]`, `Seq[MyEnum]`) and as hstore map keys/values.
+Enums and value enums also work as Postgres array column types (`List[MyEnum]`, `Seq[MyEnum]`) and as hstore map keys/values. With `ArrayImplicits`, slick-pg's array operators work on these columns:
+
+```scala mdoc:invisible
+trait EnumArrayProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+  override val api: API = new API {}
+  trait API extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsEnumImplicits
+      with pl.iterators.kebs.enums.KebsEnum with pl.iterators.kebs.enums.KebsValueEnum
+}
+object EnumArrayProfile extends EnumArrayProfile
+```
+
+```scala mdoc:silent
+enum Color { case Red, Green }
+
+object Paints {
+  import EnumArrayProfile.api._
+
+  class Paints(tag: Tag) extends Table[List[Color]](tag, "paints") {
+    def colors = column[List[Color]]("colors")
+    def *      = colors
+  }
+
+  def having(colors: List[Color]) = TableQuery[Paints].filter(_.colors @> colors).result
+}
+```
+
+```scala mdoc:invisible
+assert(Paints.having(List(Color.Red)).statements.head.endsWith("""where "colors" @> '{Red}'"""))
+```
