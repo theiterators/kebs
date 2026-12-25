@@ -6,7 +6,7 @@ import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.core.enums._
 
 // not a PathMatchers: its Segment would make the one of Directives ambiguous where both are imported
-trait KebsPekkoHttpMatchers {
+trait KebsPekkoHttpMatchers extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   implicit class SegmentIsomorphism[U](segment: PathMatcher1[U]) {
     def as[T](implicit rep: ValueClassLike[T, U]): PathMatcher1[T]                                = segment.flatMap(rep.from(_).toOption)
     def asValueEnum[T <: ValueEnumLikeEntry[U]](implicit e: ValueEnumLike[U, T]): PathMatcher1[T] = segment.flatMap(e.withValueOption)
@@ -18,8 +18,9 @@ trait KebsPekkoHttpMatchers {
   }
 
   implicit class SegmentEnumIsomorphism(segment: PathMatcher1[String]) {
-    def asEnum[T](implicit e: EnumLike[T], naming: EnumNaming): PathMatcher1[T] = {
-      val named = naming.applyTo(e)
+    def asEnum[T](implicit e: EnumLike[T]): PathMatcher1[T] = {
+      val naming = kebsEnumNaming
+      val named  = naming.applyTo(e)
       segment.flatMap(naming.lookup(named, _))
     }
   }

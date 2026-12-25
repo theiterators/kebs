@@ -8,7 +8,7 @@ import pl.iterators.kebs.doobie.KebsDoobie
 
 import scala.reflect.ClassTag
 
-trait KebsDoobieEnumsBase {
+trait KebsDoobieEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   protected def namedEnumMeta[E](e: EnumLike[E], naming: EnumNaming)(implicit m: Meta[String], name: TypeName[E]): Meta[E] = {
     val named = naming.applyTo(e)
     m.tiemap(entry(named, naming))(named.getName)
@@ -36,72 +36,33 @@ trait KebsDoobieEnumsBase {
 
   private def entry[E](named: EnumLike[E], naming: EnumNaming): String => Either[String, E] =
     name => naming.lookup(named, name).toRight(named.unknownNameMessage(name))
-}
-
-trait KebsDoobieEnums extends KebsDoobieEnumsBase {
-  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
-  protected def kebsDoobieEnums: Unit = ()
-
-  implicit def enumMeta[E](implicit e: EnumLike[E], naming: EnumNaming, m: Meta[String], name: TypeName[E]): Meta[E] =
-    namedEnumMeta(e, naming)
-  implicit def enumArrayMeta[E](implicit
-      e: EnumLike[E],
-      naming: EnumNaming,
-      m: Meta[Array[String]],
-      cte: ClassTag[E],
-      name: TypeName[Array[E]]
-  ): Meta[Array[E]] =
-    namedEnumArrayMeta(e, naming)
-  implicit def enumOptionArrayMeta[E](implicit
-      e: EnumLike[E],
-      naming: EnumNaming,
-      m: Meta[Array[Option[String]]],
-      cte: ClassTag[Option[E]],
-      name: TypeName[Array[Option[E]]]
-  ): Meta[Array[Option[E]]] =
-    namedEnumOptionArrayMeta(e, naming)
-}
-
-trait KebsDoobieEnumsUppercase extends KebsDoobieEnumsBase {
-  protected def kebsDoobieEnums: Unit = ()
 
   implicit def enumMeta[E](implicit e: EnumLike[E], m: Meta[String], name: TypeName[E]): Meta[E] =
-    namedEnumMeta(e, EnumNaming.uppercase)
+    namedEnumMeta(e, kebsEnumNaming)
   implicit def enumArrayMeta[E](implicit
       e: EnumLike[E],
       m: Meta[Array[String]],
       cte: ClassTag[E],
       name: TypeName[Array[E]]
   ): Meta[Array[E]] =
-    namedEnumArrayMeta(e, EnumNaming.uppercase)
+    namedEnumArrayMeta(e, kebsEnumNaming)
   implicit def enumOptionArrayMeta[E](implicit
       e: EnumLike[E],
       m: Meta[Array[Option[String]]],
       cte: ClassTag[Option[E]],
       name: TypeName[Array[Option[E]]]
   ): Meta[Array[Option[E]]] =
-    namedEnumOptionArrayMeta(e, EnumNaming.uppercase)
+    namedEnumOptionArrayMeta(e, kebsEnumNaming)
+}
+
+trait KebsDoobieEnums extends KebsDoobieEnumsBase
+
+trait KebsDoobieEnumsUppercase extends KebsDoobieEnumsBase {
+  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 trait KebsDoobieEnumsLowercase extends KebsDoobieEnumsBase {
-  protected def kebsDoobieEnums: Unit = ()
-
-  implicit def enumMeta[E](implicit e: EnumLike[E], m: Meta[String], name: TypeName[E]): Meta[E] =
-    namedEnumMeta(e, EnumNaming.lowercase)
-  implicit def enumArrayMeta[E](implicit
-      e: EnumLike[E],
-      m: Meta[Array[String]],
-      cte: ClassTag[E],
-      name: TypeName[Array[E]]
-  ): Meta[Array[E]] =
-    namedEnumArrayMeta(e, EnumNaming.lowercase)
-  implicit def enumOptionArrayMeta[E](implicit
-      e: EnumLike[E],
-      m: Meta[Array[Option[String]]],
-      cte: ClassTag[Option[E]],
-      name: TypeName[Array[Option[E]]]
-  ): Meta[Array[Option[E]]] =
-    namedEnumOptionArrayMeta(e, EnumNaming.lowercase)
+  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsDoobieValueEnums {

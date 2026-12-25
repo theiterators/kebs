@@ -2,14 +2,7 @@ package pl.iterators.kebs.core.enums
 
 import pl.iterators.kebs.core.naming.Naming
 
-// the implicit default lives in a supertype's companion, so `import EnumNaming._` cannot make it ambiguous
-sealed abstract class EnumNamingDefaults
-object EnumNamingDefaults {
-  // a def: a val would make the two objects initialise each other
-  implicit def default: EnumNaming = EnumNaming.default
-}
-
-final class EnumNaming private (val naming: Naming, val caseInsensitive: Boolean) extends EnumNamingDefaults {
+final class EnumNaming private (val naming: Naming, val caseInsensitive: Boolean) {
   def applyTo[E](enumLike: EnumLike[E]): EnumLike[E] =
     if (naming eq Naming.identity) enumLike
     else EnumLike[E](enumLike.values, entry => naming(enumLike.getName(entry)))
