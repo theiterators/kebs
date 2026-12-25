@@ -11,6 +11,10 @@ trait InstanceConverter[Obj, Val] {
   def decodeEither(value: Val): Either[String, Obj] = ValueClassLike.catching(decode)(value)
 }
 object InstanceConverter {
+  // what modules read with: a decodeEither written by hand can throw
+  private[kebs] def reading[Obj, Val](converter: InstanceConverter[Obj, Val]): Val => Either[String, Obj] =
+    ValueClassLike.guarded(converter.decodeEither)
+
   private def errorMessage(clazz: String, value: String, formatOpt: Option[String]): String = {
     s"$clazz cannot be parsed from $value".concat(formatOpt.fold("")(format => s" - should be in format $format"))
   }

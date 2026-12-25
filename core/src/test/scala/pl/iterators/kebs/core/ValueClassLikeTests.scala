@@ -28,6 +28,14 @@ object ValueClassLikeTestDomain {
     }
   }
   final class NotCase(val value: Int)
+  sealed abstract case class Doubled private (value: Int)
+  object Doubled {
+    def apply(value: Int): Doubled = {
+      require(value % 2 == 0, "odd")
+      new Doubled(value) {}
+    }
+  }
+  sealed abstract case class NeverBuilt(value: Int)
   final case class Trimmed(value: String)
   object Trimmed {
     def apply(text: String): Trimmed = new Trimmed(text.trim)
@@ -130,6 +138,13 @@ class ValueClassLikeTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     an[IllegalArgumentException] should be thrownBy find[Validated, Int].apply(0)
   }
 
+  test("an abstract case class is built through its companion's apply, and is no value class without one") {
+    import CaseClass1ToValueClass._
+    implicitly[ValueClassLike[Doubled, Int]].from(2) shouldBe Right(Doubled(2))
+    implicitly[ValueClassLike[Doubled, Int]].from(1) shouldBe Left("requirement failed: odd")
+    "implicitly[ValueClassLike[NeverBuilt, Int]]" shouldNot compile
+  }
+
   test("from turns apply's exception into its message") {
     import CaseClass1ToValueClass._
     implicitly[ValueClassLike[Positive, Int]].from(1) shouldBe Right(Positive(1))
@@ -143,6 +158,32 @@ class ValueClassLikeTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     val vcl = new ValueClassLike[Plain, String](Plain(_), _.value, s => if (s.isEmpty) Left("empty") else Right(Plain(s)))
     vcl.from("") shouldBe Left("empty")
     vcl.apply("") shouldBe Plain("")
+  }
+
+  test("a hand-written from that throws is a rejection with the exception's message") {
+    val vcl = new ValueClassLike[Plain, String](
+      Plain(_),
+      _.value,
+      s => if (s.isEmpty) throw new IllegalStateException("empty") else Right(Plain(s))
+    )
+    vcl.from("a") shouldBe Right(Plain("a"))
+    vcl.from("") shouldBe Left("empty")
+    new ValueClassLike[Plain, String](Plain(_), _.value, _ => throw new IllegalStateException()).from("x") shouldBe Left(
+      "java.lang.IllegalStateException"
+    )
+  }
+
+  test("modules read an InstanceConverter so that a decodeEither that throws is a rejection") {
+    import pl.iterators.kebs.core.instances.InstanceConverter
+    val throwing = new InstanceConverter[Plain, String] {
+      def encode(plain: Plain): String                                = plain.value
+      def decode(value: String): Plain                                = Plain(value)
+      override def decodeEither(value: String): Either[String, Plain] =
+        if (value.isEmpty) throw new IllegalStateException("empty") else Right(Plain(value))
+    }
+    InstanceConverter.reading(throwing)("a") shouldBe Right(Plain("a"))
+    InstanceConverter.reading(throwing)("") shouldBe Left("empty")
+    InstanceConverter.reading(InstanceConverter[Int, String](_.toString, _.toInt))("1") shouldBe Right(1)
   }
 
   test("InstanceConverter's decodeEither turns decode's exception into its message") {

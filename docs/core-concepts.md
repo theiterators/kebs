@@ -21,7 +21,9 @@ Kebs is built on four typeclasses. Each integration module (circe, slick, pekko-
 Represents an isomorphism between a wrapper type `VC` and its underlying type `F1`.
 
 ```scala
-final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, val from: F1 => Either[String, VC])
+final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, validate: F1 => Either[String, VC]) {
+  val from: F1 => Either[String, VC]
+}
 ```
 
 Instances are derived for:
@@ -29,7 +31,7 @@ Instances are derived for:
 - Tagged types (`String @@ MyTag`) declared with kebs-tagged-meta's `@tagged` (Scala 2)
 - Opaque types (Scala 3)
 
-Values are built with the companion `apply` or the constructor, whichever is accessible where the instance is derived, `apply` first, so one that validates or normalizes is honoured. Kebs does not get around a private constructor with `Mirror.fromProduct` ([scala/scala3#27649](https://github.com/scala/scala3/issues/27649)): a type with one, which on Scala 3 makes the synthetic `apply` private too, needs a public `apply` or an instance in its companion.
+Values are built with the companion `apply` or the constructor, whichever is accessible where the instance is derived, `apply` first, so one that validates or normalizes is honoured. Kebs does not get around a private constructor with `Mirror.fromProduct` ([scala/scala3#27649](https://github.com/scala/scala3/issues/27649)): a type with one, which on Scala 3 makes the synthetic `apply` private too, needs a public `apply` or an instance in its companion. So does an abstract case class (`sealed abstract case class Id private (value: Int)`), which has no synthetic `apply` on either version.
 
 An `apply` is used only if its parameters are the fields and it returns the type. One with an additional implicit or `using` parameter list, or with another result type, such as `Either[String, T]`, is not: kebs calls the constructor, so nothing is validated and nothing warns about it. Where the constructor is not accessible, nothing is derived and the code does not compile, so make it private if every value has to be validated. (On Scala 2, the synthetic `apply` that remains next to one with an implicit parameter list stays public, and is used then.) For a value class whose `apply` returns an `Either`, define the instance yourself:
 
@@ -46,7 +48,7 @@ object Percent {
 
 A case class with more fields and such an `apply` needs a codec of your own, in its companion.
 
-Modules read values through `from`: a value that `apply` rejects with an exception is the module's own error (a decoding failure, a 404 for a path segment, a 400 for a parameter, doobie's `InvalidValue`), with the exception's message. Derived instances build `from` that way. To validate without exceptions, define the instance in the companion; it wins over a derived one:
+Modules read values through `from`: a value that `apply` rejects with an exception is the module's own error (a decoding failure, a 404 for a path segment, a 400 for a parameter, doobie's `InvalidValue`), with the exception's message. Derived instances build `from` that way. To validate without exceptions, define the instance in the companion, with the validating function as its third argument; it wins over a derived one. `from` never throws: an exception out of that function is a rejection as well.
 
 ```scala mdoc:compile-only
 final case class Code(value: String)
@@ -179,7 +181,7 @@ Factory method:
 InstanceConverter[UUID, String](_.toString, UUID.fromString, Some("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"))
 ```
 
-The optional `format` string is used in error messages when `decode` fails (throws `DecodeErrorException`). Modules read through `decodeEither`, which returns that message; override it to validate without exceptions.
+The optional `format` string is used in error messages when `decode` fails (throws `DecodeErrorException`). Modules read through `decodeEither`, which returns that message; override it to validate without exceptions. One that throws all the same is a rejection in every module but kebs-slick.
 
 Unlike `ValueClassLike`, `InstanceConverter` is for types that are not simple wrappers — they have their own structure and parsing can fail.
 

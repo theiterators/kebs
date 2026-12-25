@@ -51,8 +51,8 @@ trait KebsBaklavaSchema {
       val additionalProperties: Boolean                          = schema.additionalProperties
       override val additionalPropertiesSchema: Option[Schema[?]] = schema.additionalPropertiesSchema
       override val nullable: Boolean                             = schema.nullable
-      val default: Option[T]                                     = schema.default.flatMap(instanceConverter.decodeEither(_).toOption)
-      val description: Option[String]                            = schema.description
+      val default: Option[T]          = schema.default.flatMap(InstanceConverter.reading(instanceConverter)(_).toOption)
+      val description: Option[String] = schema.description
     }
   }
 }

@@ -89,6 +89,11 @@ class BaklavaSchemaTests
     instanceConverterSchema[YearMonth, String](implicitly, Schema.stringSchema.withDefault("May"), implicitly).default shouldBe None
   }
 
+  test("an underlying default whose from or decodeEither throws is left out") {
+    valueClassLikeSchema[Throwing, String](implicitly, Schema.stringSchema.withDefault("x"), implicitly).default shouldBe None
+    instanceConverterSchema[ThrowingConverted, String](implicitly, Schema.stringSchema.withDefault("x"), implicitly).default shouldBe None
+  }
+
   test("an optional value class or converted type is nullable") {
     implicitly[Schema[Option[UserName]]].nullable shouldBe true
     implicitly[Schema[Option[LocalDate]]].nullable shouldBe true

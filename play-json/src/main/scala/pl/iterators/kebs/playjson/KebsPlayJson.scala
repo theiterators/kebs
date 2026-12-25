@@ -19,7 +19,7 @@ trait KebsPlayJsonSemiauto extends KebsPlayJsonDeriveCompat {
 
   implicit def instanceConverterReads[T, A](implicit rep: InstanceConverter[T, A], reads: Reads[A]): Reads[T] = reads.flatMapResult {
     obj =>
-      rep.decodeEither(obj).fold(JsError(_), JsSuccess(_))
+      InstanceConverter.reading(rep)(obj).fold(JsError(_), JsSuccess(_))
 
   }
   implicit def instanceConverterWrites[T, B](implicit rep: InstanceConverter[T, B], writes: Writes[B]): Writes[T] =

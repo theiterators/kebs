@@ -37,7 +37,7 @@ trait KebsDoobie {
 
   implicit def instanceConverterMeta[A, M](implicit instanceConverter: InstanceConverter[A, M], m: Meta[M], name: TypeName[A]): Meta[A] = {
     implicit val show: Show[M] = Show.fromToString
-    m.tiemap(instanceConverter.decodeEither)(instanceConverter.encode)
+    m.tiemap(InstanceConverter.reading(instanceConverter))(instanceConverter.encode)
   }
 
   implicit def instanceConverterArrayMeta[A, M](implicit
@@ -48,7 +48,7 @@ trait KebsDoobie {
       name: TypeName[Array[A]]
   ): Meta[Array[A]] = {
     implicit val show: Show[Array[M]] = KebsDoobie.showArray
-    m.tiemap(KebsDoobie.each[M, A](instanceConverter.decodeEither))(_.map(instanceConverter.encode))
+    m.tiemap(KebsDoobie.each[M, A](InstanceConverter.reading(instanceConverter)))(_.map(instanceConverter.encode))
   }
 
   implicit def instanceConverterOptionArrayMeta[A, M](implicit
@@ -57,7 +57,7 @@ trait KebsDoobie {
       name: TypeName[Array[Option[A]]]
   ): Meta[Array[Option[A]]] = {
     implicit val show: Show[Array[Option[M]]] = KebsDoobie.showArray
-    m.tiemap(KebsDoobie.each[Option[M], Option[A]](KebsDoobie.option(instanceConverter.decodeEither)))(
+    m.tiemap(KebsDoobie.each[Option[M], Option[A]](KebsDoobie.option(InstanceConverter.reading(instanceConverter))))(
       _.map(_.map(instanceConverter.encode))
     )
   }

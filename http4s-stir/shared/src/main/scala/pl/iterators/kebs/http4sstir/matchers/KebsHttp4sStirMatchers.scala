@@ -8,12 +8,13 @@ import pl.iterators.stir.server.PathMatcher1
 // not a PathMatchers: its Segment would make the one of Directives ambiguous where both are imported
 trait KebsHttp4sStirMatchers {
   implicit class SegmentIsomorphism[U](segment: PathMatcher1[U]) {
-    def as[T](implicit rep: ValueClassLike[T, U]): PathMatcher1[T]                                = segment.flatMap(orUnmatched(rep.from))
+    def as[T](implicit rep: ValueClassLike[T, U]): PathMatcher1[T]                                = segment.flatMap(rep.from(_).toOption)
     def asValueEnum[T <: ValueEnumLikeEntry[U]](implicit e: ValueEnumLike[U, T]): PathMatcher1[T] = segment.flatMap(e.withValueOption)
   }
 
   implicit class SegmentConversion[Source](segment: PathMatcher1[Source]) {
-    def to[Type](implicit ico: InstanceConverter[Type, Source]): PathMatcher1[Type] = segment.flatMap(orUnmatched(ico.decodeEither))
+    def to[Type](implicit ico: InstanceConverter[Type, Source]): PathMatcher1[Type] =
+      segment.flatMap(InstanceConverter.reading(ico)(_).toOption)
   }
 
   implicit class SegmentEnumIsomorphism(segment: PathMatcher1[String]) {
@@ -22,8 +23,4 @@ trait KebsHttp4sStirMatchers {
       segment.flatMap(naming.lookup(named, _))
     }
   }
-
-  // a hand-written from or decodeEither can throw
-  private def orUnmatched[A, B](read: A => Either[String, B]): A => Option[B] =
-    ValueClassLike.catching(read)(_).flatten.toOption
 }

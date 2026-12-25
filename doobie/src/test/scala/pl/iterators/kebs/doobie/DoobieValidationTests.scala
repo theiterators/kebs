@@ -26,4 +26,9 @@ class DoobieValidationTests extends AnyFunSuite with Matchers with KebsDoobie wi
     }
     intercept[InvalidValue[?, ?]](read[Span]("'1-2'", "varchar(8)")).getMessage should include("no spans")
   }
+
+  test("a from or a decodeEither that throws is an InvalidValue") {
+    intercept[InvalidValue[?, ?]](read[Throwing]("'x'", "varchar(8)")).getMessage should include("from threw")
+    intercept[InvalidValue[?, ?]](read[ThrowingConverted]("'x'", "varchar(8)")).getMessage should include("decodeEither threw")
+  }
 }

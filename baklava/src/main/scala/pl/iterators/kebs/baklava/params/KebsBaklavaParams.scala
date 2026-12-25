@@ -36,6 +36,6 @@ trait KebsBaklavaParams {
     new ToHeader[T] {
       override def apply(t: T): Option[String] = tsm(ev.encode(t))
 
-      override def unapply(value: String): Option[T] = tsm.unapply(value).flatMap(ev.decodeEither(_).toOption)
+      override def unapply(value: String): Option[T] = tsm.unapply(value).flatMap(InstanceConverter.reading(ev)(_).toOption)
     }
 }

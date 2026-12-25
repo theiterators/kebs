@@ -19,7 +19,7 @@ trait KebsCirceSemiauto extends KebsCirceDeriveCompat {
   implicit def instanceConverterEncoder[T, A](implicit rep: InstanceConverter[T, A], encoder: Encoder[A]): Encoder[T] =
     encoder.contramap(rep.encode)
   implicit def instanceConverterDecoder[T, A](implicit rep: InstanceConverter[T, A], decoder: Decoder[A]): Decoder[T] =
-    decoder.emap(rep.decodeEither)
+    decoder.emap(InstanceConverter.reading(rep))
 }
 
 trait KebsCirce extends KebsCirceSemiauto with KebsCirceAutoCompat

@@ -32,4 +32,10 @@ class PlayValidationTests extends AnyFunSuite with Matchers {
     failure[HasSpan]("""{"span":{"start":2,"end":1},"codes":[]}""") should include("start after end")
     Json.parse("""{"span":{"start":1,"end":2},"codes":["abc"]}""").as[HasSpan] shouldBe HasSpan(Span(1, 2), List(Code("abc")))
   }
+
+  test("a from or a decodeEither that throws is a JsError") {
+    import Protocol._
+    failure[Throwing]("\"x\"") should include("from threw")
+    failure[ThrowingConverted]("\"x\"") should include("decodeEither threw")
+  }
 }

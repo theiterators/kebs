@@ -18,7 +18,7 @@ trait KebsSprayJsonSemiauto extends KebsSprayJsonDeriveCompat { self: DefaultJso
     jsonFormat[T](reader, writer)
   }
   implicit def instanceConverterFormat[T, A](implicit rep: InstanceConverter[T, A], baseJsonFormat: JsonFormat[A]): JsonFormat[T] = {
-    val reader: JsValue => T = json => rep.decodeEither(baseJsonFormat.read(json)).fold(deserializationError(_), identity)
+    val reader: JsValue => T = json => InstanceConverter.reading(rep)(baseJsonFormat.read(json)).fold(deserializationError(_), identity)
     val writer: T => JsValue = obj => baseJsonFormat.write(rep.encode(obj))
     jsonFormat[T](reader, writer)
   }
