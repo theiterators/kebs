@@ -6,7 +6,7 @@ import pl.iterators.kebs.scalacheck.model._
 
 class OpaqueGeneratorsTests extends AnyFunSuite with Matchers {
 
-  test("Basic sample with opaque type test") {
+  test("a case class with opaque types is generated") {
     import KebsArbitrarySupport._
 
     noException should be thrownBy generate[BasicSample]()

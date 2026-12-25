@@ -29,19 +29,20 @@ object OpaqueTestTypeclass {
 
 class OpaqueTest extends AnyFunSuite with Matchers {
   import OpaqueTestDomain._
-  test("Equality") {
+  test("equals by the underlying value, and is not its type outside the defining scope") {
     TestWrappedInt(42) shouldEqual TestWrappedInt(42)
     TestWrappedInt(42) shouldNot equal(TestWrappedInt(1337))
-    """TestWrappedString("foo") == "foo"""" shouldNot compile
-    """implicitly[=:=[TestWrappedString, String]]""" shouldNot compile
+    """val s: ValidatedTestWrappedString = ValidatedTestWrappedString("foo")""" should compile
+    """val s: String = ValidatedTestWrappedString("foo")""" shouldNot compile
+    """implicitly[ValidatedTestWrappedString =:= String]""" shouldNot compile
   }
 
-  test("Basic ops") {
+  test("unwrap gives the underlying value, and from wraps it") {
     TestWrappedInt(42).unwrap shouldEqual 42
     TestWrappedInt.from(42) should equal(Right(TestWrappedInt(42)))
   }
 
-  test("Validation & sanitization") {
+  test("apply and from validate and sanitize, unsafe does neither") {
     an[IllegalArgumentException] should be thrownBy ValidatedTestWrappedString("")
     ValidatedTestWrappedString.unsafe("").unwrap should equal("")
     ValidatedTestWrappedString(" foo ").unwrap should equal("foo")
@@ -55,18 +56,18 @@ class OpaqueTest extends AnyFunSuite with Matchers {
     vcLike.from(" foo ").map(_.unwrap) should equal(Right("foo"))
   }
 
-  test("Extension") {
+  test("extension methods of the defining scope are available outside it") {
     ValidatedTestWrappedString("foo").myMap(_.toUpper) shouldEqual ValidatedTestWrappedString("FOO")
   }
 
-  test("Basic derivation") {
+  test("the companion gives a ValueClassLike that validates") {
     "implicitly[ValueClassLike[ValidatedTestWrappedString, String]]" should compile
     implicitly[ValueClassLike[ValidatedTestWrappedString, String]].apply("foo") shouldEqual ValidatedTestWrappedString("foo")
     implicitly[ValueClassLike[ValidatedTestWrappedString, String]].unapply(ValidatedTestWrappedString("foo")) shouldEqual "foo"
     an[IllegalArgumentException] should be thrownBy implicitly[ValueClassLike[ValidatedTestWrappedString, String]].apply("")
   }
 
-  test("Typeclass derivation") {
+  test("a type class instance is derived through ValueClassLike") {
     import OpaqueTestTypeclass._
     "implicitly[Showable[TestWrappedInt]]" should compile
     implicitly[Showable[TestWrappedInt]].show(TestWrappedInt(42)) shouldEqual "42"

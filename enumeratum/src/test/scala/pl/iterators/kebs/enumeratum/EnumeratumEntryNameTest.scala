@@ -49,10 +49,13 @@ class EnumeratumEntryNameTest extends AnyFunSuite with Matchers with KebsEnumera
     an[NoSuchElementException] should be thrownBy status.withNameIgnoreCase("xxx")
   }
 
-  test("EnumLike keeps declaration order") {
-    status.values shouldBe Status.values
-    status.fromOrdinal(4) shouldBe Status.Pending
-    status.indexOf(Status.Archived) shouldBe 5
+  // more than four entries: a Map of up to four keeps the order by itself
+  test("EnumLike keeps the declaration order through fromOrdinal and indexOf") {
+    import Status._
+    val declared = List(Active, Inactive, Blocked, Deleted, Pending, Archived)
+    status.values shouldBe declared
+    declared.indices.map(status.fromOrdinal) shouldBe declared
+    declared.map(status.indexOf) shouldBe declared.indices
   }
 
   test("EnumLike is not derived for a single entry type") {

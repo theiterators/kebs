@@ -99,11 +99,16 @@ private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl {
       val recursiveCases = Expr(recursive)
       codecs => Expr.quote(ArbitraryDerivationRuntime.sum[T](Expr.splice(cases), Expr.splice(recursiveCases), Expr.splice(codecs.local)))
     }
-
-    override protected def rejectMissing[F: Type]: Nothing = Environment.reportErrorAndAbort(
-      s"No Arbitrary[${Type[F].prettyPrint}] in scope, and kebs derives one only for case classes and sealed hierarchies outside the standard library"
-    )
   }
+}
+
+// shown where kebsAutoArbitrary is called directly: an implicit search only passes over it
+private[scalacheck] object EntryPointErrors {
+  def notDerived(tpe: String): String =
+    s"Kebs derives an org.scalacheck.Arbitrary only for case classes and sealed hierarchies outside the standard library, not for $tpe: define or import an implicit org.scalacheck.Arbitrary[$tpe]"
+
+  def existing(tpe: String): String =
+    s"An org.scalacheck.Arbitrary[$tpe] is in scope already, and wins over a derived one: use it, for example with implicitly[org.scalacheck.Arbitrary[$tpe]]"
 }
 
 // the recursive parts of a local instance, as the argument of its level's macro

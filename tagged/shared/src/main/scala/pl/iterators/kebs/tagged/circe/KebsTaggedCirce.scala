@@ -33,4 +33,9 @@ trait KebsTaggedCirce {
   implicit def taggedJsonCodec[T](implicit d: Decoder[Json], e: Encoder[Json]): Codec[Json @@ T] =
     taggedCodec[Json, T]
 
+  implicit def taggedEncoder[U, T](implicit noOther: NoOther[Encoder[U @@ T]], encoder: Encoder[U]): Encoder[U @@ T] =
+    encoder.contramap(identity)
+
+  implicit def taggedDecoder[U, T](implicit noOther: NoOther[Decoder[U @@ T]], decoder: Decoder[U]): Decoder[U @@ T] =
+    decoder.map(_.taggedWith[T])
 }

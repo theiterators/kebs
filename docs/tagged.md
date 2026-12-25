@@ -17,7 +17,12 @@ libraryDependencies += "pl.iterators" %% "kebs-tagged-meta" % "@VERSION@"
 scalacOptions += "-Ymacro-annotations"
 ```
 
-kebs-tagged does not bring Slick or circe: add the one whose support you use.
+The tags themselves need nothing else, on JVM, Scala.js and Scala Native. kebs-tagged brings neither Slick nor circe, so for its support of them, have on your classpath:
+
+| You use | You need |
+|---|---|
+| `pl.iterators.kebs.tagged.circe` | `"io.circe" %% "circe-core"`; kebs-circe brings it, but is not required |
+| `pl.iterators.kebs.tagged.slick` (JVM only) | `"com.typesafe.slick" %% "slick"`; kebs-slick brings it, but is not required |
 
 ## Basic tagging
 
@@ -118,6 +123,8 @@ val value = PositiveInt(10)            // 10 (throws on invalid input)
 
 ## Slick support
 
+`KebsTaggedSlickSupport` needs Slick only, and works with any `JdbcProfile`. The profile of this example is slick-pg's, so it also needs `"com.github.tminglei" %% "slick-pg"`:
+
 ```scala mdoc:compile-only
 import com.github.tminglei.slickpg.ExPostgresProfile
 import pl.iterators.kebs.tagged.slick.KebsTaggedSlickSupport
@@ -131,8 +138,44 @@ object MyProfile extends MyProfile
 
 ## Circe support
 
-```scala mdoc:compile-only
-import pl.iterators.kebs.tagged.circe.KebsTaggedCirce // or: import pl.iterators.kebs.tagged.circe._
+`KebsTaggedCirce` gives a tagged value of any type with a circe `Encoder` and `Decoder` its own, and writes it as the value without the tag. It needs circe-core only:
+
+```scala mdoc
+import io.circe.syntax._
+import pl.iterators.kebs.tagged.circe._ // or mix KebsTaggedCirce into your protocol
+
+trait OrderIdTag
+
+val json = 10L.taggedWith[OrderIdTag].asJson
+val orderId = json.as[Long @@ OrderIdTag]
 ```
 
-Provides automatic `Codec` instances for common tagged base types: `String`, `UUID`, `BigDecimal`, `Int`, and `Json`.
+```scala mdoc:invisible
+assert(json.noSpaces == "10" && orderId == Right(10L), s"$json $orderId")
+```
+
+With kebs-circe, mix it into the same protocol; case classes with tagged fields are derived then:
+
+```scala mdoc:reset:invisible
+import pl.iterators.kebs.tagged._
+```
+
+```scala mdoc
+import io.circe.syntax._
+import pl.iterators.kebs.circe.KebsCirce
+import pl.iterators.kebs.tagged.circe.KebsTaggedCirce
+
+object OrderProtocol extends KebsCirce with KebsTaggedCirce
+import OrderProtocol._
+
+trait OrderIdTag
+case class Order(id: Long @@ OrderIdTag, note: String)
+
+val order = Order(10L.taggedWith[OrderIdTag], "fragile").asJson.noSpaces
+```
+
+```scala mdoc:invisible
+assert(order == """{"id":10,"note":"fragile"}""", order)
+```
+
+An instance of your own, in the tag's companion or in scope, wins, and so do kebs-circe's codecs of types with a `ValueClassLike`, which read through its validation. `String`, `UUID`, `BigDecimal`, `Int` and `Json` are the exception, as in kebs 2: `KebsTaggedCirce`'s codecs win over those in a companion and over kebs-circe's, **and skip the validation**. For validated types (`@tagged` ones with a `validate`) on these, use kebs-circe without `KebsTaggedCirce`.

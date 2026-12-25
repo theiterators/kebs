@@ -10,7 +10,7 @@ import java.time._
 import java.util.concurrent.TimeUnit
 
 trait KebsArbitrarySupport extends ScalacheckInstancesSupport with PlatformArbitraries {
-  implicit def valueClassLikeArbitraryPredef[T, A](implicit
+  implicit def valueClassLikeArbitrary[T, A](implicit
       rep: ValueClassLike[T, A],
       arbitrary: Arbitrary[A]
   ): Arbitrary[T] =
@@ -23,14 +23,14 @@ trait KebsArbitrarySupport extends ScalacheckInstancesSupport with PlatformArbit
 
   implicit val arbUnit: Arbitrary[Unit] = Arbitrary(Gen.const(()))
 
-  implicit val arbAlphaString: Arbitrary[String] =
+  implicit val arbAlphaNumString: Arbitrary[String] =
     Arbitrary(Gen.alphaNumStr)
 
   implicit val arbInstant: Arbitrary[Instant]             = Arbitrary(TimeGen.zonedDateTimes.map(_.toInstant))
   implicit val arbLocalTime: Arbitrary[LocalTime]         = Arbitrary(TimeGen.zonedDateTimes.map(_.toLocalTime))
   implicit val arbLocalDate: Arbitrary[LocalDate]         = Arbitrary(TimeGen.zonedDateTimes.map(_.toLocalDate))
   implicit val arbLocalDateTime: Arbitrary[LocalDateTime] = Arbitrary(TimeGen.zonedDateTimes.map(_.toLocalDateTime))
-  implicit val arbZonedDataTime: Arbitrary[ZonedDateTime] = Arbitrary(TimeGen.zonedDateTimes)
+  implicit val arbZonedDateTime: Arbitrary[ZonedDateTime] = Arbitrary(TimeGen.zonedDateTimes)
 
   implicit val arbDuration: Arbitrary[Duration] = Arbitrary(Gen.duration.map { duration =>
     if (!duration.isFinite) ChronoUnit.FOREVER.getDuration

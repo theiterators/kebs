@@ -58,6 +58,10 @@ assert(RoseCheck.averageNodes(100) > 150 && RoseCheck.averageNodes(100) < 600, R
 assert(RoseCheck.averageNodes(50) > 20 && RoseCheck.averageNodes(50) < 80, RoseCheck.averageNodes(50))
 ```
 
+### When there is no `Arbitrary`
+
+The compiler may say only that it found no `Arbitrary[X]`, without the reason. To see it, call `KebsArbitrarySupport.kebsAutoArbitrary[X]` in place of the implicit: the error then names the type or the field that needs an `Arbitrary` of its own.
+
 ### `generate[T]()` utility
 
 ```scala mdoc:invisible

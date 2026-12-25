@@ -3,7 +3,7 @@ package pl.iterators.kebs.scalacheck
 import org.scalacheck.Arbitrary
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances}
-import pl.iterators.kebs.scalacheck.internal.{ArbitraryMacrosImpl, RecursiveParts, StandardLibrary}
+import pl.iterators.kebs.scalacheck.internal.{ArbitraryMacrosImpl, EntryPointErrors, RecursiveParts, StandardLibrary}
 
 import scala.quoted.*
 
@@ -37,23 +37,23 @@ private[scalacheck] object KebsArbitraryMacros {
   }
 
   def autoImpl[T: Type](using q: Quotes): Expr[Arbitrary[T]] =
-    if (!isCandidate[T]) stepAside[T]
+    if (!isCandidate[T]) rejectNotDerived[T]
     else {
       val m = macros
       m.auto {
-        if (!m.isDerived[T]) stepAside[T]
+        if (!m.isDerived[T]) rejectNotDerived[T]
         else
           m.arbitraryRole[T] match {
             case EntryPointRole.Record => m.recordedArbitrary[T]
             // not transparent, so expanded after typing: here the search for this very instance is still open
             case EntryPointRole.Derive => '{ KebsArbitraryMacros.derived[T] }
-            case _                     => stepAside[T]
+            case _                     => quotes.reflect.report.errorAndAbort(EntryPointErrors.existing(Type.show[T]))
           }
       }
     }
 
-  private def stepAside[T: Type](using Quotes): Nothing =
-    quotes.reflect.report.errorAndAbort(s"${Type.show[T]} is not derived here")
+  private def rejectNotDerived[T: Type](using Quotes): Nothing =
+    quotes.reflect.report.errorAndAbort(EntryPointErrors.notDerived(Type.show[T]))
 
   def derivedImpl[T: Type](using q: Quotes): Expr[Arbitrary[T]] = {
     val m = macros

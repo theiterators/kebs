@@ -2,7 +2,7 @@ package pl.iterators.kebs.scalacheck
 
 import org.scalacheck.Arbitrary
 import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2}
-import pl.iterators.kebs.scalacheck.internal.{ArbitraryMacrosImpl, RecursiveParts, StandardLibrary}
+import pl.iterators.kebs.scalacheck.internal.{ArbitraryMacrosImpl, EntryPointErrors, RecursiveParts, StandardLibrary}
 
 import scala.language.experimental.macros
 import scala.reflect.macros.whitebox
@@ -17,19 +17,19 @@ final private[scalacheck] class KebsArbitraryMacros(val c: whitebox.Context)
     with ArbitraryMacrosImpl {
   import c.universe.{Type => UType, _}
 
-  private def stepAside(T: UType): Nothing = c.abort(c.enclosingPosition, s"$T is not derived here")
+  private def rejectNotDerived(T: UType): Nothing = c.abort(c.enclosingPosition, EntryPointErrors.notDerived(T.toString))
 
   def auto[T: c.WeakTypeTag]: c.Expr[Arbitrary[T]] = {
     val T      = weakTypeOf[T]
     val symbol = T.typeSymbol
-    if (!(symbol.isClass && (symbol.asClass.isCaseClass || symbol.asClass.isSealed))) stepAside(T)
-    if (StandardLibrary.isLeftToScalaCheck(symbol.fullName)) stepAside(T)
+    if (!(symbol.isClass && (symbol.asClass.isCaseClass || symbol.asClass.isSealed))) rejectNotDerived(T)
+    if (StandardLibrary.isLeftToScalaCheck(symbol.fullName)) rejectNotDerived(T)
     implicitEntry {
-      if (!isDerived[T]) stepAside(T)
+      if (!isDerived[T]) rejectNotDerived(T)
       arbitraryRole[T] match {
         case EntryPointRole.Record => recordedArbitrary[T]
         case EntryPointRole.Derive => block[T](neededArbitraries[T])
-        case _                     => stepAside(T)
+        case _                     => c.abort(c.enclosingPosition, EntryPointErrors.existing(T.toString))
       }
     }
   }

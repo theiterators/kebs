@@ -14,7 +14,7 @@ class EnumGeneratorsScala3Tests extends AnyFunSuite with Matchers {
   private def generated[T](using arbitrary: Arbitrary[T]): Set[T] =
     (1 to 200).map(seed => arbitrary.arbitrary.pureApply(Gen.Parameters.default, Seed(seed.toLong))).toSet
 
-  test("enums and value enums") {
+  test("with KebsEnum and KebsValueEnum, all values of Scala 3 enums are generated, in case classes too") {
     generated[Greeting] shouldBe Greeting.values.toSet
     generated[LongGreeting] shouldBe LongGreeting.values.toSet
     generated[BasicSample].map(_.greeting) shouldBe Greeting.values.toSet
