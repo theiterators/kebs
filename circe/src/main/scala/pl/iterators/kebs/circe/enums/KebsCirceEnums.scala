@@ -12,10 +12,12 @@ trait KebsCirceEnums {
     s"$value should be a string of value $enumNames"
   }
 
-  protected final def enumDecoder[E](`enum`: EnumLike[E], _comap: String => Option[E]): Decoder[E] = {
-    val decoder = Decoder.decodeString.emap(str => _comap(str).toRight(""))
-    (c: HCursor) => decoder(c).left.map(_.withMessage(enumValueDeserializationError(`enum`, c.value)))
-  }
+  protected final def enumDecoder[E](`enum`: EnumLike[E], _comap: String => Option[E]): Decoder[E] =
+    (c: HCursor) =>
+      Decoder.decodeString(c) match {
+        case Right(name)   => _comap(name).toRight(DecodingFailure(`enum`.unknownNameMessage(name), c.history))
+        case Left(failure) => Left(failure.withMessage(enumValueDeserializationError(`enum`, c.value)))
+      }
 
   protected final def enumEncoder[E](`enum`: EnumLike[E], _map: E => String): Encoder[E] =
     (obj: E) => Encoder.encodeString(_map(obj))
@@ -59,14 +61,16 @@ trait KebsCirceValueEnums {
       `enum`: ValueEnumLike[V, E],
       value: Json
   ): String = {
-    val enumValues = `enum`.getValuesToEntriesMap.keys.mkString(", ")
+    val enumValues = `enum`.values.map(_.value).mkString(", ")
     s"$value is not a member of $enumValues"
   }
 
-  def valueEnumDecoder[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit decoder: Decoder[V]): Decoder[E] = {
-    val entryDecoder = decoder.emap(obj => `enum`.withValueOption(obj).toRight(""))
-    (c: HCursor) => entryDecoder(c).left.map(_.withMessage(valueEnumDeserializationError(`enum`, c.value)))
-  }
+  def valueEnumDecoder[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit decoder: Decoder[V]): Decoder[E] =
+    (c: HCursor) =>
+      decoder(c) match {
+        case Right(value)  => `enum`.withValueOption(value).toRight(DecodingFailure(`enum`.unknownValueMessage(value), c.history))
+        case Left(failure) => Left(failure.withMessage(valueEnumDeserializationError(`enum`, c.value)))
+      }
 
   def valueEnumEncoder[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit encoder: Encoder[V]): Encoder[E] =
     (obj: E) => encoder(obj.value)

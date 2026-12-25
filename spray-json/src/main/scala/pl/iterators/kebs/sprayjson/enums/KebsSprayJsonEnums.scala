@@ -7,10 +7,8 @@ trait KebsSprayJsonEnums {
   // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
   protected def kebsSprayJsonEnums: Unit = ()
 
-  @inline protected final def enumNameDeserializationError[E](`enum`: EnumLike[E], name: String): Nothing = {
-    val enumNames = `enum`.names.mkString(", ")
-    spray.json.deserializationError(s"$name should be one of $enumNames")
-  }
+  @inline protected final def enumNameDeserializationError[E](`enum`: EnumLike[E], name: String): Nothing =
+    spray.json.deserializationError(`enum`.unknownNameMessage(name))
 
   @inline protected final def enumValueDeserializationError[E](`enum`: EnumLike[E], value: JsValue): Nothing = {
     val enumNames = `enum`.names.mkString(", ")
@@ -54,10 +52,7 @@ trait KebsSprayJsonValueEnums {
   @inline protected final def valueEnumDeserializationError[V, E <: ValueEnumLikeEntry[V]](
       `enum`: ValueEnumLike[V, E],
       value: V
-  ): Nothing = {
-    val enumValues = `enum`.getValuesToEntriesMap.keys.mkString(", ")
-    spray.json.deserializationError(s"$value is not a member of $enumValues")
-  }
+  ): Nothing = spray.json.deserializationError(`enum`.unknownValueMessage(value))
 
   def jsonFormatValue[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit baseJsonFormat: JsonFormat[V]): JsonFormat[E] =
     new JsonFormat[E] {

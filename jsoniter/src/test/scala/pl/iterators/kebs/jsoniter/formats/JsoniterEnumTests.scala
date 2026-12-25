@@ -1,7 +1,7 @@
 package pl.iterators.kebs.jsoniter.formats
 
 import com.github.plokhotnyuk.jsoniter_scala.core._
-import pl.iterators.kebs.core.enums.EnumNaming
+import pl.iterators.kebs.core.enums.{EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterEnumsLowercase, KebsJsoniterEnumsUppercase, KebsJsoniterValueEnums}
@@ -29,8 +29,14 @@ class JsoniterEnumTests extends JsoniterTestBase {
   test("value enums") {
     import Protocol._
     roundTrip[Level](Level.High, "2")
-    rejected[Level]("7", "7 is not a member of")
+    rejected[Level]("7", "7 is not a member of 1, 2")
     rejected[Level]("\"2\"", "")
+  }
+
+  test("an unknown value is reported with the known ones in declaration order") {
+    final case class Letter(value: String) extends ValueEnumLikeEntry[String]
+    val letters = Protocol.valueEnumCodec(ValueEnumLike[String, Letter](List("f", "e", "d", "c", "b", "a").map(Letter(_))))
+    rejected("\"x\"", "x is not a member of f, e, d, c, b, a")(letters)
   }
 
   test("as fields and in containers") {

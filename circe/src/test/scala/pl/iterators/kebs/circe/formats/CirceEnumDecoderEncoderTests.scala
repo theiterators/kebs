@@ -26,12 +26,29 @@ class CirceEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsEn
     encoder(GoodBye) shouldBe Json.fromString("GoodBye")
   }
 
-  test("enum name deserialization error") {
+  test("an unknown name is reported with the names there are") {
+    val unknown = Json.fromString("Ciao").hcursor
+    KebsProtocol.enumDecoderImpl[Greeting].apply(unknown) shouldBe Left(
+      DecodingFailure("Ciao should be one of Hello, GoodBye, Hi, Bye", List.empty[CursorOp])
+    )
+    KebsProtocolUppercase.enumDecoderImpl[Greeting].apply(unknown) shouldBe Left(
+      DecodingFailure("Ciao should be one of HELLO, GOODBYE, HI, BYE", List.empty[CursorOp])
+    )
+  }
+
+  test("a JSON value that is not a string is reported as such") {
     import KebsProtocol._
     val decoder = implicitly[Decoder[Greeting]]
     decoder(Json.fromInt(1).hcursor) shouldBe Left(
       DecodingFailure("1 should be a string of value Hello, GoodBye, Hi, Bye", List.empty[CursorOp])
     )
+  }
+
+  test("an error tells where in the JSON it is") {
+    import KebsProtocol._
+    val json = Json.obj("greeting" -> Json.fromString("Ciao"), "n" -> Json.fromInt(1))
+    json.hcursor.get[Greeting]("greeting").left.map(_.history) shouldBe Left(List(CursorOp.DownField("greeting")))
+    json.hcursor.get[Greeting]("n").left.map(_.history) shouldBe Left(List(CursorOp.DownField("n")))
   }
 
   test("the error message is made only when decoding fails") {

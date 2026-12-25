@@ -13,7 +13,7 @@ trait KebsJsoniterEnums {
       def decodeValue(in: JsonReader, default: E): E = {
         val name = in.readString(null)
         if (name eq null) in.decodeError("unexpected null")
-        naming.lookup(named, name).getOrElse(in.decodeError(s"$name should be one of ${named.names.mkString(", ")}"))
+        naming.lookup(named, name).getOrElse(in.decodeError(named.unknownNameMessage(name)))
       }
       def encodeValue(x: E, out: JsonWriter): Unit = out.writeVal(named.getName(x))
       def nullValue: E                             = null.asInstanceOf[E]
@@ -44,9 +44,7 @@ trait KebsJsoniterValueEnums {
     new JsonValueCodec[E] {
       def decodeValue(in: JsonReader, default: E): E = {
         val read = value.codec.decodeValue(in, value.codec.nullValue)
-        `enum`.withValueOption(read).getOrElse {
-          in.decodeError(s"$read is not a member of ${`enum`.getValuesToEntriesMap.keys.mkString(", ")}")
-        }
+        `enum`.withValueOption(read).getOrElse(in.decodeError(`enum`.unknownValueMessage(read)))
       }
       def encodeValue(x: E, out: JsonWriter): Unit = value.codec.encodeValue(x.value, out)
       def nullValue: E                             = null.asInstanceOf[E]

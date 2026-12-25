@@ -11,7 +11,7 @@ trait KebsPlayJsonEnums {
     Reads.StringReads.flatMapResult { str =>
       _comap(str) match {
         case Some(e) => JsSuccess(e)
-        case None    => JsError(s"$str should be one of ${`enum`.names.mkString(", ")}")
+        case None    => JsError(`enum`.unknownNameMessage(str))
       }
     }
 
@@ -57,7 +57,7 @@ trait KebsPlayJsonValueEnums {
     Reads.of[V].flatMapResult { v =>
       `enum`.withValueOption(v) match {
         case Some(e) => JsSuccess(e)
-        case None    => JsError(s"$v is not a member of ${`enum`.getValuesToEntriesMap.keys.mkString(", ")}")
+        case None    => JsError(`enum`.unknownValueMessage(v))
       }
     }
 
