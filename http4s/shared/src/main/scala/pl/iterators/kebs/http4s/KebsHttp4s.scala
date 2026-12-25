@@ -80,8 +80,11 @@ trait KebsHttp4s {
       new PathVar(str => rep.decodeEither(UUID.fromString(str)).toOption)
   }
 
-  implicit def vcLikeQueryParamDecoder[T, U](implicit rep: ValueClassLike[T, U], qpd: QueryParamDecoder[U]): QueryParamDecoder[T] =
+  implicit def valueClassLikeQueryParamDecoder[T, U](implicit rep: ValueClassLike[T, U], qpd: QueryParamDecoder[U]): QueryParamDecoder[T] =
     qpd.emap(u => rep.from(u).left.map(e => ParseFailure(e, e)))
+  @deprecated("use valueClassLikeQueryParamDecoder", "3.0.0")
+  def vcLikeQueryParamDecoder[T, U](implicit rep: ValueClassLike[T, U], qpd: QueryParamDecoder[U]): QueryParamDecoder[T] =
+    valueClassLikeQueryParamDecoder[T, U]
   implicit def instanceConverterQueryParamDecoder[T, U](implicit
       rep: InstanceConverter[T, U],
       qpd: QueryParamDecoder[U]

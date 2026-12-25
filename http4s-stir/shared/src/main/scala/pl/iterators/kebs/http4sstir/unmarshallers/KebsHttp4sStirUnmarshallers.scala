@@ -69,7 +69,7 @@ trait KebsHttp4sStirValueEnumUnmarshallers extends LowerPriorityKebsHttp4sStirVa
 }
 
 trait KebsHttp4sStirUnmarshallers
-    extends LowPriorityKebsUnmarshallers
+    extends LowPriorityKebsHttp4sStirUnmarshallers
     with KebsHttp4sStirEnumUnmarshallers
     with KebsHttp4sStirValueEnumUnmarshallers {
   implicit def kebsFromStringUnmarshaller[A, B](implicit
@@ -89,7 +89,7 @@ trait KebsHttp4sStirUnmarshallers
     valueEnumUnmarshaller(ev)
 }
 
-private[kebs] trait LowPriorityKebsUnmarshallers {
+private[kebs] trait LowPriorityKebsHttp4sStirUnmarshallers {
   implicit def kebsInstancesUnmarshaller[A, B](implicit ico: InstanceConverter[B, A]): Unmarshaller[A, B] =
     eitherUnmarshaller(ico.decodeEither)
 
