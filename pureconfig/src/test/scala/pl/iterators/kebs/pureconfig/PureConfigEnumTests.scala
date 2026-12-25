@@ -20,7 +20,7 @@ class PureConfigEnumTests extends AnyFunSuite with Matchers {
     case other                                                    => other.toString
   }
 
-  test("enums") {
+  test("an enum is read case-insensitively and written by its name") {
     read[Color]("DarkBlue") shouldBe Right(Color.DarkBlue)
     read[Color]("darkblue") shouldBe Right(Color.DarkBlue)
     written[Color](Color.DarkBlue) shouldBe "DarkBlue"
@@ -32,7 +32,7 @@ class PureConfigEnumTests extends AnyFunSuite with Matchers {
     written[Color](Color.DarkBlue) shouldBe "DARK_BLUE"
   }
 
-  test("value enums") {
+  test("a value enum is read and written by its value") {
     read[Level]("2") shouldBe Right(Level.High)
     written[Level](Level.High) shouldBe 2
   }

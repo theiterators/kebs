@@ -93,7 +93,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 - **kebs-akka-http is gone.** Use [kebs-pekko-http](pekko-http.md), or stay on kebs 2.
 - **kebs-pekko-http** is built on pekko 2.0 and pekko-http 2.0. For pekko 1, stay on kebs 2.
-- **kebs-baklava** is built on baklava 2.4. Move all baklava modules and the baklava sbt plugin to 2.4 or newer: kebs-baklava brings baklava-core 2.4, which would otherwise be mixed with the older versions of the others.
+- **kebs-baklava** is built on baklava 2.4, as kebs 2.3 was. Move all baklava modules and the baklava sbt plugin to 2.4 or newer: kebs-baklava brings baklava-core 2.4, which would otherwise be mixed with the older versions of the others.
 - **kebs-doobie** needs doobie 1.0.0-RC14, whose organization is `org.typelevel` and package `org.typelevel.doobie`.
 - **The integration modules bring only kebs-core.** If you import from `pl.iterators.kebs.enums`, `.enumeratum` or `.instances`, add `kebs-enum`, `kebs-enumeratum` or `kebs-instances` to your build. In kebs 2, slick, baklava and spray-json brought kebs-enumeratum; circe, play-json and scalacheck kebs-enum; pekko-http both; doobie all three; http4s and http4s-stir kebs-instances.
 - **kebs-circe** no longer brings circe-generic and circe-generic-extras. Add them if you use `semiauto` or `@JsonCodec`.
@@ -110,7 +110,9 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **A `ValueClassLike` in the type's companion wins over `CaseClass1ToValueClass`.** In kebs 2 the mixin's derived instance won where it was in scope.
 - **A value that a value class, a converter or a case class rejects with an exception** is the module's own error, with the exception's message: a decoding failure in all JSON modules (spray-json threw the exception itself, and the other JSON modules did for case classes), `InvalidValue` in doobie, a failure in pureconfig, a 404 or 400 in pekko-http and http4s, and scalacheck does not generate it. `ValueClassLike` and `InstanceConverter` have an `Either`-returning `from` / `decodeEither` for validating without exceptions (see [core concepts](core-concepts.md#valueclasslikevc-f1)).
 - **doobie:** an unknown enum name or value is an `InvalidValue` too. It was a `NoSuchElementException`.
+- **An unknown enum name or value is reported in the same words by every module:** "X should be one of A, B" for a name and "X is not a member of 1, 2" for a value, with the choices in the order they are declared. Clients can see these texts in 400 responses and in decoding errors. They were "Invalid value 'X'. Expected one of: A, B" in pekko-http and http4s-stir, "enum case not found: X" in http4s, and "3 should be one of 1, 2" for a value in doobie. In circe an unknown name was "\"X\" should be a string of value A, B", which is now only for JSON that is not a string, and an unknown string value had quotes. The exception of `ValueEnumLike.withValue` has the same text; it was "X is not a member of ValueEnum (1, 2)".
 - **baklava:** `ToHeader.unapply` returns `None` for a header that a value class or a converter rejects, and a schema leaves out a default that they reject. Both threw the exception.
+- **baklava:** the schema of a value class, a converted type or a value enum whose underlying type is an `Option` is `nullable`, as that of the `Option` is.
 - **Enums are read case-insensitively** by doobie, slick, baklava's `ToHeader` and the `uppercase` / `lowercase` presets too. An exact match wins. Set an `EnumNaming` with `caseInsensitive = false` to turn this off (the presets do not read it).
 - **`snakified`, `uppercase` and `lowercase` names** do not depend on the JVM's default locale. Under a Turkish one, `userId` could become `user_ıd`.
 - **Enumeratum, Scala 3:** the entries are those of `values`, also when it leaves some out; kebs 2 took every case object. An entry that is not in `values` is still written but no longer read, so add it there (`val values = findValues` lists all) if it is stored or sent.
@@ -145,15 +147,18 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - `jsonFormatN`, `jsonFormatSealed` and `jsonFormatRec` are deprecated: use `deriveFormat`, or nothing. On both Scala versions `jsonFormatN` and `jsonFormatRec` accept only case classes, and `jsonFormatSealed` only sealed hierarchies.
 - Removed: `FieldNamingStrategy`, `namingStrategy`, `nullOptions` (Scala 3), `snakifiedJsonFormatN`, `capitalizedJsonFormatN`, `_kebs_getField` (Scala 2). Override [`kebsJsonConfig`](json.md#configuration), or mix in `NullOptions`.
 - To hide derivation, hide `kebsAutoJsonFormat` and `kebsAutoJsonFormatSealed`. Hiding `jsonFormatN` has no effect any more.
+- `KebsSprayJsonEnums` and `KebsSprayJsonValueEnums` are in `pl.iterators.kebs.sprayjson.enums`, like their variants. The old imports still compile and are deprecated.
 
 ### play-json
 
 - The existing import now derives `Reads` and `OWrites`. Formats you have still win, so nothing has to change. `Json.format` of a case class with several fields can go, unless it uses a `JsonConfiguration` of its own.
 - **Scala 2:** import one protocol per scope.
+- The methods that make `Reads` and `Writes` from an enum are named after them: `enumDecoder` is `enumReads`, `enumEncoder` is `enumWrites`, and likewise the `lowercase…`, `uppercase…` and `valueEnum…` ones. The old names are deprecated and final: override the new ones.
 
 ### scalacheck
 
 - The implicit derivation is `kebsAutoArbitrary`; it was `arb`.
+- `arbZonedDataTime` is `arbZonedDateTime`, `arbAlphaString` is `arbAlphaNumString` (the values are the same: letters and digits), and `valueClassLikeArbitraryPredef` is `valueClassLikeArbitrary`. This matters only where they are hidden, called or overridden.
 
 ### pekko-http, http4s, http4s-stir
 
@@ -161,6 +166,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **pekko-http, http4s-stir:** the implicit class `SegmentEnumIsomorphism` has no type parameter.
 - **http4s-stir:** `enumUnmarshaller` is public, as in pekko-http. A method of that name in your own `KebsHttp4sStirUnmarshallers` object clashes with it.
 - **http4s:** the type of `WrappedInt[T]`, `EnumString[T]` and the others is the public class `pl.iterators.kebs.http4s.PathVar[T]`. It was a protected class in `KebsHttp4s`; it cannot be instantiated or extended any more.
+- **http4s:** the implicit `vcLikeQueryParamDecoder` is `valueClassLikeQueryParamDecoder`. The old name is a deprecated method that is not implicit: where you hid or overrode it, use the new name.
 
 ### instances
 
@@ -170,9 +176,11 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 ### Enums
 
-- The implicit methods of the enum traits have an `EnumNaming` parameter. This matters only where they are called or overridden explicitly: `enumDecoderImpl`, `enumEncoderImpl` (circe, play-json), `jsonEnumFormat` (spray-json), `enumMeta` and its array variants (doobie), `enumValueColumn`, its list variants and `enumToFromStringForHstore` (slick), `kebsEnumUnmarshaller`, `asEnum` (pekko-http, http4s-stir), `EnumString`, `enumQueryParamDecoder` (http4s), `toQueryParamEnum`, `toPathParamEnum`, `toHeaderEnum` and `enumLikeSchema` (baklava).
+- The implicit methods of the enum traits have an `EnumNaming` parameter. This matters only where they are called or overridden explicitly: `enumDecoderImpl`, `enumEncoderImpl` (circe, play-json), `jsonEnumFormat` (spray-json), `enumMeta` and its array variants (doobie), `enumEntryColumn` (`enumValueColumn` in kebs 2), its list variants and `enumToFromStringForHstore` (slick), `kebsEnumUnmarshaller`, `asEnum` (pekko-http, http4s-stir), `EnumString`, `enumQueryParamDecoder` (http4s), `toQueryParamEnum`, `toPathParamEnum`, `toHeaderEnum` and `enumLikeSchema` (baklava).
 - Mixing an enum trait with its `Uppercase` / `Lowercase` variant does not compile.
+- **The `Uppercase` / `Lowercase` enum traits and the `Snakified` / `Capitalized` protocols are top-level traits** in circe, spray-json, play-json, doobie and baklava. They were members of the base trait (`KebsCirceEnums`, `KebsCirce` and so on). Imports from the package are the same. Where you used one as a member of your own protocol (`MyProtocol.KebsCirceSnakified`), import it: `import pl.iterators.kebs.circe.KebsCirceSnakified`.
 - **doobie:** the implicit methods also have a `TypeName` parameter, for `InvalidValue`. This matters only where they are called or overridden explicitly.
+- **doobie:** the implicits of `KebsDoobieEnumsUppercase` and `KebsDoobieEnumsLowercase` have the names of those of `KebsDoobieEnums`: `enumMeta`, `enumArrayMeta` and `enumOptionArrayMeta` (they were `enumUppercaseMeta`, `enumLowercaseMeta` and so on). This matters only where they are hidden, called or overridden.
 - **slick:** in `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, `toFromStringForHstoreEnum` is now `enumToFromStringForHstore`, as in `KebsEnumImplicits`.
 - **The implicits of `KebsEnum`, `KebsEnumeratum` and their value enum traits** have the same names on both Scala versions. This matters only where they are hidden, called or overridden: `enumeratumScala2` is `enumLikeFromEnumeratum`; `valueEnumeratumScala2`, `valueIntEnumeratumScala2` and its relatives, and `valueEnumeratumScala3` are `valueEnumLikeFromEnumeratum`. `scala.Enumeration` has `enumScala` on Scala 3 too, and value enums have `kebsValueEnumScala` on Scala 2 too.
 - **An `EnumLike` of your own** defines `values` and `getName` instead of `valuesToNamesMap`, which is derived from them: replace `new EnumLike[T] { def valuesToNamesMap = Map(A -> "a", B -> "b") }` with `EnumLike(List(A, B), name)`, where `name` is a `T => String`. The entries keep that order; a `Map` of more than four does not.
@@ -180,7 +188,12 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 ### slick
 
 - `+>` on hstore columns has one type parameter; the second was never used.
+- Some implicits have new names, which matters only where they are hidden, called or overridden: `listValueColumnType` is `listValueClassLikeColumnType`, `seqValueColumnType` is `seqValueClassLikeColumnType`, and `enumValueColumn` is `enumEntryColumn`.
 - **Scala 2:** a type with an `EnumLike` and a `ValueEnumLike` of your own is ambiguous in `List` and `Seq` columns, and with `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits` in every column. They stored its name. Define its column yourself, for example with `lowercaseEnumColumn`.
+
+### baklava
+
+- The implicit `instanceConverter` of `KebsBaklavaSchema` is `instanceConverterSchema`. This matters only where it is hidden, called or overridden.
 
 ### Scala 3: case classes with a private constructor
 
@@ -206,3 +219,4 @@ Kebs-scalacheck does not generate such a type either: give it an `Arbitrary` of 
 - `scala.Enumeration` on Scala 3, `KebsValueEnum` on Scala 2
 - value enums in http4s, enums and converters in pureconfig, enums in scalacheck
 - slick columns for value enums also in `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, and for a `List` or `Seq` of them
+- kebs-tagged: circe encoders and decoders for a tagged value of any type that has them (`Long`, `Instant`, …). Kebs 2 had them for `String`, `UUID`, `BigDecimal`, `Int` and `Json` only. An instance of your own wins over the new ones.
