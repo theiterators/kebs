@@ -17,7 +17,7 @@ libraryDependencies += "pl.iterators" %% "kebs-tagged-meta" % "@VERSION@"
 scalacOptions += "-Ymacro-annotations"
 ```
 
-The tags themselves need nothing else, on JVM, Scala.js and Scala Native. kebs-tagged brings neither Slick nor circe, so for its support of them, have on your classpath:
+The tags themselves need nothing else, on JVM, [Scala.js and Scala Native](intro.md#install). kebs-tagged brings neither Slick nor circe, so for its support of them, have on your classpath:
 
 | You use | You need |
 |---|---|

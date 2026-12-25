@@ -5,7 +5,26 @@ title: Jsoniter
 
 # kebs-jsoniter
 
-Automatic `JsonValueCodec` derivation for [jsoniter-scala](https://github.com/plokhotnyuk/jsoniter-scala), on JVM, Scala.js and Scala Native. Since kebs 3.
+```scala mdoc:invisible
+import com.github.plokhotnyuk.jsoniter_scala.core._
+import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
+import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClass}
+import pl.iterators.kebs.jsoniter.KebsJsoniter
+
+object ThingProtocol extends KebsJsoniter with CaseClass1ToValueClass
+object ObjectProtocol extends KebsJsoniter
+object ThingIds {
+  import ObjectProtocol._
+  implicit val codec: JsonValueCodec[ThingId] = deriveCodec[ThingId]
+}
+
+final case class ThingId(value: String)
+final case class Thing(id: ThingId, tags: List[String], size: Option[Int])
+final case class Holder(thing: Thing, n: Int)
+enum Color { case Red, Green }
+```
+
+Automatic `JsonValueCodec` derivation for [jsoniter-scala](https://github.com/plokhotnyuk/jsoniter-scala), on JVM, [Scala.js and Scala Native](intro.md#install). Since kebs 3.
 
 ## Setup
 
@@ -20,30 +39,9 @@ libraryDependencies ++= Seq(
 )
 ```
 
+kebs-jsoniter does not depend on jsoniter-scala-macros. Add it yourself if you use `JsonCodecMaker`.
+
 ## Basic usage
-
-```scala mdoc:invisible
-import com.github.plokhotnyuk.jsoniter_scala.core._
-import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
-import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClass}
-import pl.iterators.kebs.jsoniter.KebsJsoniter
-
-object ThingProtocol extends KebsJsoniter with CaseClass1ToValueClass
-object ObjectProtocol extends KebsJsoniter
-object ThingIds {
-  import ObjectProtocol._
-  implicit val codec: JsonValueCodec[ThingId] = deriveCodec[ThingId]
-}
-import ThingProtocol._
-
-final case class ThingId(value: String)
-final case class Thing(id: ThingId, tags: List[String], size: Option[Int])
-final case class Holder(thing: Thing, n: Int)
-enum Color { case Red, Green }
-
-val thing = Thing(ThingId("x"), List("a"), None)
-val json  = """[{"id":"x","tags":["a"],"size":null}]"""
-```
 
 ```scala mdoc:compile-only
 import com.github.plokhotnyuk.jsoniter_scala.core._
@@ -56,40 +54,67 @@ import ThingProtocol._
 final case class ThingId(value: String)
 final case class Thing(id: ThingId, tags: List[String], size: Option[Int])
 
-writeToString(Thing(ThingId("x"), List("a"), None)) // {"id":"x","tags":["a"],"size":null}
-readFromString[List[Thing]](json)
+val json = writeToString(Thing(ThingId("x"), List("a"), None)) // {"id":"x","tags":["a"],"size":null}
+readFromString[Thing](json)
 ```
 
-```scala mdoc:invisible
-assert(writeToString(thing) == """{"id":"x","tags":["a"],"size":null}""")
-assert(readFromString[List[Thing]](json) == List(thing))
-assert(writeToString[Color](Color.Red) == """{"Red":{}}""")
-```
-
-Or use the package object directly:
+Or, without a protocol of your own, import:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.jsoniter._
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
 ```
 
-There is an implicit codec of:
+```scala mdoc:invisible
+object BasicChecks {
+  val thing = Thing(ThingId("x"), List("a"), None)
+  def protocol = { import ThingProtocol._; (writeToString(thing), readFromString[Thing](writeToString(thing))) }
+  def packages = {
+    import pl.iterators.kebs.jsoniter._
+    import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+    (writeToString(thing), readFromString[Thing](writeToString(thing)))
+  }
+  def things = { import ThingProtocol._; readFromString[List[Thing]](writeToString(List(thing))) }
+  def color = { import ThingProtocol._; writeToString[Color](Color.Red) }
+}
+assert(BasicChecks.protocol == ("""{"id":"x","tags":["a"],"size":null}""", BasicChecks.thing))
+assert(BasicChecks.packages == BasicChecks.protocol)
+assert(BasicChecks.things == List(BasicChecks.thing))
+assert(BasicChecks.color == """{"Red":{}}""")
+```
 
-- case classes and sealed hierarchies, recursive ones too
-- value classes, when `CaseClass1ToValueClass` is mixed in, and [opaque types](opaque.md)
-- types with an `InstanceConverter` (see [instances](instances.md))
-- collections, arrays and maps
+Case classes, sealed hierarchies and value classes have codecs, so do collections, arrays and maps, and with the support below enums and `java.time` types too. What exactly is derived, the configuration and the annotations are the same in all JSON modules: see [JSON derivation](json.md).
 
-A codec of your own (in scope, or in a companion object) wins, for fields and elements too. Only the codec of an enum, which is in scope, wins over one in its companion.
+## JSON format
 
-An implicit codec is created where it is used. Keep the ones you use often as values:
+The JSON is that of [kebs-circe](circe.md), but for the [differences](json.md#differences-between-the-modules) listed. Tuples are arrays.
+
+Reading is stricter than with jsoniter-scala's own macro: a missing collection, a `null` that is not an `Option`'s, and a duplicate key are
+errors. Unknown keys are skipped. Maps may have any number of entries.
+
+Case objects and enum values are derived only as cases of their sealed hierarchy, so `writeToString(Color.Red)` needs a type:
+`writeToString[Color](Color.Red)`.
+
+`Either` and `BitSet` are not supported.
+
+## Explicit derivation
+
+`deriveCodec` makes a codec where you ask for it (see [explicit derivation](json.md#explicit-derivation)):
 
 ```scala mdoc:compile-only
 object Thing {
-  implicit val codec: JsonValueCodec[Thing] = ThingProtocol.deriveCodec[Thing]
+  import ThingProtocol._ // brings deriveCodec, and makes ThingId a value class
+  implicit val codec: JsonValueCodec[Thing] = deriveCodec[Thing]
 }
 ```
 
-`ThingProtocol.deriveCodec[Thing]` uses `ThingProtocol`'s `kebsJsonConfig`, but takes value classes and converters from the scope of the call, so `import ThingProtocol._` there too. Without the import, a value class inside `Thing` is written as an object: `{"value":"x"}`.
+```scala mdoc:invisible
+object ExplicitChecks {
+  import ThingProtocol._
+  implicit val codec: JsonValueCodec[Thing] = deriveCodec[Thing]
+}
+assert(writeToString(BasicChecks.thing)(using ExplicitChecks.codec) == """{"id":"x","tags":["a"],"size":null}""")
+```
 
 ### Value classes as objects
 
@@ -107,11 +132,14 @@ object ThingIds {
 A type that is itself marked with `derives ValueClass` is a value class everywhere. Use jsoniter-scala's `JsonCodecMaker.make` for it.
 
 ```scala mdoc:invisible
-assert(writeToString(ThingId("x"))(ThingIds.codec) == """{"value":"x"}""")
-assert(writeToString(ThingId("x"))(ThingProtocol.deriveCodec[ThingId]) == "\"x\"")
 final case class Marked(value: String) derives ValueClass
-assert(writeToString(Marked("x"))(ObjectProtocol.deriveCodec[Marked]) == "\"x\"")
-assert(writeToString(Marked("x"))(JsonCodecMaker.make[Marked]) == """{"value":"x"}""")
+assert(writeToString(ThingId("x"))(using ThingIds.codec) == """{"value":"x"}""")
+assert(writeToString(Marked("x"))(using ObjectProtocol.deriveCodec[Marked]) == "\"x\"")
+{
+  import ThingProtocol._
+  assert(writeToString(ThingId("x"))(using deriveCodec[ThingId]) == "\"x\"")
+  assert(writeToString(Marked("x"))(using JsonCodecMaker.make[Marked]) == """{"value":"x"}""")
+}
 ```
 
 ### Standard types
@@ -120,61 +148,26 @@ There is no implicit codec of a `String`, a number, an `Option` or a tuple on it
 way. Derive these explicitly:
 
 ```scala mdoc:compile-only
+import ThingProtocol._
+
 implicit val codec: JsonValueCodec[Option[Thing]] = deriveCodec[Option[Thing]]
 ```
 
-## JSON format
-
-The JSON is that of [kebs-circe](circe.md):
-
-- `None` is written as `null`; a missing key or a `null` is read as `None`.
-- Tuples are arrays.
-- The cases of a sealed hierarchy are wrapped: `{"Rect":{"w":1.0,"h":2.0}}`, `{"Empty":{}}`.
-- `java.time` types and `UUID` are written as jsoniter-scala writes them, unless there is an `InstanceConverter`.
-
-Reading is stricter than with jsoniter-scala's own macro: a missing collection, a `null` that is not an `Option`'s, and a duplicate key are
-errors. Unknown keys are skipped. Maps may have any number of entries.
-
-Case objects and enum values are derived only as cases of their sealed hierarchy, so `writeToString(Color.Red)` needs a type:
-`writeToString[Color](Color.Red)`.
-
-`Either` and `BitSet` are not supported.
-
-## Configuration
-
-The settings and annotations are those of all JSON modules, see [JSON derivation](json.md):
+## Snakified / capitalized field names
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
-import pl.iterators.kebs.core.naming.Naming
+import pl.iterators.kebs.jsoniter.KebsJsoniterSnakified // or KebsJsoniterCapitalized
 
-object ThingProtocol extends KebsJsoniter {
-  override def kebsJsonConfig: JsonConfig =
-    super.kebsJsonConfig
-      .withFieldNaming(Naming.kebabCase)
-      .withConstructorNaming(Naming.snakeCase)
-      .withNoneHandling(NoneHandling.Omit)
-      .withDiscriminator("type") // {"type":"circle","r":1.0}; read from any position
-      .withDefaults              // a missing key takes the field's default value
-}
+object ThingProtocol extends KebsJsoniterSnakified // userId is written as "user_id", or as "UserId"
 ```
 
-Snakified and capitalized field names have presets:
+Or, without a protocol of your own, import:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.jsoniter.snakified._
-import pl.iterators.kebs.jsoniter.capitalized._
+import pl.iterators.kebs.jsoniter.snakified._ // or: import pl.iterators.kebs.jsoniter.capitalized._
 ```
 
-Or mix `KebsJsoniterSnakified` or `KebsJsoniterCapitalized` into a protocol of your own.
-
-Single fields can be renamed or left out:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.jsoniter.annotations._
-
-final case class User(@fieldName("user_name") name: String, @transientField cache: List[String] = Nil)
-```
+Other styles are set in the [configuration](json.md#configuration).
 
 ## Enum support
 
@@ -183,10 +176,53 @@ import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterValueEnums}
 
-object ThingProtocol extends KebsJsoniter with KebsEnumeratum with KebsValueEnumeratum with KebsJsoniterEnums with KebsJsoniterValueEnums
+object ThingProtocol extends KebsJsoniter
+    with KebsEnumeratum with KebsValueEnumeratum with KebsJsoniterEnums with KebsJsoniterValueEnums
 ```
 
-`KebsJsoniterEnumsUppercase` and `KebsJsoniterEnumsLowercase` take the place of `KebsJsoniterEnums` to change the case of the names. Or import from the packages `enums`, `enums.uppercase` and `enums.lowercase`, which need the enum's support too. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+`KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
+
+To write the names in upper or lower case, `KebsJsoniterEnumsUppercase` or `KebsJsoniterEnumsLowercase` takes the place of `KebsJsoniterEnums`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+
+Or, without a protocol of your own, import:
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.jsoniter._
+import pl.iterators.kebs.jsoniter.enums._ // or: enums.uppercase._ or enums.lowercase._
+import pl.iterators.kebs.enumeratum._     // or: pl.iterators.kebs.enums._
+```
+
+```scala mdoc:invisible
+object EnumChecks {
+  def names = {
+    import pl.iterators.kebs.jsoniter._
+    import pl.iterators.kebs.jsoniter.enums._
+    import pl.iterators.kebs.enums._
+    writeToString[Color](Color.Red)
+  }
+  def uppercase = {
+    import pl.iterators.kebs.jsoniter._
+    import pl.iterators.kebs.jsoniter.enums.uppercase._
+    import pl.iterators.kebs.enums._
+    writeToString[Color](Color.Red)
+  }
+}
+assert(EnumChecks.names == "\"Red\"")
+assert(EnumChecks.uppercase == "\"RED\"")
+```
+
+## Instance support (java.time, UUID, etc.)
+
+Mix in `kebs-instances` traits for `java.time` types, `UUID`, `URI`, `Currency` and `Locale`:
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.instances.KebsInstances
+import pl.iterators.kebs.jsoniter.KebsJsoniter
+
+object ThingProtocol extends KebsJsoniter with KebsInstances
+```
+
+Without a converter, `java.time` types and `UUID` are written as jsoniter-scala writes them. For fewer types, or another encoding (e.g. `Instant` as epoch millis), see the [instances documentation](instances.md).
 
 ## pekko-http
 
@@ -204,6 +240,7 @@ import pl.iterators.kebs.jsoniter.KebsJsoniter
 object ThingProtocol extends JsoniterScalaSupport with KebsJsoniter
 import ThingProtocol._
 
+val thing = Thing(ThingId("x"), List("a"), None)
 complete(thing)
 complete(StatusCodes.Created -> List(thing))
 entity(as[Thing]) { thing => complete(thing) }
@@ -218,6 +255,8 @@ kebs' codecs of the nested types, with kebs' configuration. Define them as value
 use.
 
 ```scala mdoc:compile-only
+import ThingProtocol._
+
 implicit val thing: JsonValueCodec[Thing]   = deriveCodec[Thing]
 implicit val holder: JsonValueCodec[Holder] = JsonCodecMaker.make
 ```

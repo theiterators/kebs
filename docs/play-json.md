@@ -5,7 +5,18 @@ title: Play JSON
 
 # kebs-play-json
 
-Automatic `Reads` / `OWrites` / `Format` derivation for Play JSON.
+```scala mdoc:invisible
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.playjson.KebsPlayJson
+import play.api.libs.json._
+
+object ThingProtocol extends KebsPlayJson with CaseClass1ToValueClass
+
+case class ThingId(value: String)
+case class Thing(id: ThingId, tags: List[String], size: Option[Int])
+```
+
+Automatic `Reads` / `OWrites` / `Format` derivation for Play JSON, on JVM and [Scala.js](intro.md#install).
 
 ## Setup
 
@@ -20,25 +31,11 @@ libraryDependencies ++= Seq(
 )
 ```
 
-## Usage
-
-```scala mdoc:invisible
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
-import pl.iterators.kebs.playjson.KebsPlayJson
-import play.api.libs.json._
-
-object ThingProtocol extends KebsPlayJson with CaseClass1ToValueClass
-
-case class ThingId(value: String)
-case class Thing(id: ThingId, tags: List[String], size: Option[Int])
-
-val thing = Thing(ThingId("x"), List("a"), None)
-val json  = """{"id":"x","tags":["a"]}"""
-```
+## Basic usage
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.playjson.KebsPlayJson
 import play.api.libs.json._
 
 object ThingProtocol extends KebsPlayJson with CaseClass1ToValueClass
@@ -47,56 +44,75 @@ import ThingProtocol._
 case class ThingId(value: String)
 case class Thing(id: ThingId, tags: List[String], size: Option[Int])
 
-Json.toJson(Thing(ThingId("x"), List("a"), None)) // {"id":"x","tags":["a"]}
-Json.parse(json).as[Thing]
+val json = Json.toJson(Thing(ThingId("x"), List("a"), None)) // {"id":"x","tags":["a"]}
+json.as[Thing]
 ```
 
-```scala mdoc:invisible
-{
-  import ThingProtocol._
-  assert(Json.stringify(Json.toJson(thing)) == """{"id":"x","tags":["a"]}""")
-  assert(Json.parse(json).as[Thing] == thing)
-}
-```
-
-Or use the package object directly:
+Or, without a protocol of your own, import:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.playjson._
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
 ```
 
-Case classes are written and read as by `Json.format` (`None` left out, the same paths and errors), but need no `Json.format` of their own. Formats you have, `Json.format` included, win. What exactly is derived, the configuration and the annotations are the same in all JSON modules: see [JSON derivation](json.md).
+```scala mdoc:invisible
+object BasicChecks {
+  val thing = Thing(ThingId("x"), List("a"), None)
+  def protocol = { import ThingProtocol._; (Json.stringify(Json.toJson(thing)), Json.toJson(thing).as[Thing]) }
+  def packages = {
+    import pl.iterators.kebs.playjson._
+    import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+    (Json.stringify(Json.toJson(thing)), Json.toJson(thing).as[Thing])
+  }
+}
+assert(BasicChecks.protocol == ("""{"id":"x","tags":["a"]}""", BasicChecks.thing))
+assert(BasicChecks.packages == BasicChecks.protocol)
+```
 
-Sealed hierarchies are written as `{"Circle":{...}}`, as in the other modules, not with play's `_type`. `withDiscriminator("_type")` in the configuration adds a discriminator.
+Case classes, sealed hierarchies and value classes have formats, and with the support below enums and `java.time` types too. What exactly is derived, the configuration and the annotations are the same in all JSON modules: see [JSON derivation](json.md).
 
-Import one protocol per scope: on Scala 2, two of them cancel each other's implicits.
+## JSON format
+
+Case classes are written and read as by `Json.format` (`None` left out, the same paths and errors), but need no `Json.format` of their own. Formats you have, `Json.format` included, win.
+
+Sealed hierarchies are written as `{"Circle":{...}}`, as in the other modules, not with play's `_type`. `withDiscriminator("_type")` in the [configuration](json.md#configuration) adds a discriminator.
 
 ## Explicit derivation
 
-`deriveReads`, `deriveWrites` and `deriveFormat` always derive, with the configuration of their protocol:
+`deriveReads`, `deriveWrites` and `deriveFormat` make an instance where you ask for it (see [explicit derivation](json.md#explicit-derivation)):
 
 ```scala mdoc:compile-only
 object Thing {
-  implicit val format: OFormat[Thing] = ThingProtocol.deriveFormat[Thing]
+  import ThingProtocol._ // brings deriveFormat, and makes ThingId a value class
+  implicit val format: OFormat[Thing] = deriveFormat[Thing]
 }
 ```
 
 ```scala mdoc:invisible
-assert(Json.stringify(ThingProtocol.deriveFormat[Thing].writes(thing)) == """{"id":{"value":"x"},"tags":["a"]}""")
+object ExplicitChecks {
+  import ThingProtocol._
+  implicit val format: OFormat[Thing] = deriveFormat[Thing]
+}
+assert(Json.stringify(ExplicitChecks.format.writes(BasicChecks.thing)) == """{"id":"x","tags":["a"]}""")
 ```
-
-`ThingProtocol.deriveFormat[Thing]` uses `ThingProtocol`'s `kebsJsonConfig`, but takes value classes and converters from the scope of the call, so `import ThingProtocol._` there too. Without the import, a value class inside `Thing` is written as an object: `{"value":"x"}`.
 
 They also tell why a type cannot be derived. Through an implicit search, play's own "No Json serializer found" hides the reason.
 
 ## Snakified / capitalized field names
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.playjson.snakified._
-import pl.iterators.kebs.playjson.capitalized._
+import pl.iterators.kebs.playjson.KebsPlayJsonSnakified // or KebsPlayJsonCapitalized
+
+object ThingProtocol extends KebsPlayJsonSnakified // userId is written as "user_id", or as "UserId"
 ```
 
-Or mix `KebsPlayJsonSnakified` or `KebsPlayJsonCapitalized` into a protocol of your own.
+Or, without a protocol of your own, import:
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.playjson.snakified._ // or: import pl.iterators.kebs.playjson.capitalized._
+```
+
+Other styles are set in the [configuration](json.md#configuration).
 
 ## Enum support
 
@@ -111,4 +127,45 @@ object ThingProtocol extends KebsPlayJson
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
-Naming styles: an implicit [`EnumNaming`](enums.md#naming-styles), or the presets in `enums.uppercase` and `enums.lowercase`. In a protocol of your own, `KebsPlayJsonEnumsUppercase` and `KebsPlayJsonEnumsLowercase` take the place of `KebsPlayJsonEnums`.
+To write the names in upper or lower case, `KebsPlayJsonEnumsUppercase` or `KebsPlayJsonEnumsLowercase` takes the place of `KebsPlayJsonEnums`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+
+Or, without a protocol of your own, import:
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.playjson._
+import pl.iterators.kebs.playjson.enums._ // or: enums.uppercase._ or enums.lowercase._
+import pl.iterators.kebs.enumeratum._     // or: pl.iterators.kebs.enums._
+```
+
+```scala mdoc:invisible
+enum Shade { case DarkBlue }
+object EnumChecks {
+  def names = {
+    import pl.iterators.kebs.playjson._
+    import pl.iterators.kebs.playjson.enums._
+    import pl.iterators.kebs.enums._
+    Json.stringify(Json.toJson(Shade.DarkBlue: Shade))
+  }
+  def uppercase = {
+    import pl.iterators.kebs.playjson._
+    import pl.iterators.kebs.playjson.enums.uppercase._
+    import pl.iterators.kebs.enums._
+    Json.stringify(Json.toJson(Shade.DarkBlue: Shade))
+  }
+}
+assert(EnumChecks.names == "\"DarkBlue\"")
+assert(EnumChecks.uppercase == "\"DARKBLUE\"")
+```
+
+## Instance support (java.time, UUID, etc.)
+
+Mix in `kebs-instances` traits for `java.time` types, `UUID`, `URI`, `Currency` and `Locale`:
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.instances.KebsInstances
+import pl.iterators.kebs.playjson.KebsPlayJson
+
+object ThingProtocol extends KebsPlayJson with KebsInstances
+```
+
+For fewer types, or another encoding (e.g. `Instant` as epoch millis), see the [instances documentation](instances.md).

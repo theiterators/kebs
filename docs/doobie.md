@@ -33,10 +33,10 @@ import pl.iterators.kebs.instances.KebsInstances._
 ```
 
 This provides Doobie `Meta` instances for:
-- `ValueClassLike` instances (value classes, tagged types, opaque types)
-- `InstanceConverter` instances (e.g. `UUID`, `java.time` types via `kebs-instances`)
+- Types with a `ValueClassLike` (value classes, opaque types, tagged types declared with [`@tagged`](tagged.md#code-generation-with-tagged))
+- Types with an `InstanceConverter` (e.g. `UUID`, `java.time` types via `kebs-instances`)
 - Enumeratum enums (Scala 2 & 3)
-- Native enums (Scala 3) and `scala.Enumeration`
+- Scala 3 enums and `scala.Enumeration`
 
 A value that a value class or a converter rejects, and an unknown enum name or value, is doobie's `InvalidValue`, with the reason.
 

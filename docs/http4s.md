@@ -5,7 +5,7 @@ title: http4s
 
 # kebs-http4s / kebs-http4s-stir
 
-Path and query parameter codecs for http4s and http4s-stir.
+Path and query parameter codecs for http4s and http4s-stir, on JVM, [Scala.js and Scala Native](intro.md#install).
 
 ## Setup
 
@@ -18,14 +18,12 @@ libraryDependencies += "pl.iterators" %% "kebs-http4s-stir" % "@VERSION@"
 
 // optional: add the ones you use
 libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
   "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
   "pl.iterators" %% "kebs-instances"  % "@VERSION@", // java.time types, UUID, URI, Currency, Locale
   "pl.iterators" %% "kebs-opaque"     % "@VERSION@"  // opaque types (Scala 3)
 )
 ```
-
-Both are published for the JVM, Scala.js and Scala Native: use `%%%` on the last two.
 
 ## kebs-http4s
 
@@ -90,7 +88,7 @@ Each of these gives a `PathVar[T]`:
 ### QueryParamDecoder derivation
 
 The same import also provides automatic `QueryParamDecoder` instances for:
-- Any type with a `ValueClassLike` (value classes, opaque types, tagged types)
+- Any type with a `ValueClassLike` (value classes, opaque types, tagged types declared with [`@tagged`](tagged.md#code-generation-with-tagged))
 - Any type with an `InstanceConverter` (java.time types, UUID, etc.)
 - Any type with an `EnumLike` or a `ValueEnumLike`
 
@@ -106,7 +104,19 @@ val routes = HttpRoutes.of[IO] {
 
 ### Scala 2
 
-On Scala 2, use `KebsEnumeratum` (or `KebsEnum` for `scala.Enumeration`), and tagged types (`@@`) instead of opaque types. See the [Scala 2 tests](https://github.com/theiterators/kebs/blob/master/http4s/jvm/src/test/scala-2/pl/iterators/kebs/http4s/Http4sDslTests.scala) for examples.
+Scala 2 does not allow a type argument in a pattern. Define the matchers first:
+
+```scala mdoc:compile-only
+val UserIdVar = WrappedUUID[UserId]
+val ColorVar  = EnumString[Color]
+
+val routes = HttpRoutes.of[IO] {
+  case GET -> Root / "user" / UserIdVar(userId) => Ok(userId.id.toString)
+  case GET -> Root / "color" / ColorVar(color)  => Ok(color.toString)
+}
+```
+
+Scala 2 has no `derives` and no opaque types either: use [value classes](core-concepts.md), marked with `CaseClass1ToValueClass`. Enums come from `KebsEnumeratum`, or from `KebsEnum` for `scala.Enumeration`. The [Scala 2 tests](https://github.com/theiterators/kebs/blob/master/http4s/jvm/src/test/scala-2/pl/iterators/kebs/http4s/Http4sDslTests.scala) are a full example.
 
 ## kebs-http4s-stir
 
@@ -115,7 +125,7 @@ http4s-stir provides Pekko HTTP-style directives for http4s. Kebs integrates via
 ### Unmarshallers
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers // or: import pl.iterators.kebs.http4sstir.unmarshallers._
+import pl.iterators.kebs.http4sstir.unmarshallers._ // or mix KebsHttp4sStirUnmarshallers into an object of yours
 ```
 
 Provides `FromStringUnmarshaller` for value classes, enums, value enums, and instance types. Works with `parameters`, `formFields`, and `entity` directives:
@@ -132,6 +142,13 @@ case class Offset(value: Int) derives ValueClass
 
 object StirUnmarshallers extends KebsHttp4sStirUnmarshallers with KebsEnum with YearMonthString
 import StirUnmarshallers._
+
+object StirPackageChecks {
+  import pl.iterators.stir.server.PathMatcher1
+  import pl.iterators.stir.unmarshalling.FromStringUnmarshaller
+  val offset = { import pl.iterators.kebs.http4sstir.unmarshallers._; implicitly[FromStringUnmarshaller[Offset]] }
+  val path: PathMatcher1[Offset] = { import pl.iterators.kebs.http4sstir.matchers._; IntNumber.as[Offset] }
+}
 ```
 
 ```scala mdoc:compile-only
@@ -144,7 +161,7 @@ formFields("yearMonth".as[YearMonth]) { yearMonth => complete(yearMonth.toString
 ### Path matchers
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.http4sstir.matchers.KebsHttp4sStirMatchers // or: import pl.iterators.kebs.http4sstir.matchers._
+import pl.iterators.kebs.http4sstir.matchers._ // or mix KebsHttp4sStirMatchers into an object of yours
 ```
 
 Same extension methods as [Pekko HTTP matchers](pekko-http.md#path-matchers): `.as[T]`, `.to[T]`, `.asEnum[T]`, `.asValueEnum[T]`, and chaining (`.to[URI].as[Website]`). `Segment`, `IntNumber` and the others come from http4s-stir's `Directives`.

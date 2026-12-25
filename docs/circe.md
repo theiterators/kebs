@@ -16,7 +16,7 @@ case class ThingId(value: String)
 case class Thing(id: ThingId, tags: List[String], size: Option[Int])
 ```
 
-Automatic `Encoder` / `Decoder` derivation for Circe, on JVM, Scala.js and Scala Native.
+Automatic `Encoder` / `Decoder` derivation for Circe, on JVM, [Scala.js and Scala Native](intro.md#install).
 
 ## Setup
 
@@ -31,7 +31,7 @@ libraryDependencies ++= Seq(
 )
 ```
 
-kebs-circe does not depend on circe-generic. Add it yourself if you use `semiauto` or `@JsonCodec`.
+kebs-circe does not depend on circe-generic. Add it yourself if you use `io.circe.generic.semiauto` or `@JsonCodec`.
 
 ## Basic usage
 
@@ -46,38 +46,51 @@ import ThingProtocol._
 case class ThingId(value: String)
 case class Thing(id: ThingId, tags: List[String], size: Option[Int])
 
-Thing(ThingId("x"), List("a"), None).asJson // {"id":"x","tags":["a"],"size":null}
+val json = Thing(ThingId("x"), List("a"), None).asJson // {"id":"x","tags":["a"],"size":null}
+json.as[Thing]
 ```
 
-Or use the package object directly:
+Or, without a protocol of your own, import:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.circe._
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
 ```
 
-There are codecs of case classes, sealed hierarchies, value classes (with `CaseClass1ToValueClass`) and types with an `InstanceConverter`. What exactly is derived, the configuration and the annotations are the same in all JSON modules: see [JSON derivation](json.md).
+```scala mdoc:invisible
+object BasicChecks {
+  import io.circe.syntax._
+  val thing = Thing(ThingId("x"), List("a"), None)
+  def protocol = { import ThingProtocol._; (thing.asJson.noSpaces, thing.asJson.as[Thing]) }
+  def packages = {
+    import pl.iterators.kebs.circe._
+    import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+    (thing.asJson.noSpaces, thing.asJson.as[Thing])
+  }
+}
+assert(BasicChecks.protocol == ("""{"id":"x","tags":["a"],"size":null}""", Right(BasicChecks.thing)))
+assert(BasicChecks.packages == BasicChecks.protocol)
+```
 
-Import one protocol per scope: on Scala 2, two of them cancel each other's implicits.
+Case classes, sealed hierarchies and value classes have codecs, and with the support below enums and `java.time` types too. What exactly is derived, the configuration and the annotations are the same in all JSON modules: see [JSON derivation](json.md).
 
 ## Explicit derivation
 
-`deriveEncoder`, `deriveDecoder` and `deriveCodec` always derive the type itself, as an object (see [explicit derivation](json.md#explicit-derivation)):
+`deriveEncoder`, `deriveDecoder` and `deriveCodec` make a codec where you ask for it (see [explicit derivation](json.md#explicit-derivation)):
 
 ```scala mdoc:compile-only
 object Thing {
-  implicit val codec: Codec.AsObject[Thing] = ThingProtocol.deriveCodec[Thing]
+  import ThingProtocol._ // brings deriveCodec, and makes ThingId a value class
+  implicit val codec: Codec.AsObject[Thing] = deriveCodec[Thing]
 }
 ```
 
-`ThingProtocol.deriveCodec[Thing]` uses `ThingProtocol`'s `kebsJsonConfig`, but takes value classes and converters from the scope of the call, so `import ThingProtocol._` there too. Without the import, a value class inside `Thing` is written as an object: `{"value":"x"}`.
-
 ```scala mdoc:invisible
-{
-  val thing = Thing(ThingId("x"), Nil, None)
-  assert(ThingProtocol.deriveCodec[Thing].apply(thing).noSpaces == """{"id":{"value":"x"},"tags":[],"size":null}""")
+object ExplicitChecks {
   import ThingProtocol._
-  assert(ThingProtocol.deriveCodec[Thing].apply(thing).noSpaces == """{"id":"x","tags":[],"size":null}""")
+  implicit val codec: Codec.AsObject[Thing] = deriveCodec[Thing]
 }
+assert(ExplicitChecks.codec(BasicChecks.thing).noSpaces == """{"id":"x","tags":["a"],"size":null}""")
 ```
 
 `io.circe.generic.semiauto` has methods with the same names: see [below](#next-to-circe-generic).
@@ -85,19 +98,18 @@ object Thing {
 ## Snakified / capitalized field names
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.circe.KebsCirceSnakified
+import pl.iterators.kebs.circe.KebsCirceSnakified // or KebsCirceCapitalized
 
-object ThingProtocol extends KebsCirceSnakified
-
-// or via package object:
-import pl.iterators.kebs.circe.snakified._
+object ThingProtocol extends KebsCirceSnakified // userId is written as "user_id", or as "UserId"
 ```
 
-Capitalized variant:
+Or, without a protocol of your own, import:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.circe.KebsCirceCapitalized // or: import pl.iterators.kebs.circe.capitalized._
+import pl.iterators.kebs.circe.snakified._ // or: import pl.iterators.kebs.circe.capitalized._
 ```
+
+Other styles are set in the [configuration](json.md#configuration).
 
 ## Enum support
 
@@ -110,37 +122,51 @@ object ThingProtocol extends KebsCirce
     with KebsEnumeratum with KebsValueEnumeratum with KebsCirceEnums with KebsCirceValueEnums
 ```
 
-`KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`. Or via the enums package object, which needs them too:
+`KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
+
+To write the names in upper or lower case, `KebsCirceEnumsUppercase` or `KebsCirceEnumsLowercase` takes the place of `KebsCirceEnums`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+
+Or, without a protocol of your own, import:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.circe.enums._            // names as they are + value enums
-import pl.iterators.kebs.circe.enums.uppercase._  // UPPERCASE + value enums
-import pl.iterators.kebs.circe.enums.lowercase._  // lowercase + value enums
+import pl.iterators.kebs.circe._
+import pl.iterators.kebs.circe.enums._ // or: enums.uppercase._ or enums.lowercase._
+import pl.iterators.kebs.enumeratum._  // or: pl.iterators.kebs.enums._
 ```
 
-In a protocol of your own, `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase` take the place of `KebsCirceEnums`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+```scala mdoc:invisible
+enum Shade { case DarkBlue }
+object EnumChecks {
+  import io.circe.syntax._
+  def names = {
+    import pl.iterators.kebs.circe._
+    import pl.iterators.kebs.circe.enums._
+    import pl.iterators.kebs.enums._
+    (Shade.DarkBlue: Shade).asJson.noSpaces
+  }
+  def uppercase = {
+    import pl.iterators.kebs.circe._
+    import pl.iterators.kebs.circe.enums.uppercase._
+    import pl.iterators.kebs.enums._
+    (Shade.DarkBlue: Shade).asJson.noSpaces
+  }
+}
+assert(EnumChecks.names == "\"DarkBlue\"")
+assert(EnumChecks.uppercase == "\"DARKBLUE\"")
+```
 
 ## Instance support (java.time, UUID, etc.)
 
-Mix in `kebs-instances` traits to get automatic codecs for common types:
+Mix in `kebs-instances` traits for `java.time` types, `UUID`, `URI`, `Currency` and `Locale`:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.instances.TimeInstances
-import pl.iterators.kebs.instances.UtilInstances
-import pl.iterators.kebs.instances.net.URIString
-
-object ThingProtocol extends KebsCirce with TimeInstances with UtilInstances with URIString
-```
-
-Or use the aggregate:
-
-```scala mdoc:compile-only
+import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.instances.KebsInstances
 
 object ThingProtocol extends KebsCirce with KebsInstances
 ```
 
-For alternative encodings (e.g. `Instant` as epoch millis), see the [instances documentation](instances.md).
+For fewer types, or another encoding (e.g. `Instant` as epoch millis), see the [instances documentation](instances.md).
 
 ## Next to circe-generic
 

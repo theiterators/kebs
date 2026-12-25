@@ -13,7 +13,7 @@ enum Shade { case DarkBlue }
 object EnumInstances extends KebsEnum
 ```
 
-Enum support modules providing `EnumLike` / `ValueEnumLike` instances.
+`EnumLike` and `ValueEnumLike` instances for your enums, on JVM, [Scala.js and Scala Native](intro.md#install).
 
 ## Setup
 
@@ -56,14 +56,16 @@ object EnumPackages {
 
 ## Usage
 
-```scala mdoc:compile-only
-// Scala 3 native enums and scala.Enumeration (the latter on Scala 2 too);
-// KebsValueEnum on Scala 2: sealed hierarchies of case objects with a value
-import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
+Mix the traits into a protocol of your own, as the pages of the modules show, or import their members:
 
-// Enumeratum
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
+```scala mdoc:compile-only
+import pl.iterators.kebs.enums._      // those of KebsEnum and KebsValueEnum
+import pl.iterators.kebs.enumeratum._ // those of KebsEnumeratum and KebsValueEnumeratum
 ```
+
+- `KebsEnum`: Scala 3 enums, and `scala.Enumeration` on Scala 2 and 3
+- `KebsValueEnum`: Scala 3 enums with a [value](#value-enums), and sealed hierarchies of case objects with one on Scala 2 and 3
+- `KebsEnumeratum`, `KebsValueEnumeratum`: Enumeratum's `Enum`, and its value enums
 
 The entries of an Enumeratum enum are those of its `values`.
 

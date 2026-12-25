@@ -24,7 +24,7 @@ The examples use [slick-pg](https://github.com/tminglei/slick-pg). kebs-slick do
 
 ## Value class mappings
 
-Instead of writing manual `MappedColumnType.base` for every wrapper type, mix `KebsSlickSupport` into your profile and its traits into the profile's `api`:
+Instead of writing a `MappedColumnType.base` for every value class, mix `KebsSlickSupport` into your profile and its traits into the profile's `api`:
 
 ```scala mdoc:invisible
 import com.github.tminglei.slickpg._
@@ -56,7 +56,7 @@ The profile is a trait, and its object extends it: an object that overrides `api
 
 ### Column extension methods
 
-Wrapped columns automatically get the extension methods of their underlying type:
+Columns of these types get the extension methods of the type inside:
 
 - `Rep[CC]` where `CC` wraps `String` gets `StringColumnExtensionMethods` (`.toLowerCase`, `.like`, etc.)
 - `Rep[CC]` where `CC` wraps a numeric type gets arithmetic and comparison methods
@@ -142,7 +142,7 @@ trait MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
 object MyPostgresProfile extends MyPostgresProfile
 ```
 
-For Scala 3 native enums:
+For Scala 3 enums and `scala.Enumeration`:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
@@ -173,6 +173,11 @@ trait EnumArrayProfile extends ExPostgresProfile with PgArraySupport with KebsSl
       with pl.iterators.kebs.enums.KebsEnum with pl.iterators.kebs.enums.KebsValueEnum
 }
 object EnumArrayProfile extends EnumArrayProfile
+object Weekday          extends Enumeration { val Monday, Tuesday = Value }
+{
+  import EnumArrayProfile.api._
+  assert(implicitly[BaseColumnType[Weekday.Value]] ne null)
+}
 ```
 
 ```scala mdoc:silent
