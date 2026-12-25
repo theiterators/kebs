@@ -4,7 +4,7 @@ import hearth.MacroCommons
 import hearth.std.StdExtensions
 import io.circe.{Decoder, Encoder}
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, TypeClass}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
 
 import scala.annotation.nowarn
 
@@ -26,26 +26,21 @@ private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: Ma
     entryPointRole[T](typeClass, stepsAsideForExisting = false)(hasInstance = false)
 
   def encoderRole[T: Type](config: Expr[JsonConfig]): EntryPointRole = {
-    new EncoderDerivation(config).requireDerivable[T]()
+    new EncoderDerivation(config).requireDerivable[T](isExplicit = false)
     role[T](CirceTypeClass.Encoder)
   }
   def decoderRole[T: Type](config: Expr[JsonConfig]): EntryPointRole = {
-    new DecoderDerivation(config).requireDerivable[T]()
+    new DecoderDerivation(config).requireDerivable[T](isExplicit = false)
     role[T](CirceTypeClass.Decoder)
   }
 
-  // an Encoder.AsObject request derives T although it may have an Encoder, which nested uses of T prefer
-  def neededEncoders[T: Type](config: Expr[JsonConfig]): Needed = new EncoderDerivation(config).needed[T](preferExisting = true)
-  def neededEncoders[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean): Needed =
-    new EncoderDerivation(config).needed[T](preferExisting, hidesExisting)
+  def neededEncoders[T: Type](config: Expr[JsonConfig], root: RootKind): Needed     = new EncoderDerivation(config).needed[T](root)
   def recordedEncoder[T: Type](config: Expr[JsonConfig]): Expr[Encoder.AsObject[T]] = asObject(new EncoderDerivation(config).recorded[T])
   def encoderLevel[T: Type](config: Expr[JsonConfig]): Expr[Encoder.AsObject[T]]    = asObject(new EncoderDerivation(config).oneLevel[T])
 
-  def neededDecoders[T: Type](config: Expr[JsonConfig]): Needed = new DecoderDerivation(config).needed[T](preferExisting = false)
-  def neededDecoders[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean): Needed =
-    new DecoderDerivation(config).needed[T](preferExisting, hidesExisting)
-  def recordedDecoder[T: Type](config: Expr[JsonConfig]): Expr[Decoder[T]] = new DecoderDerivation(config).recorded[T]
-  def decoderLevel[T: Type](config: Expr[JsonConfig]): Expr[Decoder[T]]    = new DecoderDerivation(config).oneLevel[T]
+  def neededDecoders[T: Type](config: Expr[JsonConfig], root: RootKind): Needed = new DecoderDerivation(config).needed[T](root)
+  def recordedDecoder[T: Type](config: Expr[JsonConfig]): Expr[Decoder[T]]      = new DecoderDerivation(config).recorded[T]
+  def decoderLevel[T: Type](config: Expr[JsonConfig]): Expr[Decoder[T]]         = new DecoderDerivation(config).oneLevel[T]
 
   private def asObject[T: Type](encoder: Expr[Encoder[T]]): Expr[Encoder.AsObject[T]] =
     Expr.quote(CirceDerivationRuntime.asObject(Expr.splice(encoder)))

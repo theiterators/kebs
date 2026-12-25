@@ -2,7 +2,7 @@ package pl.iterators.kebs.jsoniter
 
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2, RootKind}
 import pl.iterators.kebs.jsoniter.internal.JsoniterMacrosImpl
 
 import scala.language.experimental.macros
@@ -29,7 +29,7 @@ final private[jsoniter] class KebsJsoniterMacros(val c: whitebox.Context)
     entryRole[T](config) match {
       case EntryPointRole.Record                            => recordedCodec[T](config)
       case EntryPointRole.Derive if !isInsideJsonCodecMaker =>
-        block[T](ownSearches = 1, neededCodecs[T](config, preferExisting = false), rootName = None)(None)
+        block[T](ownSearches = 1, neededCodecs[T](config, RootKind.Implicit), rootName = None)(None)
       case EntryPointRole.UseExisting if !isInsideJsonCodecMaker =>
         val existing = q"_root_.pl.iterators.kebs.jsoniter.internal.JsoniterLocalCodecs.existing[${weakTypeOf[T]}]"
         block[T](ownSearches = 1, neededBesideExisting[T](config), rootName = None)(Some(existing))
@@ -48,7 +48,7 @@ final private[jsoniter] class KebsJsoniterMacros(val c: whitebox.Context)
 
   def explicitly[T: c.WeakTypeTag]: c.Expr[JsonValueCodec[T]] = explicitEntry {
     val enclosing = enclosingImplicit(weakTypeOf[JsonValueCodec[T]])
-    val needed    = neededCodecs[T](config, preferExisting = enclosing.isEmpty, hidesExisting = enclosing.nonEmpty)
+    val needed    = neededCodecs[T](config, explicitRoot(enclosing))
     block[T](ownSearches = 0, needed, enclosing)(None)
   }
 

@@ -3,7 +3,7 @@ package pl.iterators.kebs.sprayjson
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.ValueClassLike
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2, RootKind}
 import pl.iterators.kebs.sprayjson.internal.SprayFormatMacrosImpl
 import spray.json.{JsonFormat, JsonReader, JsonWriter, RootJsonFormat, RootJsonReader, RootJsonWriter}
 
@@ -83,7 +83,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
       case EntryPointRole.StepAside => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
       case EntryPointRole.Record    => recordedFormat[T](config)
       case EntryPointRole.Derive    =>
-        block[T](ownSearches = 1, neededFormats[T](config, preferExisting = false), rootName = None)(None)
+        block[T](ownSearches = 1, neededFormats[T](config, RootKind.Implicit), rootName = None)(None)
       case EntryPointRole.UseExisting =>
         val existing = q"$localFormats.existing[${weakTypeOf[T]}]"
         block[T](ownSearches = 1, neededBesideExisting[T](config), rootName = None)(Some(existing))
@@ -107,7 +107,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
 
   private def explicitly[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = explicitEntry {
     val enclosing = enclosingImplicit(weakTypeOf[JsonFormat[T]])
-    val needed    = neededFormats[T](config, preferExisting = enclosing.isEmpty, hidesExisting = enclosing.nonEmpty)
+    val needed    = neededFormats[T](config, explicitRoot(enclosing))
     block[T](ownSearches = 0, needed, enclosing)(None)
   }
 

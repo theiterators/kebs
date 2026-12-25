@@ -2,7 +2,7 @@ package pl.iterators.kebs.jsoniter
 
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances, RootKind}
 import pl.iterators.kebs.jsoniter.internal.JsoniterMacrosImpl
 
 import scala.quoted.*
@@ -25,9 +25,8 @@ final private[jsoniter] class KebsJsoniterMacros(q: Quotes)
   def auto[A](body: => A): A       = implicitEntry(body)
   def explicitly[A](body: => A): A = explicitEntry(body)
 
-  def needed[T: Type](config: Expr[JsonConfig], preferExisting: Boolean): LocalInstances.Needed =
-    untyped(neededCodecs[T](config, preferExisting))
-  def neededBeside[T: Type](config: Expr[JsonConfig]): LocalInstances.Needed = untyped(neededBesideExisting[T](config))
+  def needed[T: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed = untyped(neededCodecs[T](config, root))
+  def neededBeside[T: Type](config: Expr[JsonConfig]): LocalInstances.Needed           = untyped(neededBesideExisting[T](config))
 }
 
 private[jsoniter] object KebsJsoniterMacros {
@@ -55,7 +54,7 @@ private[jsoniter] object KebsJsoniterMacros {
 
   def derivedImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[JsonValueCodec[T]] = {
     val m = macros
-    m.auto(block[T](m, config, m.needed[T](config, preferExisting = false))(None))
+    m.auto(block[T](m, config, m.needed[T](config, RootKind.Implicit))(None))
   }
 
   def usingExistingImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[JsonValueCodec[T]] = {
@@ -71,7 +70,7 @@ private[jsoniter] object KebsJsoniterMacros {
   // recursive uses go through the implicit being defined (implicit val codec = deriveCodec[T]), if there is one
   def explicitlyImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[JsonValueCodec[T]] = {
     val m = macros
-    m.explicitly(block[T](m, config, m.needed[T](config, preferExisting = true))(None))
+    m.explicitly(block[T](m, config, m.needed[T](config, RootKind.Explicit))(None))
   }
 
   private def block[T: Type](m: KebsJsoniterMacros, config: Expr[JsonConfig], needed: LocalInstances.Needed)(

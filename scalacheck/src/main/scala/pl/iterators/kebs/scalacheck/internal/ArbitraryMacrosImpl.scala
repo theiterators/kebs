@@ -3,7 +3,7 @@ package pl.iterators.kebs.scalacheck.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import org.scalacheck.Arbitrary
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, TypeClass}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
 import pl.iterators.kebs.scalacheck.ScalacheckInstancesSupport
 
 private[scalacheck] case object ArbitraryTypeClass extends TypeClass("Arbitrary")
@@ -26,7 +26,7 @@ private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl {
     )
   }
 
-  def neededArbitraries[T: Type]: Needed                                = new ArbitraryDerivation(Nil).needed[T](preferExisting = false)
+  def neededArbitraries[T: Type]: Needed                                = new ArbitraryDerivation(Nil).needed[T](RootKind.Implicit)
   def recordedArbitrary[T: Type]: Expr[Arbitrary[T]]                    = new ArbitraryDerivation(Nil).recorded[T]
   def arbitraryLevel[T: Type](recursive: List[Int]): Expr[Arbitrary[T]] = new ArbitraryDerivation(recursive).oneLevel[T]
 

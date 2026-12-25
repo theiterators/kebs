@@ -6,7 +6,7 @@ import hearth.std.StdExtensions
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.ValueClassLike
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, TypeClass}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 
 import java.time._
@@ -79,9 +79,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
 
   def recordedCodec[T: Type](config: Expr[JsonConfig]): Expr[JsonValueCodec[T]] = new JsoniterDerivation(config).recorded[T]
 
-  // an explicit derivation leaves nested uses of T to another instance of it, if there is one
-  def neededCodecs[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean = false): Needed =
-    new JsoniterDerivation(config).needed[T](preferExisting, hidesExisting)
+  def neededCodecs[T: Type](config: Expr[JsonConfig], root: RootKind): Needed = new JsoniterDerivation(config).needed[T](root)
 
   def codecLevel[T: Type](config: Expr[JsonConfig]): Expr[JsonValueCodec[T]] = new JsoniterDerivation(config).oneLevel[T]
 

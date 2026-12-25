@@ -3,7 +3,7 @@ package pl.iterators.kebs.sprayjson.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, TypeClass}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json.{CollectionFormats, JsValue, JsonFormat, RootJsonFormat, StandardFormats}
 
@@ -33,9 +33,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
   def existingFormat[T: Type]: Expr[RootJsonFormat[T]] =
     asRoot(existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonFormat of ${Type[T].plainPrint}")))
 
-  // an explicit derivation leaves nested uses of T to another instance of it, if there is one
-  def neededFormats[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean = false): Needed =
-    new SprayDerivation(config).needed[T](preferExisting, hidesExisting)
+  def neededFormats[T: Type](config: Expr[JsonConfig], root: RootKind): Needed = new SprayDerivation(config).needed[T](root)
 
   def neededBesideExisting[T: Type](config: Expr[JsonConfig]): Needed = new SprayDerivation(config).neededBeside[T](ignoredAtRoot)
 

@@ -83,6 +83,9 @@ private[kebs] trait JsonDerivationMacrosScala2 extends JsonDerivationMacrosImpl 
     hidden.map(owner => TermName(owner.name.toString.trim))
   }
 
+  protected def explicitRoot(enclosing: Option[TermName]): RootKind =
+    if (enclosing.isEmpty) RootKind.Explicit else RootKind.ExplicitInImplicit
+
   private var hidden: Option[Symbol] = None
 
   private def isOf(owner: Symbol, codec: c.Type): Boolean =

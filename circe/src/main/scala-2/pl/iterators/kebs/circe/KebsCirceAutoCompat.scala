@@ -4,7 +4,7 @@ import io.circe.`export`.Exported
 import io.circe.{Codec, Decoder, Encoder}
 import pl.iterators.kebs.circe.internal.{CirceMacrosImpl, CirceTypeClass}
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2, RootKind}
 
 import scala.language.experimental.macros
 import scala.reflect.macros.whitebox
@@ -66,30 +66,27 @@ final private[circe] class KebsCirceMacros(val c: whitebox.Context)
 
   private def encoder[A: c.WeakTypeTag]: Tree = encoderRole[A](config) match {
     case EntryPointRole.Record => exported(recordedEncoder[A](config).tree)
-    case EntryPointRole.Derive => exported(block(weakTypeOf[Encoder.AsObject[A]])(neededEncoders[A](config)))
-    case _                     => abort(EntryPointRole.leftToInstance(weakTypeOf[A].toString))
+    case EntryPointRole.Derive =>
+      exported(block(weakTypeOf[Encoder.AsObject[A]])(neededEncoders[A](config, RootKind.ImplicitBesideExisting)))
+    case _ => abort(EntryPointRole.leftToInstance(weakTypeOf[A].toString))
   }
 
   private def decoder[A: c.WeakTypeTag]: Tree = decoderRole[A](config) match {
     case EntryPointRole.Record => exported(recordedDecoder[A](config).tree)
-    case EntryPointRole.Derive => exported(block(weakTypeOf[Decoder[A]])(neededDecoders[A](config)))
+    case EntryPointRole.Derive => exported(block(weakTypeOf[Decoder[A]])(neededDecoders[A](config, RootKind.Implicit)))
     case _                     => abort(EntryPointRole.leftToInstance(weakTypeOf[A].toString))
   }
 
   def explicitEncoder[A: c.WeakTypeTag]: Tree = explicitEntry {
     requireDerivable[A](Type[Encoder[A]].plainPrint)
     val enclosing = enclosingImplicit(weakTypeOf[Encoder[A]])
-    explicitBlock(weakTypeOf[Encoder.AsObject[A]], enclosing)(
-      neededEncoders[A](config, preferExisting = enclosing.isEmpty, hidesExisting = enclosing.nonEmpty)
-    )
+    explicitBlock(weakTypeOf[Encoder.AsObject[A]], enclosing)(neededEncoders[A](config, explicitRoot(enclosing)))
   }
 
   def explicitDecoder[A: c.WeakTypeTag]: Tree = explicitEntry {
     requireDerivable[A](Type[Decoder[A]].plainPrint)
     val enclosing = enclosingImplicit(weakTypeOf[Decoder[A]])
-    explicitBlock(weakTypeOf[Decoder[A]], enclosing)(
-      neededDecoders[A](config, preferExisting = enclosing.isEmpty, hidesExisting = enclosing.nonEmpty)
-    )
+    explicitBlock(weakTypeOf[Decoder[A]], enclosing)(neededDecoders[A](config, explicitRoot(enclosing)))
   }
 
   def explicitCodec[A: c.WeakTypeTag]: Tree = {

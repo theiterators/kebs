@@ -4,7 +4,7 @@ import io.circe.`export`.Exported
 import io.circe.{Codec, Decoder, Encoder}
 import pl.iterators.kebs.circe.internal.{CirceMacrosImpl, CirceTypeClass}
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances, RootKind}
 
 import scala.deriving.Mirror
 import scala.quoted.*
@@ -40,14 +40,10 @@ final private[circe] class KebsCirceMacros(q: Quotes)
   def auto[A](body: => A): A       = implicitEntry(body)
   def explicitly[A](body: => A): A = explicitEntry(body)
 
-  def encodersNeeded[A: Type](config: Expr[JsonConfig]): LocalInstances.Needed = untyped(neededEncoders[A](config))
-  def decodersNeeded[A: Type](config: Expr[JsonConfig]): LocalInstances.Needed = untyped(neededDecoders[A](config))
-
-  // recursive uses go through the implicit being defined, if there is one
-  def encodersNeededExplicitly[A: Type](config: Expr[JsonConfig]): LocalInstances.Needed =
-    untyped(neededEncoders[A](config, preferExisting = true, hidesExisting = false))
-  def decodersNeededExplicitly[A: Type](config: Expr[JsonConfig]): LocalInstances.Needed =
-    untyped(neededDecoders[A](config, preferExisting = true, hidesExisting = false))
+  def encodersNeeded[A: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed =
+    untyped(neededEncoders[A](config, root))
+  def decodersNeeded[A: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed =
+    untyped(neededDecoders[A](config, root))
 }
 
 private[circe] object KebsCirceMacros {
@@ -77,7 +73,7 @@ private[circe] object KebsCirceMacros {
         case EntryPointRole.Record => m.recordedEncoder[A](config)
         case EntryPointRole.Derive =>
           warnIfCirceConfiguration
-          block[Encoder.AsObject[A]](m, config, m.encodersNeeded[A](config))
+          block[Encoder.AsObject[A]](m, config, m.encodersNeeded[A](config, RootKind.ImplicitBesideExisting))
         case _ => abort(EntryPointRole.leftToInstance(Type.show[A]))
       }
     }
@@ -90,17 +86,18 @@ private[circe] object KebsCirceMacros {
         case EntryPointRole.Record => m.recordedDecoder[A](config)
         case EntryPointRole.Derive =>
           warnIfCirceConfiguration
-          block[Decoder[A]](m, config, m.decodersNeeded[A](config))
+          block[Decoder[A]](m, config, m.decodersNeeded[A](config, RootKind.Implicit))
         case _ => abort(EntryPointRole.leftToInstance(Type.show[A]))
       }
     }
   }
 
+  // recursive uses go through the implicit being defined, if there is one
   def explicitEncoderImpl[A: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[Encoder.AsObject[A]] = {
     val m = macros
     m.explicitly {
       warnIfCirceConfiguration
-      block[Encoder.AsObject[A]](m, config, m.encodersNeededExplicitly[A](config))
+      block[Encoder.AsObject[A]](m, config, m.encodersNeeded[A](config, RootKind.Explicit))
     }
   }
 
@@ -108,7 +105,7 @@ private[circe] object KebsCirceMacros {
     val m = macros
     m.explicitly {
       warnIfCirceConfiguration
-      block[Decoder[A]](m, config, m.decodersNeededExplicitly[A](config))
+      block[Decoder[A]](m, config, m.decodersNeeded[A](config, RootKind.Explicit))
     }
   }
 

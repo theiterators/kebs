@@ -1,7 +1,7 @@
 package pl.iterators.kebs.playjson
 
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances, RootKind}
 import pl.iterators.kebs.playjson.internal.{PlayJsonMacrosImpl, PlayTypeClass}
 import play.api.libs.json.{OFormat, OWrites, Reads, Writes}
 
@@ -44,11 +44,11 @@ final private[playjson] class KebsPlayJsonMacros(q: Quotes)
   def auto[A](body: => A): A       = implicitEntry(body)
   def explicitly[A](body: => A): A = explicitEntry(body)
 
-  def readsNeeded[T: Type](config: Expr[JsonConfig], preferExisting: Boolean): LocalInstances.Needed =
-    untyped(neededReads[T](config, preferExisting))
+  def readsNeeded[T: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed =
+    untyped(neededReads[T](config, root))
   def readsNeededBesideExisting[T: Type](config: Expr[JsonConfig]): LocalInstances.Needed = untyped(neededReadsBesideExisting[T](config))
-  def writesNeeded[T: Type](config: Expr[JsonConfig], preferExisting: Boolean): LocalInstances.Needed =
-    untyped(neededWrites[T](config, preferExisting))
+  def writesNeeded[T: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed =
+    untyped(neededWrites[T](config, root))
 }
 
 private[playjson] object KebsPlayJsonMacros {
@@ -73,7 +73,7 @@ private[playjson] object KebsPlayJsonMacros {
       m.readsRole[T](stepsAsideForExisting = false) match {
         case EntryPointRole.StepAside   => abort(EntryPointRole.leftToInstance(Type.show[T]))
         case EntryPointRole.Record      => m.recordedReads[T](config)
-        case EntryPointRole.Derive      => block[Reads[T]](m, config, m.readsNeeded[T](config, preferExisting = false))(None)
+        case EntryPointRole.Derive      => block[Reads[T]](m, config, m.readsNeeded[T](config, RootKind.Implicit))(None)
         case EntryPointRole.UseExisting =>
           block[Reads[T]](m, config, m.readsNeededBesideExisting[T](config))(Some('{ KebsPlayJsonMacros.existingReads[T] }))
       }
@@ -111,23 +111,23 @@ private[playjson] object KebsPlayJsonMacros {
 
   def derivedReadsImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[Reads[T]] = {
     val m = macros
-    m.auto(block[Reads[T]](m, config, m.readsNeeded[T](config, preferExisting = false))(None))
+    m.auto(block[Reads[T]](m, config, m.readsNeeded[T](config, RootKind.Implicit))(None))
   }
 
   def derivedWritesImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[OWrites[T]] = {
     val m = macros
-    m.auto(block[OWrites[T]](m, config, m.writesNeeded[T](config, preferExisting = false))(None))
+    m.auto(block[OWrites[T]](m, config, m.writesNeeded[T](config, RootKind.Implicit))(None))
   }
 
   // recursive uses go through the implicit being defined (implicit val reads = deriveReads[T]), if there is one
   def explicitReadsImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[Reads[T]] = {
     val m = macros
-    m.explicitly(block[Reads[T]](m, config, m.readsNeeded[T](config, preferExisting = true))(None))
+    m.explicitly(block[Reads[T]](m, config, m.readsNeeded[T](config, RootKind.Explicit))(None))
   }
 
   def explicitWritesImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[OWrites[T]] = {
     val m = macros
-    m.explicitly(block[OWrites[T]](m, config, m.writesNeeded[T](config, preferExisting = true))(None))
+    m.explicitly(block[OWrites[T]](m, config, m.writesNeeded[T](config, RootKind.Explicit))(None))
   }
 
   private def block[R: Type](m: KebsPlayJsonMacros, config: Expr[JsonConfig], needed: LocalInstances.Needed)(

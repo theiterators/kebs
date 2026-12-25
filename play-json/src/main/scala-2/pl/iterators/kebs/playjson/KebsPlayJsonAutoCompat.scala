@@ -1,7 +1,7 @@
 package pl.iterators.kebs.playjson
 
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2, RootKind}
 import pl.iterators.kebs.playjson.internal.{PlayJsonMacrosImpl, PlayTypeClass}
 import play.api.libs.json.{OFormat, OWrites, Reads, Writes}
 
@@ -68,21 +68,21 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
   private def reads[T: c.WeakTypeTag]: c.Expr[Reads[T]] = readsRole[T](stepsAsideForExisting = true) match {
     case EntryPointRole.Record => recordedReads[T](config)
     case EntryPointRole.Derive =>
-      c.Expr[Reads[T]](block(ownSearches = 1, weakTypeOf[Reads[T]])(neededReads[T](config, preferExisting = false), rootName = None))
+      c.Expr[Reads[T]](block(ownSearches = 1, weakTypeOf[Reads[T]])(neededReads[T](config, RootKind.Implicit), rootName = None))
     case _ => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
   }
 
   private def writes[T: c.WeakTypeTag]: c.Expr[OWrites[T]] = writesRole[T] match {
     case EntryPointRole.Record => recordedWrites[T](config)
     case EntryPointRole.Derive =>
-      c.Expr[OWrites[T]](block(ownSearches = 1, weakTypeOf[OWrites[T]])(neededWrites[T](config, preferExisting = false), rootName = None))
+      c.Expr[OWrites[T]](block(ownSearches = 1, weakTypeOf[OWrites[T]])(neededWrites[T](config, RootKind.Implicit), rootName = None))
     case _ => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
   }
 
   private def explicitReadsBlock[T: c.WeakTypeTag]: Tree = {
     val enclosing = enclosingImplicit(weakTypeOf[Reads[T]])
     block(ownSearches = 0, weakTypeOf[Reads[T]])(
-      neededReads[T](config, preferExisting = enclosing.isEmpty, hidesExisting = enclosing.nonEmpty),
+      neededReads[T](config, explicitRoot(enclosing)),
       enclosing
     )
   }
@@ -90,7 +90,7 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
   private def explicitWritesBlock[T: c.WeakTypeTag]: Tree = {
     val enclosing = enclosingImplicit(weakTypeOf[Writes[T]])
     block(ownSearches = 0, weakTypeOf[OWrites[T]])(
-      neededWrites[T](config, preferExisting = enclosing.isEmpty, hidesExisting = enclosing.nonEmpty),
+      neededWrites[T](config, explicitRoot(enclosing)),
       enclosing
     )
   }

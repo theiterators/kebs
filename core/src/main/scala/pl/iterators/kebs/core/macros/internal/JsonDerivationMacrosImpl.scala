@@ -26,6 +26,18 @@ private[kebs] object EntryPointRole {
 // what a derivation makes instances of; the name is printed, and part of the keys that cross macro expansions
 private[kebs] abstract class TypeClass(val name: String)
 
+// who asks for a derivation, and what becomes of an instance that the type has already
+private[kebs] sealed abstract class RootKind(val isExplicit: Boolean, val prefersExisting: Boolean, val hidesExisting: Boolean)
+private[kebs] object RootKind {
+  case object Implicit extends RootKind(isExplicit = false, prefersExisting = false, hidesExisting = false)
+  // an Encoder.AsObject request derives a type although it may have an Encoder, which nested uses of it prefer
+  case object ImplicitBesideExisting extends RootKind(isExplicit = false, prefersExisting = true, hidesExisting = false)
+  // nested uses go through another instance, if there is one
+  case object Explicit extends RootKind(isExplicit = true, prefersExisting = true, hidesExisting = false)
+  // defines an implicit of the type: the root's own instance takes its name
+  case object ExplicitInImplicit extends RootKind(isExplicit = true, prefersExisting = false, hidesExisting = true)
+}
+
 // Derivation shared by the JSON modules; a backend generates the codec code. A root gives every type it needs, and that has
 // no instance, a local implicit instance, and each of those derives one level: its fields are found by ordinary implicit
 // search. So users' instances see derived and recursive types like any other, and nothing is derived inside a search.
@@ -37,12 +49,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
   protected def isExpandedInside(owner: AnyRef): Boolean
 
   protected def implicitEntry[A](body: => A): A = JsonDerivationState.entering(isExpandedInside)(body)
-  protected def explicitEntry[A](body: => A): A = {
-    isExplicit = true
-    JsonDerivationState.asRoot(body)
-  }
-
-  private var isExplicit = false
+  protected def explicitEntry[A](body: => A): A = JsonDerivationState.asRoot(body)
 
   // the keys of the JsonPlaceholders in an expression
   protected def placeholderKeys[A](expr: Expr[A]): Set[String]
@@ -365,20 +372,20 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
     }
 
     // the instance of a collection is not one of an object, which a root is
-    final def requireDerivable[T: Type](): Unit =
+    final def requireDerivable[T: Type](isExplicit: Boolean): Unit =
       if (isCollection[T] || !isDerivable[T] && !isInline[T]) {
         if (isExplicit) rejectExplicit(codecOf[T].plainPrint, whyUnderivable[T]) else rejectMissing[T]
       }
 
-    // the instances a root needs as local ones, its own first; hidesExisting: it has the name of the implicit being defined
-    final def needed[T: Type](preferExisting: Boolean, hidesExisting: Boolean = false): Needed = JsonDerivationState.inOneScope {
-      requireDerivable[T]()
-      val hidden    = if (hidesExisting) Some(Type[T].as_??) else None
+    // the instances a root needs as local ones, its own first
+    final def needed[T: Type](root: RootKind): Needed = JsonDerivationState.inOneScope {
+      requireDerivable[T](isExplicit = root.isExplicit)
+      val hidden    = if (root.hidesExisting) Some(Type[T].as_??) else None
       val discovery = new Discovery(Type[T].plainPrint, this :: siblings, hidden)
       discovery.derive[T](this)
       implicit val CodecT: Type[Codec[T]] = codecOf[T]
       val (result, requests)              =
-        if (preferExisting) JsonDerivationState.discovering(instanceOf[T])
+        if (root.prefersExisting) JsonDerivationState.discovering(instanceOf[T])
         else (SummoningResult.NotFound(CodecT): SummoningResult[Codec[T]], new JsonDerivationState.Requests)
       val exists = found(result).isDefined
       if (exists) requestedBy(result, requests).foreach(discovery.visit)

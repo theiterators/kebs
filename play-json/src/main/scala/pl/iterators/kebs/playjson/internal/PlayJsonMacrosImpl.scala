@@ -3,7 +3,7 @@ package pl.iterators.kebs.playjson.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, TypeClass}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
 import pl.iterators.kebs.playjson.KebsPlayJson
 import play.api.libs.json._
 
@@ -47,15 +47,12 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
   def existingReads[T: Type]: Expr[Reads[T]] =
     existingInstance[T].getOrElse(Environment.reportErrorAndAbort(s"No Reads of ${Type[T].plainPrint}"))
 
-  // an explicit derivation leaves nested uses of T to another instance of it, if there is one
-  def neededReads[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean = false): Needed =
-    new ReadsDerivation(config).needed[T](preferExisting, hidesExisting)
+  def neededReads[T: Type](config: Expr[JsonConfig], root: RootKind): Needed = new ReadsDerivation(config).needed[T](root)
   def neededReadsBesideExisting[T: Type](config: Expr[JsonConfig]): Needed = new ReadsDerivation(config).neededBeside[T](readsEntryPoints)
   def recordedReads[T: Type](config: Expr[JsonConfig]): Expr[Reads[T]]     = new ReadsDerivation(config).recorded[T]
   def readsLevel[T: Type](config: Expr[JsonConfig]): Expr[Reads[T]]        = new ReadsDerivation(config).oneLevel[T]
 
-  def neededWrites[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean = false): Needed =
-    new WritesDerivation(config).needed[T](preferExisting, hidesExisting)
+  def neededWrites[T: Type](config: Expr[JsonConfig], root: RootKind): Needed   = new WritesDerivation(config).needed[T](root)
   def recordedWrites[T: Type](config: Expr[JsonConfig]): Expr[OWrites[T]]       = asOWrites(new WritesDerivation(config).recorded[T])
   def writesLevel[T: Type](config: Expr[JsonConfig]): Expr[OWrites[T]]          = asOWrites(collectionWritesLevel[T](config))
   def collectionWritesLevel[T: Type](config: Expr[JsonConfig]): Expr[Writes[T]] = new WritesDerivation(config).oneLevel[T]
