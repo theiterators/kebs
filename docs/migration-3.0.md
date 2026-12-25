@@ -154,10 +154,12 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - The implicit methods of the enum traits have an `EnumNaming` parameter. This matters only where they are called or overridden explicitly: `enumDecoderImpl`, `enumEncoderImpl` (circe, play-json), `jsonEnumFormat` (spray-json), `enumMeta` and its array variants (doobie), `enumValueColumn`, its list variants and `enumToFromStringForHstore` (slick), `kebsEnumUnmarshaller`, `asEnum` (pekko-http, http4s-stir), `EnumString`, `enumQueryParamDecoder` (http4s), `toQueryParamEnum`, `toPathParamEnum`, `toHeaderEnum` and `enumLikeSchema` (baklava).
 - Mixing an enum trait with its `Uppercase` / `Lowercase` variant does not compile.
 - **doobie:** the implicit methods also have a `TypeName` parameter, for `InvalidValue`. This matters only where they are called or overridden explicitly.
+- **slick:** in `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, `toFromStringForHstoreEnum` is now `enumToFromStringForHstore`, as in `KebsEnumImplicits`.
 
 ### slick
 
 - `+>` on hstore columns has one type parameter; the second was never used.
+- **Scala 2:** a type with an `EnumLike` and a `ValueEnumLike` of your own is ambiguous in `List` and `Seq` columns, and with `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits` in every column. They stored its name. Define its column yourself, for example with `lowercaseEnumColumn`.
 
 ### Scala 3: case classes with a private constructor
 
@@ -182,3 +184,4 @@ Kebs-scalacheck does not generate such a type either: give it an `Arbitrary` of 
 - [value classes per type](core-concepts.md#valueclasslikevc-f1): `derives ValueClass` (Scala 3) or an implicit `ValueClass.derived` in the companion, instead of `CaseClass1ToValueClass` for a whole scope
 - `scala.Enumeration` on Scala 3, `KebsValueEnum` on Scala 2
 - value enums in http4s, enums and converters in pureconfig, enums in scalacheck
+- slick columns for value enums also in `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, and for a `List` or `Seq` of them
