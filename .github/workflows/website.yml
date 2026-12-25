@@ -1,8 +1,9 @@
 name: Website
 on:
+  # from tags, so that the site documents a released version
   push:
-    branches: [master]
-    tags: ["*"]
+    tags: ["v*"]
+  workflow_dispatch:
 jobs:
   publish:
     runs-on: ubuntu-latest
