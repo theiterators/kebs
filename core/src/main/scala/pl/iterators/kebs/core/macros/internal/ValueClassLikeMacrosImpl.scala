@@ -24,10 +24,10 @@ private[kebs] trait ValueClassLikeMacrosImpl extends CaseClassConstruction { thi
   private def singleFieldOrAbort[T: Type]: (CaseClass[T], Parameter) = {
     val caseClass: CaseClass[T] = CaseClass.parse[T].toOption match {
       case Some(cc) => cc
-      case None     => Environment.reportErrorAndAbort(s"${Type[T].prettyPrint} is not a case class")
+      case None     => Environment.reportErrorAndAbort(s"${Type[T].plainPrint} is not a case class")
     }
     val field: Parameter = singleField(caseClass).getOrElse(
-      Environment.reportErrorAndAbort(s"To derive ValueClassLike, ${Type[T].prettyPrint} must have exactly one field")
+      Environment.reportErrorAndAbort(s"To derive ValueClassLike, ${Type[T].plainPrint} must have exactly one field")
     )
     (caseClass, field)
   }
@@ -46,7 +46,7 @@ private[kebs] trait ValueClassLikeMacrosImpl extends CaseClassConstruction { thi
         .orElse(viaConstructor[T](caseClass, fields))
         .getOrElse(
           Environment.reportErrorAndAbort(
-            s"${Type[T].prettyPrint} has neither an apply nor a constructor accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or a ValueClassLike in its companion"
+            s"${Type[T].plainPrint} has neither an apply nor a constructor accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or a ValueClassLike in its companion"
           )
         )
     }
@@ -58,7 +58,7 @@ private[kebs] trait ValueClassLikeMacrosImpl extends CaseClassConstruction { thi
           extracted.asInstanceOf[Expr[F]]
         case None if readsPrivateField =>
           Expr.quote(Expr.splice(value).asInstanceOf[Product].productElement(0).asInstanceOf[F])
-        case None => Environment.reportErrorAndAbort(s"The field of ${Type[T].prettyPrint} is not accessible")
+        case None => Environment.reportErrorAndAbort(s"The field of ${Type[T].plainPrint} is not accessible")
       }
 
     Expr.quote {
