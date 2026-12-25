@@ -1,3 +1,5 @@
 package pl.iterators.kebs
+package pureconfig
 
-package object pureconfig extends KebsPureConfig
+@deprecated("extend KebsPureConfig in an object of your own and import that: the ready-made objects are removed in kebs 4", "3.0.0")
+object `package` extends KebsPureConfig

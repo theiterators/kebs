@@ -37,4 +37,8 @@ trait TimeInstances
     with ZoneIdString
     with ZoneOffsetString
 
+@deprecated(
+  "extend the trait TimeInstances in an object of your own and import that: the ready-made objects are removed in kebs 4",
+  "3.0.0"
+)
 object TimeInstances extends TimeInstances

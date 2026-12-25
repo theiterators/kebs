@@ -76,16 +76,12 @@ assert(implicitly[ValueClassLike[Email, String]].apply("a@b.c") == Email("a@b.c"
 assert(implicitly[ValueClassLike[Phone, String]].unapply(Phone("123")) == "123")
 ```
 
-Only a single-field case class can be marked. To mark every one of them, mix in `CaseClass1ToValueClass` instead, or import its companion's members:
+Only a single-field case class can be marked. To mark every one of them, mix in `CaseClass1ToValueClass` instead:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 
-// as a mixin
 class MyService extends CaseClass1ToValueClass
-
-// or as an import
-import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
 ```
 
 The derivation lives in `ValueClassLike`'s companion, so an instance in the type's own companion always wins over it.
@@ -193,13 +189,16 @@ Field and constructor naming, `None` handling, discriminator and default values 
 
 ## Stdlib typeclass derivation
 
-The `kebs-core` `support` package automatically derives standard Scala typeclasses for every type with a `ValueClassLike`:
+The traits of the `kebs-core` `support` package derive standard Scala typeclasses for every type with a `ValueClassLike`. Mix them into an object, and import it:
 
-```scala mdoc:compile-only
-import pl.iterators.kebs.core.support._
+```scala mdoc:silent
+import pl.iterators.kebs.core.support.{EquivSupport, FractionalSupport, IntegralSupport, NumericSupport, PartialOrderingSupport}
+
+object Support extends NumericSupport with IntegralSupport with FractionalSupport with PartialOrderingSupport with EquivSupport
+import Support._
 ```
 
-This provides:
+They provide:
 - `Numeric[A]` — when `A` wraps a number (enables `.sum`, `.min`, `.max`, arithmetic)
 - `Integral[A]` — integer division, when `A` wraps an `Int`, a `Long` or the like
 - `Fractional[A]` — real division, when `A` wraps a `BigDecimal`, a `Double` or the like
@@ -207,13 +206,9 @@ This provides:
 - `PartialOrdering[A]` — partial order derivation
 - `Equiv[A]` — equivalence derivation
 
-```scala mdoc:invisible
-import pl.iterators.kebs.core.support._
-```
-
 ```scala mdoc:silent
 case class Price(amount: BigDecimal) derives ValueClass
-// with kebs support._ in scope:
+// with Support._ in scope:
 List(Price(3), Price(1), Price(2)).sorted  // works
 List(Price(10), Price(20)).sum             // works
 ```
