@@ -66,7 +66,7 @@ import org.scalacheck.rng.Seed
 final case class User(name: String, age: Int)
 ```
 
-A convenience function to produce a single value without `.sample.get`:
+A convenience function to produce a single value without `.sample.get`. Where a generator rejects a value (one that fails validation, say), it tries again, up to 100 times, and then throws `Gen.RetrievalError`:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.scalacheck._

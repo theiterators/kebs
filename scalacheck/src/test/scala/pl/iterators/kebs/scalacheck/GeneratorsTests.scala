@@ -1,5 +1,7 @@
 package pl.iterators.kebs.scalacheck
 
+import org.scalacheck.rng.Seed
+import org.scalacheck.{Arbitrary, Gen}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 
@@ -35,4 +37,13 @@ class GeneratorsTests extends AnyFunSuite with Matchers {
     noException should be thrownBy generate[NonStandardTypesSample]()
   }
 
+  test("generate retries a generator that fails sometimes") {
+    implicit val rarelyOne: Arbitrary[Int] = Arbitrary(Gen.choose(1, 10).suchThat(_ == 1))
+    (1 to 100).map(seed => generate[Int](Seed(seed.toLong))).toSet shouldBe Set(1)
+  }
+
+  test("generate gives up on a generator that always fails") {
+    implicit val never: Arbitrary[Int] = Arbitrary(Gen.fail)
+    a[Gen.RetrievalError] should be thrownBy generate[Int]()
+  }
 }
