@@ -39,7 +39,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
   private def rootWanted: Boolean =
     isLookingFor(typeOf[RootJsonFormat[Any]], typeOf[RootJsonReader[Any]], typeOf[RootJsonWriter[Any]])
 
-  // the product entry is more specific than jsonFlatFormat and jsonConversionFormat2, so it steps aside when a
+  // the product entry is more specific than jsonFlatFormat and instanceConverterFormat, so it steps aside when a
   // JsonFormat/Reader/Writer of their types is wanted; a RootJsonFormat request derives an object
   private def flatPreferred(T: UType): Boolean =
     isLookingFor(typeOf[JsonFormat[Any]], typeOf[JsonReader[Any]], typeOf[JsonWriter[Any]]) &&

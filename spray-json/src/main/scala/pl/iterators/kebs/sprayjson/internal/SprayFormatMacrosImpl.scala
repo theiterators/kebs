@@ -13,7 +13,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
 
   private lazy val derivationEntryPoints = protocolMethods("kebsAutoJsonFormat", "kebsAutoJsonFormatSealed")
   // kebs' own generic formats do not count as an existing root instance: a root request derives an object (kebs 2)
-  private lazy val ignoredAtRoot = derivationEntryPoints ++ protocolMethods("jsonFlatFormat", "jsonConversionFormat2")
+  private lazy val ignoredAtRoot = derivationEntryPoints ++ protocolMethods("jsonFlatFormat", "instanceConverterFormat")
   private lazy val containers    =
     implicitsOf(using Type.of[CollectionFormats]) ++
       methodsNamed(Set("optionFormat"))(using Type.of[StandardFormats])
