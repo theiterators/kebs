@@ -6,6 +6,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
 import pl.iterators.kebs.scalacheck.model.*
+import pl.iterators.kebs.testkit.enums.*
 
 class EnumGeneratorsScala3Tests extends AnyFunSuite with Matchers {
   object Protocol extends KebsArbitrarySupport with KebsEnum with KebsValueEnum

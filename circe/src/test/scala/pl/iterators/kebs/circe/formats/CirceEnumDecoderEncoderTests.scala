@@ -6,9 +6,9 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsEnumForTests
 import pl.iterators.kebs.circe.enums.KebsCirceEnums
 import pl.iterators.kebs.circe.enums.{KebsCirceEnumsLowercase, KebsCirceEnumsUppercase}
-import pl.iterators.kebs.circe.model.Greeting._
-import pl.iterators.kebs.circe.model._
 import pl.iterators.kebs.core.enums.EnumLike
+import pl.iterators.kebs.testkit.enums.Greeting
+import pl.iterators.kebs.testkit.enums.Greeting._
 
 class CirceEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsEnumForTests {
 

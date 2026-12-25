@@ -10,6 +10,7 @@ import pl.iterators.kebs.doobie.enums._
 import pl.iterators.kebs.doobie._
 import pl.iterators.kebs.instances.KebsInstances._
 import pl.iterators.kebs.doobie.model._
+import pl.iterators.kebs.testkit.enums.LibraryItem
 
 import java.util.Currency
 

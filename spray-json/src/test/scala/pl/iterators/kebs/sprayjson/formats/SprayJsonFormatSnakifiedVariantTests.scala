@@ -70,7 +70,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
   }
 
   test("Root format snakified - case class with > 22 fields (issue #7)") {
-    import pl.iterators.kebs.sprayjson.model._
+    import pl.iterators.kebs.testkit.wide._
     import KebsProtocol._
 
     val jf   = implicitly[JsonFormat[ClassWith23Fields]]
@@ -110,7 +110,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
     object KebsProtocolNullOptions extends DefaultJsonProtocol with KebsSprayJsonSnakified with NullOptions with CaseClass1ToValueClass
 
     import KebsProtocolNullOptions._
-    import pl.iterators.kebs.sprayjson.model._
+    import pl.iterators.kebs.testkit.wide._
 
     val jf   = implicitly[JsonFormat[ClassWith23Fields]]
     val obj  = ClassWith23Fields.Example

@@ -149,7 +149,7 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
   }
 
   test("Root format - case class with > 22 fields (issue #7)") {
-    import pl.iterators.kebs.sprayjson.model._
+    import pl.iterators.kebs.testkit.wide._
 
     val jf   = implicitly[JsonFormat[ClassWith23Fields]]
     val obj  = ClassWith23Fields.Example
@@ -188,7 +188,7 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
     object KebsProtocolNullOptions extends DefaultJsonProtocol with KebsSprayJson with NullOptions
 
     import KebsProtocolNullOptions._
-    import pl.iterators.kebs.sprayjson.model._
+    import pl.iterators.kebs.testkit.wide._
 
     val jf   = implicitly[JsonFormat[ClassWith23Fields]]
     val obj  = ClassWith23Fields.Example
@@ -233,7 +233,7 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
   }
 
   test("Root format - nested case classes with > 22 fields (issue #78)") {
-    import pl.iterators.kebs.sprayjson.model._
+    import pl.iterators.kebs.testkit.wide._
 
     val jf = implicitly[JsonFormat[ClassWith23FieldsNested]]
 

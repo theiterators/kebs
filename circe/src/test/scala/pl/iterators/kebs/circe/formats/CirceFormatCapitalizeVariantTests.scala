@@ -6,6 +6,7 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirceCapitalized
 import pl.iterators.kebs.circe.model._
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.testkit.wide._
 
 class CirceFormatCapitalizeVariantTests extends AnyFunSuite with Matchers {
   object KebsProtocol extends KebsCirceCapitalized with CaseClass1ToValueClass

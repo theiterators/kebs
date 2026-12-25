@@ -4,8 +4,8 @@ import io.circe._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.enums.KebsCirceValueEnums
-import pl.iterators.kebs.circe.model.LongGreeting
-import pl.iterators.kebs.circe.model.LongGreeting._
+import pl.iterators.kebs.testkit.enums.LongGreeting
+import pl.iterators.kebs.testkit.enums.LongGreeting._
 import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
 
 class CirceValueEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsValueEnumForTests {
