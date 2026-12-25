@@ -40,6 +40,14 @@ class NamingTests extends AnyFunSuite with Matchers {
     Naming.custom(_.reverse)("abc") shouldBe "cba"
   }
 
+  test("a name is transformed once per naming") {
+    var calls  = 0
+    val naming = Naming.custom { name => calls += 1; name.reverse }
+    naming("abc") shouldBe "cba"
+    naming("abc") shouldBe "cba"
+    calls shouldBe 1
+  }
+
   test("toString names the style") {
     Naming.snakeCase.toString shouldBe "Naming.snakeCase"
     Naming.custom(_.reverse).toString shouldBe "Naming.custom"

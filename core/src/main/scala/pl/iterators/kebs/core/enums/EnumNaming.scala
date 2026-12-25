@@ -12,12 +12,7 @@ object EnumNamingDefaults {
 final class EnumNaming private (val naming: Naming, val caseInsensitive: Boolean) extends EnumNamingDefaults {
   def applyTo[E](enumLike: EnumLike[E]): EnumLike[E] =
     if (naming eq Naming.identity) enumLike
-    else {
-      def rename(entry: E): String = naming(enumLike.getName(entry))
-      lazy val names               = enumLike.values.map(entry => entry -> rename(entry)).toMap
-      // an EnumLike's `values` may leave an entry out
-      EnumLike[E](enumLike.values, entry => names.getOrElse(entry, rename(entry)))
-    }
+    else EnumLike[E](enumLike.values, entry => naming(enumLike.getName(entry)))
 
   // an exact match first: names that differ only in case must not resolve to another entry
   def lookup[E](named: EnumLike[E], name: String): Option[E] =
