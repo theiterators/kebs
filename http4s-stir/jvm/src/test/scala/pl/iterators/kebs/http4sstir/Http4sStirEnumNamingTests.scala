@@ -4,22 +4,15 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
 import pl.iterators.kebs.enumeratum.KebsEnumeratum
-import pl.iterators.kebs.http4sstir.matchers.KebsHttp4sStirMatchers
-import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+import pl.iterators.kebs.http4sstir.matchers._
+import pl.iterators.kebs.http4sstir.unmarshallers._
 import pl.iterators.kebs.testkit.model.Color
 import pl.iterators.stir.server.{Directives, MalformedQueryParamRejection}
 import pl.iterators.stir.testkit.{RouteTestTimeout, ScalatestRouteTest}
 
 import scala.concurrent.duration._
 
-class Http4sStirEnumNamingTests
-    extends AnyFunSuite
-    with Matchers
-    with Directives
-    with ScalatestRouteTest
-    with KebsHttp4sStirUnmarshallers
-    with KebsHttp4sStirMatchers
-    with KebsEnumeratum {
+class Http4sStirEnumNamingTests extends AnyFunSuite with Matchers with Directives with ScalatestRouteTest with KebsEnumeratum {
   implicit val routeTestTimeout: RouteTestTimeout    = RouteTestTimeout(5.seconds)
   implicit def runtime: cats.effect.unsafe.IORuntime = cats.effect.unsafe.IORuntime.global
   implicit val enumNaming: EnumNaming                = EnumNaming.screamingSnakeCase

@@ -6,9 +6,8 @@ import pl.iterators.stir.testkit.{RouteTestTimeout, ScalatestRouteTest}
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.circe.KebsEnumForTests
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
-import pl.iterators.kebs.http4sstir.KebsValueEnumForTests
+import pl.iterators.kebs.http4sstir.{KebsEnumForTests, KebsValueEnumForTests}
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DayOfWeekInt, ZonedDateTimeString}
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong

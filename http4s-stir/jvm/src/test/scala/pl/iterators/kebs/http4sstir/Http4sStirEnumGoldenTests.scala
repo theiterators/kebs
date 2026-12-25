@@ -34,9 +34,12 @@ class Http4sStirEnumGoldenTests extends AnyFunSuite with Matchers {
     import Unmarshallers._
     unmarshalled[Color]("DarkBlue") shouldBe Some(Color.DarkBlue)
     unmarshalled[Color]("darkblue") shouldBe Some(Color.DarkBlue)
+    unmarshalled[Color]("DARKBLUE") shouldBe Some(Color.DarkBlue)
+    unmarshalled[Shipping]("express-delivery") shouldBe Some(Shipping.Express)
     unmarshalled[Shipping]("EXPRESS-DELIVERY") shouldBe Some(Shipping.Express)
     unmarshalled[Shipping]("Express") shouldBe None
     unmarshalled[Color]("Purple") shouldBe None
+    unmarshalled[Color]("") shouldBe None
   }
 
   test("unmarshallers read values") {
