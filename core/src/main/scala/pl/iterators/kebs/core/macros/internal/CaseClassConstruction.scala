@@ -2,7 +2,6 @@ package pl.iterators.kebs.core.macros.internal
 
 import hearth.MacroCommons
 import hearth.fp.effect.MIO
-import hearth.fp.instances.*
 
 // How value classes and derived case classes are built. Never through Mirror.fromProduct: it gets around a constructor that is
 // not accessible here, and the Scala team rules that a leak (scala/scala3#27649).
