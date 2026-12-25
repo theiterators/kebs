@@ -6,6 +6,7 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.enums.KebsCirceValueEnums
 import pl.iterators.kebs.circe.model.LongGreeting
 import pl.iterators.kebs.circe.model.LongGreeting._
+import pl.iterators.kebs.core.enums.ValueEnumLike
 
 class CirceValueEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsValueEnumForTests {
 
@@ -25,5 +26,13 @@ class CirceValueEnumDecoderEncoderTests extends AnyFunSuite with Matchers with K
     import KebsProtocol._
     val decoder = implicitly[Decoder[LongGreeting]]
     decoder(Json.fromLong(4).hcursor) shouldBe Left(DecodingFailure("4 is not a member of 0, 1, 2, 3", List.empty[CursorOp]))
+  }
+
+  test("the error message is made only when decoding fails") {
+    val greetings = new ValueEnumLike[Long, LongGreeting] {
+      def values: Seq[LongGreeting]                               = Seq(Hello)
+      override def getValuesToEntriesMap: Map[Long, LongGreeting] = fail("made the message")
+    }
+    KebsProtocol.valueEnumDecoder(greetings).decodeJson(Json.fromLong(0)) shouldBe Right(Hello)
   }
 }

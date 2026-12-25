@@ -149,6 +149,6 @@ assert(Chapter("x").toJson.compactPrint == """{"name":"x"}""")
 }
 ```
 
-An explicit format takes the configuration of its protocol, but looks value classes and converters up in scope, so import the protocol that has them.
+`ThingProtocol.deriveFormat[Thing]` uses `ThingProtocol`'s `kebsJsonConfig`, but takes value classes and converters from the scope of the call, so `import ThingProtocol._` there too. With an import of `DefaultJsonProtocol._` instead, a value class inside `Thing` is written as an object: `{"value":"x"}`.
 
-`jsonFormatN`, `jsonFormatSealed` and `jsonFormatRec` are deprecated aliases of `deriveFormat`: recursive types need nothing extra.
+`jsonFormatN`, `jsonFormatRec` and `jsonFormatSealed` are deprecated. They are `deriveFormat` restricted to one kind of type: the first two compile only for a case class, `jsonFormatSealed` only for a sealed hierarchy. Recursive types need nothing extra.

@@ -59,10 +59,9 @@ object PlayDerivationRuntime {
   }
 
   def fieldOr[A](json: JsValue, fields: Fields, index: Int, reads: Reads[A], default: => A): JsResult[A] =
-    if (fields.useDefaults) {
-      implicit val fieldReads: Reads[A] = reads
-      (JsPath \ fields.names(index)).readWithDefault[A](default).reads(json)
-    } else field(json, fields, index, reads)
+    // not play's readWithDefault, which takes the default for a null too
+    if (fields.useDefaults && (json \ fields.names(index)).isEmpty) JsSuccess(default)
+    else field(json, fields, index, reads)
 
   def optionField[A](json: JsValue, fields: Fields, index: Int, reads: Reads[A]): JsResult[Option[A]] = {
     implicit val fieldReads: Reads[A] = reads

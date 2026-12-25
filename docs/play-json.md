@@ -85,7 +85,7 @@ object Thing {
 assert(Json.stringify(ThingProtocol.deriveFormat[Thing].writes(thing)) == """{"id":{"value":"x"},"tags":["a"]}""")
 ```
 
-They take the configuration of their protocol, but look value classes and converters up in scope, so import the protocol that has them: without `import ThingProtocol._` in the example above, the `id` is written as `{"value":"x"}`.
+`ThingProtocol.deriveFormat[Thing]` uses `ThingProtocol`'s `kebsJsonConfig`, but takes value classes and converters from the scope of the call, so `import ThingProtocol._` there too. Without the import, a value class inside `Thing` is written as an object: `{"value":"x"}`.
 
 They also tell why a type cannot be derived. Through an implicit search, play's own "No Json serializer found" hides the reason.
 

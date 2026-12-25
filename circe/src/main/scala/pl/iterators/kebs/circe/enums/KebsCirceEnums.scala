@@ -12,9 +12,10 @@ trait KebsCirceEnums {
     s"$value should be a string of value $enumNames"
   }
 
-  protected final def enumDecoder[E](`enum`: EnumLike[E], _comap: String => Option[E]): Decoder[E] =
-    (c: HCursor) =>
-      Decoder.decodeString.emap(str => _comap(str).toRight("")).withErrorMessage(enumValueDeserializationError(`enum`, c.value))(c)
+  protected final def enumDecoder[E](`enum`: EnumLike[E], _comap: String => Option[E]): Decoder[E] = {
+    val decoder = Decoder.decodeString.emap(str => _comap(str).toRight(""))
+    (c: HCursor) => decoder(c).left.map(_.withMessage(enumValueDeserializationError(`enum`, c.value)))
+  }
 
   protected final def enumEncoder[E](`enum`: EnumLike[E], _map: E => String): Encoder[E] =
     (obj: E) => Encoder.encodeString(_map(obj))
@@ -62,9 +63,10 @@ trait KebsCirceValueEnums {
     s"$value is not a member of $enumValues"
   }
 
-  def valueEnumDecoder[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit decoder: Decoder[V]): Decoder[E] =
-    (c: HCursor) =>
-      decoder.emap(obj => `enum`.withValueOption(obj).toRight("")).withErrorMessage(valueEnumDeserializationError(`enum`, c.value))(c)
+  def valueEnumDecoder[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit decoder: Decoder[V]): Decoder[E] = {
+    val entryDecoder = decoder.emap(obj => `enum`.withValueOption(obj).toRight(""))
+    (c: HCursor) => entryDecoder(c).left.map(_.withMessage(valueEnumDeserializationError(`enum`, c.value)))
+  }
 
   def valueEnumEncoder[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit encoder: Encoder[V]): Encoder[E] =
     (obj: E) => encoder(obj.value)

@@ -7,23 +7,24 @@ trait KebsSprayJsonEnums {
   // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
   protected def kebsSprayJsonEnums: Unit = ()
 
-  @inline protected final def enumNameDeserializationError[E](`enum`: EnumLike[E], name: String) = {
+  @inline protected final def enumNameDeserializationError[E](`enum`: EnumLike[E], name: String): Nothing = {
     val enumNames = `enum`.names.mkString(", ")
     spray.json.deserializationError(s"$name should be one of $enumNames")
   }
 
-  @inline protected final def enumValueDeserializationError[E](`enum`: EnumLike[E], value: JsValue) = {
+  @inline protected final def enumValueDeserializationError[E](`enum`: EnumLike[E], value: JsValue): Nothing = {
     val enumNames = `enum`.names.mkString(", ")
     spray.json.deserializationError(s"$value should be a string of value $enumNames")
   }
 
-  protected final def enumJsonFormat[E](`enum`: EnumLike[E], map: E => String, comap: String => Option[E]) = new JsonFormat[E] {
-    override def write(obj: E): JsValue = JsString(map(obj))
-    override def read(json: JsValue): E = json match {
-      case JsString(name) => comap(name).getOrElse(enumNameDeserializationError(`enum`, name))
-      case _              => enumValueDeserializationError(`enum`, json)
+  protected final def enumJsonFormat[E](`enum`: EnumLike[E], map: E => String, comap: String => Option[E]): JsonFormat[E] =
+    new JsonFormat[E] {
+      override def write(obj: E): JsValue = JsString(map(obj))
+      override def read(json: JsValue): E = json match {
+        case JsString(name) => comap(name).getOrElse(enumNameDeserializationError(`enum`, name))
+        case _              => enumValueDeserializationError(`enum`, json)
+      }
     }
-  }
 
   def namedJsonFormat[E](`enum`: EnumLike[E], naming: EnumNaming): JsonFormat[E] = {
     val named = naming.applyTo(`enum`)
@@ -50,12 +51,15 @@ trait KebsSprayJsonEnums {
 }
 
 trait KebsSprayJsonValueEnums {
-  @inline protected final def valueEnumDeserializationError[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E], value: V) = {
+  @inline protected final def valueEnumDeserializationError[V, E <: ValueEnumLikeEntry[V]](
+      `enum`: ValueEnumLike[V, E],
+      value: V
+  ): Nothing = {
     val enumValues = `enum`.getValuesToEntriesMap.keys.mkString(", ")
     spray.json.deserializationError(s"$value is not a member of $enumValues")
   }
 
-  def jsonFormatValue[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit baseJsonFormat: JsonFormat[V]) =
+  def jsonFormatValue[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit baseJsonFormat: JsonFormat[V]): JsonFormat[E] =
     new JsonFormat[E] {
       override def write(obj: E): JsValue = baseJsonFormat.write(obj.value)
       override def read(json: JsValue): E = {

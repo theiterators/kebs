@@ -4,7 +4,7 @@ import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 import pl.iterators.kebs.jsoniter.internal.JsoniterCodecs
 
 // not a JsonValueCodec: with an implicit one of String or Int, pekko-http would send strings and numbers as JSON
-final class EnumValueCodec[V](val codec: JsonValueCodec[V])
+final class EnumValueCodec[V] private[enums] (val codec: JsonValueCodec[V])
 
 object EnumValueCodec extends StandardEnumValueCodecs {
   implicit def existing[V](implicit codec: JsonValueCodec[V]): EnumValueCodec[V] = new EnumValueCodec(codec)

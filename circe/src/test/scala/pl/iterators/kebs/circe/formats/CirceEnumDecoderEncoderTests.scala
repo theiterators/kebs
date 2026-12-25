@@ -8,6 +8,7 @@ import pl.iterators.kebs.circe.enums.KebsCirceEnums
 import pl.iterators.kebs.circe.enums.{KebsCirceEnumsLowercase, KebsCirceEnumsUppercase}
 import pl.iterators.kebs.circe.model.Greeting._
 import pl.iterators.kebs.circe.model._
+import pl.iterators.kebs.core.enums.EnumLike
 
 class CirceEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsEnumForTests {
 
@@ -31,6 +32,15 @@ class CirceEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsEn
     decoder(Json.fromInt(1).hcursor) shouldBe Left(
       DecodingFailure("1 should be a string of value Hello, GoodBye, Hi, Bye", List.empty[CursorOp])
     )
+  }
+
+  test("the error message is made only when decoding fails") {
+    val greetings = new EnumLike[Greeting] {
+      def values: Seq[Greeting]        = Seq(Hello)
+      def getName(e: Greeting): String = "Hello"
+      override def names: Seq[String]  = fail("made the message")
+    }
+    KebsProtocol.enumDecoder(greetings).decodeJson(Json.fromString("Hello")) shouldBe Right(Hello)
   }
 
   test("enum JsonFormat - lowercase") {

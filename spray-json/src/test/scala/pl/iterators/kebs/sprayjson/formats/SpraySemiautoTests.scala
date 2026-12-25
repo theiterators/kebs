@@ -44,5 +44,15 @@ class SpraySemiautoTests extends AnyFunSuite with Matchers {
     import Auto._
     (jsonFormatN[Inner]: @nowarn("cat=deprecation")).write(Inner(1)).compactPrint shouldBe """{"fooBar":1}"""
     (jsonFormatSealed[Shape]: @nowarn("cat=deprecation")).write(Empty).compactPrint shouldBe """{"Empty":{}}"""
+    (jsonFormatN[Empty.type]: @nowarn("cat=deprecation")).write(Empty).compactPrint shouldBe "{}"
+  }
+
+  test("jsonFormatN and jsonFormatRec take case classes only, jsonFormatSealed sealed hierarchies only") {
+    import Auto._
+    "deriveFormat[Shape]" should compile
+    "jsonFormatN[Shape]" shouldNot typeCheck
+    "jsonFormatRec[Shape]" shouldNot typeCheck
+    "deriveFormat[Inner]" should compile
+    "jsonFormatSealed[Inner]" shouldNot typeCheck
   }
 }

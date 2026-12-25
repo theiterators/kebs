@@ -73,9 +73,19 @@ class JsoniterJsonConfigTests extends JsoniterTestBase {
 
   test("defaults only when JsonConfig says so") {
     rejected[WithDefault]("""{"a":1}""", "b")(Default.deriveCodec[WithDefault])
-    readFromString[WithDefault]("""{"a":1}""")(WithDefaults.deriveCodec[WithDefault]) shouldBe WithDefault(1, "x", Some(3))
-    readFromString[WithDefault]("""{"a":1,"c":null}""")(WithDefaults.deriveCodec[WithDefault]) shouldBe WithDefault(1, "x", None)
     readFromString[WithDefault]("""{"a":1,"b":"y"}""")(Default.deriveCodec[WithDefault]) shouldBe WithDefault(1, "y", None)
+  }
+
+  test("withDefaults: a missing key takes the default") {
+    readFromString[WithDefault]("""{"a":1}""")(WithDefaults.deriveCodec[WithDefault]) shouldBe WithDefault(1, "x", Some(3))
+  }
+
+  test("withDefaults: an explicit null for a field that is not an Option is an error") {
+    rejected[WithDefault]("""{"a":1,"b":null}""", "expected '\"'")(WithDefaults.deriveCodec[WithDefault])
+  }
+
+  test("withDefaults: an explicit null for an Option field is None") {
+    readFromString[WithDefault]("""{"a":1,"c":null}""")(WithDefaults.deriveCodec[WithDefault]) shouldBe WithDefault(1, "x", None)
   }
 
   test("field annotations") {

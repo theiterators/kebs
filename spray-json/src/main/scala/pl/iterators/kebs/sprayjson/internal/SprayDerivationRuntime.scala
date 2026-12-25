@@ -54,9 +54,12 @@ object SprayDerivationRuntime {
       try readFields(fields, json)
       catch {
         case e: DeserializationException => throw e
-        case NonFatal(e)                 => deserializationError(Option(e.getMessage).getOrElse(e.toString), e)
+        case NonFatal(e)                 => rejected(e)
       }
   }
+
+  private def rejected(e: Throwable, fieldNames: List[String] = Nil): Nothing =
+    deserializationError(Option(e.getMessage).getOrElse(e.toString), e, fieldNames)
 
   // spray's jsonFormat0
   def singleton[T](value: T): RootJsonFormat[T] = new RootJsonFormat[T] {
@@ -117,11 +120,15 @@ object SprayDerivationRuntime {
     json match {
       case x: JsObject if !x.fields.contains(name) && isOptionFormat(reader) => None.asInstanceOf[A]
       case x: JsObject                                                       =>
-        try reader.read(x.fields(name))
+        val value =
+          try x.fields(name)
+          catch {
+            case e: NoSuchElementException => deserializationError("Object is missing required member '" + name + "'", e, name :: Nil)
+          }
+        try reader.read(value)
         catch {
-          case e: NoSuchElementException =>
-            deserializationError("Object is missing required member '" + name + "'", e, name :: Nil)
           case DeserializationException(msg, cause, fieldNames) => deserializationError(msg, cause, name :: fieldNames)
+          case NonFatal(e)                                      => rejected(e, name :: Nil)
         }
       case _ => deserializationError("Object expected in field '" + name + "'", fieldNames = name :: Nil)
     }

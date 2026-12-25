@@ -9,7 +9,6 @@ import pl.iterators.kebs.core.macros.internal.LocalCodecs
 import scala.collection.Factory
 import scala.collection.mutable.ArrayBuilder
 import scala.reflect.ClassTag
-import scala.util.Try
 import scala.util.control.NonFatal
 
 // called by code generated in JsoniterMacrosImpl, so its binary API is kept across 3.x. Codecs of parts are looked up when they are used: they may refer back.
@@ -211,7 +210,7 @@ object JsoniterDerivationRuntime {
         if (isMissing(values(index))) values(index) = current.fields(index).missing(in, keys.names(index), current.useDefaults)
         index += 1
       }
-      wrapping(in, values, construct)
+      constructed(in, values, construct)
     }
 
     private def isMissing(value: Any): Boolean = value.asInstanceOf[AnyRef] eq Missing
@@ -340,43 +339,44 @@ object JsoniterDerivationRuntime {
   private val discriminatorObject: JsonValueCodec[Map[String, String]] =
     map[String, String, Map[String, String]](LocalCodecs(List(() => JsoniterCodecs.string)), JsoniterCodecs.string, Map)
 
-  def valueClass[T, A](codecs: LocalCodecs, rep: ValueClassLike[T, A]): JsonValueCodec[T] = wrapped(codecs, orThrow(rep.from), rep.unapply)
+  def valueClass[T, A](codecs: LocalCodecs, rep: ValueClassLike[T, A]): JsonValueCodec[T]   = wrapped(codecs, rep.from, rep.unapply)
   def converted[T, A](codecs: LocalCodecs, rep: InstanceConverter[T, A]): JsonValueCodec[T] =
-    wrapped(codecs, orThrow(rep.decodeEither), rep.encode)
+    wrapped(codecs, rep.decodeEither, rep.encode)
   def valueClassKey[T, A](base: JsonKeyCodec[A], rep: ValueClassLike[T, A]): JsonKeyCodec[T] =
-    wrappedKey(base, orThrow(rep.from), rep.unapply)
+    wrappedKey(base, rep.from, rep.unapply)
   def convertedKey[T, A](base: JsonKeyCodec[A], rep: InstanceConverter[T, A]): JsonKeyCodec[T] =
-    wrappedKey(base, orThrow(rep.decodeEither), rep.encode)
+    wrappedKey(base, rep.decodeEither, rep.encode)
 
-  // `wrapping` reports the exception's message as the decoding error
-  private def orThrow[A, T](from: A => Either[String, T]): A => T = a => from(a).fold(e => throw new IllegalArgumentException(e), identity)
-
-  private def wrapped[T, A](codecs: LocalCodecs, wrap: A => T, unwrap: T => A): JsonValueCodec[T] = new OwnCodec[T] {
+  private def wrapped[T, A](codecs: LocalCodecs, wrap: A => Either[String, T], unwrap: T => A): JsonValueCodec[T] = new OwnCodec[T] {
     private def codec: JsonValueCodec[A] = codecs.get[JsonValueCodec[A]](0)
 
-    def decodeValue(in: JsonReader, default: T): T = wrapping(in, readWith(codec, in), wrap)
+    def decodeValue(in: JsonReader, default: T): T = accepted(in, wrap(readWith(codec, in)))
     def encodeValue(x: T, out: JsonWriter): Unit   = codec.encodeValue(unwrap(x), out)
 
     override def whenMissing: Option[T] = codec match {
-      case own: OwnCodec[A] => own.whenMissing.flatMap(a => Try(wrap(a)).toOption)
+      case own: OwnCodec[A] => own.whenMissing.flatMap(wrap(_).toOption)
       case _                => None
     }
 
     // for other codecs, which may keep it unboxed: null is not a value of an AnyVal class, and the empty value may be rejected
     lazy val nullValue: T = {
       val empty = codec.nullValue
-      if (empty == null) null.asInstanceOf[T] else Try(wrap(empty)).getOrElse(null.asInstanceOf[T])
+      if (empty == null) null.asInstanceOf[T] else wrap(empty).getOrElse(null.asInstanceOf[T])
     }
   }
 
-  private def wrappedKey[T, A](base: JsonKeyCodec[A], wrap: A => T, unwrap: T => A): JsonKeyCodec[T] = new JsonKeyCodec[T] {
-    def decodeKey(in: JsonReader): T           = wrapping(in, base.decodeKey(in), wrap)
-    def encodeKey(x: T, out: JsonWriter): Unit = base.encodeKey(unwrap(x), out)
-  }
+  private def wrappedKey[T, A](base: JsonKeyCodec[A], wrap: A => Either[String, T], unwrap: T => A): JsonKeyCodec[T] =
+    new JsonKeyCodec[T] {
+      def decodeKey(in: JsonReader): T           = accepted(in, wrap(base.decodeKey(in)))
+      def encodeKey(x: T, out: JsonWriter): Unit = base.encodeKey(unwrap(x), out)
+    }
 
-  private def wrapping[T, A](in: JsonReader, value: A, wrap: A => T): T =
-    try wrap(value)
-    catch { case NonFatal(error) => in.decodeError(String.valueOf(error.getMessage)) }
+  // the message may be null, from a user's instance
+  private def accepted[T](in: JsonReader, read: Either[String, T]): T = read.fold(error => in.decodeError(String.valueOf(error)), identity)
+
+  private def constructed[T](in: JsonReader, values: Array[Any], construct: Array[Any] => T): T =
+    try construct(values)
+    catch { case NonFatal(error) => in.decodeError(Option(error.getMessage).getOrElse(error.toString)) }
 
   final class OptionCodec[A](codecs: LocalCodecs) extends OwnCodec[Option[A]] {
     def decodeValue(in: JsonReader, default: Option[A]): Option[A] = readOption(codecs.get[JsonValueCodec[A]](0), in)

@@ -4,7 +4,14 @@ import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.testkit.validation._
 
+object JsoniterValidationTestDomain {
+  final case class Silent(value: Int)               { if (value < 0) throw new IllegalStateException   }
+  final case class SilentSpan(start: Int, end: Int) { if (start > end) throw new IllegalStateException }
+}
+
 class JsoniterValidationTests extends JsoniterTestBase {
+  import JsoniterValidationTestDomain._
+
   object Protocol extends KebsJsoniter with CaseClass1ToValueClass
 
   test("a value class's own from decides, also next to CaseClass1ToValueClass") {
@@ -24,5 +31,11 @@ class JsoniterValidationTests extends JsoniterTestBase {
     rejected[Span]("""{"start":2,"end":1}""", "start after end")(deriveCodec[Span])
     rejected[HasSpan]("""{"span":{"start":2,"end":1},"codes":[]}""", "start after end")(deriveCodec[HasSpan])
     roundTrip(HasSpan(Span(1, 2), List(Code("abc"))), """{"span":{"start":1,"end":2},"codes":["abc"]}""")(deriveCodec[HasSpan])
+  }
+
+  test("a rejection without a message is reported by the exception's class") {
+    import Protocol._
+    rejected[Silent]("-1", "java.lang.IllegalStateException")(deriveCodec[Silent])
+    rejected[SilentSpan]("""{"start":2,"end":1}""", "java.lang.IllegalStateException")(deriveCodec[SilentSpan])
   }
 }

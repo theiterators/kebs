@@ -25,6 +25,8 @@ Kebs 3 derives everything with one implementation for Scala 2.13 and 3. Most cod
 
 To keep the old shape, define an instance that writes it.
 
+**circe: `deriveEncoder`, `deriveDecoder` and `deriveCodec` called inside a kebs protocol** were those imported from `io.circe.generic.semiauto` and are now kebs' own, which use the protocol's configuration: in a `snakified` one, `fooBar` becomes `foo_bar`. To keep circe's, qualify the call (see [Modules](#modules)).
+
 **circe, Scala 2: recursive types in containers.** For a recursive type in a generic type with a codec of its own (`List[Page[Rec]]`, `NonEmptyList[Rec]` and so on), kebs 2 used that codec outside and a derived object inside, in one document. Kebs 3 uses the codec at every level.
 
 **spray-json and play-json, and circe on Scala 3: an enum without its support in scope** is written as `{"Red":{}}`. It did not compile before. It needs both the module's enum traits and `KebsEnum` / `KebsValueEnum` or `KebsEnumeratum` / `KebsValueEnumeratum`.
@@ -95,6 +97,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **kebs-doobie** needs doobie 1.0.0-RC14, whose organization is `org.typelevel` and package `org.typelevel.doobie`.
 - **The integration modules bring only kebs-core.** If you import from `pl.iterators.kebs.enums`, `.enumeratum` or `.instances`, add `kebs-enum`, `kebs-enumeratum` or `kebs-instances` to your build. In kebs 2, slick, baklava and spray-json brought kebs-enumeratum; circe, play-json and scalacheck kebs-enum; pekko-http both; doobie all three; http4s and http4s-stir kebs-instances.
 - **kebs-circe** no longer brings circe-generic and circe-generic-extras. Add them if you use `semiauto` or `@JsonCodec`.
+- **kebs-circe has its own `deriveEncoder`, `deriveDecoder` and `deriveCodec`**, named as those of `io.circe.generic.semiauto`. Where both are imported with wildcards in one scope, a call fails to compile as ambiguous. In a class or object that extends a kebs protocol, a call compiles and is to kebs' method, even with `import io.circe.generic.semiauto._` at the top of the file or of the body. To pick one, qualify the call (`semiauto.deriveEncoder[Thing]`, `ThingProtocol.deriveEncoder[Thing]`) or rename on import (`import io.circe.generic.semiauto.{deriveEncoder => circeEncoder}`).
 - **kebs-scalacheck** derives `Arbitrary` instances itself, and no longer brings magnolify (Scala 2) and scalacheck-derived (Scala 3). Add them if you use them directly. It is published for Scala.js and Scala Native too.
 - **kebs-jsoniter** is [new](jsoniter.md).
 - **kebs-jsonschema and kebs-tagged-meta are deprecated**, to be removed in a later release. scala-jsonschema is no longer maintained; instead of `@tagged`, use value classes, or opaque types on Scala 3.
@@ -139,7 +142,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 ### spray-json
 
 - **`jsonFormatN` is not implicit any more.** A selective import of it must import `kebsAutoJsonFormat` (and `kebsAutoJsonFormatSealed` for sealed hierarchies).
-- `jsonFormatN`, `jsonFormatSealed` and `jsonFormatRec` are deprecated: use `deriveFormat`, or nothing.
+- `jsonFormatN`, `jsonFormatSealed` and `jsonFormatRec` are deprecated: use `deriveFormat`, or nothing. On both Scala versions `jsonFormatN` and `jsonFormatRec` accept only case classes, and `jsonFormatSealed` only sealed hierarchies.
 - Removed: `FieldNamingStrategy`, `namingStrategy`, `nullOptions` (Scala 3), `snakifiedJsonFormatN`, `capitalizedJsonFormatN`, `_kebs_getField` (Scala 2). Override [`kebsJsonConfig`](json.md#configuration), or mix in `NullOptions`.
 - To hide derivation, hide `kebsAutoJsonFormat` and `kebsAutoJsonFormatSealed`. Hiding `jsonFormatN` has no effect any more.
 
