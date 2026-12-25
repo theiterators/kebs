@@ -1,7 +1,7 @@
 # Contributing to kebs
 
-You need JDK 17 or newer and [sbt](https://www.scala-sbt.org/). Scala.js tests also need Node.js, and Scala Native
-needs clang 15 or newer to link.
+You need JDK 17 or newer and [sbt](https://www.scala-sbt.org/). The classes are compiled for Java 17 whichever JDK
+builds them (`-release 17`). Scala.js tests also need Node.js, and Scala Native needs clang 15 or newer to link.
 
 ## Building and testing
 
@@ -30,6 +30,12 @@ change on both.
 
 Compiling formats the sources with scalafmt (`scalafmtOnCompile`). Compile main and test code on both Scala versions
 before you commit. `sbt scalafmtSbt` formats the build files.
+
+CI fails on a file that is not formatted. To check without compiling:
+
+```bash
+sbt scalafmtCheckAll scalafmtSbtCheck
+```
 
 ## Documentation and website
 

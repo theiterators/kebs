@@ -50,7 +50,7 @@ private[core] trait ValueClassLikeMacrosImpl extends CaseClassConstruction { thi
     def access(value: Expr[T]): Expr[F] =
       caseClass.caseFieldValuesAt(value).headOption match {
         case Some((_, fieldValue)) =>
-          import fieldValue.{Underlying as G, value as extracted}
+          import fieldValue.value as extracted
           extracted.asInstanceOf[Expr[F]]
         case None if readsPrivateField =>
           Expr.quote(Expr.splice(value).asInstanceOf[Product].productElement(0).asInstanceOf[F])
