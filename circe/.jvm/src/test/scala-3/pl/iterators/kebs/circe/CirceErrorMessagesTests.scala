@@ -14,7 +14,7 @@ import scala.io.Source
 class CirceErrorMessagesTests extends AnyFunSuite with Matchers {
   private val snippet = """
     import io.circe.{Decoder, Encoder}
-    import pl.iterators.kebs.core.macros.ValueClass
+    import pl.iterators.kebs.core.valueclasses.ValueClass
     object Snippet {
       object P extends pl.iterators.kebs.circe.KebsCirce
       import P._
@@ -71,7 +71,7 @@ class CirceErrorMessagesTests extends AnyFunSuite with Matchers {
     val List(caseClass, valueClass) = errors.filter(_.contains("cannot be built here")): @unchecked
     caseClass should (include("Snippet.Span") and include("define an implicit io.circe.Decoder[Snippet.Span]"))
     valueClass should include("Snippet.Badge")
-    valueClass should include("define an implicit pl.iterators.kebs.core.macros.ValueClassLike[Snippet.Badge, java.lang.String]")
+    valueClass should include("define an implicit pl.iterators.kebs.core.valueclasses.ValueClassLike[Snippet.Badge, java.lang.String]")
     all(errors) should not include "Mirror"
   }
 }

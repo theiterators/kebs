@@ -2,7 +2,7 @@ package pl.iterators.kebs.core
 
 import org.scalacheck.Prop.forAll
 import org.scalacheck.Properties
-import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClassLike}
+import pl.iterators.kebs.core.valueclasses.{CaseClass1ToValueClass, ValueClassLike}
 
 object DerivingSpecification extends Properties("Deriving") with CaseClass1ToValueClass {
   case class CC1Ex(whatever: String)

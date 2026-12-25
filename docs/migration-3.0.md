@@ -43,7 +43,7 @@ To keep the old shape, define an instance that writes it.
 object MigrationChecks {
   import pl.iterators.kebs.circe.KebsCirce
   import pl.iterators.kebs.core.json.JsonConfig
-  import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClass}
+  import pl.iterators.kebs.core.valueclasses.{CaseClass1ToValueClass, ValueClass}
 
   final case class Label(value: String) derives ValueClass
   sealed trait Shape
@@ -128,6 +128,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 ### Core
 
+- `ValueClassLike`, `ValueClass` and `CaseClass1ToValueClass` moved from `pl.iterators.kebs.core.macros` to `pl.iterators.kebs.core.valueclasses`. The old paths are deprecated aliases: change the import.
 - `SnakifyVariant` and `CapitalizeVariant` are deprecated: use `Naming.snakeCase` and `Naming.capitalized`.
 - Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros. If your macros use it, copy it from kebs 2.
 - `InstanceConverter.DecodeErrorException` is final.

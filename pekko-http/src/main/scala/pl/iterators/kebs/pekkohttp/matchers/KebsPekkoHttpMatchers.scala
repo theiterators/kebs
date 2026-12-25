@@ -2,7 +2,7 @@ package pl.iterators.kebs.pekkohttp.matchers
 
 import org.apache.pekko.http.scaladsl.server.PathMatcher1
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.core.enums._
 
 // not a PathMatchers: its Segment would make the one of Directives ambiguous where both are imported

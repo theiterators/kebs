@@ -6,7 +6,7 @@ import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.time.LocalDateTimeString
 import pl.iterators.kebs.instances.time.mixins.{DurationNanosLong, InstantEpochMilliLong}
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.testkit.samples
 import spray.json._

@@ -1,7 +1,7 @@
 package pl.iterators.kebs.http4sstir.unmarshallers
 
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.stir.unmarshalling.{FromStringUnmarshaller, Unmarshaller}
 import pl.iterators.stir.unmarshalling.PredefinedFromStringUnmarshallers._
 import cats.effect.IO

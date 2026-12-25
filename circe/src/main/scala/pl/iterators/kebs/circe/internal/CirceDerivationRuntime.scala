@@ -4,7 +4,7 @@ import cats.data.{NonEmptyList, Validated}
 import io.circe.DecodingFailure.Reason.{CustomReason, WrongTypeExpectation}
 import io.circe._
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.core.macros.internal.{JsonDerivationRuntime, LocalCodecs}
 
 import scala.collection.mutable

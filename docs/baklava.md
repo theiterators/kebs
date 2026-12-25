@@ -29,7 +29,7 @@ import pl.iterators.kebs.baklava.params.KebsBaklavaParams
 import pl.iterators.kebs.baklava.params.enums.{KebsBaklavaEnumsParams, KebsBaklavaValueEnumsParams}
 import pl.iterators.kebs.baklava.schema.KebsBaklavaSchema
 import pl.iterators.kebs.baklava.schema.enums.{KebsBaklavaEnumsSchema, KebsBaklavaValueEnumsSchema}
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.KebsInstances
 
@@ -48,7 +48,7 @@ import pl.iterators.kebs.baklava.params._
 import pl.iterators.kebs.baklava.params.enums._ // or: enums.uppercase._ or enums.lowercase._
 import pl.iterators.kebs.baklava.schema._
 import pl.iterators.kebs.baklava.schema.enums._ // or: enums.uppercase._ or enums.lowercase._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
 import pl.iterators.kebs.enumeratum._           // or: pl.iterators.kebs.enums._
 ```
 

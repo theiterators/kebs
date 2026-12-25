@@ -5,7 +5,7 @@ import org.scalatest.matchers.should.Matchers
 import org.typelevel.doobie._
 import org.typelevel.doobie.implicits._
 import org.typelevel.doobie.postgres.implicits._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.doobie.enums._
 import pl.iterators.kebs.doobie._
 import pl.iterators.kebs.instances.KebsInstances._

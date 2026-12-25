@@ -69,7 +69,7 @@ private[kebs] trait JsonDerivationMacrosScala3 extends JsonDerivationMacrosImpl 
     Block(parts.map(_.asTerm), Literal(UnitConstant())).asExpr.asInstanceOf[Expr[Unit]]
   }
 
-  override protected def valueClassOf[A: Type]: Option[Wrapping] = wrapping[A]("pl.iterators.kebs.core.macros.ValueClassLike")
+  override protected def valueClassOf[A: Type]: Option[Wrapping] = wrapping[A]("pl.iterators.kebs.core.valueclasses.ValueClassLike")
   override protected def converterOf[A: Type]: Option[Wrapping]  = wrapping[A]("pl.iterators.kebs.core.instances.InstanceConverter")
 
   private def wrapping[A: Type](typeClass: String): Option[Wrapping] = {

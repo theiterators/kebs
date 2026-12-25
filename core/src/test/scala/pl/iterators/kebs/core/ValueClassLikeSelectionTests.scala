@@ -2,7 +2,7 @@ package pl.iterators.kebs.core
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClassLike}
+import pl.iterators.kebs.core.valueclasses.{CaseClass1ToValueClass, ValueClassLike}
 
 // flat formats are searched like this everywhere in kebs: no ValueClassLike must mean the fallback, never a compile error
 final class Pick[A](val chosen: String)

@@ -29,7 +29,7 @@ User(UserId("u1"), Email("ann@example.com")).asJson.noSpaces
 
 const afterCode = `import io.circe.syntax._
 import pl.iterators.kebs.circe.KebsCirce
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 
 case class UserId(value: String)
 case class Email(value: String)

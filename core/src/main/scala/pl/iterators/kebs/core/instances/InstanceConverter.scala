@@ -1,6 +1,6 @@
 package pl.iterators.kebs.core.instances
 
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
 import scala.reflect.{ClassTag, classTag}
 import scala.util.control.NonFatal

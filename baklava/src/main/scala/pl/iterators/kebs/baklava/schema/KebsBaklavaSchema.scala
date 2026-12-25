@@ -2,7 +2,7 @@ package pl.iterators.kebs.baklava.schema
 
 import pl.iterators.baklava.{Schema, SchemaType}
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
 import scala.reflect.ClassTag
 

@@ -9,7 +9,7 @@ title: Core Concepts
 import java.util.UUID
 import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 ```
 
 In Scala, a "value class" is a class that extends `AnyVal`. In these pages it is something else: a case class with exactly one field that is [marked](#valueclasslikevc-f1) for kebs, which treats it as the value inside. It may extend `AnyVal` but does not have to, and extending `AnyVal` does not mark it. Marked or not, a case class with exactly one field is called a single-field case class.
@@ -63,7 +63,7 @@ kebs-slick and the `support` typeclasses have no way to report an error: they us
 To have the instance derived, mark the type:
 
 ```scala mdoc:silent
-import pl.iterators.kebs.core.macros.ValueClass
+import pl.iterators.kebs.core.valueclasses.ValueClass
 
 final case class Email(value: String) derives ValueClass // Scala 3
 
@@ -79,13 +79,13 @@ assert(implicitly[ValueClassLike[Phone, String]].unapply(Phone("123")) == "123")
 Only a single-field case class can be marked. To mark every one of them, mix in `CaseClass1ToValueClass` instead, or import its companion's members:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 
 // as a mixin
 class MyService extends CaseClass1ToValueClass
 
 // or as an import
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
 ```
 
 The derivation lives in `ValueClassLike`'s companion, so an instance in the type's own companion always wins over it.

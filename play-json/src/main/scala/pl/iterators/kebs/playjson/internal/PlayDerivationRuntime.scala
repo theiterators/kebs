@@ -1,7 +1,7 @@
 package pl.iterators.kebs.playjson.internal
 
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.core.macros.internal.JsonDerivationRuntime.Fields
 import pl.iterators.kebs.core.macros.internal.{JsonDerivationRuntime, LocalCodecs}
 import play.api.libs.json._

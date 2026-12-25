@@ -4,7 +4,7 @@ import cats.Show
 import org.tpolecat.typename.TypeName
 import org.typelevel.doobie.Meta
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
 import scala.reflect.ClassTag
 

@@ -5,7 +5,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.{KebsCirce, KebsCirceCapitalized, KebsCirceSnakified}
 import pl.iterators.kebs.circe.annotations._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
 import pl.iterators.kebs.testkit.model._

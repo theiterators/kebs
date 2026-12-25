@@ -3,7 +3,7 @@ package kebstest
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.baklava.{BaklavaQueryParams, Schema, ToQueryParam}
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 
 object BaklavaPackagesTestDomain {
   case class Login(value: String)

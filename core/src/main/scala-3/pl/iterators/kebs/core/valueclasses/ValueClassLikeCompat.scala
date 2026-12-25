@@ -1,4 +1,4 @@
-package pl.iterators.kebs.core.macros
+package pl.iterators.kebs.core.valueclasses
 
 import pl.iterators.kebs.core.macros.internal.ValueClassLikeMacrosImpl
 

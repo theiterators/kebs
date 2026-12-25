@@ -2,7 +2,7 @@ package pl.iterators.kebs.jsoniter.formats
 
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClassLike}
+import pl.iterators.kebs.core.valueclasses.{CaseClass1ToValueClass, ValueClassLike}
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
 import pl.iterators.kebs.jsoniter.KebsJsoniter

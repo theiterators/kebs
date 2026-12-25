@@ -2,7 +2,7 @@ package pl.iterators.kebs.sprayjson
 
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.core.naming.Naming
 import spray.json.{deserializationError, DefaultJsonProtocol, JsValue, JsonFormat, NullOptions}
 

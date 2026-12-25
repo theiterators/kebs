@@ -1,7 +1,7 @@
 package pl.iterators.kebs.testkit
 
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
 object validation {
   // apply accepts anything; only the hand-written `from` checks

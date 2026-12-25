@@ -2,7 +2,7 @@ package pl.iterators.kebs.slick.caseclasses
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.slick.KebsSlickSupport
 import slick.jdbc.PostgresProfile
 import slick.lifted.ProvenShape

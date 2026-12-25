@@ -2,7 +2,7 @@ package pl.iterators.kebs.playjson.formats
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.testkit.model._
 import play.api.libs.json._

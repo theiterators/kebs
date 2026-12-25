@@ -28,13 +28,13 @@ Instead of writing a `MappedColumnType.base` for every value class, mix `KebsSli
 
 ```scala mdoc:invisible
 import com.github.tminglei.slickpg._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.slick.KebsSlickSupport
 ```
 
 ```scala mdoc:silent
 import com.github.tminglei.slickpg._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.slick.KebsSlickSupport
 
 // with a profile of slick-pg

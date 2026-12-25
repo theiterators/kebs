@@ -2,7 +2,7 @@ package pl.iterators.kebs.jsoniter.formats
 
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.testkit.nested.{Hidden => _, _}
 import pl.iterators.kebs.testkit.usage._

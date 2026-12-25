@@ -6,7 +6,7 @@ title: Spray JSON
 # kebs-spray-json
 
 ```scala mdoc:invisible
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json._
 
@@ -34,7 +34,7 @@ libraryDependencies ++= Seq(
 ## Basic usage
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json._
 
@@ -52,7 +52,7 @@ Or, without a protocol of your own, import (this package object extends `Default
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.sprayjson._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
 ```
 
 ```scala mdoc:invisible
@@ -61,7 +61,7 @@ object BasicChecks {
   def protocol = { import ThingProtocol._; (thing.toJson.compactPrint, thing.toJson.convertTo[Thing]) }
   def packages = {
     import pl.iterators.kebs.sprayjson._
-    import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+    import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
     (thing.toJson.compactPrint, thing.toJson.convertTo[Thing])
   }
 }

@@ -3,7 +3,7 @@ package pl.iterators.kebs.jsoniter.internal
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.core.macros.internal.{JsonDerivationRuntime, LocalCodecs}
 
 import scala.collection.Factory

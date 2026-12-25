@@ -5,7 +5,7 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.baklava.{Schema, SchemaType}
 import pl.iterators.kebs.baklava.schema.KebsBaklavaSchema
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DurationString, InstantString, LocalDateString, YearMonthString, ZonedDateTimeString}
 import pl.iterators.kebs.instances.util.UUIDString

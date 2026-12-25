@@ -3,7 +3,7 @@ package pl.iterators.kebs.pureconfig.caseclasses
 import com.typesafe.config.ConfigFactory
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pureconfig.{ConfigReader, ConfigSource, ConfigWriter}
 
 case class MyConfig(value: ValueLike, other: String)

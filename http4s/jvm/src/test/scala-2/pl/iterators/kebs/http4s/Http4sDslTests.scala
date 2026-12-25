@@ -8,7 +8,7 @@ import org.http4s.dsl.io._
 import org.http4s.implicits._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.KebsInstances._
 import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import pl.iterators.kebs.http.HttpTags.Age

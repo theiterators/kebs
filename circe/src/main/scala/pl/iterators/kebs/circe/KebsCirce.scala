@@ -3,7 +3,7 @@ package pl.iterators.kebs.circe
 import io.circe.{Decoder, Encoder}
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.core.naming.Naming
 
 /** All of KebsCirce but its implicit derivation: codecs come from deriveEncoder, deriveDecoder and deriveCodec. */

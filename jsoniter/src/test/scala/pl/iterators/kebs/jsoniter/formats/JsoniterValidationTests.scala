@@ -1,6 +1,6 @@
 package pl.iterators.kebs.jsoniter.formats
 
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.testkit.validation._
 

@@ -12,7 +12,7 @@ import java.util.{Currency, Locale, UUID}
 class UtilInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProtocol with KebsSprayJson with UtilInstances {
 
   test("a type with an InstanceConverter has no ValueClassLike") {
-    import pl.iterators.kebs.core.macros.ValueClassLike
+    import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
     "implicitly[ValueClassLike[Currency, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, Currency]]" shouldNot typeCheck

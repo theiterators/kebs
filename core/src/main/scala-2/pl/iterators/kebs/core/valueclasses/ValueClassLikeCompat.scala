@@ -1,4 +1,4 @@
-package pl.iterators.kebs.core.macros
+package pl.iterators.kebs.core.valueclasses
 
 import pl.iterators.kebs.core.macros.internal.ValueClassLikeMacrosImpl
 
@@ -47,7 +47,7 @@ final private[core] class ValueClassRepMacros(val c: whitebox.Context) extends h
           if field.isCaseAccessor && field.isPublic && cls.primaryConstructor.isPublic && companion != NoSymbol && !ownApply =>
         val F = field.typeSignatureIn(VC).finalResultType
         Some(
-          q"new _root_.pl.iterators.kebs.core.macros.ValueClassLike[$VC, $F]((value: $F) => new $VC(value), (obj: $VC) => obj.${field.name})"
+          q"new _root_.pl.iterators.kebs.core.valueclasses.ValueClassLike[$VC, $F]((value: $F) => new $VC(value), (obj: $VC) => obj.${field.name})"
         )
       case _ => None
     }
