@@ -25,7 +25,7 @@ libraryDependencies ++= Seq(
 import pl.iterators.kebs.scalacheck.KebsArbitrarySupport._
 ```
 
-or mix `KebsArbitrarySupport` into an object of your own. It gives `Arbitrary` instances for:
+or mix `KebsArbitrarySupport` into an object of your own, and import that. `import pl.iterators.kebs.scalacheck._` alone brings only `generate` (see below), no instances. `KebsArbitrarySupport` gives `Arbitrary` instances for:
 - case classes and sealed hierarchies (Scala 3 enums too), derived by kebs
 - value classes and single-field case classes with `CaseClass1ToValueClass` or `derives ValueClass`, from the wrapped value; a value that `ValueClassLike.from` rejects is not generated
 - opaque types (Scala 3)
