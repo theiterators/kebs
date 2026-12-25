@@ -39,4 +39,8 @@ object ValueClass extends ValueClassCompat {
 trait CaseClass1ToValueClass {
   implicit def everyValueClass[VC]: ValueClass[VC] = ValueClass.unchecked[VC]
 }
+@deprecated(
+  "extend the trait CaseClass1ToValueClass in an object of your own and import that: the ready-made objects are removed in kebs 4",
+  "3.0.0"
+)
 object CaseClass1ToValueClass extends CaseClass1ToValueClass

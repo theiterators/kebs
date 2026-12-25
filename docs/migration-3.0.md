@@ -126,6 +126,42 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 ## Source changes
 
+### The objects to import from are deprecated
+
+Kebs 3 has one way to bring its implicits into scope: an object of your own that extends the traits you need, imported where they are used. It is also where `kebsJsonConfig` and `kebsEnumNaming` are set.
+
+```scala
+// before
+import pl.iterators.kebs.circe._
+import pl.iterators.kebs.circe.enums._
+import pl.iterators.kebs.enumeratum._
+import pl.iterators.kebs.instances.KebsInstances._
+
+// after
+object JsonProtocol extends KebsCirce with KebsCirceEnums with KebsCirceValueEnums
+    with KebsEnumeratum with KebsValueEnumeratum with KebsInstances
+import JsonProtocol._
+```
+
+The objects that kebs offered for import still work. They are deprecated, and kebs 4 will not have them:
+
+- the package objects of the modules: `pl.iterators.kebs.circe._`, `sprayjson._`, `playjson._`, `jsoniter._`, `doobie._`, `baklava.params._` and `baklava.schema._`, each with its `enums._`; `enums._` and `enumeratum._`; `http4s._`, `pureconfig._`, `tagged.circe._`, `core.support._`; `matchers._` and `unmarshallers._` of `pekkohttp` and `http4sstir`
+- their presets: `snakified`, `capitalized`, `semiauto`, `enums.uppercase`, `enums.lowercase`
+- the objects `KebsInstances`, `TimeInstances`, `UtilInstances`, `NetInstances`, `KebsArbitrarySupport` and `CaseClass1ToValueClass`. The traits of the same names are what to mix in.
+
+The warning names the traits to extend. **The compilers do not report every use**, so search your code for these imports as well:
+
+| Import | Scala 2.13 | Scala 3 |
+|---|---|---|
+| `circe._`, `sprayjson._`, `playjson._`, `jsoniter._`, where an instance of a case class is derived | reported | reported |
+| a preset or one of the named objects (`circe.snakified._`, `enums.uppercase._`, `KebsInstances._`) | reported where its implicits are used, except `CaseClass1ToValueClass._` and some types of `KebsArbitrarySupport._` | reported at the import |
+| the other packages: `circe.enums._`, `doobie._`, `pureconfig._`, `core.support._`, `matchers._` and so on | reported where its implicits are used | not reported |
+| `pl.iterators.kebs.enums._`, `pl.iterators.kebs.enumeratum._` | not reported | not reported |
+
+Scala 2 reports a use only if the compiled code still refers to the object, and an instance that a macro builds often does not. Scala 3 reports an import from a deprecated object, but a wildcard import of a package is not one.
+
+A class or a trait imported from one of these packages (`import pl.iterators.kebs.circe.KebsCirce`) is not deprecated.
+
 ### Core
 
 - `ValueClassLike`, `ValueClass` and `CaseClass1ToValueClass` moved from `pl.iterators.kebs.core.macros` to `pl.iterators.kebs.core.valueclasses`. The old paths are deprecated aliases: change the import.

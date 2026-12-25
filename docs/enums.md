@@ -54,21 +54,17 @@ object EnumPackages {
   import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
   import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
   import pl.iterators.kebs.{baklava, circe, doobie, jsoniter, playjson, sprayjson}
-  val modules = List[Any](
-    circe.enums.uppercase, sprayjson.enums.uppercase, playjson.enums.uppercase, jsoniter.enums.uppercase, doobie.enums.uppercase,
-    baklava.params.enums.uppercase, baklava.schema.enums.uppercase
+  val modules = List[Class[?]](
+    classOf[circe.enums.KebsCirceEnums], classOf[sprayjson.enums.KebsSprayJsonEnums], classOf[playjson.enums.KebsPlayJsonEnums],
+    classOf[jsoniter.enums.KebsJsoniterEnums], classOf[doobie.enums.KebsDoobieEnums],
+    classOf[baklava.params.enums.KebsBaklavaEnumsParams], classOf[baklava.schema.enums.KebsBaklavaEnumsSchema]
   )
 }
 ```
 
 ## Usage
 
-Mix the traits into a protocol of your own, as the pages of the modules show, or import their members:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.enums._      // those of KebsEnum and KebsValueEnum
-import pl.iterators.kebs.enumeratum._ // those of KebsEnumeratum and KebsValueEnumeratum
-```
+Mix the traits into a protocol of your own, as the pages of the modules show:
 
 - `KebsEnum`: Scala 3 enums, and `scala.Enumeration` on Scala 2 and 3
 - `KebsValueEnum`: Scala 3 enums with a [value](#value-enums), and sealed hierarchies of case objects with one on Scala 2 and 3

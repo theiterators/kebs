@@ -27,12 +27,7 @@ libraryDependencies ++= Seq(
 
 ## Usage
 
-```scala mdoc:compile-only
-import pl.iterators.kebs.pureconfig._
-import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
-```
-
-Or as a mixin:
+Mix `KebsPureConfig` into the object that loads your configuration, or into one that you import there:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.pureconfig.KebsPureConfig

@@ -75,10 +75,13 @@ val formRoute = post {
 
 ## Path matchers
 
-A separate `matchers` package provides typed path segment extraction via extension methods on `PathMatcher1`:
+`KebsPekkoHttpMatchers`, of the `matchers` package, provides typed path segment extraction via extension methods on `PathMatcher1`. Mix it into your routes, or into an object that you import there:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.pekkohttp.matchers._ // or mix KebsPekkoHttpMatchers into an object of yours
+import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers
+
+object Matchers extends KebsPekkoHttpMatchers
+import Matchers._
 ```
 
 `Segment`, `IntNumber` and the others come from Pekko HTTP's `Directives`.
@@ -114,14 +117,6 @@ object LibraryItem extends IntEnum[LibraryItem] {
 object Matchers extends org.apache.pekko.http.scaladsl.server.Directives with KebsPekkoHttpMatchers with CaseClass1ToValueClass with KebsEnum with KebsValueEnumeratum
     with URIString with DayOfWeekInt with ZonedDateTimeString with InstantEpochMilliLong
 import Matchers._
-
-object PackageChecks {
-  import org.apache.pekko.http.scaladsl.server.PathMatcher1
-  import org.apache.pekko.http.scaladsl.server.Directives.LongNumber
-  import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
-  import pl.iterators.kebs.pekkohttp.matchers._
-  val userId: PathMatcher1[UserId] = LongNumber.as[UserId]
-}
 ```
 
 ### `.as[T]` — value class wrapping

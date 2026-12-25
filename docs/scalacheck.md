@@ -21,11 +21,16 @@ libraryDependencies ++= Seq(
 
 ## Usage
 
+Mix `KebsArbitrarySupport` into your suite, or into an object that you import there:
+
 ```scala mdoc:compile-only
-import pl.iterators.kebs.scalacheck.KebsArbitrarySupport._
+import pl.iterators.kebs.scalacheck.KebsArbitrarySupport
+
+object Generators extends KebsArbitrarySupport
+import Generators._
 ```
 
-or mix `KebsArbitrarySupport` into an object of your own, and import that. `import pl.iterators.kebs.scalacheck._` alone brings only `generate` (see below), no instances. `KebsArbitrarySupport` gives `Arbitrary` instances for:
+`import pl.iterators.kebs.scalacheck._` brings `generate` (see below) and no instances. `KebsArbitrarySupport` gives `Arbitrary` instances for:
 - case classes and sealed hierarchies (Scala 3 enums too), derived by kebs
 - value classes, from the wrapped value; a value that `ValueClassLike.from` rejects is not generated
 - opaque types (Scala 3)
@@ -42,10 +47,9 @@ An `Arbitrary` that is already in scope (in the type's companion, imported, or o
 - Recursive types are finite. A field that leads back to its own type is generated at half the size, or at a third if its type is generic (a `List` of it, say: each element of a collection is generated at the collection's size). An `Option` of it is `None` at size 0, and at size 0 a recursive sealed hierarchy is one of its cases that does not lead back to it. A `Rose(label: Int, children: List[Rose])` has about 300 nodes at size 100 and 40 at size 50. For larger or smaller values, set the size (`Gen.resize`, or `minSize` / `maxSize` of the test parameters).
 
 ```scala mdoc:invisible
-object RoseCheck {
+object RoseCheck extends pl.iterators.kebs.scalacheck.KebsArbitrarySupport {
   import org.scalacheck.{Arbitrary, Gen}
   import org.scalacheck.rng.Seed
-  import pl.iterators.kebs.scalacheck.KebsArbitrarySupport._
 
   final case class Rose(label: Int, children: List[Rose])
   def nodes(rose: Rose): Int = 1 + rose.children.map(nodes).sum
@@ -60,7 +64,7 @@ assert(RoseCheck.averageNodes(50) > 20 && RoseCheck.averageNodes(50) < 80, RoseC
 
 ### When there is no `Arbitrary`
 
-The compiler may say only that it found no `Arbitrary[X]`, without the reason. To see it, call `KebsArbitrarySupport.kebsAutoArbitrary[X]` in place of the implicit: the error then names the type or the field that needs an `Arbitrary` of its own.
+The compiler may say only that it found no `Arbitrary[X]`, without the reason. To see it, call `kebsAutoArbitrary[X]` of your object (`Generators.kebsAutoArbitrary[X]`) in place of the implicit: the error then names the type or the field that needs an `Arbitrary` of its own.
 
 ### `generate[T]()` utility
 
@@ -73,8 +77,10 @@ final case class User(name: String, age: Int)
 A convenience function to produce a single value without `.sample.get`. Where a generator rejects a value (one that fails validation, say), it tries again, up to 100 times, and then throws `Gen.RetrievalError`:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.scalacheck._
-import pl.iterators.kebs.scalacheck.KebsArbitrarySupport._
+import pl.iterators.kebs.scalacheck._ // generate and KebsArbitrarySupport
+
+object Generators extends KebsArbitrarySupport
+import Generators._
 
 val user = generate[User]()
 val seeded = generate[User](seed = Seed(42L))
