@@ -83,18 +83,10 @@ private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl {
             Expr.splice(divisors),
             Expr.splice(options),
             Expr.splice(codecs.local)
-          )((values: ArbitraryDerivationRuntime.Values) => Expr.splice(construct(product, Expr.quote(values))))
+          )((values: Array[Any]) => Expr.splice(product.constructFrom(Expr.quote(values))))
         }
       }
     }
-
-    private def construct[T: Type](product: ProductShape[T], values: Expr[ArbitraryDerivationRuntime.Values]): Expr[T] =
-      product.construct(product.fields.map { field =>
-        val fieldType: ?? = field.tpe
-        import fieldType.Underlying as A
-        val index = Expr(field.index)
-        Expr.quote(Expr.splice(values).at[A](Expr.splice(index))).as_??
-      })
 
     protected def sumCodec[T: Type](leaves: List[(String, ??)]): Codecs => Expr[Arbitrary[T]] = {
       val cases          = Expr(leaves.size)
