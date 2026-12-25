@@ -37,6 +37,13 @@ class GeneratorsTests extends AnyFunSuite with Matchers {
     noException should be thrownBy generate[NonStandardTypesSample]()
   }
 
+  test("java.time values are in UTC, and at the edges of days and years too") {
+    val dateTimes = (1 to 300).map(seed => generate[ZonedDateTime](Seed(seed.toLong)))
+    dateTimes.map(_.getZone).toSet shouldBe Set(ZoneOffset.UTC)
+    dateTimes.map(_.toLocalTime) should contain(LocalTime.MIDNIGHT)
+    dateTimes.map(_.getDayOfYear) should contain allOf (1, 366)
+  }
+
   test("generate retries a generator that fails sometimes") {
     implicit val rarelyOne: Arbitrary[Int] = Arbitrary(Gen.choose(1, 10).suchThat(_ == 1))
     (1 to 100).map(seed => generate[Int](Seed(seed.toLong))).toSet shouldBe Set(1)
