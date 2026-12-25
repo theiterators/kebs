@@ -9,13 +9,17 @@ import org.scalatest.matchers.should.Matchers
 class JsonSchemaTests extends AnyFunSuite with Matchers {
   object KebsProtocol extends KebsJsonSchema
 
-  object SchemaPrinter {
-    def printWrapper[T](id: String = "id")(implicit schemaWrapper: JsonSchemaWrapper[T]): String =
-      JsonFormatter.format(AsValue.schema(schemaWrapper.schema, Draft07(id)))
-  }
+  private def printed[T](implicit wrapper: JsonSchemaWrapper[T]): String =
+    JsonFormatter.format(AsValue.schema(wrapper.schema, Draft07("id"))).filterNot(_.isWhitespace)
 
-  test("Basic test") {
+  test("the schema of a case class, where a class with one field is an object and an AnyVal is its value") {
     import KebsProtocol._
     "implicitly[JsonSchemaWrapper[Sample]]" should compile
+    printed[Sample] shouldBe
+    """{"$schema":"http://json-schema.org/draft-07/schema#","$id":"id","type":"object","additionalProperties":false,"properties":{""" +
+    """"someNumber":{"type":"integer"},"someText":{"type":"string"},"arrayOfNumbers":{"type":"array","items":{"type":"integer"}},""" +
+    """"wrappedNumber":{"type":"object","additionalProperties":false,"properties":{"int":{"type":"integer"}},"required":["int"]},""" +
+    """"wrappedNumberAnyVal":{"type":"integer"}},""" +
+    """"required":["someNumber","someText","arrayOfNumbers","wrappedNumber","wrappedNumberAnyVal"]}"""
   }
 }
