@@ -14,14 +14,11 @@ import pl.iterators.kebs.instances.time.{DayOfWeekInt, ZonedDateTimeString}
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
 import pl.iterators.kebs.testkit.enums._
 import pl.iterators.kebs.testkit.http._
+import pl.iterators.kebs.testkit.validation.Positive
 
 import scala.concurrent.duration._
 import java.net.URI
 import java.time.{DayOfWeek, Instant, ZonedDateTime}
-
-object Http4sStirMatchersTests {
-  final case class Positive(value: Int) { require(value > 0, "not positive") }
-}
 
 class Http4sStirMatchersTests
     extends AnyFunSuite
@@ -161,7 +158,7 @@ class Http4sStirMatchersTests
   }
 
   test("A value that a value class rejects does not match") {
-    val testRoute = path("test" / IntNumber.as[Http4sStirMatchersTests.Positive])(positive => complete(positive.toString)) ~
+    val testRoute = path("test" / IntNumber.as[Positive])(positive => complete(positive.toString)) ~
       path("test" / Segment)(other => complete(s"other $other"))
     Get("/test/1") ~> testRoute ~> check {
       responseAs[String] shouldEqual "Positive(1)"
