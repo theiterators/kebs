@@ -122,6 +122,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 ### Core
 
 - Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros.
+- `InstanceConverter.DecodeErrorException` is final.
 
 ### circe
 

@@ -94,4 +94,9 @@ class ValueClassLikeTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     converter.decodeEither("1") shouldBe Right(1)
     converter.decodeEither("x").left.toOption.get should include("cannot be parsed from x")
   }
+
+  test("the message of an InstanceConverter's error names the format") {
+    val converter = pl.iterators.kebs.core.instances.InstanceConverter[Integer, String](_.toString, Integer.valueOf(_), Some("digits"))
+    converter.decodeEither("x") shouldBe Left("java.lang.Integer cannot be parsed from x - should be in format digits")
+  }
 }
