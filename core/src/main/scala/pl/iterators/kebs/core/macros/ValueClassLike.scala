@@ -7,17 +7,22 @@ import scala.util.control.NonFatal
 @implicitNotFound(
   "No ValueClassLike[${VC}, ${F1}]. Kebs derives one for a case class with exactly one field, of type ${F1}, that is marked as a value class (" + ValueClassLikeHints.mark + ") and has an apply or a constructor accessible here. " + ValueClassLikeHints.opaqueType + "Otherwise, define one in the type's companion"
 )
-// modules read values through `from`, so that a rejected value is their decoding error, not an exception
-final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, val from: F1 => Either[String, VC]) {
-  def this(apply: F1 => VC, unapply: VC => F1) = this(apply, unapply, ValueClassLike.catching(apply))
+final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, validate: F1 => Either[String, VC]) {
+  def this(apply: F1 => VC, unapply: VC => F1) = this(apply, unapply, (value: F1) => Right(apply(value)))
+
+  // modules read values through `from`, so that a rejected value is their decoding error, not an exception: also when
+  // `apply` or `validate` throws
+  val from: F1 => Either[String, VC] = ValueClassLike.guarded(validate)
 }
 
 // derived in implicit scope, not where CaseClass1ToValueClass is imported: an instance in the type's companion is more
 // specific and wins
 object ValueClassLike extends ValueClassLikeCompat {
-  private[kebs] def catching[A, B](f: A => B): A => Either[String, B] =
+  private[kebs] def catching[A, B](f: A => B): A => Either[String, B] = guarded(a => Right(f(a)))
+
+  private[kebs] def guarded[A, B](read: A => Either[String, B]): A => Either[String, B] =
     a =>
-      try Right(f(a))
+      try read(a)
       catch { case NonFatal(e) => Left(Option(e.getMessage).getOrElse(e.toString)) }
 }
 

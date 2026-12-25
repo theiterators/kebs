@@ -145,6 +145,32 @@ class ValueClassLikeTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     vcl.apply("") shouldBe Plain("")
   }
 
+  test("a hand-written from that throws is a rejection with the exception's message") {
+    val vcl = new ValueClassLike[Plain, String](
+      Plain(_),
+      _.value,
+      s => if (s.isEmpty) throw new IllegalStateException("empty") else Right(Plain(s))
+    )
+    vcl.from("a") shouldBe Right(Plain("a"))
+    vcl.from("") shouldBe Left("empty")
+    new ValueClassLike[Plain, String](Plain(_), _.value, _ => throw new IllegalStateException()).from("x") shouldBe Left(
+      "java.lang.IllegalStateException"
+    )
+  }
+
+  test("modules read an InstanceConverter so that a decodeEither that throws is a rejection") {
+    import pl.iterators.kebs.core.instances.InstanceConverter
+    val throwing = new InstanceConverter[Plain, String] {
+      def encode(plain: Plain): String                                = plain.value
+      def decode(value: String): Plain                                = Plain(value)
+      override def decodeEither(value: String): Either[String, Plain] =
+        if (value.isEmpty) throw new IllegalStateException("empty") else Right(Plain(value))
+    }
+    InstanceConverter.reading(throwing)("a") shouldBe Right(Plain("a"))
+    InstanceConverter.reading(throwing)("") shouldBe Left("empty")
+    InstanceConverter.reading(InstanceConverter[Int, String](_.toString, _.toInt))("1") shouldBe Right(1)
+  }
+
   test("InstanceConverter's decodeEither turns decode's exception into its message") {
     val converter = pl.iterators.kebs.core.instances.InstanceConverter[Int, String](_.toString, _.toInt)
     converter.decodeEither("1") shouldBe Right(1)
