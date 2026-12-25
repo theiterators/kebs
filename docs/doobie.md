@@ -73,3 +73,5 @@ import pl.iterators.kebs.doobie.enums.{KebsDoobieEnums, KebsDoobieValueEnums}
 
 class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums
 ```
+
+For the casing variants, mix in `KebsDoobieEnumsUppercase` or `KebsDoobieEnumsLowercase` instead of `KebsDoobieEnums`.
