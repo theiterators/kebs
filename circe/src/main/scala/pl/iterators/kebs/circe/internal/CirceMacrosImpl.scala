@@ -68,33 +68,17 @@ private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: Ma
         Expr.quote {
           CirceDerivationRuntime.productEncoder[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(
             (members: CirceDerivationRuntime.Members, obj: T) =>
-              Expr.splice(writeFields(product, codecs, Expr.quote(members), Expr.quote(obj)))
+              Expr.splice(writeFields(product, Expr.quote(obj))(addTo(Expr.quote(members), codecs)))
           )
         }
     }
 
-    private def writeFields[T: Type](
-        product: ProductShape[T],
-        codecs: Codecs,
-        members: Expr[CirceDerivationRuntime.Members],
-        obj: Expr[T]
-    ): Expr[Unit] =
-      statements(product.fields.filterNot(_.transient).map { field =>
-        val fieldType: ?? = field.tpe
-        import fieldType.Underlying as A
-        val index = Expr(field.index)
-        val value = product.value[A](obj, field)
-        product.optionItem(field) match {
-          case Some(item) =>
-            import item.Underlying as X
-            Expr.quote {
-              Expr
-                .splice(members)
-                .option[X](Expr.splice(index), Expr.splice(value.asInstanceOf[Expr[Option[X]]]), Expr.splice(codecs[X]))
-            }
-          case None => Expr.quote(Expr.splice(members).add[A](Expr.splice(index), Expr.splice(value), Expr.splice(codecs[A])))
-        }
-      })
+    private def addTo(members: Expr[CirceDerivationRuntime.Members], codecs: Codecs): FieldWriter = new FieldWriter {
+      def field[A: Type](index: Expr[Int], value: Expr[A]): Expr[Unit] =
+        Expr.quote(Expr.splice(members).add[A](Expr.splice(index), Expr.splice(value), Expr.splice(codecs[A])))
+      def option[A: Type](index: Expr[Int], value: Expr[Option[A]]): Expr[Unit] =
+        Expr.quote(Expr.splice(members).option[A](Expr.splice(index), Expr.splice(value), Expr.splice(codecs[A])))
+    }
 
     protected def sumCodec[T: Type](leaves: List[(String, ??)]): Codecs => Expr[Encoder[T]] = {
       val names = caseNames(leaves)

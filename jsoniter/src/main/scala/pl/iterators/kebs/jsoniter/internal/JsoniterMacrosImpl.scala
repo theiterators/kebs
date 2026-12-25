@@ -307,7 +307,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
             Expr.splice(fields)
           )(
             (fields: JsoniterDerivationRuntime.Fields, out: JsonWriter, obj: T) =>
-              Expr.splice(writeFields(product, codecs, Expr.quote(fields), Expr.quote(out), Expr.quote(obj))),
+              Expr.splice(writeFields(product, Expr.quote(obj))(writeTo(Expr.quote(out), Expr.quote(fields), codecs))),
             (values: Array[Any]) => Expr.splice(product.constructFrom(Expr.quote(values)))
           )
         }
@@ -354,44 +354,31 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
           Expr.quote(JsoniterDerivationRuntime.local(Expr.splice(codecs.local), Expr.splice(index)))
       }
 
-    private def writeFields[T: Type](
-        product: ProductShape[T],
-        codecs: Codecs,
-        fields: Expr[JsoniterDerivationRuntime.Fields],
-        out: Expr[JsonWriter],
-        obj: Expr[T]
-    ): Expr[Unit] =
-      statements(product.fields.filterNot(_.transient).map { field =>
-        val fieldType: ?? = field.tpe
-        import fieldType.Underlying as A
-        val index = Expr(field.index)
-        val value = product.value[A](obj, field)
-        product.optionItem(field) match {
-          case Some(item) =>
-            import item.Underlying as X
+    private def writeTo(out: Expr[JsonWriter], fields: Expr[JsoniterDerivationRuntime.Fields], codecs: Codecs): FieldWriter =
+      new FieldWriter {
+        def field[A: Type](index: Expr[Int], value: Expr[A]): Expr[Unit] =
+          (if (isPlain[A](codecs)) writeUnboxed[A](fields, out, index, value) else None).getOrElse(
             Expr.quote {
-              JsoniterDerivationRuntime.writeOption[X](
+              JsoniterDerivationRuntime.write[A](
                 Expr.splice(fields),
                 Expr.splice(out),
                 Expr.splice(index),
-                Expr.splice(value.asInstanceOf[Expr[Option[X]]]),
-                Expr.splice(codecs[X])
+                Expr.splice(value),
+                Expr.splice(codecs[A])
               )
             }
-          case None =>
-            (if (isPlain[A](codecs)) writeUnboxed[A](fields, out, index, value) else None).getOrElse(
-              Expr.quote {
-                JsoniterDerivationRuntime.write[A](
-                  Expr.splice(fields),
-                  Expr.splice(out),
-                  Expr.splice(index),
-                  Expr.splice(value),
-                  Expr.splice(codecs[A])
-                )
-              }
+          )
+        def option[A: Type](index: Expr[Int], value: Expr[Option[A]]): Expr[Unit] =
+          Expr.quote {
+            JsoniterDerivationRuntime.writeOption[A](
+              Expr.splice(fields),
+              Expr.splice(out),
+              Expr.splice(index),
+              Expr.splice(value),
+              Expr.splice(codecs[A])
             )
-        }
-      })
+          }
+      }
 
     private def writeUnboxed[A: Type](
         fields: Expr[JsoniterDerivationRuntime.Fields],

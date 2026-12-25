@@ -60,35 +60,19 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
         Expr.quote {
           SprayDerivationRuntime.product[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(
             (members: SprayDerivationRuntime.Members, obj: T) =>
-              Expr.splice(writeFields(product, codecs, Expr.quote(members), Expr.quote(obj))),
+              Expr.splice(writeFields(product, Expr.quote(obj))(addTo(Expr.quote(members), codecs))),
             (names: JsonDerivationRuntime.Fields, json: JsValue) =>
               Expr.splice(readFields(product, codecs, Expr.quote(names), Expr.quote(json)))
           )
         }
     }
 
-    private def writeFields[T: Type](
-        product: ProductShape[T],
-        codecs: Codecs,
-        members: Expr[SprayDerivationRuntime.Members],
-        obj: Expr[T]
-    ): Expr[Unit] =
-      statements(product.fields.filterNot(_.transient).map { field =>
-        val fieldType: ?? = field.tpe
-        import fieldType.Underlying as A
-        val index = Expr(field.index)
-        val value = product.value[A](obj, field)
-        product.optionItem(field) match {
-          case Some(item) =>
-            import item.Underlying as X
-            Expr.quote {
-              Expr
-                .splice(members)
-                .option[X](Expr.splice(index), Expr.splice(value.asInstanceOf[Expr[Option[X]]]), Expr.splice(codecs[X]))
-            }
-          case None => Expr.quote(Expr.splice(members).add[A](Expr.splice(index), Expr.splice(value), Expr.splice(codecs[A])))
-        }
-      })
+    private def addTo(members: Expr[SprayDerivationRuntime.Members], codecs: Codecs): FieldWriter = new FieldWriter {
+      def field[A: Type](index: Expr[Int], value: Expr[A]): Expr[Unit] =
+        Expr.quote(Expr.splice(members).add[A](Expr.splice(index), Expr.splice(value), Expr.splice(codecs[A])))
+      def option[A: Type](index: Expr[Int], value: Expr[Option[A]]): Expr[Unit] =
+        Expr.quote(Expr.splice(members).option[A](Expr.splice(index), Expr.splice(value), Expr.splice(codecs[A])))
+    }
 
     private def readFields[T: Type](
         product: ProductShape[T],

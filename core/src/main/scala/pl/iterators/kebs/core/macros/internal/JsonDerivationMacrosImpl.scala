@@ -277,6 +277,26 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
     protected def partsOf[T](product: ProductShape[T]): List[??] =
       fieldsOf(product).map(field => product.optionItem(field).getOrElse(field.tpe))
 
+    // the code that writes the value of a field, which is an Option of A in one of the two cases
+    protected trait FieldWriter {
+      def field[A: Type](index: Expr[Int], value: Expr[A]): Expr[Unit]
+      def option[A: Type](index: Expr[Int], value: Expr[Option[A]]): Expr[Unit]
+    }
+
+    final protected def writeFields[T: Type](product: ProductShape[T], obj: Expr[T])(writer: FieldWriter): Expr[Unit] =
+      statements(fieldsOf(product).map { field =>
+        val fieldType: ?? = field.tpe
+        import fieldType.Underlying as A
+        val index = Expr(field.index)
+        val value = product.value[A](obj, field)
+        product.optionItem(field) match {
+          case Some(item) =>
+            import item.Underlying as X
+            writer.option[X](index, value.asInstanceOf[Expr[Option[X]]])
+          case None => writer.field[A](index, value)
+        }
+      })
+
     private val derivable = mutable.Map.empty[String, Boolean]
 
     // a quote on Scala 3, unpickled at each use
