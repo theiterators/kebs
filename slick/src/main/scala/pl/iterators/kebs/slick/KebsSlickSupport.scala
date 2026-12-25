@@ -11,7 +11,7 @@ import slick.lifted._
 import scala.annotation.unused
 import scala.reflect.ClassTag
 
-private[kebs] trait KebsColumnExtensionMethods {
+trait KebsColumnExtensionMethods {
   implicit def stringValueColumnExt[CC](rep: Rep[CC])(implicit @unused ev: ValueClassLike[CC, String]): StringColumnExtensionMethods[CC] =
     new StringColumnExtensionMethods[CC](rep)
   implicit def stringValueOptionColumnExt[CC](rep: Rep[Option[CC]])(implicit
@@ -41,23 +41,23 @@ private[kebs] trait KebsColumnExtensionMethods {
   ): KebsHStoreColumnExtensionMethods[KEY, VALUE, Map[KEY, VALUE]] =
     new KebsHStoreColumnExtensionMethods[KEY, VALUE, Map[KEY, VALUE]](c)
 
-  @inline implicit def getCCOptionMapper2TT_1[B1, B2: BaseTypedType, BR, CC](implicit
+  implicit def getCCOptionMapper2TT_1[B1, B2: BaseTypedType, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B1]
   ): OptionMapper2[B1, B2, BR, CC, B2, BR] =
     OptionMapper2.plain.asInstanceOf[OptionMapper2[B1, B2, BR, CC, B2, BR]]
-  @inline implicit def getCCOptionMapper2TT_2[B1, B2, BR, CC](implicit
+  implicit def getCCOptionMapper2TT_2[B1, B2, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B2]
   ): OptionMapper2[CC, CC, BR, CC, B2, BR] =
     OptionMapper2.plain.asInstanceOf[OptionMapper2[CC, CC, BR, CC, B2, BR]]
-  @inline implicit def getCCOptionMapper2TO[B1, B2: BaseTypedType, BR, CC](implicit
+  implicit def getCCOptionMapper2TO[B1, B2: BaseTypedType, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B1]
   ): OptionMapper2[B1, B2, BR, CC, Option[B2], Option[BR]] =
     OptionMapper2.option.asInstanceOf[OptionMapper2[B1, B2, BR, CC, Option[B2], Option[BR]]]
-  @inline implicit def getCCOptionMapper2OT[B1, B2: BaseTypedType, BR, CC](implicit
+  implicit def getCCOptionMapper2OT[B1, B2: BaseTypedType, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B1]
   ): OptionMapper2[B1, B2, BR, Option[CC], B2, Option[BR]] =
     OptionMapper2.option.asInstanceOf[OptionMapper2[B1, B2, BR, Option[CC], B2, Option[BR]]]
-  @inline implicit def getCCOptionMapper2OO[B1, B2: BaseTypedType, BR, CC](implicit
+  implicit def getCCOptionMapper2OO[B1, B2: BaseTypedType, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B1]
   ): OptionMapper2[B1, B2, BR, Option[CC], Option[B2], Option[BR]] =
     OptionMapper2.option.asInstanceOf[OptionMapper2[B1, B2, BR, Option[CC], Option[B2], Option[BR]]]

@@ -155,6 +155,10 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - Mixing an enum trait with its `Uppercase` / `Lowercase` variant does not compile.
 - **doobie:** the implicit methods also have a `TypeName` parameter, for `InvalidValue`. This matters only where they are called or overridden explicitly.
 
+### slick
+
+- `+>` on hstore columns has one type parameter; the second was never used.
+
 ### Scala 3: case classes with a private constructor
 
 On Scala 3, kebs 2 built case classes through `Mirror.fromProduct`, also when neither their constructor nor their `apply` was accessible. Kebs 3 does not: the Scala core team [concluded](https://contributors.scala-lang.org/t/smart-constructors-bypassed-by-fromproduct-method-when-combined-with-mirrors/7586/32) that a synthetic `Mirror` should only be generated for public constructors, and that types with special validation needs should not use Mirror derivation ([scala/scala3#27649](https://github.com/scala/scala3/issues/27649)). On Scala 3 the synthetic `apply` is as private as the constructor, so such a type is not read by the JSON modules and has no derived `ValueClassLike`. Where it is marked as a value class (`derives ValueClass`, `CaseClass1ToValueClass`), the JSON modules report an error instead of writing it as an object.
