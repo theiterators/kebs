@@ -6,7 +6,7 @@ import pl.iterators.kebs.scalacheck.model._
 
 class AnyValGeneratorsTests extends AnyFunSuite with Matchers {
 
-  test("Basic sample test") {
+  test("a case class with an AnyVal case class and enumeratum enums is generated") {
     import KebsArbitrarySupport._
 
     noException should be thrownBy generate[BasicSample]()

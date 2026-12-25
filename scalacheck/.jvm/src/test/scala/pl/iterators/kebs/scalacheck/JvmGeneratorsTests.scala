@@ -13,7 +13,7 @@ import java.util.TimeZone
 class JvmGeneratorsTests extends AnyFunSuite with Matchers {
   import KebsArbitrarySupport._
 
-  test("URL") {
+  test("a URL is generated") {
     noException should be thrownBy generate[URL]()
   }
 

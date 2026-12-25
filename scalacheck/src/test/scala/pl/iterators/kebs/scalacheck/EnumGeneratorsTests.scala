@@ -29,19 +29,19 @@ class EnumGeneratorsTests extends AnyFunSuite with Matchers {
   private def generated[T](implicit arbitrary: Arbitrary[T]): Set[T] =
     (1 to 200).map(seed => arbitrary.arbitrary.pureApply(Gen.Parameters.default, Seed(seed.toLong))).toSet
 
-  test("Enumerations") {
+  test("with KebsEnum, all values of a scala.Enumeration are generated") {
     import Enumerations._
     generated[Priority.Value] shouldBe Priority.values.toSet
   }
 
-  test("enumeratum enums and value enums") {
+  test("with KebsEnumeratum and KebsValueEnumeratum, all values are generated, in case classes too") {
     import Enumeratum._
     generated[Color] shouldBe Color.values.toSet
     generated[Level] shouldBe Level.values.toSet
     generated[Paint].size shouldBe Color.values.size * Level.values.size
   }
 
-  test("only the values of an enum") {
+  test("an entry that an enum leaves out of its values is not generated") {
     import Enumeratum._
     generated[Stage] shouldBe Set(Stage.Current)
     val holders = generated[Holder]
@@ -50,7 +50,7 @@ class EnumGeneratorsTests extends AnyFunSuite with Matchers {
     holders.flatMap(_.color) shouldBe Color.values.toSet
   }
 
-  test("derived where there is no EnumLike, as before") {
+  test("without its support in scope, an enum is derived as a sealed hierarchy: every entry is generated") {
     import Derived._
     generated[Color] shouldBe Color.values.toSet
     generated[Stage] shouldBe Set(Stage.Current, Stage.Retired)
