@@ -6,7 +6,7 @@ import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.core.naming.Naming
 
-// all of KebsCirce but its implicit derivation: codecs come from deriveEncoder, deriveDecoder and deriveCodec
+/** All of KebsCirce but its implicit derivation: codecs come from deriveEncoder, deriveDecoder and deriveCodec. */
 trait KebsCirceSemiauto extends KebsCirceDeriveCompat {
   // read through the protocol, not implicitly: another protocol imported in the same scope would make it ambiguous
   def kebsJsonConfig: JsonConfig = JsonConfig.default

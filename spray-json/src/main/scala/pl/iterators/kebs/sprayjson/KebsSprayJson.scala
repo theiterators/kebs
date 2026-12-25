@@ -6,7 +6,7 @@ import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.core.naming.Naming
 import spray.json.{deserializationError, DefaultJsonProtocol, JsValue, JsonFormat, NullOptions}
 
-// all of KebsSprayJson but its implicit derivation: formats come from deriveFormat
+/** All of KebsSprayJson but its implicit derivation: formats come from deriveFormat. */
 trait KebsSprayJsonSemiauto extends KebsSprayJsonDeriveCompat { self: DefaultJsonProtocol =>
   // read through the protocol, not implicitly: another protocol imported in the same scope would make it ambiguous
   def kebsJsonConfig: JsonConfig =

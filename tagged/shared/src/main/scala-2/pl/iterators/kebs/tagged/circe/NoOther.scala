@@ -3,7 +3,7 @@ package pl.iterators.kebs.tagged.circe
 import scala.language.experimental.macros
 import scala.reflect.macros.whitebox
 
-// evidence that there is no implicit A but the one that asks for this
+/** Evidence that there is no implicit A but the one that asks for this. */
 final class NoOther[A]
 
 object NoOther {

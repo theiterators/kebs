@@ -39,7 +39,7 @@ trait EnumLike[T] {
   def fromOrdinal(ordinal: Int): T = values.lift(ordinal).getOrElse(throw new NoSuchElementException(ordinal.toString))
   def indexOf(member: T): Int      = indices.getOrElse(member, -1)
 
-  // the wording of every integration for a name that no entry has
+  /** The wording of every integration for a name that no entry has. */
   def unknownNameMessage(name: String): String = s"$name should be one of ${names.mkString(", ")}"
 
   // declaration order, the first entry wins when two names map to the same key

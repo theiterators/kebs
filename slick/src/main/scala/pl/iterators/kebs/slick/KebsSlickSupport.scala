@@ -142,7 +142,7 @@ trait KebsSlickSupport { this: JdbcProfile =>
       toFromString(cc => toFromStringForHstore.to(ico.encode(cc)), value => ico.decode(toFromStringForHstore.from(value)))
   }
 
-  // opt-in, as in Scala 3 these break inference of slick-pg array extension methods (e.g. `@>`) on List columns
+  /** Opt-in, as in Scala 3 these break inference of slick-pg array extension methods (e.g. `@>`) on List columns. */
   trait KebsSeqImplicits {
     implicit def seqValueClassLikeColumnType[CC, B](implicit
         rep1: ValueClassLike[CC, B],
