@@ -11,7 +11,7 @@ import slick.lifted._
 import scala.annotation.unused
 import scala.reflect.ClassTag
 
-private[kebs] trait KebsColumnExtensionMethods {
+trait KebsColumnExtensionMethods {
   implicit def stringValueColumnExt[CC](rep: Rep[CC])(implicit @unused ev: ValueClassLike[CC, String]): StringColumnExtensionMethods[CC] =
     new StringColumnExtensionMethods[CC](rep)
   implicit def stringValueOptionColumnExt[CC](rep: Rep[Option[CC]])(implicit
@@ -41,23 +41,23 @@ private[kebs] trait KebsColumnExtensionMethods {
   ): KebsHStoreColumnExtensionMethods[KEY, VALUE, Map[KEY, VALUE]] =
     new KebsHStoreColumnExtensionMethods[KEY, VALUE, Map[KEY, VALUE]](c)
 
-  @inline implicit def getCCOptionMapper2TT_1[B1, B2: BaseTypedType, BR, CC](implicit
+  implicit def getCCOptionMapper2TT_1[B1, B2: BaseTypedType, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B1]
   ): OptionMapper2[B1, B2, BR, CC, B2, BR] =
     OptionMapper2.plain.asInstanceOf[OptionMapper2[B1, B2, BR, CC, B2, BR]]
-  @inline implicit def getCCOptionMapper2TT_2[B1, B2, BR, CC](implicit
+  implicit def getCCOptionMapper2TT_2[B1, B2, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B2]
   ): OptionMapper2[CC, CC, BR, CC, B2, BR] =
     OptionMapper2.plain.asInstanceOf[OptionMapper2[CC, CC, BR, CC, B2, BR]]
-  @inline implicit def getCCOptionMapper2TO[B1, B2: BaseTypedType, BR, CC](implicit
+  implicit def getCCOptionMapper2TO[B1, B2: BaseTypedType, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B1]
   ): OptionMapper2[B1, B2, BR, CC, Option[B2], Option[BR]] =
     OptionMapper2.option.asInstanceOf[OptionMapper2[B1, B2, BR, CC, Option[B2], Option[BR]]]
-  @inline implicit def getCCOptionMapper2OT[B1, B2: BaseTypedType, BR, CC](implicit
+  implicit def getCCOptionMapper2OT[B1, B2: BaseTypedType, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B1]
   ): OptionMapper2[B1, B2, BR, Option[CC], B2, Option[BR]] =
     OptionMapper2.option.asInstanceOf[OptionMapper2[B1, B2, BR, Option[CC], B2, Option[BR]]]
-  @inline implicit def getCCOptionMapper2OO[B1, B2: BaseTypedType, BR, CC](implicit
+  implicit def getCCOptionMapper2OO[B1, B2: BaseTypedType, BR, CC](implicit
       @unused ev: ValueClassLike[CC, B1]
   ): OptionMapper2[B1, B2, BR, Option[CC], Option[B2], Option[BR]] =
     OptionMapper2.option.asInstanceOf[OptionMapper2[B1, B2, BR, Option[CC], Option[B2], Option[BR]]]
@@ -68,6 +68,12 @@ trait KebsSlickSupport { this: JdbcProfile =>
     def to(value: T): String
     def from(value: String): T
   }
+
+  private def toFromString[T](print: T => String, parse: String => T): ToFromStringForHstore[T] =
+    new ToFromStringForHstore[T] {
+      override def to(value: T): String   = print(value)
+      override def from(value: String): T = parse(value)
+    }
 
   trait KebsBasicImplicits extends KebsColumnExtensionMethods {
     implicit def hstoreColumnType[A, B](implicit
@@ -80,60 +86,18 @@ trait KebsSlickSupport { this: JdbcProfile =>
         _.map { case (a, b) => (k.from(a), v.from(b)) }
       )
 
-    implicit val intToFromStringForHstore: ToFromStringForHstore[Int] = new ToFromStringForHstore[Int] {
-      override def to(value: Int): String   = value.toString
-      override def from(value: String): Int = value.toInt
-    }
-
-    implicit val longToFromStringForHstore: ToFromStringForHstore[Long] = new ToFromStringForHstore[Long] {
-      override def to(value: Long): String   = value.toString
-      override def from(value: String): Long = value.toLong
-    }
-
-    implicit val booleanToFromStringForHstore: ToFromStringForHstore[Boolean] = new ToFromStringForHstore[Boolean] {
-      override def to(value: Boolean): String   = value.toString
-      override def from(value: String): Boolean = value.toBoolean
-    }
-
-    implicit val stringToFromStringForHstore: ToFromStringForHstore[String] = new ToFromStringForHstore[String] {
-      override def to(value: String): String   = value
-      override def from(value: String): String = value
-    }
-
-    implicit val doubleToFromStringForHstore: ToFromStringForHstore[Double] = new ToFromStringForHstore[Double] {
-      override def to(value: Double): String   = value.toString
-      override def from(value: String): Double = value.toDouble
-    }
-
-    implicit val floatToFromStringForHstore: ToFromStringForHstore[Float] = new ToFromStringForHstore[Float] {
-      override def to(value: Float): String   = value.toString
-      override def from(value: String): Float = value.toFloat
-    }
-
-    implicit val shortToFromStringForHstore: ToFromStringForHstore[Short] = new ToFromStringForHstore[Short] {
-      override def to(value: Short): String   = value.toString
-      override def from(value: String): Short = value.toShort
-    }
-
-    implicit val byteToFromStringForHstore: ToFromStringForHstore[Byte] = new ToFromStringForHstore[Byte] {
-      override def to(value: Byte): String   = value.toString
-      override def from(value: String): Byte = value.toByte
-    }
-
-    implicit val charToFromStringForHstore: ToFromStringForHstore[Char] = new ToFromStringForHstore[Char] {
-      override def to(value: Char): String   = value.toString
-      override def from(value: String): Char = value.head
-    }
-
-    implicit val bigDecimalToFromStringForHstore: ToFromStringForHstore[BigDecimal] = new ToFromStringForHstore[BigDecimal] {
-      override def to(value: BigDecimal): String   = value.toString
-      override def from(value: String): BigDecimal = BigDecimal(value)
-    }
-
-    implicit val bigIntToFromStringForHstore: ToFromStringForHstore[BigInt] = new ToFromStringForHstore[BigInt] {
-      override def to(value: BigInt): String   = value.toString
-      override def from(value: String): BigInt = BigInt(value)
-    }
+    implicit val intToFromStringForHstore: ToFromStringForHstore[Int]         = toFromString(_.toString, _.toInt)
+    implicit val longToFromStringForHstore: ToFromStringForHstore[Long]       = toFromString(_.toString, _.toLong)
+    implicit val booleanToFromStringForHstore: ToFromStringForHstore[Boolean] = toFromString(_.toString, _.toBoolean)
+    implicit val stringToFromStringForHstore: ToFromStringForHstore[String]   = toFromString(identity, identity)
+    implicit val doubleToFromStringForHstore: ToFromStringForHstore[Double]   = toFromString(_.toString, _.toDouble)
+    implicit val floatToFromStringForHstore: ToFromStringForHstore[Float]     = toFromString(_.toString, _.toFloat)
+    implicit val shortToFromStringForHstore: ToFromStringForHstore[Short]     = toFromString(_.toString, _.toShort)
+    implicit val byteToFromStringForHstore: ToFromStringForHstore[Byte]       = toFromString(_.toString, _.toByte)
+    implicit val charToFromStringForHstore: ToFromStringForHstore[Char]       =
+      toFromString(_.toString, _.headOption.getOrElse(throw new IllegalArgumentException("an empty string is not a Char")))
+    implicit val bigDecimalToFromStringForHstore: ToFromStringForHstore[BigDecimal] = toFromString(_.toString, BigDecimal(_))
+    implicit val bigIntToFromStringForHstore: ToFromStringForHstore[BigInt]         = toFromString(_.toString, BigInt(_))
   }
 
   trait KebsValueClassLikeImplicits {
@@ -151,10 +115,7 @@ trait KebsSlickSupport { this: JdbcProfile =>
         rep: ValueClassLike[CC, B],
         toFromStringForHstore: ToFromStringForHstore[B]
     ): ToFromStringForHstore[CC] =
-      new ToFromStringForHstore[CC] {
-        override def to(value: CC): String   = toFromStringForHstore.to(rep.unapply(value))
-        override def from(value: String): CC = rep.apply(toFromStringForHstore.from(value))
-      }
+      toFromString(cc => toFromStringForHstore.to(rep.unapply(cc)), value => rep.apply(toFromStringForHstore.from(value)))
   }
 
   trait KebsInstanceConverterImplicits {
@@ -175,10 +136,7 @@ trait KebsSlickSupport { this: JdbcProfile =>
         ico: InstanceConverter[CC, B],
         toFromStringForHstore: ToFromStringForHstore[B]
     ): ToFromStringForHstore[CC] =
-      new ToFromStringForHstore[CC] {
-        override def to(value: CC): String   = toFromStringForHstore.to(ico.encode(value))
-        override def from(value: String): CC = ico.decode(toFromStringForHstore.from(value))
-      }
+      toFromString(cc => toFromStringForHstore.to(ico.encode(cc)), value => ico.decode(toFromStringForHstore.from(value)))
   }
 
   // opt-in, as in Scala 3 these break inference of slick-pg array extension methods (e.g. `@>`) on List columns
@@ -210,6 +168,25 @@ trait KebsSlickSupport { this: JdbcProfile =>
 
     def lowercaseEnumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
       namedEnumColumn(`enum`, EnumNaming.lowercase)
+
+    protected def namedEnumListColumn[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
+        bct: BaseColumnType[List[String]]
+    ): BaseColumnType[List[E]] = {
+      val named = naming.applyTo(`enum`)
+      MappedColumnType.base[List[E], List[String]](_.map(named.getName), _.map(naming.lookupOrThrow(named, _)))
+    }
+
+    protected def namedEnumSeqColumn[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
+        bct: BaseColumnType[List[String]]
+    ): BaseColumnType[Seq[E]] = {
+      val named = naming.applyTo(`enum`)
+      MappedColumnType.base[Seq[E], List[String]](_.map(named.getName).toList, _.map(naming.lookupOrThrow(named, _)))
+    }
+
+    protected def namedEnumToFromString[E](`enum`: EnumLike[E], naming: EnumNaming): ToFromStringForHstore[E] = {
+      val named = naming.applyTo(`enum`)
+      toFromString(named.getName, naming.lookupOrThrow(named, _))
+    }
   }
 
   protected trait SlickValueEnum {
@@ -219,10 +196,38 @@ trait KebsSlickSupport { this: JdbcProfile =>
       MappedColumnType.base[E, V](_.value, `enum`.withValue)
   }
 
-  trait KebsEnumImplicits extends SlickValueEnum with SlickEnum {
-    // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
-    protected def kebsSlickEnums: Unit = ()
+  // A Scala 3 enum with a value has an EnumLike and a ValueEnumLike. What kebs 2 stores by name must stay so: lists, and
+  // everything with a casing variant. Hence their name implicits are defined in subclasses of the value ones.
+  protected trait SlickValueEnumImplicits extends SlickValueEnum {
+    implicit def valueEnumColumn[V, E <: ValueEnumLikeEntry[V]](implicit
+        ev: ValueEnumLike[V, E],
+        bct: BaseColumnType[V],
+        cls: ClassTag[E]
+    ): BaseColumnType[E] =
+      valueEnumColumnType(ev)
 
+    implicit def valueEnumToFromStringForHstore[V, E <: ValueEnumLikeEntry[V]](implicit
+        ev: ValueEnumLike[V, E],
+        tfs: ToFromStringForHstore[V]
+    ): ToFromStringForHstore[E] =
+      toFromString(entry => tfs.to(entry.value), value => ev.withValue(tfs.from(value)))
+  }
+
+  protected trait SlickValueEnumListImplicits {
+    implicit def valueEnumListColumn[V, E <: ValueEnumLikeEntry[V]](implicit
+        ev: ValueEnumLike[V, E],
+        bct: BaseColumnType[List[V]]
+    ): BaseColumnType[List[E]] =
+      MappedColumnType.base[List[E], List[V]](_.map(_.value), _.map(ev.withValue))
+
+    implicit def valueEnumSeqColumn[V, E <: ValueEnumLikeEntry[V]](implicit
+        ev: ValueEnumLike[V, E],
+        bct: BaseColumnType[List[V]]
+    ): BaseColumnType[Seq[E]] =
+      MappedColumnType.base[Seq[E], List[V]](_.map(_.value).toList, _.map(ev.withValue))
+  }
+
+  protected trait SlickEnumImplicits extends SlickEnum with SlickValueEnumListImplicits {
     implicit def enumValueColumn[E](implicit
         ev: EnumLike[E],
         naming: EnumNaming,
@@ -231,90 +236,52 @@ trait KebsSlickSupport { this: JdbcProfile =>
     ): BaseColumnType[E] =
       namedEnumColumn(ev, naming)
 
-    implicit def valueEnumColumn[V, E <: ValueEnumLikeEntry[V]](implicit
-        ev: ValueEnumLike[V, E],
-        bct: BaseColumnType[V],
-        cls: ClassTag[E]
-    ): BaseColumnType[E] =
-      valueEnumColumnType(ev)
-
     implicit def enumListColumn[E](implicit
         ev: EnumLike[E],
         naming: EnumNaming,
         bct: BaseColumnType[List[String]]
-    ): BaseColumnType[List[E]] = {
-      val named = naming.applyTo(ev)
-      MappedColumnType.base[List[E], List[String]](_.map(named.getName), _.map(naming.lookupOrThrow(named, _)))
-    }
+    ): BaseColumnType[List[E]] =
+      namedEnumListColumn(ev, naming)
 
     implicit def enumSeqColumn[E](implicit
         ev: EnumLike[E],
         naming: EnumNaming,
         bct: BaseColumnType[List[String]]
-    ): BaseColumnType[Seq[E]] = {
-      val named = naming.applyTo(ev)
-      MappedColumnType.base[Seq[E], List[String]](_.map(named.getName).toList, _.map(naming.lookupOrThrow(named, _)))
-    }
+    ): BaseColumnType[Seq[E]] =
+      namedEnumSeqColumn(ev, naming)
 
     implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E], naming: EnumNaming): ToFromStringForHstore[E] =
-      new ToFromStringForHstore[E] {
-        private val named                   = naming.applyTo(ev)
-        override def to(value: E): String   = named.getName(value)
-        override def from(value: String): E = naming.lookupOrThrow(named, value)
-      }
-
-    implicit def valueEnumToFromStringForHstore[V, E <: ValueEnumLikeEntry[V]](implicit
-        ev: ValueEnumLike[V, E],
-        tfs: ToFromStringForHstore[V]
-    ): ToFromStringForHstore[E] = new ToFromStringForHstore[E] {
-      override def to(value: E): String   = tfs.to(value.value)
-      override def from(value: String): E = ev.withValue(tfs.from(value))
-    }
+      namedEnumToFromString(ev, naming)
   }
 
-  trait KebsLowercaseEnumImplicits extends SlickValueEnum with SlickEnum {
-    protected def kebsSlickEnums: Unit = ()
+  protected trait SlickCasedEnumImplicits extends SlickEnum with SlickValueEnumImplicits with SlickValueEnumListImplicits {
+    protected def casing: EnumNaming
 
     implicit def enumValueColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
-      namedEnumColumn(ev, EnumNaming.lowercase)
+      namedEnumColumn(ev, casing)
 
-    implicit def enumListColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[List[E]] = {
-      val named = EnumNaming.lowercase.applyTo(ev)
-      MappedColumnType.base[List[E], List[String]](_.map(named.getName), _.map(EnumNaming.lowercase.lookupOrThrow(named, _)))
-    }
+    implicit def enumListColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[List[E]] =
+      namedEnumListColumn(ev, casing)
 
-    implicit def enumSeqColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[Seq[E]] = {
-      val named = EnumNaming.lowercase.applyTo(ev)
-      MappedColumnType.base[Seq[E], List[String]](_.map(named.getName).toList, _.map(EnumNaming.lowercase.lookupOrThrow(named, _)))
-    }
+    implicit def enumSeqColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[Seq[E]] =
+      namedEnumSeqColumn(ev, casing)
 
-    implicit def toFromStringForHstoreEnum[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] = new ToFromStringForHstore[E] {
-      private val named                   = EnumNaming.lowercase.applyTo(ev)
-      override def to(value: E): String   = named.getName(value)
-      override def from(value: String): E = EnumNaming.lowercase.lookupOrThrow(named, value)
-    }
+    implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] =
+      namedEnumToFromString(ev, casing)
   }
 
-  trait KebsUppercaseEnumImplicits extends SlickValueEnum with SlickEnum {
+  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
+  trait KebsEnumImplicits extends SlickEnumImplicits with SlickValueEnumImplicits {
     protected def kebsSlickEnums: Unit = ()
+  }
 
-    implicit def enumValueColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
-      namedEnumColumn(ev, EnumNaming.uppercase)
+  trait KebsLowercaseEnumImplicits extends SlickCasedEnumImplicits {
+    protected def kebsSlickEnums: Unit = ()
+    protected def casing: EnumNaming   = EnumNaming.lowercase
+  }
 
-    implicit def enumListColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[List[E]] = {
-      val named = EnumNaming.uppercase.applyTo(ev)
-      MappedColumnType.base[List[E], List[String]](_.map(named.getName), _.map(EnumNaming.uppercase.lookupOrThrow(named, _)))
-    }
-
-    implicit def enumSeqColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[Seq[E]] = {
-      val named = EnumNaming.uppercase.applyTo(ev)
-      MappedColumnType.base[Seq[E], List[String]](_.map(named.getName).toList, _.map(EnumNaming.uppercase.lookupOrThrow(named, _)))
-    }
-
-    implicit def toFromStringForHstoreEnum[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] = new ToFromStringForHstore[E] {
-      private val named                   = EnumNaming.uppercase.applyTo(ev)
-      override def to(value: E): String   = named.getName(value)
-      override def from(value: String): E = EnumNaming.uppercase.lookupOrThrow(named, value)
-    }
+  trait KebsUppercaseEnumImplicits extends SlickCasedEnumImplicits {
+    protected def kebsSlickEnums: Unit = ()
+    protected def casing: EnumNaming   = EnumNaming.uppercase
   }
 }

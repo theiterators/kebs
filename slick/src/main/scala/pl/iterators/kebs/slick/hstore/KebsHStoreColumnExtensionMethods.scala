@@ -28,44 +28,31 @@ class KebsHStoreColumnExtensionMethods[KEY, VALUE, P1](val c: Rep[P1])(implicit
     val Slice       = new SqlFunction("slice")
   }
 
-  def +>[P2, R](k: Rep[P2]) = {
+  def +>[P2](k: Rep[P2]): Rep[Option[VALUE]] =
     KebsHStoreLibrary.On.column[Option[VALUE]](n, k.toNode)
-  }
-  def >>[T: JdbcType](k: Rep[KEY]) = {
+  def >>[T: JdbcType](k: Rep[KEY]): Rep[T] =
     Library.Cast.column[T](KebsHStoreLibrary.On.column[VALUE](n, k.toNode).toNode)
-  }
-  def ??[P2, R](k: Rep[P2])(implicit om: o#arg[KEY, P2]#to[Boolean, R]) = {
+  def ??[P2, R](k: Rep[P2])(implicit om: o#arg[KEY, P2]#to[Boolean, R]): Rep[R] =
     om.column(KebsHStoreLibrary.Exist, n, k.toNode)
-  }
-  def ?*[P2, R](k: Rep[P2])(implicit om: o#arg[KEY, P2]#to[Boolean, R]) = {
+  def ?*[P2, R](k: Rep[P2])(implicit om: o#arg[KEY, P2]#to[Boolean, R]): Rep[R] =
     om.column(KebsHStoreLibrary.Defined, n, k.toNode)
-  }
-  def ?|[P2, R](k: Rep[P2])(implicit om: o#arg[List[KEY], P2]#to[Boolean, R]) = {
+  def ?|[P2, R](k: Rep[P2])(implicit om: o#arg[List[KEY], P2]#to[Boolean, R]): Rep[R] =
     om.column(KebsHStoreLibrary.ExistAny, n, k.toNode)
-  }
-  def ?&[P2, R](k: Rep[P2])(implicit om: o#arg[List[KEY], P2]#to[Boolean, R]) = {
+  def ?&[P2, R](k: Rep[P2])(implicit om: o#arg[List[KEY], P2]#to[Boolean, R]): Rep[R] =
     om.column(KebsHStoreLibrary.ExistAll, n, k.toNode)
-  }
-  def @>[P2, R](c2: Rep[P2])(implicit om: o#arg[Map[KEY, VALUE], P2]#to[Boolean, R]) = {
+  def @>[P2, R](c2: Rep[P2])(implicit om: o#arg[Map[KEY, VALUE], P2]#to[Boolean, R]): Rep[R] =
     om.column(KebsHStoreLibrary.Contains, n, c2.toNode)
-  }
-  def <@:[P2, R](c2: Rep[P2])(implicit om: o#arg[Map[KEY, VALUE], P2]#to[Boolean, R]) = {
+  def <@:[P2, R](c2: Rep[P2])(implicit om: o#arg[Map[KEY, VALUE], P2]#to[Boolean, R]): Rep[R] =
     om.column(KebsHStoreLibrary.ContainedBy, c2.toNode, n)
-  }
 
-  def @+[P2, R](c2: Rep[P2])(implicit om: o#arg[Map[KEY, VALUE], P2]#to[Map[KEY, VALUE], R]) = {
+  def @+[P2, R](c2: Rep[P2])(implicit om: o#arg[Map[KEY, VALUE], P2]#to[Map[KEY, VALUE], R]): Rep[R] =
     om.column(KebsHStoreLibrary.Concatenate, n, c2.toNode)
-  }
-  def @-[P2, R](c2: Rep[P2])(implicit om: o#arg[Map[KEY, VALUE], P2]#to[Map[KEY, VALUE], R]) = {
+  def @-[P2, R](c2: Rep[P2])(implicit om: o#arg[Map[KEY, VALUE], P2]#to[Map[KEY, VALUE], R]): Rep[R] =
     om.column(KebsHStoreLibrary.Delete, n, c2.toNode)
-  }
-  def --[P2, R](c2: Rep[P2])(implicit om: o#arg[List[KEY], P2]#to[Map[KEY, VALUE], R]) = {
+  def --[P2, R](c2: Rep[P2])(implicit om: o#arg[List[KEY], P2]#to[Map[KEY, VALUE], R]): Rep[R] =
     om.column(KebsHStoreLibrary.Delete, n, c2.toNode)
-  }
-  def -/[P2, R](c2: Rep[P2])(implicit om: o#arg[KEY, P2]#to[Map[KEY, VALUE], R]) = {
+  def -/[P2, R](c2: Rep[P2])(implicit om: o#arg[KEY, P2]#to[Map[KEY, VALUE], R]): Rep[R] =
     om.column(KebsHStoreLibrary.Delete, n, c2.toNode)
-  }
-  def slice[P2, R](c2: Rep[P2])(implicit om: o#arg[List[KEY], P2]#to[Map[KEY, VALUE], R]) = {
+  def slice[P2, R](c2: Rep[P2])(implicit om: o#arg[List[KEY], P2]#to[Map[KEY, VALUE], R]): Rep[R] =
     om.column(KebsHStoreLibrary.Slice, n, c2.toNode)
-  }
 }

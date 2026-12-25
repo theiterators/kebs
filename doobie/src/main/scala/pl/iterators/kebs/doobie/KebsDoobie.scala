@@ -22,7 +22,7 @@ trait KebsDoobie {
       ctm: ClassTag[M],
       name: TypeName[Array[A]]
   ): Meta[Array[A]] = {
-    implicit val show: Show[Array[M]] = Show.fromToString
+    implicit val show: Show[Array[M]] = KebsDoobie.showArray
     m.tiemap(KebsDoobie.each[M, A](vcLike.from))(_.map(vcLike.unapply))
   }
 
@@ -31,7 +31,7 @@ trait KebsDoobie {
       m: Meta[Array[Option[M]]],
       name: TypeName[Array[Option[A]]]
   ): Meta[Array[Option[A]]] = {
-    implicit val show: Show[Array[Option[M]]] = Show.fromToString
+    implicit val show: Show[Array[Option[M]]] = KebsDoobie.showArray
     m.tiemap(KebsDoobie.each[Option[M], Option[A]](KebsDoobie.option(vcLike.from)))(_.map(_.map(vcLike.unapply)))
   }
 
@@ -47,7 +47,7 @@ trait KebsDoobie {
       ctm: ClassTag[M],
       name: TypeName[Array[A]]
   ): Meta[Array[A]] = {
-    implicit val show: Show[Array[M]] = Show.fromToString
+    implicit val show: Show[Array[M]] = KebsDoobie.showArray
     m.tiemap(KebsDoobie.each[M, A](instanceConverter.decodeEither))(_.map(instanceConverter.encode))
   }
 
@@ -56,7 +56,7 @@ trait KebsDoobie {
       m: Meta[Array[Option[M]]],
       name: TypeName[Array[Option[A]]]
   ): Meta[Array[Option[A]]] = {
-    implicit val show: Show[Array[Option[M]]] = Show.fromToString
+    implicit val show: Show[Array[Option[M]]] = KebsDoobie.showArray
     m.tiemap(KebsDoobie.each[Option[M], Option[A]](KebsDoobie.option(instanceConverter.decodeEither)))(
       _.map(_.map(instanceConverter.encode))
     )
@@ -64,6 +64,8 @@ trait KebsDoobie {
 }
 
 private object KebsDoobie {
+  def showArray[A]: Show[Array[A]] = Show.show(_.mkString("Array(", ", ", ")"))
+
   def each[M, A: ClassTag](from: M => Either[String, A]): Array[M] => Either[String, Array[A]] = values => {
     val result = new Array[A](values.length)
     var index  = 0

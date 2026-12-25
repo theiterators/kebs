@@ -8,6 +8,7 @@ import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DurationString, InstantString, LocalDateString, YearMonthString, ZonedDateTimeString}
 import pl.iterators.kebs.instances.util.UUIDString
+import pl.iterators.kebs.testkit.validation._
 
 import java.net.URI
 import java.time.{Duration, Instant, LocalDate, YearMonth, ZonedDateTime}
@@ -79,5 +80,11 @@ class BaklavaSchemaTests
     val schema = instanceConverter[YearMonth, String](implicitly, base, implicitly)
     schema.default shouldBe Some(YearMonth.of(2024, 5))
     schema.description shouldBe Some("a month")
+  }
+
+  test("an underlying default that the type rejects is left out") {
+    valueClassLikeSchema[Positive, Int](implicitly, Schema.intSchema.withDefault(0), implicitly).default shouldBe None
+    valueClassLikeSchema[Code, String](implicitly, Schema.stringSchema.withDefault("abcd"), implicitly).default shouldBe None
+    instanceConverter[YearMonth, String](implicitly, Schema.stringSchema.withDefault("May"), implicitly).default shouldBe None
   }
 }

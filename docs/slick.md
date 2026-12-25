@@ -81,7 +81,7 @@ object MyPostgresProfile extends MyPostgresProfile
 
 ## Postgres array support
 
-Works automatically for value classes, enums, and instance types:
+Works automatically for value classes, enums, value enums, and instance types:
 
 ```scala mdoc:invisible
 trait ArrayProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
@@ -107,7 +107,7 @@ class ArrayTestTable(tag: Tag)
 }
 ```
 
-`Seq` columns (stored as Postgres arrays, like `List`) are also supported. For enums they work out of the box. For value classes and instance types, mix in `KebsSeqImplicits`. It is opt-in because in Scala 3 these instances confuse type inference of slick-pg array extension methods (such as `@>`) on `List` columns.
+`Seq` columns (stored as Postgres arrays, like `List`) are also supported. For enums and value enums they work out of the box. For value classes and instance types, mix in `KebsSeqImplicits`. It is opt-in because in Scala 3 these instances confuse type inference of slick-pg array extension methods (such as `@>`) on `List` columns.
 
 ## Postgres hstore support
 
@@ -126,7 +126,7 @@ object MyPostgresProfile extends MyPostgresProfile
 
 Hstore columns gain rich query operators: `+>` (get value), `??` (key exists), `?&` (all keys exist), `@>` (contains), `@+` (concatenate), `--` (delete keys), `slice`, and more.
 
-Value classes, instance types, and enums can all be used as hstore map keys and values. Custom types can participate by providing a `ToFromStringForHstore[T]` implicit.
+Value classes, instance types, enums, and value enums can all be used as hstore map keys and values. Custom types can participate by providing a `ToFromStringForHstore[T]` implicit.
 
 ## Enum support
 
@@ -156,6 +156,12 @@ object MyPostgresProfile extends MyPostgresProfile
 
 ### Enum casing strategies
 
-By default, enums are stored using their entry name. For lowercase or uppercase storage, use the casing variants of `KebsEnumImplicits`, also inner traits of `KebsSlickSupport`: `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+By default, enums are stored using their entry name. For lowercase or uppercase storage, mix in `KebsLowercaseEnumImplicits` or `KebsUppercaseEnumImplicits`, also inner traits of `KebsSlickSupport`, instead of `KebsEnumImplicits`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
 
-Enum types also work as Postgres array column types (`List[MyEnum]`, `Seq[MyEnum]`) and as hstore map keys/values.
+### Value enums
+
+Value enums (entries with a typed `.value`) are stored by their value with all three traits, so the casing does not affect them.
+
+A Scala 3 enum with a value is also a plain enum where both `KebsEnum` and `KebsValueEnum` are in scope. Its value is then stored only by `KebsEnumImplicits`, in ordinary and hstore columns; `List` and `Seq` columns, and the casing variants, store its name. Without `KebsEnum`, it is stored by value everywhere.
+
+Enums and value enums also work as Postgres array column types (`List[MyEnum]`, `Seq[MyEnum]`) and as hstore map keys/values.
