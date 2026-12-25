@@ -31,7 +31,7 @@ class SlickPgTests extends AnyFunSuite with Matchers {
     type Tag = driver.api.Tag
   }
 
-  test("Mapping with trait") {
+  test("a table that extends a base class of the application's own") {
     """
       |class ServiceLines(tag: BaseTable.Tag) extends BaseTable[ServiceLine](tag, "service_line") {
       |      import driver.api._
@@ -61,7 +61,7 @@ class SlickPgTests extends AnyFunSuite with Matchers {
     override def * : ProvenShape[Test] = (id, string, num) <> ((Test.apply _).tupled, Test.unapply)
   }
 
-  test("String column extension methods") {
+  test("string operators on a column of a value class") {
     """
       |class TestRepository1 {
       |  import PostgresDriver.api._
@@ -76,7 +76,7 @@ class SlickPgTests extends AnyFunSuite with Matchers {
     """.stripMargin should compile
   }
 
-  test("Numeric column extension methods") {
+  test("numeric operators on a column of a value class") {
     """
       |class TestRepository2 {
       |  import PostgresDriver.api._
@@ -95,7 +95,7 @@ class SlickPgTests extends AnyFunSuite with Matchers {
       """.stripMargin should compile
   }
 
-  test("Boolean column extension methods") {
+  test("boolean operators on a column of a value class") {
     """
       |class TestRepository2 {
       |  import PostgresDriver.api._

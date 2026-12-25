@@ -5,6 +5,7 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.slick.KebsSlickSupport
 import slick.jdbc.PostgresProfile
+import slick.lifted.ProvenShape
 
 class SlickMappedColumnTypeTests extends AnyFunSuite with Matchers {
   object MyPostgresProfile extends PostgresProfile with KebsSlickSupport {
@@ -19,11 +20,11 @@ class SlickMappedColumnTypeTests extends AnyFunSuite with Matchers {
   case class Name(name: String)
   case class WrappedName(name: Name)
 
-  test("MappedColumnType for case classes") {
+  test("a value class has a column type") {
     "implicitly[BaseColumnType[Id]]" should compile
   }
 
-  test("Slick mapping") {
+  test("a table with a column of a value class") {
     """
       |class ATable(tag: Tag) extends Table[(Id, String, Long)](tag, "A_TABLE") {
       |      def id   = column[Id]("id")
@@ -35,7 +36,7 @@ class SlickMappedColumnTypeTests extends AnyFunSuite with Matchers {
     """.stripMargin should compile
   }
 
-  test("Slick mapping - mapped projection") {
+  test("a table of a case class with a value class field") {
     """
       |
       |class ATable(tag: Tag) extends Table[Row](tag, "A_TABLE") {
@@ -43,45 +44,45 @@ class SlickMappedColumnTypeTests extends AnyFunSuite with Matchers {
       |      def name = column[String]("name")
       |      def num  = column[Long]("num")
       |
-      |      override def * : slick.lifted.ProvenShape[Row] = (id, name, num) <> ((Row.apply _).tupled, Row.unapply)
+      |      override def * : ProvenShape[Row] = (id, name, num) <> ((Row.apply _).tupled, Row.unapply)
       |    }
     """.stripMargin should compile
   }
 
-  // for some reason, Scala 3 requires this weird notation below...
+  // Scala 3 has no Name.unapply that returns an Option
 
-  test("Slick mapping - one element wrapper") {
+  test("a table of a value class") {
     """
       |class OneElement(tag: Tag) extends Table[Name](tag, "ONE_ELEMENT_TABLE") {
       |      def name                           = column[String]("name")
       |
-      |      override def * : slick.lifted.ProvenShape[Name] = name <> (Name.apply, n => Some(n.name))
+      |      override def * : ProvenShape[Name] = name <> (Name.apply, (n: Name) => Some(n.name))
       |    }
     """.stripMargin should compile
   }
 
-  test("Slick mapping - matryoshka case 1") {
+  test("a table of a value class of a value class") {
     """
       |class Matryoshka(tag: Tag) extends Table[WrappedName](tag, "MATRYOSHKA") {
       |      def name                                  = column[Name]("name")
       |
-      |      override def * : slick.lifted.ProvenShape[WrappedName] = name <> (WrappedName.apply, n => Some(n.name))
+      |      override def * : ProvenShape[WrappedName] = name <> (WrappedName.apply, (n: WrappedName) => Some(n.name))
       |}
     """.stripMargin should compile
   }
 
-  test("Slick mapping - matryoshka case 2") {
+  test("a table of a value class of a value class, with the projection in a member of its own") {
     """
       |class Matryoshka(tag: Tag) extends Table[WrappedName](tag, "MATRYOSHKA") {
       |      def name                                  = column[Name]("name")
-      |      private def mappedProjection              = name <> (WrappedName.apply, n => Some(n.name))
+      |      private def mappedProjection              = name <> (WrappedName.apply, (n: WrappedName) => Some(n.name))
       |
-      |      override def * : slick.lifted.ProvenShape[WrappedName] = mappedProjection
+      |      override def * : ProvenShape[WrappedName] = mappedProjection
       |    }
     """.stripMargin should compile
   }
 
-  test("Wrong slick mapping") {
+  test("a class that is no value class has no column type") {
     """
       |class NoMapping(id: Long)
       |

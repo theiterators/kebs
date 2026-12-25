@@ -1,32 +1,12 @@
 package pl.iterators.kebs.slick.enums
 
-import com.github.tminglei.slickpg._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
-import pl.iterators.kebs.slick.KebsSlickSupport
 import pl.iterators.kebs.testkit.model.{Grade, Level}
 
 class SlickValueEnumTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
-  trait DefaultDriver extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
-    override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsEnumImplicits
-  }
-  object DefaultDriver extends DefaultDriver
-
-  trait UppercaseDriver extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
-    override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsUppercaseEnumImplicits
-  }
-  object UppercaseDriver extends UppercaseDriver
-
-  trait LowercaseDriver extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
-    override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsLowercaseEnumImplicits
-  }
-  object LowercaseDriver extends LowercaseDriver
-
-  private def mapped[T, U](driver: ExPostgresProfile)(columnType: Any) = columnType.asInstanceOf[driver.MappedJdbcType[T, U]]
+  import EnumProfiles._
 
   test("value enums are stored by value") {
     import DefaultDriver.api._
@@ -82,7 +62,7 @@ class SlickValueEnumTests extends AnyFunSuite with Matchers with KebsEnumeratum 
     a[NoSuchElementException] should be thrownBy levels.comap(List(1, 3))
   }
 
-  test("array extension methods of a List column next to the enum implicits") {
+  test("array operators on a List column of a plain type, next to the enum implicits") {
     """
       |class Rows(tag: DefaultDriver.api.Tag) extends DefaultDriver.Table[List[Int]](tag, "rows") {
       |  import DefaultDriver.api._
