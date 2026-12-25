@@ -184,7 +184,7 @@ val circeV      = "0.14.17"
 val circe       = Def.setting("io.circe" %%% "circe-core" % circeV)
 val circeParser = Def.setting("io.circe" %%% "circe-parser" % circeV)
 
-val jsoniterV      = "2.43.0"
+val jsoniterV      = "2.45.0"
 val jsoniter       = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %%% "jsoniter-scala-core" % jsoniterV)
 val jsoniterMacros = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %%% "jsoniter-scala-macros" % jsoniterV)
 
