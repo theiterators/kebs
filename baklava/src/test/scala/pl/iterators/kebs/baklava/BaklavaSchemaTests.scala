@@ -16,8 +16,6 @@ import java.time.{Duration, Instant, LocalDate, YearMonth, ZonedDateTime}
 import java.util.UUID
 
 object BaklavaSchemaTests {
-  case class UserName(value: String)
-  case class Age(value: Int)
   case class Tags(value: Map[String, Int])
   case class Nickname(value: Option[String])
 }
@@ -34,6 +32,7 @@ class BaklavaSchemaTests
     with DurationString
     with URIString
     with UUIDString {
+  import BaklavaFixtures._
   import BaklavaSchemaTests._
 
   test("value class schema follows the underlying type") {

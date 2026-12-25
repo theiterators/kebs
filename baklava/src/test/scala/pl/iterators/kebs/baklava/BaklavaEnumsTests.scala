@@ -28,14 +28,12 @@ object BaklavaEnumsTests {
   final case class Rating(value: Option[Int]) extends ValueEnumLikeEntry[Option[Int]]
   implicit val ratings: ValueEnumLike[Option[Int], Rating] = ValueEnumLike(List(Rating(None), Rating(Some(5))))
 
-  object BaklavaInstances extends BaklavaQueryParams with BaklavaPathParams with BaklavaHeaders
-
   object ParamsAndSchemas extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema
 }
 
 class BaklavaEnumsTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
   import BaklavaEnumsTests._
-  import BaklavaInstances._
+  import BaklavaFixtures.Primitives._
 
   test("enum schema and params use entryName") {
     import pl.iterators.kebs.baklava.params.enums._

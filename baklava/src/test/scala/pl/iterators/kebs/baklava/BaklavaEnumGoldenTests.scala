@@ -8,9 +8,7 @@ import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Shipping}
 
 // kebs 2.x enum strings (verified against v2.3.0); a deliberate change goes to the migration guide, not into these expectations
 class BaklavaEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
-  object Primitives extends BaklavaQueryParams with BaklavaPathParams with BaklavaHeaders
-
-  test("names") {
+  test("params, headers and schemas have the enum names as they are") {
     import pl.iterators.kebs.baklava.params.enums._
     import pl.iterators.kebs.baklava.schema.enums._
     implicitly[Schema[Color]].`enum` shouldBe Some(Set("Red", "DarkBlue"))
@@ -25,7 +23,7 @@ class BaklavaEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumerat
     implicitly[ToHeader[Color]].unapply("Purple") shouldBe None
   }
 
-  test("uppercase names") {
+  test("params, headers and schemas have upper case enum names with the uppercase variants") {
     import pl.iterators.kebs.baklava.params.enums.uppercase._
     import pl.iterators.kebs.baklava.schema.enums.uppercase._
     implicitly[Schema[Color]].`enum` shouldBe Some(Set("RED", "DARKBLUE"))
@@ -37,7 +35,7 @@ class BaklavaEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumerat
     implicitly[ToHeader[Color]].unapply("PURPLE") shouldBe None
   }
 
-  test("lowercase names") {
+  test("params, headers and schemas have lower case enum names with the lowercase variants") {
     import pl.iterators.kebs.baklava.params.enums.lowercase._
     import pl.iterators.kebs.baklava.schema.enums.lowercase._
     implicitly[Schema[Color]].`enum` shouldBe Some(Set("red", "darkblue"))
@@ -49,8 +47,8 @@ class BaklavaEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumerat
     implicitly[ToHeader[Color]].unapply("purple") shouldBe None
   }
 
-  test("values") {
-    import Primitives._
+  test("params and schemas have the values of value enums") {
+    import BaklavaFixtures.Primitives._
     import pl.iterators.kebs.baklava.params.enums._
     import pl.iterators.kebs.baklava.schema.enums._
     implicitly[Schema[Level]].`enum` shouldBe Some(Set("1", "2"))
