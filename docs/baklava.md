@@ -22,18 +22,30 @@ libraryDependencies ++= Seq(
 
 ## Usage
 
+Mix the traits you need into an object, and import it where you describe your endpoints:
+
 ```scala mdoc:compile-only
 import pl.iterators.kebs.baklava.params.KebsBaklavaParams
+import pl.iterators.kebs.baklava.params.enums.{KebsBaklavaEnumsParams, KebsBaklavaValueEnumsParams}
 import pl.iterators.kebs.baklava.schema.KebsBaklavaSchema
-import pl.iterators.kebs.baklava.params.enums.KebsBaklavaEnumsParams
-import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
+import pl.iterators.kebs.baklava.schema.enums.{KebsBaklavaEnumsSchema, KebsBaklavaValueEnumsSchema}
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
+import pl.iterators.kebs.instances.KebsInstances
+
+object BaklavaInstances extends KebsBaklavaParams with KebsBaklavaSchema with CaseClass1ToValueClass with KebsInstances
+    with KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema with KebsEnumeratum
+    with KebsBaklavaValueEnumsParams with KebsBaklavaValueEnumsSchema with KebsValueEnumeratum
+import BaklavaInstances._
 ```
 
-Supports value classes, instance converter types, enums, and value enums. For value enum params/schema, use `KebsBaklavaValueEnumsParams` / `KebsBaklavaValueEnumsSchema`.
+`KebsBaklavaParams` gives `ToQueryParam`, `ToPathParam` and `ToHeader`, and `KebsBaklavaSchema` gives `Schema`, for value classes and types with an `InstanceConverter`. The `Enums` and `ValueEnums` traits give the same for enums and value enums. `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
 A header value that the value class or the converter rejects, or that is not one of the enum's, is not read: `ToHeader.unapply` returns `None`.
 
 The schema of an opaque type has the `className` of its underlying type.
+
+The schemas of converted types have a `format`: `"date"` for `LocalDate`, `"date-time"` for `Instant` and `ZonedDateTime`, `"uri"` for `URI` and `"uuid"` for `UUID`.
 
 ### Enum casing
 
@@ -45,5 +57,3 @@ import pl.iterators.kebs.baklava.schema.enums.lowercase._
 ```
 
 In a class or object of your own, mix in `KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` or their `Lowercase` counterparts instead of `KebsBaklavaEnumsParams` and `KebsBaklavaEnumsSchema`.
-
-Types with an `InstanceConverter` also get format-aware schema derivation (e.g. `"date"`, `"date-time"`, `"uri"`, `"uuid"` JSON Schema formats).

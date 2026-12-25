@@ -9,7 +9,7 @@ title: Instances
 import pl.iterators.kebs.circe.KebsCirce
 ```
 
-Pre-built `InstanceConverter` instances for common types. Used by other modules to support `java.time`, `java.util`, and `java.net` types.
+Pre-built `InstanceConverter` instances for common types, on JVM, [Scala.js and Scala Native](intro.md#install). Used by other modules to support `java.time`, `java.util`, and `java.net` types.
 
 ## Setup
 
@@ -40,10 +40,25 @@ object MyProtocol extends KebsCirce with KebsInstances
 ## Import by category
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.instances.TimeInstances   // all java.time types
-import pl.iterators.kebs.instances.UtilInstances    // UUID, Currency, Locale
-import pl.iterators.kebs.instances.NetInstances     // URI
+import pl.iterators.kebs.instances.TimeInstances._ // all java.time types
+import pl.iterators.kebs.instances.UtilInstances._ // UUID, Currency, Locale
+import pl.iterators.kebs.instances.NetInstances._  // URI
 ```
+
+```scala mdoc:invisible
+object CategoryChecks {
+  import pl.iterators.kebs.core.instances.InstanceConverter
+  import pl.iterators.kebs.instances.TimeInstances._
+  import pl.iterators.kebs.instances.UtilInstances._
+  import pl.iterators.kebs.instances.NetInstances._
+  val instant  = implicitly[InstanceConverter[java.time.Instant, String]]
+  val currency = implicitly[InstanceConverter[java.util.Currency, String]]
+  val uri      = implicitly[InstanceConverter[java.net.URI, String]]
+}
+assert(CategoryChecks.instant.encode(java.time.Instant.ofEpochMilli(0)) == "1970-01-01T00:00:00Z")
+```
+
+`TimeInstances`, `UtilInstances` and `NetInstances` are traits as well, to be mixed in like `KebsInstances`.
 
 ## Individual types
 
