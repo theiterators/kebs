@@ -31,7 +31,7 @@ libraryDependencies ++= Seq(
 )
 ```
 
-kebs-circe does not depend on circe-generic. Add it yourself if you use `semiauto` or `@JsonCodec`.
+kebs-circe does not depend on circe-generic. Add it yourself if you use `io.circe.generic.semiauto` or `@JsonCodec`.
 
 ## Basic usage
 
