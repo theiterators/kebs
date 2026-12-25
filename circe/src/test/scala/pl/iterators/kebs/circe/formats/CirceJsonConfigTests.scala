@@ -3,7 +3,7 @@ package pl.iterators.kebs.circe.formats
 import io.circe.{Decoder, Encoder, Json}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.circe.KebsCirce
+import pl.iterators.kebs.circe.{KebsCirce, KebsCirceCapitalized, KebsCirceSnakified}
 import pl.iterators.kebs.circe.annotations._
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
@@ -30,6 +30,9 @@ object CirceJsonConfigTestDomain {
   final case class Line(a: Int, b: Int)   extends Mark
   final case class Wrapped(value: String) extends AnyVal
   final case class Holder(wrapped: Wrapped, n: Int)
+  sealed trait Visit
+  final case class Opened(userName: String, at: Long)      extends Visit
+  final case class Closed(userName: String, lastPage: Int) extends Visit
 }
 
 class CirceJsonConfigTests extends AnyFunSuite with Matchers {
@@ -40,20 +43,26 @@ class CirceJsonConfigTests extends AnyFunSuite with Matchers {
   object Default extends KebsCirce
   object Flat    extends KebsCirce with CaseClass1ToValueClass
   object Kebab   extends KebsCirce {
-    override implicit def kebsJsonConfig: JsonConfig = JsonConfig.default.withFieldNaming(NamingStyle.kebabCase)
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(NamingStyle.kebabCase)
   }
   object Discriminated extends KebsCirce {
-    override implicit def kebsJsonConfig: JsonConfig = JsonConfig.default.withDiscriminator("type")
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
   }
   object SnakeConstructors extends KebsCirce {
-    override implicit def kebsJsonConfig: JsonConfig = JsonConfig.default.withConstructorNaming(NamingStyle.snakeCase)
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withConstructorNaming(NamingStyle.snakeCase)
   }
   object WithDefaults extends KebsCirce {
-    override implicit def kebsJsonConfig: JsonConfig = JsonConfig.default.withDefaults
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDefaults
   }
   object Omitting extends KebsCirce {
-    override implicit def kebsJsonConfig: JsonConfig = JsonConfig.default.withNoneHandling(NoneHandling.Omit)
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withNoneHandling(NoneHandling.Omit)
   }
+
+  trait Typed extends KebsCirce {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
+  }
+  object TypedSnakified   extends Typed with KebsCirceSnakified
+  object TypedCapitalized extends Typed with KebsCirceCapitalized
 
   test("field naming from JsonConfig") {
     import Kebab._
@@ -99,6 +108,22 @@ class CirceJsonConfigTests extends AnyFunSuite with Matchers {
     val circle: Shape = Circle(1.0, "c")
     implicitly[Encoder[Shape]].apply(circle) shouldBe json("""{"r":1.0,"label":"c","type":"Circle"}""")
     implicitly[Decoder[Shape]].decodeJson(json("""{"r":1.0,"label":"c","type":"Circle"}""")) shouldBe Right(circle)
+  }
+
+  test("a preset keeps the config of the protocol it is mixed into") {
+    val visit: Visit = Closed("ann", 3)
+    locally {
+      import TypedSnakified._
+      val written = json("""{"user_name":"ann","last_page":3,"type":"Closed"}""")
+      implicitly[Encoder[Visit]].apply(visit) shouldBe written
+      implicitly[Decoder[Visit]].decodeJson(written) shouldBe Right(visit)
+    }
+    locally {
+      import TypedCapitalized._
+      val written = json("""{"UserName":"ann","LastPage":3,"type":"Closed"}""")
+      implicitly[Encoder[Visit]].apply(visit) shouldBe written
+      implicitly[Decoder[Visit]].decodeJson(written) shouldBe Right(visit)
+    }
   }
 
   test("constructor naming from JsonConfig") {
