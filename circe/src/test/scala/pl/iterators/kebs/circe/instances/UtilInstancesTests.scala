@@ -6,6 +6,7 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.UtilInstances
+import pl.iterators.kebs.testkit.samples
 
 import java.util.{Currency, Locale, UUID}
 
@@ -26,7 +27,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
     if (!isScalaJS && !isNative) {
       val encoder = implicitly[Encoder[Currency]]
       val decoder = implicitly[Decoder[Currency]]
-      val value   = "PLN"
+      val value   = samples.currency
       val obj     = Currency.getInstance(value)
 
       encoder(obj) shouldBe Json.fromString(value)
@@ -36,7 +37,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
 
   test("Currency wrong format exception") {
     val decoder = implicitly[Decoder[Currency]]
-    val value   = "not a Currency"
+    val value   = samples.notACurrency
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
@@ -44,7 +45,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
   test("Locale standard format") {
     val encoder = implicitly[Encoder[Locale]]
     val decoder = implicitly[Decoder[Locale]]
-    val value   = "pl-PL"
+    val value   = samples.locale
     val obj     = Locale.forLanguageTag(value)
 
     encoder(obj) shouldBe Json.fromString(value)
@@ -54,7 +55,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
   test("UUID standard format") {
     val encoder = implicitly[Encoder[UUID]]
     val decoder = implicitly[Decoder[UUID]]
-    val value   = "123e4567-e89b-12d3-a456-426614174000"
+    val value   = samples.uuid
     val obj     = UUID.fromString(value)
 
     encoder(obj) shouldBe Json.fromString(value)
@@ -63,7 +64,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
 
   test("UUID wrong format exception") {
     val decoder = implicitly[Decoder[UUID]]
-    val value   = "not an UUID"
+    val value   = samples.notAUuid
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }

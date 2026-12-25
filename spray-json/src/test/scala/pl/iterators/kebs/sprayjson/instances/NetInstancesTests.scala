@@ -4,6 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.testkit.samples
 import spray.json._
 
 import java.net.URI
@@ -12,7 +13,7 @@ class NetInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProtoc
 
   test("URI standard format") {
     val jf    = implicitly[JsonFormat[URI]]
-    val value = "iteratorshq.com"
+    val value = samples.uri
     val obj   = new URI(value)
 
     jf.write(obj) shouldBe JsString(value)
@@ -21,7 +22,7 @@ class NetInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProtoc
 
   test("URI wrong format exception") {
     val jf    = implicitly[JsonFormat[URI]]
-    val value = "not a URI"
+    val value = samples.notAUri
 
     assertThrows[DeserializationException](jf.read(JsString(value)))
   }

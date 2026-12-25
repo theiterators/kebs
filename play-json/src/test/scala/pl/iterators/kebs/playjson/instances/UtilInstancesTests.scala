@@ -4,6 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.UtilInstances
+import pl.iterators.kebs.testkit.samples
 import play.api.libs.json.{Format, JsError, JsString, JsSuccess}
 
 import java.util.{Currency, Locale, UUID}
@@ -24,7 +25,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
   test("Currency standard format") {
     if (!isScalaJS) {
       val jf    = implicitly[Format[Currency]]
-      val value = "PLN"
+      val value = samples.currency
       val obj   = Currency.getInstance(value)
 
       jf.writes(obj) shouldBe JsString(value)
@@ -34,14 +35,14 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
 
   test("Currency wrong format exception") {
     val jf    = implicitly[Format[Currency]]
-    val value = "not a Currency"
+    val value = samples.notACurrency
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("Locale standard format") {
     val jf    = implicitly[Format[Locale]]
-    val value = "pl-PL"
+    val value = samples.locale
     val obj   = Locale.forLanguageTag(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -50,7 +51,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
 
   test("UUID standard format") {
     val jf    = implicitly[Format[UUID]]
-    val value = "123e4567-e89b-12d3-a456-426614174000"
+    val value = samples.uuid
     val obj   = UUID.fromString(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -59,7 +60,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
 
   test("UUID wrong format exception") {
     val jf    = implicitly[Format[UUID]]
-    val value = "not an UUID"
+    val value = samples.notAUuid
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }

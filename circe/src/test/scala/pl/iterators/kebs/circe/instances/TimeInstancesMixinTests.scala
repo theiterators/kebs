@@ -9,6 +9,7 @@ import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.time.LocalDateTimeString
 import pl.iterators.kebs.instances.time.mixins.{DurationNanosLong, InstantEpochMilliLong}
+import pl.iterators.kebs.testkit.samples
 
 import java.time._
 import java.time.format.DateTimeFormatter
@@ -71,7 +72,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
 
     val encoder = implicitly[Encoder[LocalDateTime]]
     val decoder = implicitly[Decoder[LocalDateTime]]
-    val value   = "2007/12/03 10:30"
+    val value   = samples.customLocalDateTime
     val obj     = LocalDateTime.parse(value, formatter)
 
     encoder(obj) shouldBe Json.fromString(value)
@@ -106,12 +107,12 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
 
     val encoder = implicitly[Encoder[LocalDateTime]]
     val decoder = implicitly[Decoder[LocalDateTime]]
-    val value   = "2007/12/03 10:30"
+    val value   = samples.customLocalDateTime
     val obj     = LocalDateTime.parse(value, formatter)
 
     encoder(obj) shouldBe Json.fromString(value)
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
-    decoder(Json.fromString("2007-12-03").hcursor).left.map(_.message) shouldBe
-    Left("class java.time.LocalDateTime cannot be parsed from 2007-12-03 – should be in format yyyy/MM/dd HH:mm")
+    decoder(Json.fromString(samples.localDate).hcursor).left.map(_.message) shouldBe
+    Left(samples.customLocalDateTimeError)
   }
 }

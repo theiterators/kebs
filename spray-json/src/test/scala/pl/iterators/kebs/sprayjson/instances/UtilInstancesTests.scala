@@ -4,6 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.instances.UtilInstances
 import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.testkit.samples
 import spray.json._
 
 import java.util.{Currency, Locale, UUID}
@@ -23,7 +24,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProto
 
   test("Currency standard format") {
     val jf    = implicitly[JsonFormat[Currency]]
-    val value = "PLN"
+    val value = samples.currency
     val obj   = Currency.getInstance(value)
 
     jf.write(obj) shouldBe JsString(value)
@@ -32,14 +33,14 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProto
 
   test("Currency wrong format exception") {
     val jf    = implicitly[JsonFormat[Currency]]
-    val value = "not a Currency"
+    val value = samples.notACurrency
 
     assertThrows[DeserializationException](jf.read(JsString(value)))
   }
 
   test("Locale standard format") {
     val jf    = implicitly[JsonFormat[Locale]]
-    val value = "pl-PL"
+    val value = samples.locale
     val obj   = Locale.forLanguageTag(value)
 
     jf.write(obj) shouldBe JsString(value)
@@ -48,7 +49,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProto
 
   test("UUID standard format") {
     val jf    = implicitly[JsonFormat[UUID]]
-    val value = "123e4567-e89b-12d3-a456-426614174000"
+    val value = samples.uuid
     val obj   = UUID.fromString(value)
 
     jf.write(obj) shouldBe JsString(value)
@@ -57,7 +58,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProto
 
   test("UUID wrong format exception") {
     val jf    = implicitly[JsonFormat[UUID]]
-    val value = "not an UUID"
+    val value = samples.notAUuid
 
     assertThrows[DeserializationException](jf.read(JsString(value)))
   }

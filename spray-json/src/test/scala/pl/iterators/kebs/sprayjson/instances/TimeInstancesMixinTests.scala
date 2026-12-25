@@ -8,6 +8,7 @@ import pl.iterators.kebs.instances.time.mixins.{DurationNanosLong, InstantEpochM
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.testkit.samples
 import spray.json._
 
 import java.time._
@@ -67,7 +68,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     "implicitly[ValueClassLike[String, LocalDateTime]]" shouldNot typeCheck
 
     val jf    = implicitly[JsonFormat[LocalDateTime]]
-    val value = "2007/12/03 10:30"
+    val value = samples.customLocalDateTime
     val obj   = LocalDateTime.parse(value, formatter)
 
     jf.write(obj) shouldBe JsString(value)
@@ -101,12 +102,12 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     "implicitly[ValueClassLike[String, LocalDateTime]]" shouldNot typeCheck
 
     val jf    = implicitly[JsonFormat[LocalDateTime]]
-    val value = "2007/12/03 10:30"
+    val value = samples.customLocalDateTime
     val obj   = LocalDateTime.parse(value, formatter)
 
     jf.write(obj) shouldBe JsString(value)
     jf.read(JsString(value)) shouldBe obj
-    the[DeserializationException] thrownBy jf.read(JsString("2007-12-03")) should have message
-    "class java.time.LocalDateTime cannot be parsed from 2007-12-03 – should be in format yyyy/MM/dd HH:mm"
+    the[DeserializationException] thrownBy jf.read(JsString(samples.localDate)) should have message
+    samples.customLocalDateTimeError
   }
 }

@@ -4,6 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.TimeInstances
+import pl.iterators.kebs.testkit.samples
 import play.api.libs.json.{Format, JsError, JsNumber, JsString, JsSuccess}
 
 import java.time._
@@ -49,7 +50,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("DayOfWeek standard format") {
     val jf    = implicitly[Format[DayOfWeek]]
-    val value = 1
+    val value = samples.dayOfWeek
     val obj   = DayOfWeek.of(value)
 
     jf.writes(obj) shouldBe JsNumber(value)
@@ -58,14 +59,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("DayOfWeek wrong format exception") {
     val jf    = implicitly[Format[DayOfWeek]]
-    val value = 8
+    val value = samples.notADayOfWeek
 
     jf.reads(JsNumber(value)) shouldBe a[JsError]
   }
 
   test("Duration standard format") {
     val jf    = implicitly[Format[Duration]]
-    val value = "PT1H"
+    val value = samples.duration
     val obj   = Duration.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -74,14 +75,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("Duration wrong format exception") {
     val jf    = implicitly[Format[Duration]]
-    val value = "NotADuration"
+    val value = samples.notADuration
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("Instant standard format") {
     val jf    = implicitly[Format[Instant]]
-    val value = "2007-12-03T10:15:30Z"
+    val value = samples.instant
     val obj   = Instant.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -90,14 +91,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("Instant wrong format exception") {
     val jf    = implicitly[Format[Instant]]
-    val value = "NotAnInstant"
+    val value = samples.notAnInstant
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("LocalDate standard format") {
     val jf    = implicitly[Format[LocalDate]]
-    val value = "2007-12-03"
+    val value = samples.localDate
     val obj   = LocalDate.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -106,14 +107,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("LocalDate wrong format exception") {
     val jf    = implicitly[Format[LocalDate]]
-    val value = "NotALocalDate"
+    val value = samples.notALocalDate
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("LocalDateTime standard format") {
     val jf    = implicitly[Format[LocalDateTime]]
-    val value = "2007-12-03T10:15:30"
+    val value = samples.localDateTime
     val obj   = LocalDateTime.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -122,14 +123,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("LocalDateTime wrong format exception") {
     val jf    = implicitly[Format[LocalDateTime]]
-    val value = "NotALocalDateTime"
+    val value = samples.notALocalDateTime
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("LocalTime standard format") {
     val jf    = implicitly[Format[LocalTime]]
-    val value = "10:15:30"
+    val value = samples.localTime
     val obj   = LocalTime.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -138,14 +139,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("LocalTime wrong format exception") {
     val jf    = implicitly[Format[LocalTime]]
-    val value = "NotALocalTime"
+    val value = samples.notALocalTime
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("Month standard format") {
     val jf    = implicitly[Format[Month]]
-    val value = 12
+    val value = samples.month
     val obj   = Month.of(value)
 
     jf.writes(obj) shouldBe JsNumber(value)
@@ -154,14 +155,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("Month wrong format exception") {
     val jf    = implicitly[Format[Month]]
-    val value = 13
+    val value = samples.notAMonth
 
     jf.reads(JsNumber(value)) shouldBe a[JsError]
   }
 
   test("MonthDay standard format") {
     val jf    = implicitly[Format[MonthDay]]
-    val value = "--12-03"
+    val value = samples.monthDay
     val obj   = MonthDay.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -170,14 +171,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("MonthDay wrong format exception") {
     val jf    = implicitly[Format[MonthDay]]
-    val value = "NotAMonthDay"
+    val value = samples.notAMonthDay
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("OffsetDateTime standard format") {
     val jf    = implicitly[Format[OffsetDateTime]]
-    val value = "2011-12-03T10:15:30+01:00"
+    val value = samples.offsetDateTime
     val obj   = OffsetDateTime.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -186,14 +187,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("OffsetDateTime wrong format exception") {
     val jf    = implicitly[Format[OffsetDateTime]]
-    val value = "NotAnOffsetDateTime"
+    val value = samples.notAnOffsetDateTime
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("OffsetTime standard format") {
     val jf    = implicitly[Format[OffsetTime]]
-    val value = "10:15:30+01:00"
+    val value = samples.offsetTime
     val obj   = OffsetTime.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -202,14 +203,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("OffsetTime wrong format exception") {
     val jf    = implicitly[Format[OffsetTime]]
-    val value = "NotAnOffsetTime"
+    val value = samples.notAnOffsetTime
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("Period standard format") {
     val jf    = implicitly[Format[Period]]
-    val value = "P2Y"
+    val value = samples.period
     val obj   = Period.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -218,14 +219,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("Period wrong format exception") {
     val jf    = implicitly[Format[Period]]
-    val value = "NotAPeriod"
+    val value = samples.notAPeriod
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("Year standard format") {
     val jf    = implicitly[Format[Year]]
-    val value = 2007
+    val value = samples.year
     val obj   = Year.of(value)
 
     jf.writes(obj) shouldBe JsNumber(value)
@@ -234,14 +235,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("Year wrong format exception") {
     val jf    = implicitly[Format[Year]]
-    val value = Int.MinValue
+    val value = samples.notAYear
 
     jf.reads(JsNumber(value)) shouldBe a[JsError]
   }
 
   test("YearMonth standard format") {
     val jf    = implicitly[Format[YearMonth]]
-    val value = "2011-12"
+    val value = samples.yearMonth
     val obj   = YearMonth.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -250,7 +251,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("YearMonth wrong format exception") {
     val jf    = implicitly[Format[YearMonth]]
-    val value = "NotAYearMonth"
+    val value = samples.notAYearMonth
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
@@ -258,7 +259,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
   test("ZoneId standard format") {
     if (!isScalaJS) {
       val jf    = implicitly[Format[ZoneId]]
-      val value = "Europe/Warsaw"
+      val value = samples.zoneId
       val obj   = ZoneId.of(value)
 
       jf.writes(obj) shouldBe JsString(value)
@@ -268,14 +269,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("ZoneId wrong format exception") {
     val jf    = implicitly[Format[ZoneId]]
-    val value = "NotAZoneId"
+    val value = samples.notAZoneId
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
   test("ZoneOffset standard format") {
     val jf    = implicitly[Format[ZoneOffset]]
-    val value = "+01:00"
+    val value = samples.zoneOffset
     val obj   = ZoneOffset.of(value)
 
     jf.writes(obj) shouldBe JsString(value)
@@ -284,7 +285,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("ZoneOffset wrong format exception") {
     val jf    = implicitly[Format[ZoneOffset]]
-    val value = "NotAZoneOffset"
+    val value = samples.notAZoneOffset
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
@@ -292,7 +293,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
   test("ZonedDateTime standard format") {
     if (!isScalaJS) {
       val jf    = implicitly[Format[ZonedDateTime]]
-      val value = "2011-12-03T10:15:30+01:00[Europe/Warsaw]"
+      val value = samples.zonedDateTime
       val obj   = ZonedDateTime.parse(value)
 
       jf.writes(obj) shouldBe JsString(value)
@@ -302,7 +303,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
 
   test("ZonedDateTime wrong format exception") {
     val jf    = implicitly[Format[ZonedDateTime]]
-    val value = "NotAZoneOffset"
+    val value = samples.notAZoneOffset
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }

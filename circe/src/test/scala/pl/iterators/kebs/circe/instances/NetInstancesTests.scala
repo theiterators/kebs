@@ -6,6 +6,7 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.net.URIString
+import pl.iterators.kebs.testkit.samples
 
 import java.net.URI
 
@@ -14,7 +15,7 @@ class NetInstancesTests extends AnyFunSuite with Matchers with KebsCirce with UR
   test("URI standard format") {
     val decoder = implicitly[Decoder[URI]]
     val encoder = implicitly[Encoder[URI]]
-    val value   = "iteratorshq.com"
+    val value   = samples.uri
     val obj     = new URI(value)
 
     encoder(obj) shouldBe Json.fromString(value)
@@ -23,7 +24,7 @@ class NetInstancesTests extends AnyFunSuite with Matchers with KebsCirce with UR
 
   test("URI wrong format exception") {
     val decoder = implicitly[Decoder[URI]]
-    val value   = "not a URI"
+    val value   = samples.notAUri
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
