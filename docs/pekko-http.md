@@ -81,6 +81,8 @@ A separate `matchers` package provides typed path segment extraction via extensi
 import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers // or: import pl.iterators.kebs.pekkohttp.matchers._
 ```
 
+`Segment`, `IntNumber` and the others come from Pekko HTTP's `Directives`.
+
 A segment that cannot be converted (an unknown enum value, a value a class rejects) does not match, so other routes are tried and the answer is 404 if none matches.
 
 ```scala mdoc:reset:invisible

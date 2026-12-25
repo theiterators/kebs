@@ -140,6 +140,10 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 - The implicit derivation is `kebsAutoArbitrary`; it was `arb`.
 
+### pekko-http, http4s, http4s-stir
+
+- **pekko-http, http4s-stir:** `KebsPekkoHttpMatchers`, `KebsHttp4sStirMatchers` and the `matchers` packages do not bring `Segment`, `IntNumber` and the other matchers of the library any more. Take them from its `Directives` or `PathMatchers`. With both `import Directives._` and `import matchers._`, they were ambiguous.
+
 ### Enums
 
 - The implicit methods of the enum traits have an `EnumNaming` parameter. This matters only where they are called or overridden explicitly: `enumDecoderImpl`, `enumEncoderImpl` (circe, play-json), `jsonEnumFormat` (spray-json), `enumMeta` and its array variants (doobie), `enumValueColumn`, its list variants and `enumToFromStringForHstore` (slick), `kebsEnumUnmarshaller`, `asEnum` (pekko-http, http4s-stir), `EnumString`, `enumQueryParamDecoder` (http4s), `toQueryParamEnum`, `toPathParamEnum`, `toHeaderEnum` and `enumLikeSchema` (baklava).

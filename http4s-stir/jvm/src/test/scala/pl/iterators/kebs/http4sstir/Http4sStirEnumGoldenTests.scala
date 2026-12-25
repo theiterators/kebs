@@ -8,7 +8,7 @@ import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike}
 import pl.iterators.kebs.http4sstir.matchers.KebsHttp4sStirMatchers
 import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Shipping}
-import pl.iterators.stir.server.{PathMatcher, PathMatcher1}
+import pl.iterators.stir.server.{PathMatcher, PathMatcher1, PathMatchers}
 import pl.iterators.stir.unmarshalling.FromStringUnmarshaller
 
 // kebs 2.x enum strings (verified against v2.3.0); a deliberate change goes to the migration guide, not into these expectations
@@ -20,7 +20,7 @@ class Http4sStirEnumGoldenTests extends AnyFunSuite with Matchers {
   implicit val grades: ValueEnumLike[String, Grade] = ValueEnumLike[String, Grade](Grade.values)
 
   object Unmarshallers extends KebsHttp4sStirUnmarshallers
-  object Paths         extends KebsHttp4sStirMatchers
+  object Paths         extends PathMatchers with KebsHttp4sStirMatchers
 
   private def unmarshalled[A](raw: String)(implicit unmarshaller: FromStringUnmarshaller[A]): Option[A] =
     unmarshaller(raw).attempt.unsafeRunSync().toOption
