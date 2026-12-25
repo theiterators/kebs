@@ -38,6 +38,8 @@ This provides Doobie `Meta` instances for:
 - Enumeratum enums (Scala 2 & 3)
 - Native enums (Scala 3) and `scala.Enumeration`
 
+A value that a value class or a converter rejects, and an unknown enum name or value, is doobie's `InvalidValue`, with the reason.
+
 ### Array and collection support
 
 In addition to scalar `Meta[A]`, kebs-doobie also derives:
