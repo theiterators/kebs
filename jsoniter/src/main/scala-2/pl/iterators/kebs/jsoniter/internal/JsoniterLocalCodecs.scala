@@ -13,7 +13,7 @@ object JsoniterLocalCodecs {
   def existing[T]: JsonValueCodec[T] = macro KebsJsoniterMacros.existing[T]
 
   @compileTimeOnly(
-    "JsonCodecMaker needs kebs' codecs of the types it finds as values: implicit val codec: JsonValueCodec[X] = deriveCodec[X]"
+    "JsonCodecMaker cannot use a codec that kebs derives implicitly. Define the codec of each nested type that kebs is to derive as a value before this call: implicit val codec: JsonValueCodec[X] = deriveCodec[X]"
   )
   def insideJsonCodecMaker[T]: JsonValueCodec[T] = throw new IllegalStateException("Not derived")
 }
