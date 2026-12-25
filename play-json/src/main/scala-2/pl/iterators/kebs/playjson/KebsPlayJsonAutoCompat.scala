@@ -29,13 +29,6 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
     with PlayJsonMacrosImpl {
   import c.universe.{Type => UType, _}
 
-  private def abort(reason: String): Nothing = c.abort(c.enclosingPosition, reason)
-
-  private def isCaseClass(T: UType): Boolean = T.typeSymbol.isClass && T.typeSymbol.asClass.isCaseClass
-  private def isSealed(T: UType): Boolean    = T.typeSymbol.isClass && T.typeSymbol.asClass.isSealed && !isCaseClass(T)
-
-  private def config: Expr[JsonConfig] = c.Expr[JsonConfig](q"${c.prefix}.kebsJsonConfig")
-
   private def requireProduct[T: c.WeakTypeTag](): Unit = {
     val T = weakTypeOf[T]
     if (!isCaseClass(T)) abort(s"$T is not a case class")
@@ -52,11 +45,6 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
 
   // play formats the standard library itself
   private def requireOwn[T: c.WeakTypeTag](): Unit = if (isStandardLibrary[T]) abort(EntryPointRole.leftToLibrary(weakTypeOf[T].toString))
-
-  private def requireDerivable[T: c.WeakTypeTag](instance: => String): Unit = {
-    val T = weakTypeOf[T]
-    if (!isCaseClass(T) && !isSealed(T)) rejectUnderivable[T](instance)
-  }
 
   def autoReads[T: c.WeakTypeTag]: c.Expr[Reads[T]]          = implicitEntry { requireProduct[T](); reads[T] }
   def autoReadsSealed[T: c.WeakTypeTag]: c.Expr[Reads[T]]    = implicitEntry { requireSealed[T](); reads[T] }

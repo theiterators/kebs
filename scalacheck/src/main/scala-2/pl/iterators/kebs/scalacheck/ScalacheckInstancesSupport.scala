@@ -17,7 +17,7 @@ final private[scalacheck] class KebsArbitraryMacros(val c: whitebox.Context)
     with ArbitraryMacrosImpl {
   import c.universe.{Type => UType, _}
 
-  private def rejectNotDerived(T: UType): Nothing = c.abort(c.enclosingPosition, EntryPointErrors.notDerived(T.toString))
+  private def rejectNotDerived(T: UType): Nothing = abort(EntryPointErrors.notDerived(T.toString))
 
   def auto[T: c.WeakTypeTag]: c.Expr[Arbitrary[T]] = {
     val T      = weakTypeOf[T]
@@ -29,7 +29,7 @@ final private[scalacheck] class KebsArbitraryMacros(val c: whitebox.Context)
       arbitraryRole[T] match {
         case EntryPointRole.Record => recordedArbitrary[T]
         case EntryPointRole.Derive => block[T](neededArbitraries[T])
-        case _                     => c.abort(c.enclosingPosition, EntryPointErrors.existing(T.toString))
+        case _                     => abort(EntryPointErrors.existing(T.toString))
       }
     }
   }
@@ -52,6 +52,6 @@ final private[scalacheck] class KebsArbitraryMacros(val c: whitebox.Context)
 
   def level[T: c.WeakTypeTag](recursive: c.Expr[String]): c.Expr[Arbitrary[T]] = recursive.tree match {
     case Literal(Constant(parts: String)) => retyped(arbitraryLevel[T](RecursiveParts.read(parts)))
-    case other                            => c.abort(c.enclosingPosition, s"Not a literal: $other")
+    case other                            => abort(s"Not a literal: $other")
   }
 }

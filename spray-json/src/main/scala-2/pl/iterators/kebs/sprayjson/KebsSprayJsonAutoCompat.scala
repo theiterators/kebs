@@ -54,13 +54,6 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
 
   private def isImplicit(tpe: UType): Boolean = c.inferImplicitValue(tpe, silent = true) != EmptyTree
 
-  private def abort(reason: String): Nothing = c.abort(c.enclosingPosition, reason)
-
-  private def isCaseClass(T: UType): Boolean = T.typeSymbol.isClass && T.typeSymbol.asClass.isCaseClass
-  private def isSealed(T: UType): Boolean    = T.typeSymbol.isClass && T.typeSymbol.asClass.isSealed && !isCaseClass(T)
-
-  private def config: Expr[JsonConfig] = c.Expr[JsonConfig](q"${c.prefix}.kebsJsonConfig")
-
   def autoProduct[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = implicitEntry {
     val T = weakTypeOf[T]
     if (!isCaseClass(T)) abort(s"$T is not a case class")
@@ -95,8 +88,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
   }
 
   def explicitAny[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = {
-    val T = weakTypeOf[T]
-    if (!isCaseClass(T) && !isSealed(T)) rejectUnderivable[T](Type[JsonFormat[T]].plainPrint)
+    requireDerivable[T](Type[JsonFormat[T]].plainPrint)
     explicitly[T]
   }
 

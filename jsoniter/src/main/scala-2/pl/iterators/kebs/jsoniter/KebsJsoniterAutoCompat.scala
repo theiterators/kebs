@@ -23,8 +23,6 @@ final private[jsoniter] class KebsJsoniterMacros(val c: whitebox.Context)
     with JsoniterMacrosImpl {
   import c.universe.{Type => UType, _}
 
-  private def config: Expr[JsonConfig] = c.Expr[JsonConfig](q"${c.prefix}.kebsJsonConfig")
-
   def auto[T: c.WeakTypeTag]: c.Expr[JsonValueCodec[T]] = implicitEntry {
     entryRole[T](config) match {
       case EntryPointRole.Record                            => recordedCodec[T](config)
@@ -35,7 +33,7 @@ final private[jsoniter] class KebsJsoniterMacros(val c: whitebox.Context)
         block[T](ownSearches = 1, neededBesideExisting[T](config), rootName = None)(Some(existing))
       case EntryPointRole.UseExisting                         => insideJsonCodecMaker[T]
       case EntryPointRole.Derive if !isOfferedStandardType[T] => insideJsonCodecMaker[T]
-      case _                                                  => c.abort(c.enclosingPosition, notOffered(weakTypeOf[T].toString))
+      case _                                                  => abort(notOffered(weakTypeOf[T].toString))
     }
   }
 

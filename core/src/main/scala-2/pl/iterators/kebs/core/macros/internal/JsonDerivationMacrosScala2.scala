@@ -1,6 +1,7 @@
 package pl.iterators.kebs.core.macros.internal
 
 import pl.iterators.kebs.core.instances.InstanceConverter
+import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.ValueClassLike
 
 import scala.reflect.macros.TypecheckException
@@ -8,6 +9,19 @@ import scala.util.control.NonFatal
 
 private[kebs] trait JsonDerivationMacrosScala2 extends JsonDerivationMacrosImpl { this: hearth.MacroCommonsScala2 =>
   import c.universe._
+
+  // of the protocol whose method is expanded
+  protected def config: Expr[JsonConfig] = c.Expr[JsonConfig](q"${c.prefix}.kebsJsonConfig")
+
+  protected def abort(reason: String): Nothing = c.abort(c.enclosingPosition, reason)
+
+  protected def isCaseClass(tpe: c.Type): Boolean = tpe.typeSymbol.isClass && tpe.typeSymbol.asClass.isCaseClass
+  protected def isSealed(tpe: c.Type): Boolean    = tpe.typeSymbol.isClass && tpe.typeSymbol.asClass.isSealed && !isCaseClass(tpe)
+
+  protected def requireDerivable[A: c.WeakTypeTag](instance: => String): Unit = {
+    val A = weakTypeOf[A]
+    if (!isCaseClass(A) && !isSealed(A)) rejectUnderivable[A](instance)
+  }
 
   override protected def withFreshSearch[A](search: => A): A = FreshSearch(c)(search)
 

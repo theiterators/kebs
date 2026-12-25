@@ -36,9 +36,6 @@ final private[sprayjson] class KebsSprayJsonMacros(q: Quotes)
       JsonDerivationMacrosScala3,
       SprayFormatMacrosImpl {
 
-  def auto[A](body: => A): A       = implicitEntry(body)
-  def explicitly[A](body: => A): A = explicitEntry(body)
-
   def needed[T: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed = untyped(neededFormats[T](config, root))
   def neededBeside[T: Type](config: Expr[JsonConfig]): LocalInstances.Needed           = untyped(neededBesideExisting[T](config))
 

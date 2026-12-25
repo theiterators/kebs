@@ -6,6 +6,10 @@ import scala.quoted.*
 
 private[kebs] trait JsonDerivationMacrosScala3 extends JsonDerivationMacrosImpl { this: hearth.MacroCommonsScala3 =>
 
+  // for the implementations of the entry points, which are not members of the macros' class
+  def auto[A](body: => A): A       = implicitEntry(body)
+  def explicitly[A](body: => A): A = explicitEntry(body)
+
   override protected def methodsNamed[A: Type](names: Set[String]): Ignored = {
     import quotes.reflect.*
     new Ignored(Members.declared(using quotes)(TypeRepr.of(using summon[Type[A]]))(member => names(member.name)))

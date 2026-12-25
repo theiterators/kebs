@@ -22,9 +22,6 @@ final private[jsoniter] class KebsJsoniterMacros(q: Quotes)
       JsonDerivationMacrosScala3,
       JsoniterMacrosImpl {
 
-  def auto[A](body: => A): A       = implicitEntry(body)
-  def explicitly[A](body: => A): A = explicitEntry(body)
-
   def needed[T: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed = untyped(neededCodecs[T](config, root))
   def neededBeside[T: Type](config: Expr[JsonConfig]): LocalInstances.Needed           = untyped(neededBesideExisting[T](config))
 }

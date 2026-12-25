@@ -33,13 +33,6 @@ final private[circe] class KebsCirceMacros(val c: whitebox.Context)
   // kebs 2 derived them on Scala 2
   override protected def derivesPekkoHierarchies: Boolean = true
 
-  private def config: Expr[JsonConfig] = c.Expr[JsonConfig](q"${c.prefix}.kebsJsonConfig")
-
-  private def abort(reason: String): Nothing = c.abort(c.enclosingPosition, reason)
-
-  private def isCaseClass(A: UType): Boolean = A.typeSymbol.isClass && A.typeSymbol.asClass.isCaseClass
-  private def isSealed(A: UType): Boolean    = A.typeSymbol.isClass && A.typeSymbol.asClass.isSealed && !isCaseClass(A)
-
   private def requireProduct[A: c.WeakTypeTag](): Unit = {
     if (!isCaseClass(weakTypeOf[A])) abort(s"${weakTypeOf[A]} is not a case class")
     requireOwn[A]()
@@ -51,11 +44,6 @@ final private[circe] class KebsCirceMacros(val c: whitebox.Context)
   }
 
   private def requireOwn[A: c.WeakTypeTag](): Unit = if (!isDerived[A]) abort(EntryPointRole.leftToLibrary(weakTypeOf[A].toString))
-
-  private def requireDerivable[A: c.WeakTypeTag](instance: => String): Unit = {
-    val A = weakTypeOf[A]
-    if (!isCaseClass(A) && !isSealed(A)) rejectUnderivable[A](instance)
-  }
 
   private def exported(codec: Tree): Tree = q"_root_.io.circe.`export`.Exported($codec)"
 

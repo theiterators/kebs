@@ -41,9 +41,6 @@ final private[playjson] class KebsPlayJsonMacros(q: Quotes)
       JsonDerivationMacrosScala3,
       PlayJsonMacrosImpl {
 
-  def auto[A](body: => A): A       = implicitEntry(body)
-  def explicitly[A](body: => A): A = explicitEntry(body)
-
   def readsNeeded[T: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed =
     untyped(neededReads[T](config, root))
   def readsNeededBesideExisting[T: Type](config: Expr[JsonConfig]): LocalInstances.Needed = untyped(neededReadsBesideExisting[T](config))

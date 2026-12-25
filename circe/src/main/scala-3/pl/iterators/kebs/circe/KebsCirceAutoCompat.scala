@@ -37,9 +37,6 @@ final private[circe] class KebsCirceMacros(q: Quotes)
       JsonDerivationMacrosScala3,
       CirceMacrosImpl {
 
-  def auto[A](body: => A): A       = implicitEntry(body)
-  def explicitly[A](body: => A): A = explicitEntry(body)
-
   def encodersNeeded[A: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed =
     untyped(neededEncoders[A](config, root))
   def decodersNeeded[A: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed =
