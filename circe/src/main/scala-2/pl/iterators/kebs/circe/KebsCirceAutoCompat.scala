@@ -13,6 +13,8 @@ import scala.reflect.macros.whitebox
 private[circe] trait KebsCirceAutoCompat { this: KebsCirceSemiauto =>
   implicit def kebsAutoEncoder[A]: Exported[Encoder.AsObject[A]] = macro KebsCirceMacros.autoEncoder[A]
   implicit def kebsAutoDecoder[A]: Exported[Decoder[A]] = macro KebsCirceMacros.autoDecoder[A]
+  implicit def kebsAutoEncoderSealed[A]: Exported[Encoder.AsObject[A]] = macro KebsCirceMacros.autoSealedEncoder[A]
+  implicit def kebsAutoDecoderSealed[A]: Exported[Decoder[A]] = macro KebsCirceMacros.autoSealedDecoder[A]
 }
 
 // always derive the type itself, with the protocol's configuration
@@ -38,11 +40,17 @@ final private[circe] class KebsCirceMacros(val c: whitebox.Context)
   private def isCaseClass(A: UType): Boolean = A.typeSymbol.isClass && A.typeSymbol.asClass.isCaseClass
   private def isSealed(A: UType): Boolean    = A.typeSymbol.isClass && A.typeSymbol.asClass.isSealed && !isCaseClass(A)
 
-  private def requireOwn[A: c.WeakTypeTag](): Unit = {
-    val A = weakTypeOf[A]
-    if (!isCaseClass(A) && !isSealed(A)) abort(s"$A is not a case class or a sealed hierarchy")
-    if (!isDerived[A]) abort(EntryPointRole.leftToLibrary(A.toString))
+  private def requireProduct[A: c.WeakTypeTag](): Unit = {
+    if (!isCaseClass(weakTypeOf[A])) abort(s"${weakTypeOf[A]} is not a case class")
+    requireOwn[A]()
   }
+
+  private def requireSealed[A: c.WeakTypeTag](): Unit = {
+    if (!isSealed(weakTypeOf[A])) abort(s"${weakTypeOf[A]} is not a sealed hierarchy")
+    requireOwn[A]()
+  }
+
+  private def requireOwn[A: c.WeakTypeTag](): Unit = if (!isDerived[A]) abort(EntryPointRole.leftToLibrary(weakTypeOf[A].toString))
 
   private def requireDerivable[A: c.WeakTypeTag](instance: => String): Unit = {
     val A = weakTypeOf[A]
@@ -51,8 +59,10 @@ final private[circe] class KebsCirceMacros(val c: whitebox.Context)
 
   private def exported(codec: Tree): Tree = q"_root_.io.circe.`export`.Exported($codec)"
 
-  def autoEncoder[A: c.WeakTypeTag]: Tree = implicitEntry { requireOwn[A](); encoder[A] }
-  def autoDecoder[A: c.WeakTypeTag]: Tree = implicitEntry { requireOwn[A](); decoder[A] }
+  def autoEncoder[A: c.WeakTypeTag]: Tree       = implicitEntry { requireProduct[A](); encoder[A] }
+  def autoDecoder[A: c.WeakTypeTag]: Tree       = implicitEntry { requireProduct[A](); decoder[A] }
+  def autoSealedEncoder[A: c.WeakTypeTag]: Tree = implicitEntry { requireSealed[A](); encoder[A] }
+  def autoSealedDecoder[A: c.WeakTypeTag]: Tree = implicitEntry { requireSealed[A](); decoder[A] }
 
   private def encoder[A: c.WeakTypeTag]: Tree = encoderRole[A](config) match {
     case EntryPointRole.Record => exported(recordedEncoder[A](config).tree)
