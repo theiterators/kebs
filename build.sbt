@@ -21,6 +21,9 @@ ThisBuild / githubWorkflowJavaVersions := Seq(JavaSpec.temurin("17"), JavaSpec.t
 ThisBuild / githubWorkflowOSes                  := Seq("ubuntu-24.04")
 ThisBuild / githubWorkflowPublishTargetBranches := Seq(RefPredicate.StartsWith(Ref.Tag("v")), RefPredicate.Equals(Ref.Branch("master")))
 
+// `test` links too, and it skips the modules that disableScala turns off, which do not link
+ThisBuild / githubWorkflowBuild ~= { _.filterNot(_.name.exists(Set("scalaJSLink", "nativeLink"))) }
+
 // coverage needs sbt-scoverage, which only this job loads, so that published classes are never instrumented:
 // sbt --addPluginSbtFile=project/coverage/plugins.sbt "++3" testCoverage
 // Macros are measured while the tests compile, so start from a clean build.
@@ -118,11 +121,6 @@ lazy val publishSettings = Seq(
     ScmInfo(browseUrl = url("https://github.com/theiterators/kebs"), connection = "scm:git:https://github.com/theiterators/kebs.git")
   )
 )
-
-lazy val noPublishSettings =
-  Seq(
-    publishArtifact := false
-  )
 
 def disableScala(v: List[String]) =
   Def.settings(
@@ -718,8 +716,7 @@ lazy val docs = project
     baklavaSupport,
     scalacheckSupport.jvm
   )
-  .enablePlugins(MdocPlugin, DocusaurusPlugin)
-  .settings(noPublishSettings *)
+  .enablePlugins(MdocPlugin, DocusaurusPlugin, NoPublishPlugin)
   .settings(
     name               := "docs",
     description        := "Kebs documentation",
@@ -751,8 +748,8 @@ lazy val testkit = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .crossType(CrossType.Pure)
   .in(file("testkit"))
   .dependsOn(core)
+  .enablePlugins(NoPublishPlugin)
   .settings(commonSettings *)
-  .settings(noPublishSettings *)
   .settings(
     name        := "testkit",
     description := "Shared test models and contract suites (not published)",
@@ -760,61 +757,28 @@ lazy val testkit = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     libraryDependencies += enumeratum.value
   )
 
-lazy val kebs = project
-  .in(file("."))
+lazy val kebs = tlCrossRootProject
   .aggregate(
-    tagged.jvm,
-    tagged.js,
-    tagged.native,
-    opaque.jvm,
-    opaque.js,
-    opaque.native,
-    core.jvm,
-    core.js,
-    core.native,
-    testkit.jvm,
-    testkit.js,
-    testkit.native,
-    baklavaSupport,
+    core,
+    testkit,
+    instances,
+    opaque,
+    tagged,
+    taggedMeta,
+    enumSupport,
+    enumeratumSupport,
+    circeSupport,
+    sprayJsonSupport,
+    playJsonSupport,
+    jsoniterSupport,
     slickSupport,
     doobieSupport,
-    sprayJsonSupport,
-    playJsonSupport.jvm,
-    playJsonSupport.js,
-    circeSupport.jvm,
-    circeSupport.js,
-    circeSupport.native,
-    jsoniterSupport.jvm,
-    jsoniterSupport.js,
-    jsoniterSupport.native,
-    jsonschemaSupport,
-    scalacheckSupport.jvm,
-    scalacheckSupport.js,
-    scalacheckSupport.native,
     pekkoHttpSupport,
-    http4sSupport.jvm,
-    http4sSupport.js,
-    http4sSupport.native,
-    http4sStirSupport.jvm,
-    http4sStirSupport.js,
-    http4sStirSupport.native,
-    taggedMeta.jvm,
-    taggedMeta.js,
-    taggedMeta.native,
-    instances.jvm,
-    instances.js,
-    instances.native,
-    enumSupport.jvm,
-    enumSupport.js,
-    enumSupport.native,
-    enumeratumSupport.jvm,
-    enumeratumSupport.js,
-    enumeratumSupport.native,
-    pureConfigSupport
+    http4sSupport,
+    http4sStirSupport,
+    pureConfigSupport,
+    baklavaSupport,
+    scalacheckSupport,
+    jsonschemaSupport
   )
   .settings(baseSettings *)
-  .settings(noPublishSettings)
-  .settings(
-    name        := "kebs",
-    description := "Library to eliminate the boilerplate code"
-  )
