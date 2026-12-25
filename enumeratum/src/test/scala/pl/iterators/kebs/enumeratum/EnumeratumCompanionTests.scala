@@ -56,7 +56,7 @@ class EnumeratumCompanionTests extends AnyFunSuite with Matchers with KebsEnumer
     implicitly[ValueEnumLike[Int, PartialLevel]].values shouldBe List(PartialLevel.Low, PartialLevel.High)
   }
 
-  test("Short, Byte and String value enums") {
+  test("Short, Byte and String value enums find their entries by value") {
     implicitly[ValueEnumLike[Short, ShortLevel]].valueOf(2.toShort) shouldBe ShortLevel.Two
     implicitly[ValueEnumLike[Byte, ByteLevel]].valueOf(1.toByte) shouldBe ByteLevel.One
     implicitly[ValueEnumLike[String, Code]].valueOf("err") shouldBe Code.Err
