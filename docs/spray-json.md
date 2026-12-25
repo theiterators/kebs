@@ -151,4 +151,4 @@ assert(Chapter("x").toJson.compactPrint == """{"name":"x"}""")
 
 An explicit format takes the configuration of its protocol, but looks value classes and converters up in scope, so import the protocol that has them.
 
-`jsonFormatN`, `jsonFormatSealed` and `jsonFormatRec` are deprecated aliases of `deriveFormat`: recursive types need nothing extra.
+`jsonFormatN`, `jsonFormatRec` and `jsonFormatSealed` are deprecated. They are `deriveFormat` restricted to one kind of type: the first two compile only for a case class, `jsonFormatSealed` only for a sealed hierarchy. Recursive types need nothing extra.

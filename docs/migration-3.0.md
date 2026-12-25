@@ -139,7 +139,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 ### spray-json
 
 - **`jsonFormatN` is not implicit any more.** A selective import of it must import `kebsAutoJsonFormat` (and `kebsAutoJsonFormatSealed` for sealed hierarchies).
-- `jsonFormatN`, `jsonFormatSealed` and `jsonFormatRec` are deprecated: use `deriveFormat`, or nothing.
+- `jsonFormatN`, `jsonFormatSealed` and `jsonFormatRec` are deprecated: use `deriveFormat`, or nothing. On both Scala versions `jsonFormatN` and `jsonFormatRec` accept only case classes, and `jsonFormatSealed` only sealed hierarchies.
 - Removed: `FieldNamingStrategy`, `namingStrategy`, `nullOptions` (Scala 3), `snakifiedJsonFormatN`, `capitalizedJsonFormatN`, `_kebs_getField` (Scala 2). Override [`kebsJsonConfig`](json.md#configuration), or mix in `NullOptions`.
 - To hide derivation, hide `kebsAutoJsonFormat` and `kebsAutoJsonFormatSealed`. Hiding `jsonFormatN` has no effect any more.
 
