@@ -1,5 +1,6 @@
 package pl.iterators.kebs.core.macros.internal
 
+import java.lang.reflect.Method
 import scala.quoted.Quotes
 import scala.util.Try
 
@@ -14,10 +15,16 @@ private[kebs] object FreshQuotes {
     quotes
   }
 
+  // Class.getMethods copies every method on each call, and this runs at each expansion
+  private val methods = new ClassValue[Map[(String, Int), Method]] {
+    def computeValue(cls: Class[?]): Map[(String, Int), Method] =
+      cls.getMethods.reverseIterator.map(m => (m.getName, m.getParameterCount) -> m).toMap
+  }
+
+  private def method(owner: AnyRef, name: String, parameters: Int): Method = methods.get(owner.getClass)((name, parameters))
+
   private def withoutHistory(quotes: Quotes): Option[Quotes] = Try {
-    val loader                                               = quotes.getClass.getClassLoader
-    def method(owner: AnyRef, name: String, parameters: Int) =
-      owner.getClass.getMethods.find(m => m.getName == name && m.getParameterCount == parameters).get
+    val loader  = quotes.getClass.getClassLoader
     val context = method(quotes, "ctx", 0).invoke(quotes)
     val fresh   = method(context, "fresh", 0).invoke(context)
     val history = loader.loadClass("dotty.tools.dotc.typer.SearchRoot").getDeclaredConstructor().newInstance().asInstanceOf[AnyRef]
