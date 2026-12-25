@@ -69,6 +69,12 @@ trait KebsSlickSupport { this: JdbcProfile =>
     def from(value: String): T
   }
 
+  private def toFromString[T](print: T => String, parse: String => T): ToFromStringForHstore[T] =
+    new ToFromStringForHstore[T] {
+      override def to(value: T): String   = print(value)
+      override def from(value: String): T = parse(value)
+    }
+
   trait KebsBasicImplicits extends KebsColumnExtensionMethods {
     implicit def hstoreColumnType[A, B](implicit
         k: ToFromStringForHstore[A],
@@ -80,60 +86,18 @@ trait KebsSlickSupport { this: JdbcProfile =>
         _.map { case (a, b) => (k.from(a), v.from(b)) }
       )
 
-    implicit val intToFromStringForHstore: ToFromStringForHstore[Int] = new ToFromStringForHstore[Int] {
-      override def to(value: Int): String   = value.toString
-      override def from(value: String): Int = value.toInt
-    }
-
-    implicit val longToFromStringForHstore: ToFromStringForHstore[Long] = new ToFromStringForHstore[Long] {
-      override def to(value: Long): String   = value.toString
-      override def from(value: String): Long = value.toLong
-    }
-
-    implicit val booleanToFromStringForHstore: ToFromStringForHstore[Boolean] = new ToFromStringForHstore[Boolean] {
-      override def to(value: Boolean): String   = value.toString
-      override def from(value: String): Boolean = value.toBoolean
-    }
-
-    implicit val stringToFromStringForHstore: ToFromStringForHstore[String] = new ToFromStringForHstore[String] {
-      override def to(value: String): String   = value
-      override def from(value: String): String = value
-    }
-
-    implicit val doubleToFromStringForHstore: ToFromStringForHstore[Double] = new ToFromStringForHstore[Double] {
-      override def to(value: Double): String   = value.toString
-      override def from(value: String): Double = value.toDouble
-    }
-
-    implicit val floatToFromStringForHstore: ToFromStringForHstore[Float] = new ToFromStringForHstore[Float] {
-      override def to(value: Float): String   = value.toString
-      override def from(value: String): Float = value.toFloat
-    }
-
-    implicit val shortToFromStringForHstore: ToFromStringForHstore[Short] = new ToFromStringForHstore[Short] {
-      override def to(value: Short): String   = value.toString
-      override def from(value: String): Short = value.toShort
-    }
-
-    implicit val byteToFromStringForHstore: ToFromStringForHstore[Byte] = new ToFromStringForHstore[Byte] {
-      override def to(value: Byte): String   = value.toString
-      override def from(value: String): Byte = value.toByte
-    }
-
-    implicit val charToFromStringForHstore: ToFromStringForHstore[Char] = new ToFromStringForHstore[Char] {
-      override def to(value: Char): String   = value.toString
-      override def from(value: String): Char = value.head
-    }
-
-    implicit val bigDecimalToFromStringForHstore: ToFromStringForHstore[BigDecimal] = new ToFromStringForHstore[BigDecimal] {
-      override def to(value: BigDecimal): String   = value.toString
-      override def from(value: String): BigDecimal = BigDecimal(value)
-    }
-
-    implicit val bigIntToFromStringForHstore: ToFromStringForHstore[BigInt] = new ToFromStringForHstore[BigInt] {
-      override def to(value: BigInt): String   = value.toString
-      override def from(value: String): BigInt = BigInt(value)
-    }
+    implicit val intToFromStringForHstore: ToFromStringForHstore[Int]         = toFromString(_.toString, _.toInt)
+    implicit val longToFromStringForHstore: ToFromStringForHstore[Long]       = toFromString(_.toString, _.toLong)
+    implicit val booleanToFromStringForHstore: ToFromStringForHstore[Boolean] = toFromString(_.toString, _.toBoolean)
+    implicit val stringToFromStringForHstore: ToFromStringForHstore[String]   = toFromString(identity, identity)
+    implicit val doubleToFromStringForHstore: ToFromStringForHstore[Double]   = toFromString(_.toString, _.toDouble)
+    implicit val floatToFromStringForHstore: ToFromStringForHstore[Float]     = toFromString(_.toString, _.toFloat)
+    implicit val shortToFromStringForHstore: ToFromStringForHstore[Short]     = toFromString(_.toString, _.toShort)
+    implicit val byteToFromStringForHstore: ToFromStringForHstore[Byte]       = toFromString(_.toString, _.toByte)
+    implicit val charToFromStringForHstore: ToFromStringForHstore[Char]       =
+      toFromString(_.toString, _.headOption.getOrElse(throw new IllegalArgumentException("an empty string is not a Char")))
+    implicit val bigDecimalToFromStringForHstore: ToFromStringForHstore[BigDecimal] = toFromString(_.toString, BigDecimal(_))
+    implicit val bigIntToFromStringForHstore: ToFromStringForHstore[BigInt]         = toFromString(_.toString, BigInt(_))
   }
 
   trait KebsValueClassLikeImplicits {
@@ -151,10 +115,7 @@ trait KebsSlickSupport { this: JdbcProfile =>
         rep: ValueClassLike[CC, B],
         toFromStringForHstore: ToFromStringForHstore[B]
     ): ToFromStringForHstore[CC] =
-      new ToFromStringForHstore[CC] {
-        override def to(value: CC): String   = toFromStringForHstore.to(rep.unapply(value))
-        override def from(value: String): CC = rep.apply(toFromStringForHstore.from(value))
-      }
+      toFromString(cc => toFromStringForHstore.to(rep.unapply(cc)), value => rep.apply(toFromStringForHstore.from(value)))
   }
 
   trait KebsInstanceConverterImplicits {
@@ -175,10 +136,7 @@ trait KebsSlickSupport { this: JdbcProfile =>
         ico: InstanceConverter[CC, B],
         toFromStringForHstore: ToFromStringForHstore[B]
     ): ToFromStringForHstore[CC] =
-      new ToFromStringForHstore[CC] {
-        override def to(value: CC): String   = toFromStringForHstore.to(ico.encode(value))
-        override def from(value: String): CC = ico.decode(toFromStringForHstore.from(value))
-      }
+      toFromString(cc => toFromStringForHstore.to(ico.encode(cc)), value => ico.decode(toFromStringForHstore.from(value)))
   }
 
   // opt-in, as in Scala 3 these break inference of slick-pg array extension methods (e.g. `@>`) on List columns

@@ -137,4 +137,12 @@ class SlickPgHstoreTests extends AnyFunSuite with Matchers {
       |    }
       |""".stripMargin should compile
   }
+
+  test("an empty string is not a Char") {
+    import PostgresDriver.api._
+    val column =
+      implicitly[BaseColumnType[Map[String, Char]]].asInstanceOf[PostgresDriver.MappedJdbcType[Map[String, Char], Map[String, String]]]
+    column.comap(Map("a" -> "x")) shouldBe Map("a" -> 'x')
+    intercept[IllegalArgumentException](column.comap(Map("a" -> ""))).getMessage shouldBe "an empty string is not a Char"
+  }
 }
