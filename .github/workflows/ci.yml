@@ -397,3 +397,14 @@ jobs:
 
       - name: Compile the examples
         run: sbt '++ ${{ matrix.scala }}' docs/mdoc
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the website
+        working-directory: website
+        run: |
+          yarn install --frozen-lockfile
+          yarn build

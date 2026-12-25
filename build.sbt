@@ -73,7 +73,15 @@ ThisBuild / githubWorkflowAddedJobs += WorkflowJob(
 ThisBuild / githubWorkflowAddedJobs += WorkflowJob(
   id = "docs",
   name = "Docs",
-  steps = githubWorkflowJobSetup.value.toList :+ WorkflowStep.Sbt(List("docs/mdoc"), name = Some("Compile the examples")),
+  steps = githubWorkflowJobSetup.value.toList ++ List(
+    WorkflowStep.Sbt(List("docs/mdoc"), name = Some("Compile the examples")),
+    WorkflowStep.Use(UseRef.Public("actions", "setup-node", "v4"), name = Some("Setup Node"), params = Map("node-version" -> "22")),
+    WorkflowStep.Run(
+      List("yarn install --frozen-lockfile", "yarn build"),
+      name = Some("Build the website"),
+      workingDirectory = Some("website")
+    )
+  ),
   scalas = List("3"),
   javas = List(JavaSpec.temurin("17")),
   oses = githubWorkflowOSes.value.toList
