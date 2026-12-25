@@ -35,7 +35,7 @@ trait KebsDoobieEnumsBase {
   }
 
   private def entry[E](named: EnumLike[E], naming: EnumNaming): String => Either[String, E] =
-    name => naming.lookup(named, name).toRight(s"$name should be one of ${named.names.mkString(", ")}")
+    name => naming.lookup(named, name).toRight(named.unknownNameMessage(name))
 }
 
 trait KebsDoobieEnums extends KebsDoobieEnumsBase {
@@ -133,5 +133,5 @@ trait KebsDoobieValueEnums {
   }
 
   private def entry[V, E <: ValueEnumLikeEntry[V]](e: ValueEnumLike[V, E]): V => Either[String, E] =
-    value => e.withValueOption(value).toRight(s"$value should be one of ${e.values.map(_.value).mkString(", ")}")
+    value => e.withValueOption(value).toRight(e.unknownValueMessage(value))
 }

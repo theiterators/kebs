@@ -68,8 +68,8 @@ class DoobieEnumValidationTests extends AnyFunSuite with Matchers with KebsEnume
 
   test("an unknown enum value is an InvalidValue") {
     import pl.iterators.kebs.doobie.enums._
-    rejected[Level]("int", "3") shouldBe "3 should be one of 1, 2"
-    rejected[Grade]("varchar(8)", "'B'") shouldBe "B should be one of a, b"
+    rejected[Level]("int", "3") shouldBe "3 is not a member of 1, 2"
+    rejected[Grade]("varchar(8)", "'B'") shouldBe "B is not a member of a, b"
   }
 
   test("an unknown name in an array is an InvalidValue") {
@@ -87,13 +87,13 @@ class DoobieEnumValidationTests extends AnyFunSuite with Matchers with KebsEnume
   test("an unknown value in an array is an InvalidValue") {
     import pl.iterators.kebs.doobie.enums._
     read[Array[Level]]("int array", "array[1, 2]").toList shouldBe List(Level.Low, Level.High)
-    rejected[Array[Level]]("int array", "array[1, 3]") shouldBe "3 should be one of 1, 2"
+    rejected[Array[Level]]("int array", "array[1, 3]") shouldBe "3 is not a member of 1, 2"
   }
 
   test("an unknown value in an array of options is an InvalidValue") {
     import pl.iterators.kebs.doobie.enums._
     read[Array[Option[Level]]]("int array", "array[1, null]").toList shouldBe List(Some(Level.Low), None)
-    rejected[Array[Option[Level]]]("int array", "array[null, 3]") shouldBe "3 should be one of 1, 2"
+    rejected[Array[Option[Level]]]("int array", "array[null, 3]") shouldBe "3 is not a member of 1, 2"
   }
 
   test("the message for an array shows its elements") {
