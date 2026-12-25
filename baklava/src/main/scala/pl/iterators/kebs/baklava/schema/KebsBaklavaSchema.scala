@@ -13,7 +13,7 @@ trait KebsBaklavaSchema {
       cls: ClassTag[T]
   ): Schema[T] = {
     new Schema[T] {
-      val className: String                                      = cls.runtimeClass.getName // TODO: this won't capture opaque type's name.
+      val className: String                                      = cls.runtimeClass.getName
       val `type`: SchemaType                                     = schema.`type`
       val format: Option[String]                                 = schema.format
       val properties: Map[String, Schema[?]]                     = schema.properties
@@ -22,7 +22,7 @@ trait KebsBaklavaSchema {
       val required: Boolean                                      = schema.required
       val additionalProperties: Boolean                          = schema.additionalProperties
       override val additionalPropertiesSchema: Option[Schema[?]] = schema.additionalPropertiesSchema
-      val default: Option[T]                                     = schema.default.map(valueClassLike.apply)
+      val default: Option[T]                                     = schema.default.flatMap(valueClassLike.from(_).toOption)
       val description: Option[String]                            = schema.description
     }
   }
@@ -49,7 +49,7 @@ trait KebsBaklavaSchema {
       val required: Boolean                                      = schema.required
       val additionalProperties: Boolean                          = schema.additionalProperties
       override val additionalPropertiesSchema: Option[Schema[?]] = schema.additionalPropertiesSchema
-      val default: Option[T]                                     = schema.default.map(instanceConverter.decode)
+      val default: Option[T]                                     = schema.default.flatMap(instanceConverter.decodeEither(_).toOption)
       val description: Option[String]                            = schema.description
     }
   }

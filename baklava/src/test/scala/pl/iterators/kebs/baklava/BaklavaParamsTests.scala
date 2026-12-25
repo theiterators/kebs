@@ -6,6 +6,7 @@ import pl.iterators.baklava._
 import pl.iterators.kebs.baklava.params.KebsBaklavaParams
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.time.LocalDateString
+import pl.iterators.kebs.testkit.validation._
 
 import java.time.LocalDate
 
@@ -53,5 +54,16 @@ class BaklavaParamsTests
   test("instance converter headers use the encoded value") {
     implicitly[ToHeader[LocalDate]].apply(date) shouldBe Some("2024-05-17")
     implicitly[ToHeader[LocalDate]].unapply("2024-05-17") shouldBe Some(date)
+  }
+
+  test("a header that a value class rejects is not read") {
+    implicitly[ToHeader[Positive]].unapply("1") shouldBe Some(Positive(1))
+    implicitly[ToHeader[Positive]].unapply("0") shouldBe None
+    implicitly[ToHeader[Code]].unapply("abc") shouldBe Some(Code("abc"))
+    implicitly[ToHeader[Code]].unapply("abcd") shouldBe None
+  }
+
+  test("a header that an instance converter rejects is not read") {
+    implicitly[ToHeader[LocalDate]].unapply("not a date") shouldBe None
   }
 }

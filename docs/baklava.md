@@ -31,6 +31,10 @@ import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
 
 Supports value classes, instance converter types, enums, and value enums. For value enum params/schema, use `KebsBaklavaValueEnumsParams` / `KebsBaklavaValueEnumsSchema`.
 
+A header value that the value class or the converter rejects, or that is not one of the enum's, is not read: `ToHeader.unapply` returns `None`.
+
+The schema of an opaque type has the `className` of its underlying type.
+
 ### Enum casing
 
 ```scala mdoc:compile-only

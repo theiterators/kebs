@@ -29,13 +29,13 @@ trait KebsBaklavaParams {
     new ToHeader[T] {
       override def apply(t: T): Option[String] = tsm(ev.unapply(t))
 
-      override def unapply(value: String): Option[T] = tsm.unapply(value).map(ev.apply)
+      override def unapply(value: String): Option[T] = tsm.unapply(value).flatMap(ev.from(_).toOption)
     }
 
   implicit def toHeaderInstanceConverter[T, U](implicit ev: InstanceConverter[T, U], tsm: ToHeader[U]): ToHeader[T] =
     new ToHeader[T] {
       override def apply(t: T): Option[String] = tsm(ev.encode(t))
 
-      override def unapply(value: String): Option[T] = tsm.unapply(value).map(ev.decode)
+      override def unapply(value: String): Option[T] = tsm.unapply(value).flatMap(ev.decodeEither(_).toOption)
     }
 }
