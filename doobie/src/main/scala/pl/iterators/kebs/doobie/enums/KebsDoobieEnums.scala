@@ -23,7 +23,7 @@ trait KebsDoobieEnums {
       cte: ClassTag[E],
       name: TypeName[Array[E]]
   ): Meta[Array[E]] = {
-    implicit val show: Show[Array[String]] = Show.fromToString
+    implicit val show: Show[Array[String]] = KebsDoobie.showArray
     val named                              = naming.applyTo(e)
     m.tiemap(KebsDoobie.each(KebsDoobieEnums.entry(named, naming)))(_.map(named.getName))
   }
@@ -34,7 +34,7 @@ trait KebsDoobieEnums {
       cte: ClassTag[Option[E]],
       name: TypeName[Array[Option[E]]]
   ): Meta[Array[Option[E]]] = {
-    implicit val show: Show[Array[Option[String]]] = Show.fromToString
+    implicit val show: Show[Array[Option[String]]] = KebsDoobie.showArray
     val named                                      = naming.applyTo(e)
     m.tiemap(KebsDoobie.each(KebsDoobie.option(KebsDoobieEnums.entry(named, naming))))(_.map(_.map(named.getName)))
   }
@@ -95,7 +95,7 @@ trait KebsDoobieValueEnums {
       ctv: ClassTag[V],
       name: TypeName[Array[E]]
   ): Meta[Array[E]] = {
-    implicit val show: Show[Array[V]] = Show.fromToString
+    implicit val show: Show[Array[V]] = KebsDoobie.showArray
     m.tiemap(KebsDoobie.each(KebsDoobieEnums.valueEntry(e)))(_.map(_.value))
   }
 
@@ -106,7 +106,7 @@ trait KebsDoobieValueEnums {
       ctv: ClassTag[V],
       name: TypeName[Array[Option[E]]]
   ): Meta[Array[Option[E]]] = {
-    implicit val show: Show[Array[Option[V]]] = Show.fromToString
+    implicit val show: Show[Array[Option[V]]] = KebsDoobie.showArray
     m.tiemap(KebsDoobie.each(KebsDoobie.option(KebsDoobieEnums.valueEntry(e))))(_.map(_.map(_.value)))
   }
 }

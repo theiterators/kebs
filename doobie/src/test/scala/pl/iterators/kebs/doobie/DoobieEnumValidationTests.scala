@@ -95,4 +95,11 @@ class DoobieEnumValidationTests extends AnyFunSuite with Matchers with KebsEnume
     read[Array[Option[Level]]]("int array", "array[1, null]").toList shouldBe List(Some(Level.Low), None)
     rejected[Array[Option[Level]]]("int array", "array[null, 3]") shouldBe "3 should be one of 1, 2"
   }
+
+  test("the message for an array shows its elements") {
+    import pl.iterators.kebs.doobie.enums._
+    intercept[InvalidValue[?, ?]](read[Array[Color]]("varchar(8) array", "array['Red', 'Purple']")).getMessage should include(
+      "Array(Red, Purple)"
+    )
+  }
 }
