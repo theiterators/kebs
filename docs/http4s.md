@@ -25,7 +25,7 @@ libraryDependencies ++= Seq(
 )
 ```
 
-Both are published for the JVM, Scala.js and Scala Native.
+Both are published for the JVM, Scala.js and Scala Native: use `%%%` on the last two.
 
 ## kebs-http4s
 
