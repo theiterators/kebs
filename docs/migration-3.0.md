@@ -119,6 +119,10 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 ## Source changes
 
+### Core
+
+- Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros.
+
 ### circe
 
 - **Scala 3:** replace `override implicit val configuration: Configuration` with [`kebsJsonConfig`](json.md#configuration). There is no `withStrictDecoding`. `Naming.kebabCase` also turns `_` into `-`, circe's does not.
