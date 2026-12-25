@@ -3,13 +3,8 @@ package pl.iterators.kebs.tag.meta
 import scala.annotation.{StaticAnnotation, compileTimeOnly}
 import scala.reflect.macros.whitebox
 
-@compileTimeOnly(
-  """
-    |Please enable the macro paradise. If you are using Scala 2.13, this can be done by enabling
-    |-Ymacro-annotations compiler flag. If you are using Scala 2.12 or earlier, you will need to add a compiler plugin
-    |org.scalamacros.paradise. Using sbt: addCompilerPlugin("org.scalamacros" % "paradise" % "2.1.1" cross CrossVersion.full)
-                 """.stripMargin('|')
-)
+// a literal: the compiler shows no other text
+@compileTimeOnly("@tagged needs the -Ymacro-annotations compiler flag, in sbt: scalacOptions += \"-Ymacro-annotations\"")
 @deprecated("kebs-tagged-meta is deprecated: use value classes, or opaque types on Scala 3", "3.0.0")
 class tagged extends StaticAnnotation {
   def macroTransform(annottees: Any*): Any = macro macroImpl.impl
