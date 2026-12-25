@@ -577,6 +577,13 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
           Expr.quote(Expr.splice(obj).asInstanceOf[Product].productElement(Expr.splice(index)).asInstanceOf[A])
         }
 
+      def constructFrom(values: Expr[Array[Any]]): Expr[T] = construct(fields.map { field =>
+        val fieldType: ?? = field.tpe
+        import fieldType.Underlying as A
+        val index = Expr(field.index)
+        Expr.quote(JsonDerivationRuntime.value[A](Expr.splice(values), Expr.splice(index))).as_??
+      })
+
       def construct(arguments: List[Expr_??]): Expr[T] =
         constructed(caseClass, fields.map(_.name).zip(arguments)).getOrElse(rejectUnbuildable[T](codecOf[T].plainPrint))
     }
@@ -599,6 +606,21 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
         Expr.splice(build(Expr.quote(codecs)))
       }
     }
+
+  // of the fields, and those that annotations give them
+  protected def fieldNames(fields: List[JsonField]): (Expr[List[String]], Expr[List[Option[String]]]) = {
+    implicit val StringType: Type[String]                   = Type.of[String]
+    implicit val OptionStringType: Type[Option[String]]     = Type.of[Option[String]]
+    implicit val ListStringType: Type[List[String]]         = Type.of[List[String]]
+    implicit val ListOptionType: Type[List[Option[String]]] = Type.of[List[Option[String]]]
+    (Expr(fields.map(_.name)), Expr(fields.map(_.renamed)))
+  }
+
+  protected def caseNames(leaves: List[(String, ??)]): Expr[List[String]] = {
+    implicit val StringType: Type[String]           = Type.of[String]
+    implicit val ListStringType: Type[List[String]] = Type.of[List[String]]
+    Expr(leaves.map(_._1))
+  }
 
   // whether a value is of a case, by the order of the cases, which is also that of their codecs
   protected def caseTests(leaves: List[(String, ??)]): Expr[List[Any => Boolean]] = {

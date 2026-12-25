@@ -6,6 +6,8 @@ import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 object JsonDerivationRuntime {
   final class Fields(val names: Array[String], val writeNull: Boolean, val useDefaults: Boolean)
 
+  def value[A](values: Array[Any], index: Int): A = values(index).asInstanceOf[A]
+
   private[kebs] def fields(config: JsonConfig, scalaNames: List[String], renamed: List[Option[String]]): Fields =
     new Fields(fieldNames(config, scalaNames, renamed), config.noneHandling == NoneHandling.WriteNull, config.useDefaults)
 

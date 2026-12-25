@@ -113,8 +113,6 @@ object CirceDerivationRuntime {
       }
   }
 
-  def value[A](values: Array[Any], index: Int): A = values(index).asInstanceOf[A]
-
   def singletonEncoder[T]: Encoder.AsObject[T] = Encoder.AsObject.instance[T](_ => JsonObject.empty)
 
   def singletonDecoder[T](value: T): Decoder[T] =

@@ -277,7 +277,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
             codecs =>
               Expr.quote {
                 JsoniterDerivationRuntime.tuple[F](Expr.splice(codecs.local), Expr.splice(indices))((values: Array[Any]) =>
-                  Expr.splice(construct(product, Expr.quote(values)))
+                  Expr.splice(product.constructFrom(Expr.quote(values)))
                 )
               }
           )
@@ -291,25 +291,12 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
       Expr(values)
     }
 
-    private def construct[T: Type](product: ProductShape[T], values: Expr[Array[Any]]): Expr[T] =
-      product.construct(product.fields.map { field =>
-        val fieldType: ?? = field.tpe
-        import fieldType.Underlying as A
-        val index = Expr(field.index)
-        Expr.quote(JsoniterDerivationRuntime.value[A](Expr.splice(values), Expr.splice(index))).as_??
-      })
-
     protected def singletonCodec[T: Type](value: Expr[T]): Expr[JsonValueCodec[T]] =
       Expr.quote(JsoniterDerivationRuntime.singleton[T](Expr.splice(value)))
 
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[JsonValueCodec[T]] = {
-      implicit val StringType: Type[String]                     = Type.of[String]
-      implicit val OptionStringType: Type[Option[String]]       = Type.of[Option[String]]
-      implicit val ListStringType: Type[List[String]]           = Type.of[List[String]]
-      implicit val ListOptionType: Type[List[Option[String]]]   = Type.of[List[Option[String]]]
       implicit val Field: Type[JsoniterDerivationRuntime.Field] = Type.of[JsoniterDerivationRuntime.Field]
-      val scalaNames                                            = Expr(product.fields.map(_.name))
-      val renamed                                               = Expr(product.fields.map(_.renamed))
+      val (scalaNames, renamed)                                 = fieldNames(product.fields)
       codecs => {
         val fields = listOf(product.fields.map(readField(product, codecs, _)))
         Expr.quote {
@@ -321,7 +308,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
           )(
             (fields: JsoniterDerivationRuntime.Fields, out: JsonWriter, obj: T) =>
               Expr.splice(writeFields(product, codecs, Expr.quote(fields), Expr.quote(out), Expr.quote(obj))),
-            (values: Array[Any]) => Expr.splice(construct(product, Expr.quote(values)))
+            (values: Array[Any]) => Expr.splice(product.constructFrom(Expr.quote(values)))
           )
         }
       }
@@ -439,13 +426,11 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
     }
 
     protected def sumCodec[T: Type](leaves: List[(String, ??)]): Codecs => Expr[JsonValueCodec[T]] = {
-      implicit val StringType: Type[String]           = Type.of[String]
-      implicit val ListStringType: Type[List[String]] = Type.of[List[String]]
-      val caseNames                                   = Expr(leaves.map(_._1))
-      val tests                                       = caseTests(leaves)
+      val names = caseNames(leaves)
+      val tests = caseTests(leaves)
       codecs =>
         Expr.quote {
-          JsoniterDerivationRuntime.sum[T](Expr.splice(config), Expr.splice(caseNames), Expr.splice(tests), Expr.splice(codecs.local))
+          JsoniterDerivationRuntime.sum[T](Expr.splice(config), Expr.splice(names), Expr.splice(tests), Expr.splice(codecs.local))
         }
     }
   }

@@ -50,20 +50,6 @@ private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: Ma
 
   def isDerived[T: Type]: Boolean = !isLeftToItsLibrary[T] || derivedStandardLibrary(fullName[T])
 
-  private def names(fields: List[JsonField]): (Expr[List[String]], Expr[List[Option[String]]]) = {
-    implicit val StringType: Type[String]                   = Type.of[String]
-    implicit val OptionStringType: Type[Option[String]]     = Type.of[Option[String]]
-    implicit val ListStringType: Type[List[String]]         = Type.of[List[String]]
-    implicit val ListOptionType: Type[List[Option[String]]] = Type.of[List[Option[String]]]
-    (Expr(fields.map(_.name)), Expr(fields.map(_.renamed)))
-  }
-
-  private def caseNames(leaves: List[(String, ??)]): Expr[List[String]] = {
-    implicit val StringType: Type[String]           = Type.of[String]
-    implicit val ListStringType: Type[List[String]] = Type.of[List[String]]
-    Expr(leaves.map(_._1))
-  }
-
   final private class EncoderDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Encoder](CirceTypeClass.Encoder) {
     override protected def siblings: List[Discoverable]            = List(new DecoderDerivation(config))
     protected def codecType[A: Type]: Type[Encoder[A]]             = Type.of[Encoder[A]]
@@ -77,7 +63,7 @@ private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: Ma
     protected def singletonCodec[T: Type](value: Expr[T]): Expr[Encoder[T]] = Expr.quote(CirceDerivationRuntime.singletonEncoder[T])
 
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[Encoder[T]] = {
-      val (scalaNames, renamed) = names(product.fields)
+      val (scalaNames, renamed) = fieldNames(product.fields)
       codecs =>
         Expr.quote {
           CirceDerivationRuntime.productEncoder[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(
@@ -135,12 +121,12 @@ private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: Ma
     override protected def partsOf[T](product: ProductShape[T]): List[??] = product.fields.filterNot(_.transient).map(_.tpe)
 
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[Decoder[T]] = {
-      val (scalaNames, renamed) = names(product.fields)
+      val (scalaNames, renamed) = fieldNames(product.fields)
       codecs =>
         Expr.quote {
           CirceDerivationRuntime.productDecoder[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(
             Expr.splice(fieldDecoders(product, codecs)),
-            (values: Array[Any]) => Expr.splice(construct(product, Expr.quote(values)))
+            (values: Array[Any]) => Expr.splice(product.constructFrom(Expr.quote(values)))
           )
         }
     }
@@ -158,16 +144,6 @@ private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: Ma
         case Some(default) => Expr.quote(CirceDerivationRuntime.fieldOr[A](Expr.splice(codecs[A]), Expr.splice(default)))
         case None          => Expr.quote(CirceDerivationRuntime.field[A](Expr.splice(codecs[A])))
       }
-    }
-
-    private def construct[T: Type](product: ProductShape[T], values: Expr[Array[Any]]): Expr[T] =
-      product.construct(product.fields.map(field => valueAt(field, values)))
-
-    private def valueAt(field: JsonField, values: Expr[Array[Any]]): Expr_?? = {
-      val fieldType: ?? = field.tpe
-      import fieldType.Underlying as A
-      val index = Expr(field.index)
-      Expr.quote(CirceDerivationRuntime.value[A](Expr.splice(values), Expr.splice(index))).as_??
     }
 
     protected def sumCodec[T: Type](leaves: List[(String, ??)]): Codecs => Expr[Decoder[T]] = {

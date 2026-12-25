@@ -55,12 +55,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
       Expr.quote(SprayDerivationRuntime.singleton[T](Expr.splice(value)))
 
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[JsonFormat[T]] = {
-      implicit val StringType: Type[String]                   = Type.of[String]
-      implicit val OptionStringType: Type[Option[String]]     = Type.of[Option[String]]
-      implicit val ListStringType: Type[List[String]]         = Type.of[List[String]]
-      implicit val ListOptionType: Type[List[Option[String]]] = Type.of[List[Option[String]]]
-      val scalaNames                                          = Expr(product.fields.map(_.name))
-      val renamed                                             = Expr(product.fields.map(_.renamed))
+      val (scalaNames, renamed) = fieldNames(product.fields)
       codecs =>
         Expr.quote {
           SprayDerivationRuntime.product[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(
@@ -158,13 +153,11 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
     }
 
     protected def sumCodec[T: Type](leaves: List[(String, ??)]): Codecs => Expr[JsonFormat[T]] = {
-      implicit val StringType: Type[String]           = Type.of[String]
-      implicit val ListStringType: Type[List[String]] = Type.of[List[String]]
-      val caseNames                                   = Expr(leaves.map(_._1))
-      val tests                                       = caseTests(leaves)
+      val names = caseNames(leaves)
+      val tests = caseTests(leaves)
       codecs =>
         Expr.quote {
-          SprayDerivationRuntime.sum[T](Expr.splice(config), Expr.splice(caseNames), Expr.splice(tests), Expr.splice(codecs.local))
+          SprayDerivationRuntime.sum[T](Expr.splice(config), Expr.splice(names), Expr.splice(tests), Expr.splice(codecs.local))
         }
     }
   }

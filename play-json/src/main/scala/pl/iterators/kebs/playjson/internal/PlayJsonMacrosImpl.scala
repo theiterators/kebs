@@ -60,20 +60,6 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
   private def asOWrites[T: Type](writes: Expr[Writes[T]]): Expr[OWrites[T]] =
     Expr.quote(PlayDerivationRuntime.asOWrites(Expr.splice(writes)))
 
-  private def names(fields: List[JsonField]): (Expr[List[String]], Expr[List[Option[String]]]) = {
-    implicit val StringType: Type[String]                   = Type.of[String]
-    implicit val OptionStringType: Type[Option[String]]     = Type.of[Option[String]]
-    implicit val ListStringType: Type[List[String]]         = Type.of[List[String]]
-    implicit val ListOptionType: Type[List[Option[String]]] = Type.of[List[Option[String]]]
-    (Expr(fields.map(_.name)), Expr(fields.map(_.renamed)))
-  }
-
-  private def caseNames(leaves: List[(String, ??)]): Expr[List[String]] = {
-    implicit val StringType: Type[String]           = Type.of[String]
-    implicit val ListStringType: Type[List[String]] = Type.of[List[String]]
-    Expr(leaves.map(_._1))
-  }
-
   final private class ReadsDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Reads](PlayTypeClass.Reads) {
     override protected def siblings: List[Discoverable] = List(new WritesDerivation(config))
     protected def codecType[A: Type]: Type[Reads[A]]    = Type.of[Reads[A]]
@@ -85,13 +71,13 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
       Expr.quote(PlayDerivationRuntime.singletonReads[T](Expr.splice(value)))
 
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[Reads[T]] = {
-      val (scalaNames, renamed) = names(product.fields)
+      val (scalaNames, renamed) = fieldNames(product.fields)
       codecs =>
         Expr.quote {
           PlayDerivationRuntime.productReads[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(
             (names: JsonDerivationRuntime.Fields, json: JsValue) =>
               Expr.splice(readFields(product, codecs, Expr.quote(names), Expr.quote(json))),
-            (values: Array[Any]) => Expr.splice(construct(product, Expr.quote(values)))
+            (values: Array[Any]) => Expr.splice(product.constructFrom(Expr.quote(values)))
           )
         }
     }
@@ -104,16 +90,6 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
     ): Expr[List[JsResult[Any]]] = {
       implicit val ResultType: Type[JsResult[Any]] = Type.of[JsResult[Any]]
       listOf(product.fields.map(field => fieldResult(product, codecs, field, names, json)))
-    }
-
-    private def construct[T: Type](product: ProductShape[T], values: Expr[Array[Any]]): Expr[T] =
-      product.construct(product.fields.map(field => valueAt(field, values)))
-
-    private def valueAt(field: JsonField, values: Expr[Array[Any]]): Expr_?? = {
-      val fieldType: ?? = field.tpe
-      import fieldType.Underlying as A
-      val index = Expr(field.index)
-      Expr.quote(PlayDerivationRuntime.value[A](Expr.splice(values), Expr.splice(index))).as_??
     }
 
     private def fieldResult[T: Type](
@@ -198,7 +174,7 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
       Expr.quote(PlayDerivationRuntime.singletonWrites[T])
 
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[Writes[T]] = {
-      val (scalaNames, renamed) = names(product.fields)
+      val (scalaNames, renamed) = fieldNames(product.fields)
       codecs =>
         Expr.quote {
           PlayDerivationRuntime.productWrites[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(

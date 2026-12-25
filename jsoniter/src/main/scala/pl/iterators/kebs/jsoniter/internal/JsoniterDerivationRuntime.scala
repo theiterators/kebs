@@ -159,8 +159,6 @@ object JsoniterDerivationRuntime {
     case None => ()
   }
 
-  def value[A](values: Array[Any], index: Int): A = values(index).asInstanceOf[A]
-
   def product[T](config: => JsonConfig, scalaNames: List[String], renamed: List[Option[String]], fieldList: List[Field])(
       writeFields: (Fields, JsonWriter, T) => Unit,
       construct: Array[Any] => T

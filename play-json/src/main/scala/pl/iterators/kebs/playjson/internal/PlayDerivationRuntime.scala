@@ -73,8 +73,6 @@ object PlayDerivationRuntime {
       case errors => errors.reduce((left: JsError, right: JsError) => JsError.merge(left, right))
     }
 
-  def value[A](values: Array[Any], index: Int): A = values(index).asInstanceOf[A]
-
   def singletonReads[T](value: T): Reads[T] = {
     case JsObject(_) => JsSuccess(value)
     case _           => JsError("error.expected.jsobject")
