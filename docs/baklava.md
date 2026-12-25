@@ -41,6 +41,17 @@ import BaklavaInstances._
 
 `KebsBaklavaParams` gives `ToQueryParam`, `ToPathParam` and `ToHeader`, and `KebsBaklavaSchema` gives `Schema`, for value classes and types with an `InstanceConverter`. The `Enums` and `ValueEnums` traits give the same for enums and value enums. `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
+Or, without an object of your own, import:
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.baklava.params._
+import pl.iterators.kebs.baklava.params.enums._ // or: enums.uppercase._ or enums.lowercase._
+import pl.iterators.kebs.baklava.schema._
+import pl.iterators.kebs.baklava.schema.enums._ // or: enums.uppercase._ or enums.lowercase._
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+import pl.iterators.kebs.enumeratum._           // or: pl.iterators.kebs.enums._
+```
+
 A header value that the value class or the converter rejects, or that is not one of the enum's, is not read: `ToHeader.unapply` returns `None`.
 
 The schema of an opaque type has the `className` of its underlying type.
