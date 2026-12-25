@@ -73,14 +73,12 @@ trait KebsPekkoHttpUnmarshallers
     extends LowPriorityKebsPekkoHttpUnmarshallers
     with KebsPekkoHttpEnumUnmarshallers
     with KebsPekkoHttpValueEnumUnmarshallers {
-  @inline
   implicit def kebsFromStringUnmarshaller[A, B](implicit
       rep: ValueClassLike[B, A],
       fsu: FromStringUnmarshaller[A]
   ): FromStringUnmarshaller[B] =
     fsu andThen kebsUnmarshaller(rep)
 
-  @inline
   implicit def kebsInstancesFromStringUnmarshaller[A, B](implicit
       ico: InstanceConverter[B, A],
       fsu: FromStringUnmarshaller[A]
