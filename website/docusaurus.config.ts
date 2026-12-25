@@ -124,7 +124,7 @@ const config: Config = {
           items: [
             {
               label: 'Introduction',
-              to: '/',
+              to: '/docs/intro',
             },
           ],
         },
