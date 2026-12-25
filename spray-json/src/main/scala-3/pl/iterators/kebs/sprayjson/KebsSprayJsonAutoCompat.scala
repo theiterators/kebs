@@ -64,7 +64,7 @@ private[sprayjson] object KebsSprayJsonMacros {
     val m = macros
     m.auto {
       m.formatRole[T](stepsAsideForExisting = false) match {
-        case EntryPointRole.StepAside   => stepAside[T]
+        case EntryPointRole.StepAside   => abort(EntryPointRole.leftToInstance(Type.show[T]))
         case EntryPointRole.Record      => m.recordedFormat[T](config)
         case EntryPointRole.Derive      => block[T](m, config, m.needed[T](config, preferExisting = false))(None)
         case EntryPointRole.UseExisting => block[T](m, config, m.neededBeside[T](config))(Some('{ KebsSprayJsonMacros.existing[T] }))
@@ -76,19 +76,18 @@ private[sprayjson] object KebsSprayJsonMacros {
   def autoSealedImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[RootJsonFormat[T]] = {
     val m = macros
     m.auto {
-      if (!m.isDerived[T](config)) stepAside[T]
+      if (!m.isDerived[T](config)) abort(EntryPointRole.leftToLibrary(Type.show[T]))
       else
         m.formatRole[T](stepsAsideForExisting = true) match {
           case EntryPointRole.Record => m.recordedFormat[T](config)
           // not transparent, so expanded after typing: here the search for this very format is still open
           case EntryPointRole.Derive => '{ KebsSprayJsonMacros.derived[T]($config) }
-          case _                     => stepAside[T]
+          case _                     => abort(EntryPointRole.leftToInstance(Type.show[T]))
         }
     }
   }
 
-  private def stepAside[T: Type](using Quotes): Nothing =
-    quotes.reflect.report.errorAndAbort(s"${Type.show[T]} is not derived here")
+  private def abort(reason: String)(using Quotes): Nothing = quotes.reflect.report.errorAndAbort(reason)
 
   def derivedImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[RootJsonFormat[T]] = {
     val m = macros
@@ -103,11 +102,11 @@ private[sprayjson] object KebsSprayJsonMacros {
 
   def explicitProductImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[RootJsonFormat[T]] =
     if (macros.isCaseClass[T]) explicitlyImpl[T](config)
-    else quotes.reflect.report.errorAndAbort(s"${Type.show[T]} is not a case class")
+    else abort(s"${Type.show[T]} is not a case class")
 
   def explicitSealedImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[RootJsonFormat[T]] =
     if (macros.isSealed[T]) explicitlyImpl[T](config)
-    else quotes.reflect.report.errorAndAbort(s"${Type.show[T]} is not a sealed hierarchy")
+    else abort(s"${Type.show[T]} is not a sealed hierarchy")
 
   private def block[T: Type](m: KebsSprayJsonMacros, config: Expr[JsonConfig], needed: LocalInstances.Needed)(
       result: Option[Expr[RootJsonFormat[T]]]

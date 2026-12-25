@@ -65,10 +65,10 @@ private[circe] object KebsCirceMacros {
   private def macros(using q: Quotes): KebsCirceMacros = new KebsCirceMacros(FreshQuotes(q))
 
   def autoSealedEncoderImpl[A: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[Exported[Encoder.AsObject[A]]] =
-    if (macros.isDerived[A]) '{ Exported(KebsCirceMacros.autoEncoder[A]($config)) } else stepAside[A]
+    if (macros.isDerived[A]) '{ Exported(KebsCirceMacros.autoEncoder[A]($config)) } else abort(EntryPointRole.leftToLibrary(Type.show[A]))
 
   def autoSealedDecoderImpl[A: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[Exported[Decoder[A]]] =
-    if (macros.isDerived[A]) '{ Exported(KebsCirceMacros.autoDecoder[A]($config)) } else stepAside[A]
+    if (macros.isDerived[A]) '{ Exported(KebsCirceMacros.autoDecoder[A]($config)) } else abort(EntryPointRole.leftToLibrary(Type.show[A]))
 
   def autoEncoderImpl[A: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[Encoder.AsObject[A]] = {
     val m = macros
@@ -78,7 +78,7 @@ private[circe] object KebsCirceMacros {
         case EntryPointRole.Derive =>
           warnIfCirceConfiguration
           block[Encoder.AsObject[A]](m, config, m.encodersNeeded[A](config))
-        case _ => stepAside[A]
+        case _ => abort(EntryPointRole.leftToInstance(Type.show[A]))
       }
     }
   }
@@ -91,7 +91,7 @@ private[circe] object KebsCirceMacros {
         case EntryPointRole.Derive =>
           warnIfCirceConfiguration
           block[Decoder[A]](m, config, m.decodersNeeded[A](config))
-        case _ => stepAside[A]
+        case _ => abort(EntryPointRole.leftToInstance(Type.show[A]))
       }
     }
   }
@@ -119,8 +119,7 @@ private[circe] object KebsCirceMacros {
         "kebs-circe ignores the implicit io.circe.derivation.Configuration in scope; override kebsJsonConfig in the protocol instead"
       )
 
-  private def stepAside[A: Type](using Quotes): Nothing =
-    quotes.reflect.report.errorAndAbort(s"${Type.show[A]} is not derived here")
+  private def abort(reason: String)(using Quotes): Nothing = quotes.reflect.report.errorAndAbort(reason)
 
   private def block[R: Type](m: KebsCirceMacros, config: Expr[JsonConfig], needed: LocalInstances.Needed)(using Quotes): Expr[R] =
     LocalInstances.block[R](config, needed)(

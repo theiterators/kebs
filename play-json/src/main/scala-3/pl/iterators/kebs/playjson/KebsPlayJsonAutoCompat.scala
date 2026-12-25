@@ -71,7 +71,7 @@ private[playjson] object KebsPlayJsonMacros {
     val m = macros
     m.auto {
       m.readsRole[T](stepsAsideForExisting = false) match {
-        case EntryPointRole.StepAside   => stepAside[T]
+        case EntryPointRole.StepAside   => abort(EntryPointRole.leftToInstance(Type.show[T]))
         case EntryPointRole.Record      => m.recordedReads[T](config)
         case EntryPointRole.Derive      => block[Reads[T]](m, config, m.readsNeeded[T](config, preferExisting = false))(None)
         case EntryPointRole.UseExisting =>
@@ -84,12 +84,12 @@ private[playjson] object KebsPlayJsonMacros {
   def autoReadsSealedImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[Reads[T]] = {
     val m = macros
     m.auto {
-      if (m.isStandardLibrary[T]) stepAside[T]
+      if (m.isStandardLibrary[T]) abort(EntryPointRole.leftToLibrary(Type.show[T]))
       else
         m.readsRole[T](stepsAsideForExisting = true) match {
           case EntryPointRole.Record => m.recordedReads[T](config)
           case EntryPointRole.Derive => '{ KebsPlayJsonMacros.derivedReads[T]($config) }
-          case _                     => stepAside[T]
+          case _                     => abort(EntryPointRole.leftToInstance(Type.show[T]))
         }
     }
   }
@@ -97,18 +97,17 @@ private[playjson] object KebsPlayJsonMacros {
   def autoWritesImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[OWrites[T]] = {
     val m = macros
     m.auto {
-      if (m.isStandardLibrary[T]) stepAside[T]
+      if (m.isStandardLibrary[T]) abort(EntryPointRole.leftToLibrary(Type.show[T]))
       else
         m.writesRole[T] match {
           case EntryPointRole.Record => m.recordedWrites[T](config)
           case EntryPointRole.Derive => '{ KebsPlayJsonMacros.derivedWrites[T]($config) }
-          case _                     => stepAside[T]
+          case _                     => abort(EntryPointRole.leftToInstance(Type.show[T]))
         }
     }
   }
 
-  private def stepAside[T: Type](using Quotes): Nothing =
-    quotes.reflect.report.errorAndAbort(s"${Type.show[T]} is not derived here")
+  private def abort(reason: String)(using Quotes): Nothing = quotes.reflect.report.errorAndAbort(reason)
 
   def derivedReadsImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[Reads[T]] = {
     val m = macros

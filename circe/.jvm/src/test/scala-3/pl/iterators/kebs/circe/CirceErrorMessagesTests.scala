@@ -30,6 +30,8 @@ class CirceErrorMessagesTests extends AnyFunSuite with Matchers {
       val unbuildable = Decoder[Span]
       val valueClass  = Encoder[Badge]
       val notOne      = ValueClass.derived[Two]
+      val tuple       = Decoder[(Int, java.io.InputStream)]
+      val underivable = deriveDecoder[java.io.InputStream]
       val enumCases   = Enums.kebsEnumScala[Mixed]
       val enumEntries = Enums.enumLikeFromEnumeratum[Entry]
     }"""
@@ -48,7 +50,7 @@ class CirceErrorMessagesTests extends AnyFunSuite with Matchers {
   }
 
   test("errors have no colour codes") {
-    errors should have size 6
+    errors should have size 8
     all(errors) should not include "\u001b"
   }
 
@@ -57,6 +59,12 @@ class CirceErrorMessagesTests extends AnyFunSuite with Matchers {
     errors.head should include("the field content of Snippet.Upload needs it")
     errors.head should include("define or import an implicit io.circe.Encoder[java.io.InputStream]")
     errors.head should not include "pekko"
+  }
+
+  test("a tuple without a codec of circe's own") {
+    val List(tuple) = errors.filter(_.contains("scala.Tuple2")): @unchecked
+    tuple should startWith("No io.circe.Decoder[scala.Tuple2[scala.Int, java.io.InputStream]] in scope. Kebs derives one only for")
+    tuple should endWith("or one for the type argument that has none")
   }
 
   test("a type that cannot be built here: one wording, with the instance to define instead") {

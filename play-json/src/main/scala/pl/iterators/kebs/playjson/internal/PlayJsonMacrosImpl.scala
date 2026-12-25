@@ -75,6 +75,7 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
   final private class ReadsDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Reads]("Reads") {
     override protected def siblings: List[Discoverable] = List(new WritesDerivation(config))
     protected def codecType[A: Type]: Type[Reads[A]]    = Type.of[Reads[A]]
+    override protected def keyTypeClass: Option[String] = Some("play.api.libs.json.KeyReads")
     protected def entryPoints: Ignored                  = readsEntryPoints
     protected def libraryContainers: Ignored            = readsContainers
 
@@ -174,6 +175,7 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
   final private class WritesDerivation(config: Expr[JsonConfig]) extends JsonDerivation[Writes]("Writes") {
     override protected def siblings: List[Discoverable] = List(new ReadsDerivation(config))
     protected def codecType[A: Type]: Type[Writes[A]]   = Type.of[Writes[A]]
+    override protected def keyTypeClass: Option[String] = Some("play.api.libs.json.KeyWrites")
     protected def entryPoints: Ignored                  = writesEntryPoints
     protected def libraryContainers: Ignored            = writesContainers
     override protected def libraryCollections: Ignored  = iterableWrites

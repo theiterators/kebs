@@ -41,7 +41,7 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
     if (!isCaseClass(T)) abort(s"$T is not a case class")
     // play's Writes is invariant, so kebs' enum instances do not apply to a case object's own type: deriving `{}` there
     // would replace a compile error with wrong JSON
-    if (T.typeSymbol.isModuleClass) abort(s"$T is a case object; it is derived only as a case")
+    if (T.typeSymbol.isModuleClass) abort(s"$T is an object, which is derived implicitly only as a case of a sealed hierarchy")
     requireOwn[T]()
   }
 
@@ -51,11 +51,11 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
   }
 
   // play formats the standard library itself
-  private def requireOwn[T: c.WeakTypeTag](): Unit = if (isStandardLibrary[T]) abort(s"${weakTypeOf[T]} is not derived here")
+  private def requireOwn[T: c.WeakTypeTag](): Unit = if (isStandardLibrary[T]) abort(EntryPointRole.leftToLibrary(weakTypeOf[T].toString))
 
-  private def requireDerivable[T: c.WeakTypeTag](): Unit = {
+  private def requireDerivable[T: c.WeakTypeTag](instance: => String): Unit = {
     val T = weakTypeOf[T]
-    if (!isCaseClass(T) && !isSealed(T)) abort(s"$T is not a case class or a sealed hierarchy")
+    if (!isCaseClass(T) && !isSealed(T)) rejectUnderivable[T](instance)
   }
 
   def autoReads[T: c.WeakTypeTag]: c.Expr[Reads[T]]          = implicitEntry { requireProduct[T](); reads[T] }
@@ -69,14 +69,14 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
     case EntryPointRole.Record => recordedReads[T](config)
     case EntryPointRole.Derive =>
       c.Expr[Reads[T]](block(ownSearches = 1, weakTypeOf[Reads[T]])(neededReads[T](config, preferExisting = false), rootName = None))
-    case _ => abort(s"${weakTypeOf[T]} is not derived here")
+    case _ => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
   }
 
   private def writes[T: c.WeakTypeTag]: c.Expr[OWrites[T]] = writesRole[T] match {
     case EntryPointRole.Record => recordedWrites[T](config)
     case EntryPointRole.Derive =>
       c.Expr[OWrites[T]](block(ownSearches = 1, weakTypeOf[OWrites[T]])(neededWrites[T](config, preferExisting = false), rootName = None))
-    case _ => abort(s"${weakTypeOf[T]} is not derived here")
+    case _ => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
   }
 
   private def explicitReadsBlock[T: c.WeakTypeTag]: Tree = {
@@ -96,17 +96,17 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
   }
 
   def explicitReads[T: c.WeakTypeTag]: c.Expr[Reads[T]] = explicitEntry {
-    requireDerivable[T]()
+    requireDerivable[T](Type[Reads[T]].plainPrint)
     c.Expr[Reads[T]](explicitReadsBlock[T])
   }
 
   def explicitWrites[T: c.WeakTypeTag]: c.Expr[OWrites[T]] = explicitEntry {
-    requireDerivable[T]()
+    requireDerivable[T](Type[Writes[T]].plainPrint)
     c.Expr[OWrites[T]](explicitWritesBlock[T])
   }
 
   def explicitFormat[T: c.WeakTypeTag]: c.Expr[OFormat[T]] = explicitEntry {
-    requireDerivable[T]()
+    requireDerivable[T](Type[Reads[T]].plainPrint)
     c.Expr[OFormat[T]](
       q"_root_.play.api.libs.json.OFormat[${weakTypeOf[T]}](${explicitReadsBlock[T]}, ${explicitWritesBlock[T]})"
     )

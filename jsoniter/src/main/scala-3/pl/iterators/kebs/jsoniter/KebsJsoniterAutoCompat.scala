@@ -48,7 +48,7 @@ private[jsoniter] object KebsJsoniterMacros {
         // not transparent, so expanded after typing: here the search for this very codec is still open
         case EntryPointRole.Derive      => '{ KebsJsoniterMacros.derived[T]($config) }
         case EntryPointRole.UseExisting => '{ KebsJsoniterMacros.usingExisting[T]($config) }
-        case _                          => quotes.reflect.report.errorAndAbort(s"${Type.show[T]} is not derived here")
+        case _                          => quotes.reflect.report.errorAndAbort(m.notOffered(Type.show[T]))
       }
     }
   }

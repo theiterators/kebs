@@ -65,8 +65,8 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
     val T = weakTypeOf[T]
     if (!isCaseClass(T)) abort(s"$T is not a case class")
     // spray formats the standard library itself
-    if (!isDerived[T](config)) abort(s"$T is not derived here")
-    if (flatPreferred(T)) abort("Flat format preferred")
+    if (!isDerived[T](config)) abort(EntryPointRole.leftToLibrary(T.toString))
+    if (flatPreferred(T)) abort(s"$T is written as another type, by jsonFlatFormat or instanceConverterFormat")
     auto[T](stepsAsideForExisting = !rootWanted)
   }
 
@@ -74,13 +74,13 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
   def autoSealed[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = implicitEntry {
     val T = weakTypeOf[T]
     if (!isSealed(T)) abort(s"$T is not a sealed hierarchy")
-    if (!isDerived[T](config)) abort(s"$T is not derived here")
+    if (!isDerived[T](config)) abort(EntryPointRole.leftToLibrary(T.toString))
     auto[T](stepsAsideForExisting = true)
   }
 
   private def auto[T: c.WeakTypeTag](stepsAsideForExisting: Boolean): c.Expr[RootJsonFormat[T]] =
     formatRole[T](stepsAsideForExisting) match {
-      case EntryPointRole.StepAside => abort(s"${weakTypeOf[T]} is not derived here")
+      case EntryPointRole.StepAside => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
       case EntryPointRole.Record    => recordedFormat[T](config)
       case EntryPointRole.Derive    =>
         block[T](ownSearches = 1, neededFormats[T](config, preferExisting = false), rootName = None)(None)
@@ -96,7 +96,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
 
   def explicitAny[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = {
     val T = weakTypeOf[T]
-    if (!isCaseClass(T) && !isSealed(T)) abort(s"$T is not a case class or a sealed hierarchy")
+    if (!isCaseClass(T) && !isSealed(T)) rejectUnderivable[T](Type[JsonFormat[T]].plainPrint)
     explicitly[T]
   }
 
