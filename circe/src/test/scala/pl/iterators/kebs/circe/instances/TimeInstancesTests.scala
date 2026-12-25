@@ -13,7 +13,7 @@ import java.time._
 class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with TimeInstances {
   private def isScalaJS     = System.getProperty("java.vm.name") == "Scala.js"
   private def isScalaNative = System.getProperty("java.vm.name") == "Scala Native"
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
 
     "implicitly[ValueClassLike[DayOfWeek, Int]]" shouldNot typeCheck
     "implicitly[ValueClassLike[Int, DayOfWeek]]" shouldNot typeCheck
@@ -49,7 +49,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     "implicitly[ValueClassLike[String, ZonedDateTime]]" shouldNot typeCheck
   }
 
-  test("DayOfWeek standard format") {
+  test("a DayOfWeek is written in its standard format and read back") {
     val encoder = implicitly[Encoder[DayOfWeek]]
     val decoder = implicitly[Decoder[DayOfWeek]]
     val value   = samples.dayOfWeek
@@ -59,14 +59,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromInt(value).hcursor) shouldBe Right(obj)
   }
 
-  test("DayOfWeek wrong format exception") {
+  test("what is not a DayOfWeek is rejected") {
     val decoder = implicitly[Decoder[DayOfWeek]]
     val value   = samples.notADayOfWeek
 
     decoder(Json.fromInt(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("Duration standard format") {
+  test("a Duration is written in its standard format and read back") {
     val encoder = implicitly[Encoder[Duration]]
     val decoder = implicitly[Decoder[Duration]]
     val value   = samples.duration
@@ -76,14 +76,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("Duration wrong format exception") {
+  test("what is not a Duration is rejected") {
     val decoder = implicitly[Decoder[Duration]]
     val value   = samples.notADuration
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("Instant standard format") {
+  test("an Instant is written in its standard format and read back") {
     val encoder = implicitly[Encoder[Instant]]
     val decoder = implicitly[Decoder[Instant]]
     val value   = samples.instant
@@ -93,14 +93,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("Instant wrong format exception") {
+  test("what is not an Instant is rejected") {
     val decoder = implicitly[Decoder[Instant]]
     val value   = samples.notAnInstant
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("LocalDate standard format") {
+  test("a LocalDate is written in its standard format and read back") {
     val encoder = implicitly[Encoder[LocalDate]]
     val decoder = implicitly[Decoder[LocalDate]]
     val value   = samples.localDate
@@ -110,14 +110,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("LocalDate wrong format exception") {
+  test("what is not a LocalDate is rejected") {
     val decoder = implicitly[Decoder[LocalDate]]
     val value   = samples.notALocalDate
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("LocalDateTime standard format") {
+  test("a LocalDateTime is written in its standard format and read back") {
     val encoder = implicitly[Encoder[LocalDateTime]]
     val decoder = implicitly[Decoder[LocalDateTime]]
     val value   = samples.localDateTime
@@ -127,14 +127,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("LocalDateTime wrong format exception") {
+  test("what is not a LocalDateTime is rejected") {
     val decoder = implicitly[Decoder[LocalDateTime]]
     val value   = samples.notALocalDateTime
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("LocalTime standard format") {
+  test("a LocalTime is written in its standard format and read back") {
     val encoder = implicitly[Encoder[LocalTime]]
     val decoder = implicitly[Decoder[LocalTime]]
     val value   = samples.localTime
@@ -144,14 +144,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("LocalTime wrong format exception") {
+  test("what is not a LocalTime is rejected") {
     val decoder = implicitly[Decoder[LocalTime]]
     val value   = samples.notALocalTime
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("Month standard format") {
+  test("a Month is written in its standard format and read back") {
     val encoder = implicitly[Encoder[Month]]
     val decoder = implicitly[Decoder[Month]]
     val value   = samples.month
@@ -161,14 +161,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromInt(value).hcursor) shouldBe Right(obj)
   }
 
-  test("Month wrong format exception") {
+  test("what is not a Month is rejected") {
     val decoder = implicitly[Decoder[Month]]
     val value   = samples.notAMonth
 
     decoder(Json.fromInt(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("MonthDay standard format") {
+  test("a MonthDay is written in its standard format and read back") {
     val encoder = implicitly[Encoder[MonthDay]]
     val decoder = implicitly[Decoder[MonthDay]]
     val value   = samples.monthDay
@@ -178,14 +178,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("MonthDay wrong format exception") {
+  test("what is not a MonthDay is rejected") {
     val decoder = implicitly[Decoder[MonthDay]]
     val value   = samples.notAMonthDay
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("OffsetDateTime standard format") {
+  test("an OffsetDateTime is written in its standard format and read back") {
     val encoder = implicitly[Encoder[OffsetDateTime]]
     val decoder = implicitly[Decoder[OffsetDateTime]]
     val value   = samples.offsetDateTime
@@ -195,14 +195,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("OffsetDateTime wrong format exception") {
+  test("what is not an OffsetDateTime is rejected") {
     val decoder = implicitly[Decoder[OffsetDateTime]]
     val value   = samples.notAnOffsetDateTime
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("OffsetTime standard format") {
+  test("an OffsetTime is written in its standard format and read back") {
     val encoder = implicitly[Encoder[OffsetTime]]
     val decoder = implicitly[Decoder[OffsetTime]]
     val value   = samples.offsetTime
@@ -212,14 +212,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("OffsetTime wrong format exception") {
+  test("what is not an OffsetTime is rejected") {
     val decoder = implicitly[Decoder[OffsetTime]]
     val value   = samples.notAnOffsetTime
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("Period standard format") {
+  test("a Period is written in its standard format and read back") {
     val encoder = implicitly[Encoder[Period]]
     val decoder = implicitly[Decoder[Period]]
     val value   = samples.period
@@ -229,14 +229,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("Period wrong format exception") {
+  test("what is not a Period is rejected") {
     val decoder = implicitly[Decoder[Period]]
     val value   = samples.notAPeriod
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("Year standard format") {
+  test("a Year is written in its standard format and read back") {
     val encoder = implicitly[Encoder[Year]]
     val decoder = implicitly[Decoder[Year]]
     val value   = samples.year
@@ -246,14 +246,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromInt(value).hcursor) shouldBe Right(obj)
   }
 
-  test("Year wrong format exception") {
+  test("what is not a Year is rejected") {
     val decoder = implicitly[Decoder[Year]]
     val value   = "NotAYear"
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("YearMonth standard format") {
+  test("a YearMonth is written in its standard format and read back") {
     val encoder = implicitly[Encoder[YearMonth]]
     val decoder = implicitly[Decoder[YearMonth]]
     val value   = samples.yearMonth
@@ -263,14 +263,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("YearMonth wrong format exception") {
+  test("what is not a YearMonth is rejected") {
     val decoder = implicitly[Decoder[YearMonth]]
     val value   = samples.notAYearMonth
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("ZoneId standard format") {
+  test("a ZoneId is written in its standard format and read back") {
     if (!isScalaJS && !isScalaNative) {
       val encoder = implicitly[Encoder[ZoneId]]
       val decoder = implicitly[Decoder[ZoneId]]
@@ -282,14 +282,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     }
   }
 
-  test("ZoneId wrong format exception") {
+  test("what is not a ZoneId is rejected") {
     val decoder = implicitly[Decoder[ZoneId]]
     val value   = samples.notAZoneId
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("ZoneOffset standard format") {
+  test("a ZoneOffset is written in its standard format and read back") {
     val encoder = implicitly[Encoder[ZoneOffset]]
     val decoder = implicitly[Decoder[ZoneOffset]]
     val value   = samples.zoneOffset
@@ -299,14 +299,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("ZoneOffset wrong format exception") {
+  test("what is not a ZoneOffset is rejected") {
     val decoder = implicitly[Decoder[ZoneOffset]]
     val value   = samples.notAZoneOffset
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("ZonedDateTime standard format") {
+  test("a ZonedDateTime is written in its standard format and read back") {
     if (!isScalaJS && !isScalaNative) {
       val encoder = implicitly[Encoder[ZonedDateTime]]
       val decoder = implicitly[Decoder[ZonedDateTime]]
@@ -318,7 +318,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     }
   }
 
-  test("ZonedDateTime wrong format exception") {
+  test("what is not a ZonedDateTime is rejected") {
     val decoder = implicitly[Decoder[ZonedDateTime]]
     val value   = samples.notAZoneOffset
 

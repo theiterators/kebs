@@ -26,7 +26,7 @@ class JsoniterEnumTests extends JsoniterTestBase {
     rejected[Color]("1", "")
   }
 
-  test("value enums") {
+  test("a value enum is written by value, and nothing else is read") {
     import Protocol._
     roundTrip[Level](Level.High, "2")
     rejected[Level]("7", "7 is not a member of 1, 2")
@@ -39,13 +39,13 @@ class JsoniterEnumTests extends JsoniterTestBase {
     rejected("\"x\"", "x is not a member of f, e, d, c, b, a")(letters)
   }
 
-  test("as fields and in containers") {
+  test("enums as fields and in containers") {
     import Protocol._
     roundTrip(Paint(Color.DarkBlue, Level.High), """{"color":"DarkBlue","level":2}""")
     roundTrip[Map[String, Color]](Map("a" -> Color.Red), """{"a":"Red"}""")
   }
 
-  test("presets") {
+  test("the uppercase and lowercase variants") {
     {
       import Uppercase._
       roundTrip(Paint(Color.DarkBlue, Level.High), """{"color":"DARKBLUE","level":2}""")
@@ -58,7 +58,7 @@ class JsoniterEnumTests extends JsoniterTestBase {
     }
   }
 
-  test("an EnumNaming in scope") {
+  test("an EnumNaming in scope renames the entries, also of enums in fields") {
     import Protocol._
     implicit val naming: EnumNaming = EnumNaming.screamingSnakeCase
     writeToString(Paint(Color.DarkBlue, Level.High)) shouldBe """{"color":"DARK_BLUE","level":2}"""

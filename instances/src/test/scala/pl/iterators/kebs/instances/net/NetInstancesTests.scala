@@ -9,7 +9,7 @@ import java.net.URI
 
 class NetInstancesTests extends AnyFunSuite with Matchers with URIString {
 
-  test("URI to String") {
+  test("a URI is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[URI, String]]
     val value = "www.test.pl"
     val obj   = new URI(value)
@@ -18,7 +18,7 @@ class NetInstancesTests extends AnyFunSuite with Matchers with URIString {
     ico.encode(obj) shouldEqual value
   }
 
-  test("URI wrong format exception") {
+  test("what is not a URI is rejected") {
     val ico   = implicitly[InstanceConverter[URI, String]]
     val value = "not a URI"
 

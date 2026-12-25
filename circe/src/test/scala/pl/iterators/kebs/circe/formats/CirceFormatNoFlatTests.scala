@@ -10,21 +10,21 @@ class CirceFormatNoFlatTests extends AnyFunSuite with Matchers {
   object KebsProtocol extends KebsCirce
   import KebsProtocol._
 
-  test("No-flat format for 1-element case class") {
+  test("a one-field case class is an object without CaseClass1ToValueClass") {
     val decoder = implicitly[Decoder[C]]
     val encoder = implicitly[Encoder[C]]
     decoder.apply(Json.fromFields(Seq("anInteger" -> Json.fromInt(10))).hcursor) shouldBe Right(C(10))
     encoder.apply(C(10)) shouldBe Json.fromFields(Seq("anInteger" -> Json.fromInt(10)))
   }
 
-  test("No-flat format - parametrized") {
+  test("a generic one-field case class is an object without CaseClass1ToValueClass") {
     val decoder = implicitly[Decoder[Parametrized1[Double]]]
     val encoder = implicitly[Encoder[Parametrized1[Double]]]
     decoder.apply(Json.fromFields(Seq("field" -> Json.fromDouble(15.0).get)).hcursor) shouldBe Right(Parametrized1(15.0))
     encoder.apply(Parametrized1(15.0)) shouldBe Json.fromFields(Seq("field" -> Json.fromDouble(15.0).get))
   }
 
-  test("No-flat format - DTO style with 1-element case class field") {
+  test("a field of a one-field case class type is an object without CaseClass1ToValueClass") {
     val decoder      = implicitly[Decoder[DTO1]]
     val encoder      = implicitly[Encoder[DTO1]]
     val expectedJson = Json.fromFields(

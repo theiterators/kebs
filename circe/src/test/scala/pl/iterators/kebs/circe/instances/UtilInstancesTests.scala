@@ -13,7 +13,7 @@ import java.util.{Currency, Locale, UUID}
 class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with UtilInstances {
   private def isScalaJS = System.getProperty("java.vm.name") == "Scala.js"
   private def isNative  = System.getProperty("java.vm.name") == "Scala Native"
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
 
     "implicitly[ValueClassLike[Currency, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, Currency]]" shouldNot typeCheck
@@ -23,7 +23,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
     "implicitly[ValueClassLike[String, UUID]]" shouldNot typeCheck
   }
 
-  test("Currency standard format") {
+  test("a Currency is written in its standard format and read back") {
     if (!isScalaJS && !isNative) {
       val encoder = implicitly[Encoder[Currency]]
       val decoder = implicitly[Decoder[Currency]]
@@ -35,14 +35,14 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
     }
   }
 
-  test("Currency wrong format exception") {
+  test("what is not a Currency is rejected") {
     val decoder = implicitly[Decoder[Currency]]
     val value   = samples.notACurrency
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("Locale standard format") {
+  test("a Locale is written in its standard format and read back") {
     val encoder = implicitly[Encoder[Locale]]
     val decoder = implicitly[Decoder[Locale]]
     val value   = samples.locale
@@ -52,7 +52,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("UUID standard format") {
+  test("a UUID is written in its standard format and read back") {
     val encoder = implicitly[Encoder[UUID]]
     val decoder = implicitly[Decoder[UUID]]
     val value   = samples.uuid
@@ -62,7 +62,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("UUID wrong format exception") {
+  test("what is not a UUID is rejected") {
     val decoder = implicitly[Decoder[UUID]]
     val value   = samples.notAUuid
 

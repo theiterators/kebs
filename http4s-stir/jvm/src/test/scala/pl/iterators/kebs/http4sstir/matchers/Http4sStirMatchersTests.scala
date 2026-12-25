@@ -38,7 +38,7 @@ class Http4sStirMatchersTests
 
   implicit def runtime: cats.effect.unsafe.IORuntime = cats.effect.unsafe.IORuntime.global
 
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
     import pl.iterators.kebs.core.macros.ValueClassLike
 
     "implicitly[ValueClassLike[DayOfWeek, Int]]" shouldNot typeCheck
@@ -49,7 +49,7 @@ class Http4sStirMatchersTests
     "implicitly[ValueClassLike[String, URI]]" shouldNot typeCheck
   }
 
-  test("Extract String to ZonedDateTime") {
+  test("a path segment becomes a ZonedDateTime") {
     val testRoute = path("test" / Segment.to[ZonedDateTime]) { zdt =>
       complete(zdt.toString)
     }
@@ -58,7 +58,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("Extract Int to DayOfWeek") {
+  test("an Int in a path becomes a DayOfWeek") {
     val testRoute = path("test" / IntNumber.to[DayOfWeek]) { dayOfWeek =>
       complete(dayOfWeek.getValue.toString)
     }
@@ -67,7 +67,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("Extract Long to Instant ") {
+  test("a Long in a path becomes an Instant") {
     val testRoute = path("test" / LongNumber.to[Instant]) { instant =>
       complete(instant.toEpochMilli.toString)
     }
@@ -75,7 +75,7 @@ class Http4sStirMatchersTests
       responseAs[String] shouldEqual "1621258399"
     }
   }
-  test("Extract Double as tagged Double") {
+  test("a Double in a path becomes a tagged Double") {
     val testRoute = path("test" / DoubleNumber.as[TestDouble]) { test =>
       complete(test.toString)
     }
@@ -84,7 +84,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("Extract Long as tagged Long") {
+  test("a Long in a path becomes a tagged Long") {
     val testRoute = path("test" / LongNumber.as[Id]) { id =>
       complete(id.toString)
     }
@@ -93,7 +93,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("Extract UUID as tagged UUID") {
+  test("a UUID in a path becomes a tagged UUID") {
     val testRoute = path("test" / JavaUUID.as[TestId]) { id =>
       complete(id.toString)
     }
@@ -102,7 +102,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("Extract String as Enum") {
+  test("a path segment becomes an enum entry") {
     val testRoute = path("test" / Segment.asEnum[Greeting]) { greeting =>
       complete(greeting.toString)
     }
@@ -111,7 +111,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("Extract String as value class") {
+  test("a path segment becomes a value class") {
     val testRoute = path("test" / Segment.as[S]) { item =>
       complete(item.toString)
     }
@@ -120,7 +120,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("Extract Int as ValueEnum") {
+  test("an Int in a path becomes a value enum entry") {
     val testRoute = path("test" / IntNumber.asValueEnum[LibraryItem]) { item =>
       complete(item.toString)
     }
@@ -129,7 +129,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("Extract String to URI as tagged URI") {
+  test("a path segment becomes a URI, and that a tagged URI") {
     val testRoute = path("test" / Segment.to[URI].as[TestTaggedUri]) { id =>
       complete(id.toString)
     }
@@ -138,7 +138,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("A value that is not one of the enum does not match") {
+  test("a value that is not one of the enum does not match") {
     val testRoute = path("test" / Segment.asEnum[Greeting])(greeting => complete(greeting.toString)) ~
       path("test" / Segment)(other => complete(s"other $other"))
     Get("/test/nope") ~> testRoute ~> check {
@@ -149,7 +149,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("A value that is not one of the value enum does not match") {
+  test("a value that is not one of the value enum does not match") {
     val testRoute = path("test" / IntNumber.asValueEnum[LibraryItem])(item => complete(item.toString)) ~
       path("test" / Segment)(other => complete(s"other $other"))
     Get("/test/9") ~> testRoute ~> check {
@@ -157,7 +157,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("A value that a value class rejects does not match") {
+  test("a value that a value class rejects does not match") {
     val testRoute = path("test" / IntNumber.as[Positive])(positive => complete(positive.toString)) ~
       path("test" / Segment)(other => complete(s"other $other"))
     Get("/test/1") ~> testRoute ~> check {
@@ -168,7 +168,7 @@ class Http4sStirMatchersTests
     }
   }
 
-  test("A value that an InstanceConverter rejects does not match") {
+  test("a value that an InstanceConverter rejects does not match") {
     val testRoute = path("test" / IntNumber.to[DayOfWeek])(day => complete(day.toString)) ~
       path("test" / Segment)(other => complete(s"other $other"))
     Get("/test/1") ~> testRoute ~> check {

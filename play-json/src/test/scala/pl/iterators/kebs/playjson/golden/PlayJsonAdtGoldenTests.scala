@@ -57,13 +57,13 @@ class PlayJsonAdtGoldenTests extends AnyFunSuite with Matchers {
     roundTrip[Animal](Dog("d"), """{"Dog":{"name":"d"}}""")
   }
 
-  test("discriminator") {
+  test("a discriminator is a member of the case's object") {
     import Discriminated._
     roundTrip[Shape](Circle(1.0, "c"), """{"r":1.0,"label":"c","type":"Circle"}""")
     roundTrip[Shape](Empty, """{"type":"Empty"}""")
   }
 
-  test("constructor naming") {
+  test("case names follow the constructor naming") {
     import SnakeConstructors._
     roundTrip[Shape](Circle(1.0, "c"), """{"circle":{"r":1.0,"label":"c"}}""")
   }

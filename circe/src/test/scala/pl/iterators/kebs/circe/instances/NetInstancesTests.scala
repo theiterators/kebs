@@ -12,7 +12,7 @@ import java.net.URI
 
 class NetInstancesTests extends AnyFunSuite with Matchers with KebsCirce with URIString {
 
-  test("URI standard format") {
+  test("a URI is written in its standard format and read back") {
     val decoder = implicitly[Decoder[URI]]
     val encoder = implicitly[Encoder[URI]]
     val value   = samples.uri
@@ -22,14 +22,14 @@ class NetInstancesTests extends AnyFunSuite with Matchers with KebsCirce with UR
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("URI wrong format exception") {
+  test("what is not a URI is rejected") {
     val decoder = implicitly[Decoder[URI]]
     val value   = samples.notAUri
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
 
     "implicitly[ValueClassLike[URI, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, URI]]" shouldNot typeCheck

@@ -35,7 +35,7 @@ class SprayEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsEnumer
   object KebsProtocolUppercase extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnumsUppercase
   object KebsProtocolLowercase extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnumsLowercase
 
-  test("enum JsonFormat") {
+  test("an enum is written by name and read whatever the case") {
     import KebsProtocol._
     val jf = implicitly[JsonFormat[Greeting]]
     jf.read(JsString("hello")) shouldBe Hello
@@ -44,19 +44,19 @@ class SprayEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsEnumer
     jf.write(GoodBye) shouldBe JsString("GoodBye")
   }
 
-  test("enum name deserialization error") {
+  test("an unknown name is reported with the names there are") {
     import KebsProtocol._
     val jf = implicitly[JsonFormat[Greeting]]
     the[DeserializationException] thrownBy jf.read(JsString("xxx")) should have message "xxx should be one of Hello, GoodBye, Hi, Bye"
   }
 
-  test("enum value deserialization error") {
+  test("a JSON value that is not a string is reported as such") {
     import KebsProtocol._
     val jf = implicitly[JsonFormat[Greeting]]
     the[DeserializationException] thrownBy jf.read(JsTrue) should have message "true should be a string of value Hello, GoodBye, Hi, Bye"
   }
 
-  test("enum JsonFormat - lowercase") {
+  test("the lowercase variant writes and reads lower case names") {
     import KebsProtocolLowercase._
     val jf = implicitly[JsonFormat[Greeting]]
     jf.read(JsString("hello")) shouldBe Hello
@@ -65,7 +65,7 @@ class SprayEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsEnumer
     jf.write(GoodBye) shouldBe JsString("goodbye")
   }
 
-  test("enum JsonFormat - uppercase") {
+  test("the uppercase variant writes and reads upper case names") {
     import KebsProtocolUppercase._
     val jf = implicitly[JsonFormat[Greeting]]
     jf.read(JsString("HELLO")) shouldBe Hello
@@ -74,7 +74,7 @@ class SprayEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsEnumer
     jf.write(GoodBye) shouldBe JsString("GOODBYE")
   }
 
-  test("enum JsonFormat uses entryName") {
+  test("an entry with an entryName of its own is written and read by it") {
     import KebsProtocol._
     val jf = implicitly[JsonFormat[Status]]
     jf.write(Status.Active) shouldBe JsString("is-active")
@@ -82,14 +82,14 @@ class SprayEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsEnumer
     the[DeserializationException] thrownBy jf.read(JsString("Active")) should have message "Active should be one of is-active, Inactive"
   }
 
-  test("enum JsonFormat uses entryName - lowercase") {
+  test("the lowercase variant changes the case of the entryName") {
     import KebsProtocolLowercase._
     val jf = implicitly[JsonFormat[Status]]
     jf.write(Status.Active) shouldBe JsString("is-active")
     jf.read(JsString("is-active")) shouldBe Status.Active
   }
 
-  test("enum JsonFormat uses entryName - uppercase") {
+  test("the uppercase variant changes the case of the entryName") {
     import KebsProtocolUppercase._
     val jf = implicitly[JsonFormat[Status]]
     jf.write(Status.Active) shouldBe JsString("IS-ACTIVE")

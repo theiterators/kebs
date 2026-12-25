@@ -15,7 +15,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
 
   case class Compound(CField: C, DField: D)
 
-  test("Flat format remains unchanged") {
+  test("a one-field case class is written as its field, as without the variant") {
     import KebsProtocol._
 
     val jf = implicitly[JsonFormat[C]]
@@ -23,7 +23,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
     jf.read(JsNumber(10)) shouldBe C(10)
   }
 
-  test("Root format 0 remains unchanged") {
+  test("a case object is an empty object, as without the variant") {
     import KebsProtocol._
 
     val jf = implicitly[RootJsonFormat[F.type]]
@@ -31,7 +31,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
     jf.read(JsObject()) shouldBe F
   }
 
-  test("Root format 1 snakified") {
+  test("the field name in the root format of a one-field case class is in snake case") {
     import KebsProtocol._
 
     val jf = implicitly[RootJsonFormat[C]]
@@ -39,7 +39,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
     jf.read(JsObject("an_integer" -> JsNumber(0))) shouldBe C(0)
   }
 
-  test("Root format 2 snakified") {
+  test("the field names of a case class are in snake case") {
     import KebsProtocol._
 
     val jf = implicitly[RootJsonFormat[D]]
@@ -47,7 +47,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
     jf.read(JsObject("int_field" -> JsNumber(5), "string_field" -> JsString("abcdef"))) shouldBe D(5, "abcdef")
   }
 
-  test("Json format 2 snakified") {
+  test("the field names of a case class are in snake case in a JsonFormat too") {
     import KebsProtocol._
 
     val jf = implicitly[JsonFormat[D]]
@@ -55,7 +55,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
     jf.read(JsObject("int_field" -> JsNumber(5), "string_field" -> JsString("abcdef"))) shouldBe D(5, "abcdef")
   }
 
-  test("Root format snakified - compound") {
+  test("the field names of nested case classes are in snake case") {
     import KebsProtocol._
 
     val jf = implicitly[JsonFormat[Compound]]
@@ -69,7 +69,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
     ) shouldBe Compound(C(10), D(100, "abb"))
   }
 
-  test("Root format snakified - case class with > 22 fields (issue #7)") {
+  test("the field names of a case class with more than 22 fields are in snake case (issue #7)") {
     import pl.iterators.kebs.testkit.wide._
     import KebsProtocol._
 
@@ -106,7 +106,7 @@ class SprayJsonFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
     jf.read(json) shouldBe obj
   }
 
-  test("Root format snakified with NullOptions - case class with > 22 fields (issue #73)") {
+  test("NullOptions writes None as null under a snake case name, with more than 22 fields (issue #73)") {
     object KebsProtocolNullOptions extends DefaultJsonProtocol with KebsSprayJsonSnakified with NullOptions with CaseClass1ToValueClass
 
     import KebsProtocolNullOptions._

@@ -16,37 +16,37 @@ class SprayJsonFormatCapitalizedVariantTests extends AnyFunSuite with Matchers {
 
   case class Compound(CField: C, DField: D)
 
-  test("Flat format remains unchanged") {
+  test("a one-field case class is written as its field, as without the variant") {
     val jf = implicitly[JsonFormat[C]]
     jf.write(C(10)) shouldBe JsNumber(10)
     jf.read(JsNumber(10)) shouldBe C(10)
   }
 
-  test("Root format 0 remains unchanged") {
+  test("a case object is an empty object, as without the variant") {
     val jf = implicitly[RootJsonFormat[F.type]]
     jf.write(F) shouldBe JsObject()
     jf.read(JsObject()) shouldBe F
   }
 
-  test("Root format 1 capitalized") {
+  test("the field name in the root format of a one-field case class is capitalized") {
     val jf = implicitly[RootJsonFormat[C]]
     jf.write(C(10)) shouldBe JsObject("AnInteger" -> JsNumber(10))
     jf.read(JsObject("AnInteger" -> JsNumber(0))) shouldBe C(0)
   }
 
-  test("Root format 2 capitalized") {
+  test("the field names of a case class are capitalized") {
     val jf = implicitly[RootJsonFormat[D]]
     jf.write(D(10, "abcd")) shouldBe JsObject("IntField" -> JsNumber(10), "StringField" -> JsString("abcd"))
     jf.read(JsObject("IntField" -> JsNumber(5), "StringField" -> JsString("abcdef"))) shouldBe D(5, "abcdef")
   }
 
-  test("Json format 2 capitalized") {
+  test("the field names of a case class are capitalized in a JsonFormat too") {
     val jf = implicitly[JsonFormat[D]]
     jf.write(D(10, "abcd")) shouldBe JsObject("IntField" -> JsNumber(10), "StringField" -> JsString("abcd"))
     jf.read(JsObject("IntField" -> JsNumber(5), "StringField" -> JsString("abcdef"))) shouldBe D(5, "abcdef")
   }
 
-  test("Root format capitalized - compound") {
+  test("the field names of nested case classes are capitalized") {
     val jf = implicitly[JsonFormat[Compound]]
     jf.write(Compound(C(5), D(10, "abcd"))) shouldBe JsObject(
       "CField" -> JsNumber(5),

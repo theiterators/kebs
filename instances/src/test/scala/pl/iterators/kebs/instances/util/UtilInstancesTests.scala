@@ -12,7 +12,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
   private def isScalaJS     = System.getProperty("java.vm.name") == "Scala.js"
   private def isScalaNative = System.getProperty("java.vm.name") == "Scala Native"
 
-  test("Currency to String") {
+  test("a Currency is encoded as a String and decoded back") {
     if (!isScalaJS && !isScalaNative) {
       val ico   = implicitly[InstanceConverter[Currency, String]]
       val value = "PLN"
@@ -23,14 +23,14 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
     }
   }
 
-  test("Currency wrong format exception") {
+  test("what is not a Currency is rejected") {
     val ico   = implicitly[InstanceConverter[Currency, String]]
     val value = "not a Currency"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("Locale to String") {
+  test("a Locale is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[Locale, String]]
     val value = "pl-PL"
     val obj   = Locale.forLanguageTag(value)
@@ -39,7 +39,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("UUID to String") {
+  test("a UUID is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[UUID, String]]
     val value = "123e4567-e89b-12d3-a456-426614174000"
     val obj   = UUID.fromString(value)
@@ -48,7 +48,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("UUID wrong format exception") {
+  test("what is not a UUID is rejected") {
     val ico   = implicitly[InstanceConverter[UUID, String]]
     val value = "not an UUID"
 

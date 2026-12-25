@@ -52,26 +52,26 @@ class JsoniterDiscriminatorTests extends JsoniterTestBase {
       super.kebsJsonConfig.withDiscriminator("kind \"ż\"").withConstructorNaming(NamingStyle.snakeCase)
   }
 
-  test("is written first") {
+  test("the discriminator is written first") {
     import Protocol._
     roundTrip[Shape](Circle(1.0, "c"), """{"type":"Circle","r":1.0,"label":"c"}""")
     roundTrip[Shape](Empty, """{"type":"Empty"}""")
     roundTrip[List[Shape]](List(Empty, Circle(1.0, "c")), """[{"type":"Empty"},{"type":"Circle","r":1.0,"label":"c"}]""")
   }
 
-  test("any name, and constructor naming") {
+  test("a discriminator of any name, with case names that follow the constructor naming") {
     import Kinds._
     roundTrip[Shape](Circle(1.0, "c"), """{"kind \"ż\"":"circle","r":1.0,"label":"c"}""")
   }
 
-  test("is read from any position") {
+  test("the discriminator is read from any position") {
     import Protocol._
     readFromString[Shape]("""{"r":1.0,"type":"Circle","label":"c"}""") shouldBe Circle(1.0, "c")
     readFromString[Shape](""" { "r" : 1.0 , "label" : "c" , "x" : {"type":"Empty"} , "type" : "Circle" } """) shouldBe Circle(1.0, "c")
     readFromString[Shape]("""{"x":[],"type":"Empty","y":{}}""") shouldBe Empty
   }
 
-  test("nested") {
+  test("a hierarchy inside its own cases") {
     import Protocol._
     val expr: Expr = Add(All(List(Zero, Num(1, None), Add(Zero, Zero)), 2), Num(3, Some("n")))
     roundTrip[Expr](
@@ -85,7 +85,7 @@ class JsoniterDiscriminatorTests extends JsoniterTestBase {
     ) shouldBe expr
   }
 
-  test("from a stream, in pieces") {
+  test("the discriminator is read from a stream that comes in pieces") {
     import Protocol._
     val json = """{"left":{"value":1,"type":"Num","note":"""" + "x" * 100000 + """"},"right":{"type":"Zero"},"type":"Add"}"""
     val in   = new java.io.ByteArrayInputStream(json.getBytes("UTF-8")) {
@@ -94,7 +94,7 @@ class JsoniterDiscriminatorTests extends JsoniterTestBase {
     readFromStream[Expr](in) shouldBe Add(Num(1, Some("x" * 100000)), Zero)
   }
 
-  test("what is not a case") {
+  test("what is not a case of the hierarchy is rejected") {
     import Protocol._
     rejected[Shape]("{}", "\"type\"")
     rejected[Shape]("""{"r":1.0,"label":"c"}""", "\"type\"")

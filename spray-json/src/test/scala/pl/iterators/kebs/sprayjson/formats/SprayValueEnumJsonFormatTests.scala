@@ -25,7 +25,7 @@ class SprayValueEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsV
 
   object KebsProtocol extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnums with KebsSprayJsonValueEnums
 
-  test("value enum JsonFormat") {
+  test("a value enum is written and read by value") {
     import KebsProtocol._
     val jf = implicitly[JsonFormat[LongGreeting]]
     jf.read(JsNumber(0)) shouldBe Hello
@@ -34,7 +34,7 @@ class SprayValueEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsV
     jf.write(GoodBye) shouldBe JsNumber(1)
   }
 
-  test("value enum deserialization error") {
+  test("a value that no entry has is reported with the values there are") {
     import KebsProtocol._
     val jf = implicitly[JsonFormat[LongGreeting]]
     the[DeserializationException] thrownBy jf.read(JsNumber(4)) should have message "4 is not a member of 0, 1, 2, 3"

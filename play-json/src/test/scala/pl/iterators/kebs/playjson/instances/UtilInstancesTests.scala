@@ -12,7 +12,7 @@ import java.util.{Currency, Locale, UUID}
 class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
   private def isScalaJS = System.getProperty("java.vm.name") == "Scala.js"
   import pl.iterators.kebs.playjson._
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
 
     "implicitly[ValueClassLike[Currency, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, Currency]]" shouldNot typeCheck
@@ -22,7 +22,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
     "implicitly[ValueClassLike[String, UUID]]" shouldNot typeCheck
   }
 
-  test("Currency standard format") {
+  test("a Currency is written in its standard format and read back") {
     if (!isScalaJS) {
       val jf    = implicitly[Format[Currency]]
       val value = samples.currency
@@ -33,14 +33,14 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
     }
   }
 
-  test("Currency wrong format exception") {
+  test("what is not a Currency is rejected") {
     val jf    = implicitly[Format[Currency]]
     val value = samples.notACurrency
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("Locale standard format") {
+  test("a Locale is written in its standard format and read back") {
     val jf    = implicitly[Format[Locale]]
     val value = samples.locale
     val obj   = Locale.forLanguageTag(value)
@@ -49,7 +49,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("UUID standard format") {
+  test("a UUID is written in its standard format and read back") {
     val jf    = implicitly[Format[UUID]]
     val value = samples.uuid
     val obj   = UUID.fromString(value)
@@ -58,7 +58,7 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with UtilInstances {
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("UUID wrong format exception") {
+  test("what is not a UUID is rejected") {
     val jf    = implicitly[Format[UUID]]
     val value = samples.notAUuid
 

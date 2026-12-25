@@ -12,21 +12,21 @@ class CirceFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
   object KebsProtocol extends KebsCirceSnakified with CaseClass1ToValueClass
   import KebsProtocol._
 
-  test("Flat format remains unchanged") {
+  test("a one-field case class is written as its field, as without the variant") {
     val decoder = implicitly[Decoder[C]]
     val encoder = implicitly[Encoder[C]]
     decoder.apply(Json.fromInt(10).hcursor) shouldBe Right(C(10))
     encoder.apply(C(10)) shouldBe Json.fromInt(10)
   }
 
-  test("Format 0 remains unchanged") {
+  test("a case object is an empty object, as without the variant") {
     val decoder = implicitly[Decoder[F.type]]
     val encoder = implicitly[Encoder[F.type]]
     decoder.apply(Json.fromFields(Seq.empty[(String, Json)]).hcursor) shouldBe Right(F)
     encoder.apply(F) shouldBe Json.fromFields(Seq.empty[(String, Json)])
   }
 
-  test("format 2 snakified") {
+  test("the field names of a case class are in snake case") {
     val decoder = implicitly[Decoder[D]]
     val encoder = implicitly[Encoder[D]]
     decoder
@@ -36,7 +36,7 @@ class CirceFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
     encoder.apply(D(10, "abcd")) shouldBe Json.fromFields(Seq("int_field" -> Json.fromInt(10), "string_field" -> Json.fromString("abcd")))
   }
 
-  test("Format snakified - compound") {
+  test("the field names of nested case classes are in snake case") {
     val decoder = implicitly[Decoder[Compound]]
     val encoder = implicitly[Encoder[Compound]]
 
@@ -59,7 +59,7 @@ class CirceFormatSnakifiedVariantTests extends AnyFunSuite with Matchers {
       ) shouldBe Right(Compound(C(5), D(10, "abcd")))
   }
 
-  test("Format snakified - case class with > 22 fields") {
+  test("the field names of a case class with more than 22 fields are in snake case") {
     val decoder = implicitly[Decoder[ClassWith23Fields]]
     val encoder = implicitly[Encoder[ClassWith23Fields]]
     val obj     = ClassWith23Fields(

@@ -115,7 +115,7 @@ class JsoniterStandardTypesTests extends JsoniterTestBase {
     rejected[(Int, String)]("""[1,"a",2]""", "")(deriveCodec[(Int, String)])
   }
 
-  test("nested") {
+  test("containers inside containers") {
     roundTrip(List(Some(Map("a" -> ((1, true)))), None), """[{"a":[1,true]},null]""")(
       deriveCodec[List[Option[Map[String, (Int, Boolean)]]]]
     )

@@ -16,7 +16,7 @@ import java.time.format.DateTimeFormatter
 class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
   import pl.iterators.kebs.playjson._
 
-  test("Instant epoch milli format") {
+  test("InstantEpochMilliLong writes an Instant as its epoch milliseconds") {
     object TimeInstancesProtocol extends InstantEpochMilliLong
     import TimeInstancesProtocol._
 
@@ -31,7 +31,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     jf.reads(JsNumber(value)) shouldBe JsSuccess(obj)
   }
 
-  test("Duration nanos format, Instant epoch milli format") {
+  test("DurationNanosLong next to InstantEpochMilliLong") {
     object TimeInstancesProtocol extends DurationNanosLong with InstantEpochMilliLong
     import TimeInstancesProtocol._
 
@@ -55,7 +55,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     jf_instant.reads(JsNumber(value_instant)) shouldBe JsSuccess(obj_instant)
   }
 
-  test("LocalDateTime custom format using companion object") {
+  test("a format of LocalDateTime made with InstanceConverter.apply") {
     object TimeInstancesProtocol extends LocalDateTimeString {
       val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm")
 
@@ -75,7 +75,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("LocalDateTime custom format with error handling") {
+  test("a format of LocalDateTime with an error message of its own") {
     object TimeInstancesProtocol extends TimeInstances {
       val pattern                      = "yyyy/MM/dd HH:mm"
       val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern(pattern)

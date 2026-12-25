@@ -11,7 +11,7 @@ import java.net.URI
 
 class NetInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProtocol with KebsSprayJson with URIString {
 
-  test("URI standard format") {
+  test("a URI is written in its standard format and read back") {
     val jf    = implicitly[JsonFormat[URI]]
     val value = samples.uri
     val obj   = new URI(value)
@@ -20,14 +20,14 @@ class NetInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProtoc
     jf.read(JsString(value)) shouldBe obj
   }
 
-  test("URI wrong format exception") {
+  test("what is not a URI is rejected") {
     val jf    = implicitly[JsonFormat[URI]]
     val value = samples.notAUri
 
     assertThrows[DeserializationException](jf.read(JsString(value)))
   }
 
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
     import pl.iterators.kebs.core.macros.ValueClassLike
 
     "implicitly[ValueClassLike[URI, String]]" shouldNot typeCheck

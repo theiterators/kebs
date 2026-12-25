@@ -12,28 +12,28 @@ class CirceFormatTests extends AnyFunSuite with Matchers {
   object KebsProtocol extends KebsCirce with CaseClass1ToValueClass
   import KebsProtocol._
 
-  test("Flat format") {
+  test("a one-field case class is written as its field") {
     val decoder = implicitly[Decoder[C]]
     val encoder = implicitly[Encoder[C]]
     decoder.apply(Json.fromInt(10).hcursor) shouldBe Right(C(10))
     encoder.apply(C(10)) shouldBe Json.fromInt(10)
   }
 
-  test("Flat format - parametrized") {
+  test("a generic one-field case class is written as its field") {
     val decoder = implicitly[Decoder[Parametrized1[Double]]]
     val encoder = implicitly[Encoder[Parametrized1[Double]]]
     decoder.apply(Json.fromDouble(15.0).get.hcursor) shouldBe Right(Parametrized1(15.0))
     encoder.apply(Parametrized1(15.0)) shouldBe Json.fromDouble(15.0).get
   }
 
-  test("Format 0") {
+  test("a case object is an empty object") {
     val decoder = implicitly[Decoder[F.type]]
     val encoder = implicitly[Encoder[F.type]]
     decoder.apply(Json.fromFields(Seq.empty[(String, Json)]).hcursor) shouldBe Right(F)
     encoder.apply(F) shouldBe Json.fromFields(Seq.empty[(String, Json)])
   }
 
-  test("Format 1") {
+  test("a case class is an object of its fields") {
     val decoder = implicitly[Decoder[D]]
     val encoder = implicitly[Encoder[D]]
     decoder.apply(Json.fromFields(Seq("intField" -> Json.fromInt(10), "stringField" -> Json.fromString("abcdef"))).hcursor) shouldBe Right(
@@ -44,7 +44,7 @@ class CirceFormatTests extends AnyFunSuite with Matchers {
     )
   }
 
-  test("Format - parametrized") {
+  test("a generic case class is an object of its fields") {
     val decoder = implicitly[Decoder[Parametrized2[Int, String]]]
     val encoder = implicitly[Encoder[Parametrized2[Int, String]]]
     decoder.apply(Json.fromFields(Seq("field1" -> Json.fromInt(5), "field2" -> Json.fromString("abcdef"))).hcursor) shouldBe Right(
@@ -55,21 +55,21 @@ class CirceFormatTests extends AnyFunSuite with Matchers {
     )
   }
 
-  test("Format - DTO style") {
+  test("a field of a one-field case class type is flat") {
     val decoder = implicitly[Decoder[DTO1]]
     val encoder = implicitly[Encoder[DTO1]]
     decoder.apply(Json.fromFields(Seq("c" -> Json.fromInt(10), "i" -> Json.fromInt(5))).hcursor) shouldBe Right(DTO1(C(10), 5))
     encoder.apply(DTO1(C(10), 5)) shouldBe Json.fromFields(Seq("c" -> Json.fromInt(10), "i" -> Json.fromInt(5)))
   }
 
-  test("Format - DTO style with Option") {
+  test("an optional field of a one-field case class type is flat, and None is null") {
     val decoder = implicitly[Decoder[DTO2]]
     val encoder = implicitly[Encoder[DTO2]]
     decoder.apply(Json.fromFields(Seq("c" -> Json.fromInt(10), "i" -> Json.fromInt(5))).hcursor) shouldBe Right(DTO2(Some(C(10)), 5))
     encoder.apply(DTO2(None, 5)) shouldBe Json.fromFields(Seq("c" -> Json.Null, "i" -> Json.fromInt(5)))
   }
 
-  test("Format - compound") {
+  test("flat fields and object fields next to each other") {
     val decoder = implicitly[Decoder[Compound]]
     val encoder = implicitly[Encoder[Compound]]
 
@@ -91,7 +91,7 @@ class CirceFormatTests extends AnyFunSuite with Matchers {
     )
   }
 
-  test("Recursive format") {
+  test("a recursive case class") {
     val decoder = implicitly[Decoder[R]]
     val encoder = implicitly[Encoder[R]]
 
@@ -105,7 +105,7 @@ class CirceFormatTests extends AnyFunSuite with Matchers {
     )
   }
 
-  test("Format - case class with > 22 fields") {
+  test("a case class with more than 22 fields") {
 
     val decoder = implicitly[Decoder[ClassWith23Fields]]
     val encoder = implicitly[Encoder[ClassWith23Fields]]
@@ -142,7 +142,7 @@ class CirceFormatTests extends AnyFunSuite with Matchers {
     decoder.apply(json.hcursor) shouldBe Right(obj)
   }
 
-  test("Nested case classes with > 22 fields") {
+  test("a case class with more than 22 fields inside another one") {
 
     val decoder = implicitly[Decoder[ClassWith23FieldsNested]]
     val encoder = implicitly[Encoder[ClassWith23FieldsNested]]

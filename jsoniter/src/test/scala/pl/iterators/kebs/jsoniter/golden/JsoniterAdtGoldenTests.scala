@@ -81,7 +81,7 @@ class JsoniterAdtGoldenTests extends JsoniterTestBase {
     roundTrip[Box[Int]](Hollow, """{"Hollow":{}}""")
   }
 
-  test("constructor naming") {
+  test("case names follow the constructor naming") {
     import SnakeConstructors._
     roundTrip[Shape](Circle(1.0, "c"), """{"circle":{"r":1.0,"label":"c"}}""")
   }
@@ -123,7 +123,7 @@ class JsoniterAdtGoldenTests extends JsoniterTestBase {
     }
   }
 
-  test("what is not a case") {
+  test("what is not a case of the hierarchy is rejected") {
     import Default._
     rejected[Shape]("{}", "expected one of: Circle, Empty")
     rejected[Shape]("""{"Square":{}}""", "unknown case 'Square', expected one of: Circle, Empty")

@@ -55,7 +55,7 @@ class JsoniterJsonConfigTests extends JsoniterTestBase {
     roundTrip(OuterPart(InnerPart(1), "o"), """{"inner-part":{"some-field":1},"other-field":"o"}""")(Kebab.deriveCodec[OuterPart])
   }
 
-  test("presets") {
+  test("the snakified and capitalized presets") {
     import pl.iterators.kebs.jsoniter.{capitalized, snakified}
     roundTrip(Naming(1, "a", 2, "u"), """{"some_field":1,"another_field_name":"a","field1_name":2,"http_url":"u"}""")(
       snakified.deriveCodec[Naming]
