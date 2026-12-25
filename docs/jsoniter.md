@@ -25,10 +25,15 @@ libraryDependencies ++= Seq(
 ```scala mdoc:invisible
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClass}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 
 object ThingProtocol extends KebsJsoniter with CaseClass1ToValueClass
+object ObjectProtocol extends KebsJsoniter
+object ThingIds {
+  import ObjectProtocol._
+  implicit val codec: JsonValueCodec[ThingId] = deriveCodec[ThingId]
+}
 import ThingProtocol._
 
 final case class ThingId(value: String)
@@ -84,8 +89,32 @@ object Thing {
 }
 ```
 
-`deriveCodec` takes the configuration of its protocol, but value classes and converters are looked up in scope, so import the protocol that has
-them.
+`ThingProtocol.deriveCodec[Thing]` uses `ThingProtocol`'s `kebsJsonConfig`, but takes value classes and converters from the scope of the call, so `import ThingProtocol._` there too. Without the import, a value class inside `Thing` is written as an object: `{"value":"x"}`.
+
+### Value classes as objects
+
+`deriveCodec` writes a value class as its field too, unlike the other JSON modules. To get an object, derive it where it is not a value class, with a protocol without `CaseClass1ToValueClass`:
+
+```scala mdoc:compile-only
+object ObjectProtocol extends KebsJsoniter
+
+object ThingIds {
+  import ObjectProtocol._ // and not ThingProtocol._
+  implicit val codec: JsonValueCodec[ThingId] = deriveCodec[ThingId] // {"value":"x"}
+}
+```
+
+A type that is itself marked with `derives ValueClass` is a value class everywhere. Use jsoniter-scala's `JsonCodecMaker.make` for it.
+
+```scala mdoc:invisible
+assert(writeToString(ThingId("x"))(ThingIds.codec) == """{"value":"x"}""")
+assert(writeToString(ThingId("x"))(ThingProtocol.deriveCodec[ThingId]) == "\"x\"")
+final case class Marked(value: String) derives ValueClass
+assert(writeToString(Marked("x"))(ObjectProtocol.deriveCodec[Marked]) == "\"x\"")
+assert(writeToString(Marked("x"))(JsonCodecMaker.make[Marked]) == """{"value":"x"}""")
+```
+
+### Standard types
 
 There is no implicit codec of a `String`, a number, an `Option` or a tuple on its own, so that other libraries keep handling them in their own
 way. Derive these explicitly:

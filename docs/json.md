@@ -29,14 +29,17 @@ object JsonChecks {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
   }
   object Spray              extends spray.json.DefaultJsonProtocol with pl.iterators.kebs.sprayjson.KebsSprayJson
+  object SprayFlat          extends spray.json.DefaultJsonProtocol with pl.iterators.kebs.sprayjson.KebsSprayJson with CaseClass1ToValueClass
   object SprayDiscriminated extends spray.json.DefaultJsonProtocol with pl.iterators.kebs.sprayjson.KebsSprayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
   }
   object Play               extends pl.iterators.kebs.playjson.KebsPlayJson
+  object PlayFlat           extends pl.iterators.kebs.playjson.KebsPlayJson with CaseClass1ToValueClass
   object PlayDiscriminated  extends pl.iterators.kebs.playjson.KebsPlayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
   }
   object Jsoniter              extends pl.iterators.kebs.jsoniter.KebsJsoniter
+  object JsoniterFlat          extends pl.iterators.kebs.jsoniter.KebsJsoniter with CaseClass1ToValueClass
   object JsoniterDiscriminated extends pl.iterators.kebs.jsoniter.KebsJsoniter {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
   }
@@ -154,6 +157,7 @@ A `@transientField` is neither written nor read, and needs a default value.
 | `Either` | `{"Right":{"value":1}}` (`{"Right":1}` with `CaseClass1ToValueClass`) | the bare value | not supported | not supported |
 | a case object at its own type | `{}` | `{}` | not derived | not derived |
 | explicit derivation | `deriveEncoder`, `deriveDecoder`, `deriveCodec` | `deriveFormat` | `deriveReads`, `deriveWrites`, `deriveFormat` | `deriveCodec` |
+| explicit derivation of a value class | an object: `{"r":2.5}` | an object | an object | its field: `2.5` ([how to get an object](jsoniter.md#value-classes-as-objects)) |
 
 ```scala mdoc:invisible
 {
@@ -188,5 +192,23 @@ A `@transientField` is neither written nor read, and needs a default value.
   { import Spray._; same(sprayJson(HasEither(Right(1), 2)), """{"e":1,"n":2}""") }
   { import Circe._; same(circe(Empty), "{}") }
   { import Spray._; same(sprayJson(Empty), "{}") }
+
+  // explicit derivation of a value class
+  { import Circe._; same(circe(Dot(2.5))(deriveEncoder[Dot]), """{"r":2.5}""") }
+  { import SprayFlat._; same(sprayJson(Dot(2.5))(deriveFormat[Dot]), """{"r":2.5}""") }
+  { import PlayFlat._; same(playJson(Dot(2.5))(deriveWrites[Dot]), """{"r":2.5}""") }
+  { import JsoniterFlat._; same(jsoniter(Dot(2.5))(deriveCodec[Dot]), "2.5") }
+
+  // without an import of the protocol, value classes inside a type are objects
+  final case class Dots(dot: Dot, n: Int)
+  val dots = Dots(Dot(2.5), 1)
+  same(circe(dots)(Circe.deriveEncoder[Dots]), """{"dot":{"r":2.5},"n":1}""")
+  { import spray.json.DefaultJsonProtocol._; same(sprayJson(dots)(SprayFlat.deriveFormat[Dots]), """{"dot":{"r":2.5},"n":1}""") }
+  same(playJson(dots)(PlayFlat.deriveWrites[Dots]), """{"dot":{"r":2.5},"n":1}""")
+  same(jsoniter(dots)(JsoniterFlat.deriveCodec[Dots]), """{"dot":{"r":2.5},"n":1}""")
+  { import Circe._; same(circe(dots)(Circe.deriveEncoder[Dots]), """{"dot":2.5,"n":1}""") }
+  { import SprayFlat._; same(sprayJson(dots)(SprayFlat.deriveFormat[Dots]), """{"dot":2.5,"n":1}""") }
+  { import PlayFlat._; same(playJson(dots)(PlayFlat.deriveWrites[Dots]), """{"dot":2.5,"n":1}""") }
+  { import JsoniterFlat._; same(jsoniter(dots)(JsoniterFlat.deriveCodec[Dots]), """{"dot":2.5,"n":1}""") }
 }
 ```

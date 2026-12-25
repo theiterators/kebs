@@ -6,7 +6,14 @@ title: Circe
 # kebs-circe
 
 ```scala mdoc:invisible
+import io.circe.Codec
 import pl.iterators.kebs.circe.KebsCirce
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+
+object ThingProtocol extends KebsCirce with CaseClass1ToValueClass
+
+case class ThingId(value: String)
+case class Thing(id: ThingId, tags: List[String], size: Option[Int])
 ```
 
 Automatic `Encoder` / `Decoder` derivation for Circe, on JVM, Scala.js and Scala Native.
@@ -51,6 +58,29 @@ import pl.iterators.kebs.circe._
 There are codecs of case classes, sealed hierarchies, value classes (with `CaseClass1ToValueClass`) and types with an `InstanceConverter`. What exactly is derived, the configuration and the annotations are the same in all JSON modules: see [JSON derivation](json.md).
 
 Import one protocol per scope: on Scala 2, two of them cancel each other's implicits.
+
+## Explicit derivation
+
+`deriveEncoder`, `deriveDecoder` and `deriveCodec` always derive the type itself, as an object (see [explicit derivation](json.md#explicit-derivation)):
+
+```scala mdoc:compile-only
+object Thing {
+  implicit val codec: Codec.AsObject[Thing] = ThingProtocol.deriveCodec[Thing]
+}
+```
+
+`ThingProtocol.deriveCodec[Thing]` uses `ThingProtocol`'s `kebsJsonConfig`, but takes value classes and converters from the scope of the call, so `import ThingProtocol._` there too. Without the import, a value class inside `Thing` is written as an object: `{"value":"x"}`.
+
+```scala mdoc:invisible
+{
+  val thing = Thing(ThingId("x"), Nil, None)
+  assert(ThingProtocol.deriveCodec[Thing].apply(thing).noSpaces == """{"id":{"value":"x"},"tags":[],"size":null}""")
+  import ThingProtocol._
+  assert(ThingProtocol.deriveCodec[Thing].apply(thing).noSpaces == """{"id":"x","tags":[],"size":null}""")
+}
+```
+
+`io.circe.generic.semiauto` has methods with the same names: see [below](#next-to-circe-generic).
 
 ## Snakified / capitalized field names
 
