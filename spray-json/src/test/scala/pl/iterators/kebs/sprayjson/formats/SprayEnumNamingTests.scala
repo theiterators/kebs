@@ -4,8 +4,8 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.EnumNaming
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
-import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonEnums, KebsSprayJsonValueEnums}
-import pl.iterators.kebs.sprayjson.enums.KebsSprayJsonEnumsUppercase
+import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonEnumsUppercase, KebsSprayJsonValueEnums}
 import pl.iterators.kebs.testkit.model._
 import spray.json._
 

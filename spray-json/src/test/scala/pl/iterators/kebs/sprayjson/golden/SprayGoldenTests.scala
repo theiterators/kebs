@@ -5,8 +5,13 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.TimeInstances
-import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonEnums, KebsSprayJsonValueEnums}
-import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnumsLowercase, KebsSprayJsonEnumsUppercase}
+import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.sprayjson.enums.{
+  KebsSprayJsonEnums,
+  KebsSprayJsonEnumsLowercase,
+  KebsSprayJsonEnumsUppercase,
+  KebsSprayJsonValueEnums
+}
 import pl.iterators.kebs.testkit.model._
 import spray.json._
 

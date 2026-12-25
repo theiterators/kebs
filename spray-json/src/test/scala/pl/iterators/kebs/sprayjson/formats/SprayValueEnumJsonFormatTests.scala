@@ -5,7 +5,8 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.enumeratum.KebsValueEnumeratum
-import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonEnums, KebsSprayJsonValueEnums}
+import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonValueEnums}
 import spray.json._
 
 class SprayValueEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsValueEnumeratum {

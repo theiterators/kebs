@@ -1,4 +1,4 @@
-package pl.iterators.kebs.sprayjson
+package pl.iterators.kebs.sprayjson.enums
 
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import spray.json.{JsString, JsValue, JsonFormat}
