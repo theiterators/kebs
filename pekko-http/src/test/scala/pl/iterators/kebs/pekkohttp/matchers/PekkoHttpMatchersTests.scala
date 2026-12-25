@@ -6,12 +6,14 @@ import org.apache.pekko.http.scaladsl.testkit.{RouteTestTimeout, ScalatestRouteT
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
+import pl.iterators.kebs.circe.{KebsEnumForTests, KebsValueEnumForTests}
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.http.HttpTags._
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DayOfWeekInt, ZonedDateTimeString}
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
-import pl.iterators.kebs.pekkohttp.domain.Domain._
-import pl.iterators.kebs.pekkohttp.{KebsEnumForTests, KebsValueEnumForTests}
+import pl.iterators.kebs.testkit.enums._
+import pl.iterators.kebs.testkit.http._
 
 import java.net.URI
 import java.time.{DayOfWeek, Instant, ZonedDateTime}

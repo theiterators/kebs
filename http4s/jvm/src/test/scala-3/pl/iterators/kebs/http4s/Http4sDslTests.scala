@@ -7,15 +7,23 @@ import org.http4s.dsl.io._
 import org.http4s.implicits._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.enums.KebsEnum
+import pl.iterators.kebs.http.HttpTags.Age
+import pl.iterators.kebs.instances.KebsInstances._
+import pl.iterators.kebs.testkit.http.UserId
+
 import java.time.Year
 import java.util.Currency
 
-import pl.iterators.kebs.instances.KebsInstances._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
-import pl.iterators.kebs.enums.KebsEnum
+object Http4sDslTests {
+  enum Color {
+    case Red, Blue, Green
+  }
+}
 
 class Http4sDslTests extends AnyFunSuite with Matchers with KebsEnum with CaseClass1ToValueClass {
-  import Domain._
+  import Http4sDslTests._
 
   implicit val runtime: IORuntime = cats.effect.unsafe.IORuntime.global
 

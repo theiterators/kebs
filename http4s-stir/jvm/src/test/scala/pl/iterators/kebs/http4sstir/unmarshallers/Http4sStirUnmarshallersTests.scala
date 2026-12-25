@@ -10,9 +10,11 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.{KebsEnumForTests, KebsValueEnumForTests}
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.http.HttpTags._
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DayOfWeekInt, YearMonthString}
-import pl.iterators.kebs.http4sstir.domain.Domain._
+import pl.iterators.kebs.testkit.enums._
+import pl.iterators.kebs.testkit.http._
 
 import scala.concurrent.duration._
 import java.time.{DayOfWeek, YearMonth}

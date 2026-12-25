@@ -2,6 +2,7 @@ package pl.iterators.kebs.http4s
 
 import cats.effect.IO
 import cats.effect.unsafe.IORuntime
+import enumeratum.{Enum, EnumEntry}
 import org.http4s._
 import org.http4s.dsl.io._
 import org.http4s.implicits._
@@ -10,12 +11,25 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.KebsInstances._
 import pl.iterators.kebs.enumeratum.KebsEnumeratum
+import pl.iterators.kebs.http.HttpTags.Age
+import pl.iterators.kebs.testkit.http.UserId
 
 import java.time.Year
 import java.util.Currency
 
+object Http4sDslTests {
+  sealed trait Color extends EnumEntry
+  object Color       extends Enum[Color] {
+    case object Red   extends Color
+    case object Blue  extends Color
+    case object Green extends Color
+
+    override def values = findValues
+  }
+}
+
 class Http4sDslTests extends AnyFunSuite with Matchers with KebsEnumeratum with CaseClass1ToValueClass {
-  import pl.iterators.kebs.http4s.domain.Domain._
+  import Http4sDslTests._
 
   implicit val runtime: IORuntime = cats.effect.unsafe.IORuntime.global
 
