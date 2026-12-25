@@ -167,4 +167,17 @@ class SprayJsonConfigTests extends AnyFunSuite with Matchers {
     val nested = intercept[DeserializationException](implicitly[RootJsonFormat[Outer]].read("""{"inner":{"a":"x"},"n":1}""".parseJson))
     nested.fieldNames shouldBe List("inner", "a")
   }
+
+  test("a NoSuchElementException of a field's reader is not a missing member") {
+    import Default._
+    val failure                               = new NoSuchElementException("no such unit: kg")
+    implicit val inner: RootJsonFormat[Inner] = new RootJsonFormat[Inner] {
+      def write(obj: Inner): JsValue = JsNull
+      def read(json: JsValue): Inner = throw failure
+    }
+    val error = intercept[DeserializationException](implicitly[RootJsonFormat[Outer]].read("""{"inner":{},"n":1}""".parseJson))
+    error.msg shouldBe "no such unit: kg"
+    error.cause shouldBe failure
+    error.fieldNames shouldBe List("inner")
+  }
 }
