@@ -1,8 +1,6 @@
 package pl.iterators.kebs.core.macros.internal
 
 import hearth.MacroCommons
-import hearth.fp.effect.MIO
-import hearth.fp.instances.*
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.annotations.{fieldName, transientField}
 import pl.iterators.kebs.core.macros.{ValueClass, ValueClassLike}
@@ -22,7 +20,7 @@ private[kebs] object EntryPointRole {
 // Derivation shared by the JSON modules; a backend generates the codec code. A root gives every type it needs, and that has
 // no instance, a local implicit instance, and each of those derives one level: its fields are found by ordinary implicit
 // search. So users' instances see derived and recursive types like any other, and nothing is derived inside a search.
-private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
+private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { this: MacroCommons & StdExtensions =>
 
   protected def withFreshSearch[A](search: => A): A = search
 
@@ -504,7 +502,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
         }
 
       def construct(arguments: List[Expr_??]): Expr[T] =
-        constructed(caseClass, fields.map(_.name).zip(arguments).toMap).getOrElse {
+        constructed(caseClass, fields.map(_.name).zip(arguments)).getOrElse {
           Environment.reportErrorAndAbort(
             s"${Type[T].prettyPrint} has neither a constructor nor an apply accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or an instance of its own"
           )
@@ -651,16 +649,11 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
         .map(_.value.asInstanceOf[Expr[A]])
     }
 
-  // Companion apply first (validating/normalising applys are honoured), then the constructor and an overload of apply that
-  // only accepts the arguments. Never Mirror.fromProduct: it gets around a constructor that is not accessible here, and the
-  // Scala team rules that a leak (scala/scala3#27649).
-  private def constructed[F: Type](caseClass: CaseClass[F], byName: Map[String, Expr_??]): Option[Expr[F]] =
-    viaCompanionApply[F](byName, exactly = true)
-      .orElse(caseClass.construct[MIO](param => MIO.pure(byName(param.name))).unsafe.runSync._2 match {
-        case Right(Some(constructed)) => Some(constructed)
-        case _                        => None
-      })
-      .orElse(viaCompanionApply[F](byName, exactly = false))
+  // companion apply first, so that validating/normalising applys are honoured
+  private def constructed[F: Type](caseClass: CaseClass[F], fields: List[(String, Expr_??)]): Option[Expr[F]] =
+    viaCompanionApply[F](fields)
+      .orElse(viaConstructor[F](caseClass, fields))
+      .orElse(viaOverloadedApply[F](fields))
 
   private def rejectUnbuildableValueClass[A: Type](): Unit =
     for (caseClass <- CaseClass.parse[A].toOption)
@@ -675,32 +668,10 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
     val fieldType: ?? = field.tpe
     import fieldType.Underlying as F
     implicit val Marked: Type[ValueClass[A]] = Type.of[ValueClass[A]]
-    val probe                                = Map(field.name -> Expr.quote(null.asInstanceOf[F]).as_??)
+    val probe                                = List(field.name -> Expr.quote(null.asInstanceOf[F]).as_??)
     if (constructed(caseClass, probe).isEmpty && summonInstance[ValueClass[A]](nothingIgnored).isDefined && !hasValueClassLike)
       Environment.reportErrorAndAbort(
         s"${Type[A].prettyPrint} is marked as a value class, but neither its apply nor its constructor is accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or a ValueClassLike in its companion"
       )
-  }
-
-  private def viaCompanionApply[F: Type](arguments: Map[String, Expr_??], exactly: Boolean): Option[Expr[F]] = {
-    def walk(method: Method): Option[Expr[F]] = method match {
-      case _: Method.OnInstance     => None
-      case types: Method.ApplyTypes =>
-        val typeParams = types.typeParams.flatten
-        val typeArgs   = Type.typeArguments[F]
-        if (typeParams.size == typeArgs.size) walk(types.apply(typeParams.zip(typeArgs).toMap)) else None
-      case values: Method.ApplyValues =>
-        val params = values.parameters.flatMap(_.toList)
-        val fits   = params.size == arguments.size && params.forall { case (name, param) =>
-          arguments.get(name).exists { argument =>
-            if (exactly) argument.Underlying =:= param.tpe.Underlying else argument.Underlying <:< param.tpe.Underlying
-          }
-        }
-        if (fits) walk(values.apply(params.map { case (name, _) => name -> arguments(name) }.toMap)) else None
-      case result: Method.Result[?] =>
-        import result.Returned
-        if (Returned <:< Type[F]) result.build().toOption.map(_.asInstanceOf[Expr[F]]) else None
-    }
-    Type[F].unsortedMethodsNamed("apply").iterator.filter(_.isAvailable(AtCallSite)).map(walk).collectFirst { case Some(e) => e }
   }
 }

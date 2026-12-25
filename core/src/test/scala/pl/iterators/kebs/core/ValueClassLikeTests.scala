@@ -28,6 +28,15 @@ object ValueClassLikeTestDomain {
     }
   }
   final class NotCase(val value: Int)
+  final case class Trimmed(value: String)
+  object Trimmed {
+    def apply(text: String): Trimmed = new Trimmed(text.trim)
+  }
+  final case class Numbered[A](value: Int)
+  object Numbered {
+    def apply[A]: Numbered[A]             = new Numbered[A](-1)
+    def apply[A](value: Any): Numbered[A] = new Numbered[A](-2)
+  }
 }
 
 class ValueClassLikeTests extends AnyFunSuite with Matchers with CaseClass1ToValueClass {
@@ -55,6 +64,14 @@ class ValueClassLikeTests extends AnyFunSuite with Matchers with CaseClass1ToVal
 
   test("uses the companion apply (normalisation)") {
     implicitly[ValueClassLike[Email, String]].apply("A@B.PL").value shouldBe "a@b.pl"
+  }
+
+  test("uses a companion apply whose parameter is not named after the field") {
+    implicitly[ValueClassLike[Trimmed, String]].apply(" x ").value shouldBe "x"
+  }
+
+  test("does not use an apply that takes no field or a wider one") {
+    implicitly[ValueClassLike[Numbered[String], Int]].apply(1).value shouldBe 1
   }
 
   test("no instance for a 2-field case class or a non-case class") {
