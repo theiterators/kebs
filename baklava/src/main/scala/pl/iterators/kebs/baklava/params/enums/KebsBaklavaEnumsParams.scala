@@ -5,47 +5,47 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 
 import scala.annotation.unused
 
-trait KebsBaklavaEnumsParams {
-  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
-  protected def kebsBaklavaEnumsParams: Unit = ()
-
-  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T], naming: EnumNaming): ToQueryParam[T] = new ToQueryParam[T] {
+trait KebsBaklavaEnumsParamsBase {
+  protected def namedEnumQueryParam[T](_enum: EnumLike[T], naming: EnumNaming): ToQueryParam[T] = new ToQueryParam[T] {
     private val named                     = naming.applyTo(_enum)
     override def apply(t: T): Seq[String] = Seq(named.getName(t))
   }
 
-  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T], naming: EnumNaming): ToPathParam[T] = new ToPathParam[T] {
+  protected def namedEnumPathParam[T](_enum: EnumLike[T], naming: EnumNaming): ToPathParam[T] = new ToPathParam[T] {
     private val named                = naming.applyTo(_enum)
     override def apply(t: T): String = named.getName(t)
   }
 
-  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T], naming: EnumNaming): ToHeader[T] = new ToHeader[T] {
+  protected def namedEnumHeader[T](_enum: EnumLike[T], naming: EnumNaming): ToHeader[T] = new ToHeader[T] {
     private val named                              = naming.applyTo(_enum)
     override def apply(value: T): Option[String]   = Some(named.getName(value))
     override def unapply(value: String): Option[T] = naming.lookup(named, value)
   }
+}
 
-  trait KebsBaklavaEnumsUppercaseParams {
-    protected def kebsBaklavaEnumsParams: Unit = ()
+trait KebsBaklavaEnumsParams extends KebsBaklavaEnumsParamsBase {
+  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
+  protected def kebsBaklavaEnumsParams: Unit = ()
 
-    implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] =
-      KebsBaklavaEnumsParams.this.toQueryParamEnum(_enum, EnumNaming.uppercase)
-    implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T] =
-      KebsBaklavaEnumsParams.this.toPathParamEnum(_enum, EnumNaming.uppercase)
-    implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T] =
-      KebsBaklavaEnumsParams.this.toHeaderEnum(_enum, EnumNaming.uppercase)
-  }
+  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T], naming: EnumNaming): ToQueryParam[T] = namedEnumQueryParam(_enum, naming)
+  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T], naming: EnumNaming): ToPathParam[T]   = namedEnumPathParam(_enum, naming)
+  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T], naming: EnumNaming): ToHeader[T]         = namedEnumHeader(_enum, naming)
+}
 
-  trait KebsBaklavaEnumsLowercaseParams {
-    protected def kebsBaklavaEnumsParams: Unit = ()
+trait KebsBaklavaEnumsUppercaseParams extends KebsBaklavaEnumsParamsBase {
+  protected def kebsBaklavaEnumsParams: Unit = ()
 
-    implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] =
-      KebsBaklavaEnumsParams.this.toQueryParamEnum(_enum, EnumNaming.lowercase)
-    implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T] =
-      KebsBaklavaEnumsParams.this.toPathParamEnum(_enum, EnumNaming.lowercase)
-    implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T] =
-      KebsBaklavaEnumsParams.this.toHeaderEnum(_enum, EnumNaming.lowercase)
-  }
+  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] = namedEnumQueryParam(_enum, EnumNaming.uppercase)
+  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T]   = namedEnumPathParam(_enum, EnumNaming.uppercase)
+  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T]         = namedEnumHeader(_enum, EnumNaming.uppercase)
+}
+
+trait KebsBaklavaEnumsLowercaseParams extends KebsBaklavaEnumsParamsBase {
+  protected def kebsBaklavaEnumsParams: Unit = ()
+
+  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] = namedEnumQueryParam(_enum, EnumNaming.lowercase)
+  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T]   = namedEnumPathParam(_enum, EnumNaming.lowercase)
+  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T]         = namedEnumHeader(_enum, EnumNaming.lowercase)
 }
 
 trait KebsBaklavaValueEnumsParams {

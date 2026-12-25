@@ -36,8 +36,8 @@ trait KebsColumnExtensionMethods {
     new BooleanColumnExtensionMethods[Option[CC]](rep)
 
   implicit def hstoreColumnExt[KEY, VALUE](c: Rep[Map[KEY, VALUE]])(implicit
-      tm1: JdbcType[VALUE],
-      tm4: JdbcType[Map[KEY, VALUE]]
+      valueType: JdbcType[VALUE],
+      mapType: JdbcType[Map[KEY, VALUE]]
   ): KebsHStoreColumnExtensionMethods[KEY, VALUE, Map[KEY, VALUE]] =
     new KebsHStoreColumnExtensionMethods[KEY, VALUE, Map[KEY, VALUE]](c)
 
@@ -108,7 +108,10 @@ trait KebsSlickSupport { this: JdbcProfile =>
     ): BaseColumnType[CC] =
       MappedColumnType.base[CC, B](rep1.unapply, rep1.apply)
 
-    implicit def listValueColumnType[CC, B](implicit rep1: ValueClassLike[CC, B], bct: BaseColumnType[List[B]]): BaseColumnType[List[CC]] =
+    implicit def listValueClassLikeColumnType[CC, B](implicit
+        rep1: ValueClassLike[CC, B],
+        bct: BaseColumnType[List[B]]
+    ): BaseColumnType[List[CC]] =
       MappedColumnType.base[List[CC], List[B]](_.map(rep1.unapply), _.map(rep1.apply))
 
     implicit def valueClassLikeToFromStringForHstore[CC, B](implicit
@@ -141,7 +144,10 @@ trait KebsSlickSupport { this: JdbcProfile =>
 
   // opt-in, as in Scala 3 these break inference of slick-pg array extension methods (e.g. `@>`) on List columns
   trait KebsSeqImplicits {
-    implicit def seqValueColumnType[CC, B](implicit rep1: ValueClassLike[CC, B], bct: BaseColumnType[List[B]]): BaseColumnType[Seq[CC]] =
+    implicit def seqValueClassLikeColumnType[CC, B](implicit
+        rep1: ValueClassLike[CC, B],
+        bct: BaseColumnType[List[B]]
+    ): BaseColumnType[Seq[CC]] =
       MappedColumnType.base[Seq[CC], List[B]](_.map(rep1.unapply).toList, _.map(rep1.apply))
 
     implicit def seqInstanceConverterColumnType[CC, B](implicit
@@ -213,13 +219,9 @@ trait KebsSlickSupport { this: JdbcProfile =>
       toFromString(entry => tfs.to(entry.value), value => ev.withValue(tfs.from(value)))
   }
 
-  protected trait SlickValueEnumListImplicits {
-    implicit def valueEnumListColumn[V, E <: ValueEnumLikeEntry[V]](implicit
-        ev: ValueEnumLike[V, E],
-        bct: BaseColumnType[List[V]]
-    ): BaseColumnType[List[E]] =
-      MappedColumnType.base[List[E], List[V]](_.map(_.value), _.map(ev.withValue))
-
+  // Scala 3 looks for the type of the argument of slick-pg's `@>` as some `T >: List[E]`, which the `Seq` implicits match
+  // too. Hence the `List` ones are defined in subclasses of theirs.
+  protected trait SlickValueEnumSeqImplicits {
     implicit def valueEnumSeqColumn[V, E <: ValueEnumLikeEntry[V]](implicit
         ev: ValueEnumLike[V, E],
         bct: BaseColumnType[List[V]]
@@ -227,8 +229,25 @@ trait KebsSlickSupport { this: JdbcProfile =>
       MappedColumnType.base[Seq[E], List[V]](_.map(_.value).toList, _.map(ev.withValue))
   }
 
-  protected trait SlickEnumImplicits extends SlickEnum with SlickValueEnumListImplicits {
-    implicit def enumValueColumn[E](implicit
+  protected trait SlickValueEnumListImplicits extends SlickValueEnumSeqImplicits {
+    implicit def valueEnumListColumn[V, E <: ValueEnumLikeEntry[V]](implicit
+        ev: ValueEnumLike[V, E],
+        bct: BaseColumnType[List[V]]
+    ): BaseColumnType[List[E]] =
+      MappedColumnType.base[List[E], List[V]](_.map(_.value), _.map(ev.withValue))
+  }
+
+  protected trait SlickEnumSeqImplicits extends SlickEnum with SlickValueEnumSeqImplicits {
+    implicit def enumSeqColumn[E](implicit
+        ev: EnumLike[E],
+        naming: EnumNaming,
+        bct: BaseColumnType[List[String]]
+    ): BaseColumnType[Seq[E]] =
+      namedEnumSeqColumn(ev, naming)
+  }
+
+  protected trait SlickEnumImplicits extends SlickEnumSeqImplicits with SlickValueEnumListImplicits {
+    implicit def enumEntryColumn[E](implicit
         ev: EnumLike[E],
         naming: EnumNaming,
         bct: BaseColumnType[String],
@@ -243,28 +262,26 @@ trait KebsSlickSupport { this: JdbcProfile =>
     ): BaseColumnType[List[E]] =
       namedEnumListColumn(ev, naming)
 
-    implicit def enumSeqColumn[E](implicit
-        ev: EnumLike[E],
-        naming: EnumNaming,
-        bct: BaseColumnType[List[String]]
-    ): BaseColumnType[Seq[E]] =
-      namedEnumSeqColumn(ev, naming)
-
     implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E], naming: EnumNaming): ToFromStringForHstore[E] =
       namedEnumToFromString(ev, naming)
   }
 
-  protected trait SlickCasedEnumImplicits extends SlickEnum with SlickValueEnumImplicits with SlickValueEnumListImplicits {
+  protected trait SlickCasedEnumSeqImplicits extends SlickEnum with SlickValueEnumSeqImplicits {
     protected def casing: EnumNaming
 
-    implicit def enumValueColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
+    implicit def enumSeqColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[Seq[E]] =
+      namedEnumSeqColumn(ev, casing)
+  }
+
+  protected trait SlickCasedEnumImplicits
+      extends SlickCasedEnumSeqImplicits
+      with SlickValueEnumImplicits
+      with SlickValueEnumListImplicits {
+    implicit def enumEntryColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
       namedEnumColumn(ev, casing)
 
     implicit def enumListColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[List[E]] =
       namedEnumListColumn(ev, casing)
-
-    implicit def enumSeqColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[Seq[E]] =
-      namedEnumSeqColumn(ev, casing)
 
     implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] =
       namedEnumToFromString(ev, casing)

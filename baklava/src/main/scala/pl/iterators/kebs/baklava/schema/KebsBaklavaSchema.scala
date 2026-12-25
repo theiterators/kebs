@@ -22,12 +22,13 @@ trait KebsBaklavaSchema {
       val required: Boolean                                      = schema.required
       val additionalProperties: Boolean                          = schema.additionalProperties
       override val additionalPropertiesSchema: Option[Schema[?]] = schema.additionalPropertiesSchema
+      override val nullable: Boolean                             = schema.nullable
       val default: Option[T]                                     = schema.default.flatMap(valueClassLike.from(_).toOption)
       val description: Option[String]                            = schema.description
     }
   }
 
-  implicit def instanceConverter[T, A](implicit
+  implicit def instanceConverterSchema[T, A](implicit
       instanceConverter: InstanceConverter[T, A],
       schema: Schema[A],
       cls: ClassTag[T]
@@ -49,6 +50,7 @@ trait KebsBaklavaSchema {
       val required: Boolean                                      = schema.required
       val additionalProperties: Boolean                          = schema.additionalProperties
       override val additionalPropertiesSchema: Option[Schema[?]] = schema.additionalPropertiesSchema
+      override val nullable: Boolean                             = schema.nullable
       val default: Option[T]                                     = schema.default.flatMap(instanceConverter.decodeEither(_).toOption)
       val description: Option[String]                            = schema.description
     }

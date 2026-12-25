@@ -27,37 +27,28 @@ class SlickPgHstoreTests extends AnyFunSuite with Matchers {
   }
   object PostgresDriver extends PostgresDriver
 
-  abstract class BaseTable[T](tag: BaseTable.Tag, tableName: String) extends BaseTable.driver.Table[T](tag, tableName) {
-    protected val driver: PostgresDriver = BaseTable.driver
-  }
-
-  object BaseTable {
-    protected val driver = PostgresDriver
-    type Tag = driver.api.Tag
-  }
+  import PostgresDriver.api._
 
   case class TestId(value: UUID)
   case class TestKey(value: String)
   case class TestValue(value: Int)
   case class Test(id: TestId, hstoreMap: Map[TestKey, TestValue])
 
-  class Tests(tag: BaseTable.Tag) extends BaseTable[Test](tag, "test") {
-    import driver.api._
-
+  class Tests(tag: Tag) extends Table[Test](tag, "test") {
     def id: Rep[TestId]                         = column[TestId]("id")
     def hstoreMap: Rep[Map[TestKey, TestValue]] = column[Map[TestKey, TestValue]]("hstore_map")
 
     override def * : ProvenShape[Test] = (id, hstoreMap) <> ((Test.apply _).tupled, Test.unapply)
   }
 
-  test("No ValueClassLike implicits derived") {
+  test("a converted type is not a value class") {
     import pl.iterators.kebs.core.macros.ValueClassLike
 
     "implicitly[ValueClassLike[YearMonth, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, YearMonth]]" shouldNot typeCheck
   }
 
-  test("Case class hstore extension methods") {
+  test("hstore operators on a column of value classes") {
     """
       |    class TestRepository1 {
       |      import PostgresDriver.api._
@@ -94,16 +85,14 @@ class SlickPgHstoreTests extends AnyFunSuite with Matchers {
 
   case class ObjectTest(id: TestId, hstoreMap: Map[YearMonth, String])
 
-  class ObjectTests(tag: BaseTable.Tag) extends BaseTable[ObjectTest](tag, "test") {
-    import driver.api._
-
+  class ObjectTests(tag: Tag) extends Table[ObjectTest](tag, "test") {
     def id: Rep[TestId]                        = column[TestId]("id")
     def hstoreMap: Rep[Map[YearMonth, String]] = column[Map[YearMonth, String]]("hstore_map")
 
     override def * : ProvenShape[ObjectTest] = (id, hstoreMap) <> ((ObjectTest.apply _).tupled, ObjectTest.unapply)
   }
 
-  test("Standard Java type hstore extension methods") {
+  test("hstore operators on a column of a converted type") {
     """
       |    class TestRepository1 {
       |      import PostgresDriver.api._
@@ -139,7 +128,6 @@ class SlickPgHstoreTests extends AnyFunSuite with Matchers {
   }
 
   test("an empty string is not a Char") {
-    import PostgresDriver.api._
     val column =
       implicitly[BaseColumnType[Map[String, Char]]].asInstanceOf[PostgresDriver.MappedJdbcType[Map[String, Char], Map[String, String]]]
     column.comap(Map("a" -> "x")) shouldBe Map("a" -> 'x')

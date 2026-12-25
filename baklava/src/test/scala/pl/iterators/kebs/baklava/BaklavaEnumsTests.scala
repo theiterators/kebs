@@ -7,7 +7,7 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.baklava._
 import pl.iterators.kebs.baklava.params.enums.KebsBaklavaEnumsParams
 import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
-import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
+import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 
 object BaklavaEnumsTests {
@@ -25,14 +25,15 @@ object BaklavaEnumsTests {
     val values = findValues
   }
 
-  object BaklavaInstances extends BaklavaQueryParams with BaklavaPathParams with BaklavaHeaders
+  final case class Rating(value: Option[Int]) extends ValueEnumLikeEntry[Option[Int]]
+  implicit val ratings: ValueEnumLike[Option[Int], Rating] = ValueEnumLike(List(Rating(None), Rating(Some(5))))
 
   object ParamsAndSchemas extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema
 }
 
 class BaklavaEnumsTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
   import BaklavaEnumsTests._
-  import BaklavaInstances._
+  import BaklavaFixtures.Primitives._
 
   test("enum schema and params use entryName") {
     import pl.iterators.kebs.baklava.params.enums._
@@ -113,5 +114,20 @@ class BaklavaEnumsTests extends AnyFunSuite with Matchers with KebsEnumeratum wi
     import pl.iterators.kebs.baklava.schema.enums._
 
     implicitly[Schema[Int]].`enum` shouldBe None
+  }
+
+  test("an optional enum is nullable") {
+    import pl.iterators.kebs.baklava.schema.enums._
+
+    implicitly[Schema[Option[Status]]].nullable shouldBe true
+    implicitly[Schema[Option[Level]]].nullable shouldBe true
+    implicitly[Schema[Status]].nullable shouldBe false
+    implicitly[Schema[Level]].nullable shouldBe false
+  }
+
+  test("a value enum keeps the nullable of its value type") {
+    import pl.iterators.kebs.baklava.schema.enums._
+
+    valueEnumLikeSchema[Option[Int], Rating].nullable shouldBe true
   }
 }

@@ -25,34 +25,25 @@ class SlickPgArrayTests extends AnyFunSuite with Matchers {
   }
   object PostgresDriver extends PostgresDriver
 
-  abstract class BaseTable[T](tag: BaseTable.Tag, tableName: String) extends BaseTable.driver.Table[T](tag, tableName) {
-    protected val driver: PostgresDriver = BaseTable.driver
-  }
-
-  object BaseTable {
-    protected val driver = PostgresDriver
-    type Tag = driver.api.Tag
-  }
+  import PostgresDriver.api._
 
   case class TestId(value: UUID)
   case class TestCC(value: Int)
   case class Test(id: TestId, ccList: List[TestCC])
 
-  class Tests(tag: BaseTable.Tag) extends BaseTable[Test](tag, "test") {
-    import driver.api._
-
+  class Tests(tag: Tag) extends Table[Test](tag, "test") {
     def id     = column[TestId]("id")
     def ccList = column[List[TestCC]]("cc_list")
 
     override def * : ProvenShape[Test] = (id, ccList) <> ((Test.apply _).tupled, Test.unapply)
   }
 
-  test("No ValueClassLike implicits derived") {
+  test("a converted type is not a value class") {
     "implicitly[pl.iterators.kebs.core.macros.ValueClassLike[YearMonth, String]]" shouldNot typeCheck
     "implicitly[pl.iterators.kebs.core.macros.ValueClassLike[String, YearMonth]]" shouldNot typeCheck
   }
 
-  test("Case class list extension methods") {
+  test("array operators on a List column of a value class") {
     """
       |class TestRepository1 {
       |      import PostgresDriver.api._
@@ -67,16 +58,14 @@ class SlickPgArrayTests extends AnyFunSuite with Matchers {
 
   case class ObjectTest(id: TestId, objList: List[YearMonth])
 
-  class ObjectTests(tag: BaseTable.Tag) extends BaseTable[ObjectTest](tag, "test") {
-    import driver.api._
-
+  class ObjectTests(tag: Tag) extends Table[ObjectTest](tag, "test") {
     def id      = column[TestId]("id")
     def objList = column[List[YearMonth]]("obj_list")
 
     override def * : ProvenShape[ObjectTest] = (id, objList) <> ((ObjectTest.apply _).tupled, ObjectTest.unapply)
   }
 
-  test("Object list extension methods") {
+  test("array operators on a List column of a converted type") {
     """
       |class TestRepository1 {
       |      import PostgresDriver.api._

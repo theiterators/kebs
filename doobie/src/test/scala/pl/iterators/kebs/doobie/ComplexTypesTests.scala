@@ -22,7 +22,7 @@ class ComplexTypesTests
     with KebsDoobieEnums
     with KebsDoobieValueEnums {
 
-  test("Put & Get exist") {
+  test("value classes, converted types, enums and value enums have Get and Put, alone and in collections") {
     "implicitly[Get[Name]]" should compile
     "implicitly[Put[Name]]" should compile
     "implicitly[Get[List[Name]]]" should compile
@@ -84,7 +84,7 @@ class ComplexTypesTests
     "implicitly[Put[Vector[Option[LibraryItem]]]]" should compile
   }
 
-  test("Query should compile") {
+  test("a query reads a case class of them") {
     """sql"SELECT * FROM people".query[Person].unique""" should compile
   }
 }

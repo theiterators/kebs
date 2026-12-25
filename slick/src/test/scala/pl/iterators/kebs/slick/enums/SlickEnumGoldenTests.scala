@@ -1,39 +1,20 @@
 package pl.iterators.kebs.slick.enums
 
-import com.github.tminglei.slickpg._
+import com.github.tminglei.slickpg.ExPostgresProfile
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
-import pl.iterators.kebs.slick.KebsSlickSupport
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Shipping}
 
 import scala.util.Try
 
 // kebs 2.x enum strings (verified against v2.3.0); a deliberate change goes to the migration guide, not into these expectations
 class SlickEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
-  trait DefaultDriver extends ExPostgresProfile with KebsSlickSupport {
-    override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits
-  }
-  object DefaultDriver extends DefaultDriver
-
-  trait UppercaseDriver extends ExPostgresProfile with KebsSlickSupport {
-    override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends ExtPostgresAPI with KebsBasicImplicits with KebsUppercaseEnumImplicits
-  }
-  object UppercaseDriver extends UppercaseDriver
-
-  trait LowercaseDriver extends ExPostgresProfile with KebsSlickSupport {
-    override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends ExtPostgresAPI with KebsBasicImplicits with KebsLowercaseEnumImplicits
-  }
-  object LowercaseDriver extends LowercaseDriver
-
-  private def mapped[T, U](driver: ExPostgresProfile)(columnType: Any) = columnType.asInstanceOf[driver.MappedJdbcType[T, U]]
+  import EnumProfiles._
 
   private def read[T, U](column: ExPostgresProfile#MappedJdbcType[T, U], raw: U): Option[T] = Try(column.comap(raw)).toOption
 
-  test("names") {
+  test("enum names are stored as they are") {
     import DefaultDriver.api._
     val color    = mapped[Color, String](DefaultDriver)(implicitly[BaseColumnType[Color]])
     val shipping = mapped[Shipping, String](DefaultDriver)(implicitly[BaseColumnType[Shipping]])
@@ -45,7 +26,7 @@ class SlickEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumeratum
     read(color, "Purple") shouldBe None
   }
 
-  test("uppercase names") {
+  test("enum names are stored in upper case with KebsUppercaseEnumImplicits") {
     import UppercaseDriver.api._
     val color    = mapped[Color, String](UppercaseDriver)(implicitly[BaseColumnType[Color]])
     val shipping = mapped[Shipping, String](UppercaseDriver)(implicitly[BaseColumnType[Shipping]])
@@ -56,7 +37,7 @@ class SlickEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumeratum
     read(color, "PURPLE") shouldBe None
   }
 
-  test("lowercase names") {
+  test("enum names are stored in lower case with KebsLowercaseEnumImplicits") {
     import LowercaseDriver.api._
     val color    = mapped[Color, String](LowercaseDriver)(implicitly[BaseColumnType[Color]])
     val shipping = mapped[Shipping, String](LowercaseDriver)(implicitly[BaseColumnType[Shipping]])
@@ -67,7 +48,7 @@ class SlickEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumeratum
     read(color, "purple") shouldBe None
   }
 
-  test("values") {
+  test("value enums are stored by value") {
     import DefaultDriver.api._
     val level = mapped[Level, Int](DefaultDriver)(implicitly[BaseColumnType[Level]])
     val grade = mapped[Grade, String](DefaultDriver)(implicitly[BaseColumnType[Grade]])

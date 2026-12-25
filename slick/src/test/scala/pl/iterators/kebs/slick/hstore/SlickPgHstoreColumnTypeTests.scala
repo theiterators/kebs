@@ -30,7 +30,7 @@ class SlickPgHstoreColumnTypeTests extends AnyFunSuite with Matchers {
 
   import MyPostgresProfile.api._
 
-  test("No ValueClassLike implicits derived") {
+  test("converted types are not value classes") {
     import pl.iterators.kebs.core.macros.ValueClassLike
 
     "implicitly[ValueClassLike[YearMonth, String]]" shouldNot typeCheck
@@ -41,7 +41,7 @@ class SlickPgHstoreColumnTypeTests extends AnyFunSuite with Matchers {
     "implicitly[ValueClassLike[Long, Instant]]" shouldNot typeCheck
   }
 
-  test("Value classes to HStore mapping") {
+  test("Map[value class, value class] column type") {
     """
       |    class HStoreTestTable(tag: Tag) extends Table[(Long, Map[CategoryName, CategoryImportance])](tag, "HStoreTestTable") {
       |      def id: Rep[Long]                                          = column[Long]("id", O.AutoInc, O.PrimaryKey)
@@ -52,7 +52,7 @@ class SlickPgHstoreColumnTypeTests extends AnyFunSuite with Matchers {
       |""".stripMargin should compile
   }
 
-  /* ValueClassLike[Obj, String] */
+  /* InstanceConverter[Obj, String] */
   test("Map[Obj[String], String] column type") {
     """
       |class HStoreTestTable(tag: Tag) extends Table[(Long, Map[YearMonth, String])](tag, "HStoreTestTable") {
@@ -141,7 +141,7 @@ class SlickPgHstoreColumnTypeTests extends AnyFunSuite with Matchers {
       |""".stripMargin should compile
   }
 
-  /* ValueClassLike[Obj, Int] */
+  /* InstanceConverter[Obj, Int] */
   test("Map[Obj[Int], String] column type") {
     """
       |class HStoreTestTable(tag: Tag) extends Table[(Long, Map[DayOfWeek, String])](tag, "HStoreTestTable") {
@@ -230,7 +230,7 @@ class SlickPgHstoreColumnTypeTests extends AnyFunSuite with Matchers {
       |""".stripMargin should compile
   }
 
-  /* ValueClassLike[Obj, Long] */
+  /* InstanceConverter[Obj, Long] */
   test("Map[Obj[Long], String] column type") {
     """
       |class HStoreTestTable(tag: Tag) extends Table[(Long, Map[Instant, String])](tag, "HStoreTestTable") {

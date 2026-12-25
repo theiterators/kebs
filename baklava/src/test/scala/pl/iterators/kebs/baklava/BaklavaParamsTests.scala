@@ -10,11 +10,6 @@ import pl.iterators.kebs.testkit.validation._
 
 import java.time.LocalDate
 
-object BaklavaParamsTests {
-  case class UserName(value: String)
-  case class Age(value: Int)
-}
-
 class BaklavaParamsTests
     extends AnyFunSuite
     with Matchers
@@ -24,7 +19,7 @@ class BaklavaParamsTests
     with BaklavaQueryParams
     with BaklavaPathParams
     with BaklavaHeaders {
-  import BaklavaParamsTests._
+  import BaklavaFixtures.{Age, UserName}
 
   private val date = LocalDate.of(2024, 5, 17)
 

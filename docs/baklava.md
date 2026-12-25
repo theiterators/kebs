@@ -44,4 +44,6 @@ import pl.iterators.kebs.baklava.schema.enums.uppercase._
 import pl.iterators.kebs.baklava.schema.enums.lowercase._
 ```
 
+In a class or object of your own, mix in `KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` or their `Lowercase` counterparts instead of `KebsBaklavaEnumsParams` and `KebsBaklavaEnumsSchema`.
+
 Types with an `InstanceConverter` also get format-aware schema derivation (e.g. `"date"`, `"date-time"`, `"uri"`, `"uuid"` JSON Schema formats).

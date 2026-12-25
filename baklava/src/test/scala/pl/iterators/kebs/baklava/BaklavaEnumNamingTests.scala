@@ -8,7 +8,7 @@ import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import pl.iterators.kebs.testkit.model.Color
 
 class BaklavaEnumNamingTests extends AnyFunSuite with Matchers with KebsEnumeratum {
-  import BaklavaEnumsTests.BaklavaInstances._
+  import BaklavaFixtures.Primitives._
 
   test("enum schema and params use the EnumNaming in scope") {
     import pl.iterators.kebs.baklava.params.enums._

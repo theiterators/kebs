@@ -4,6 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.baklava.{Schema, SchemaType}
 import pl.iterators.kebs.baklava.schema.KebsBaklavaSchema
+import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DurationString, InstantString, LocalDateString, YearMonthString, ZonedDateTimeString}
@@ -15,9 +16,8 @@ import java.time.{Duration, Instant, LocalDate, YearMonth, ZonedDateTime}
 import java.util.UUID
 
 object BaklavaSchemaTests {
-  case class UserName(value: String)
-  case class Age(value: Int)
   case class Tags(value: Map[String, Int])
+  case class Nickname(value: Option[String])
 }
 
 class BaklavaSchemaTests
@@ -32,6 +32,7 @@ class BaklavaSchemaTests
     with DurationString
     with URIString
     with UUIDString {
+  import BaklavaFixtures._
   import BaklavaSchemaTests._
 
   test("value class schema follows the underlying type") {
@@ -77,7 +78,7 @@ class BaklavaSchemaTests
 
   test("instance converter schema keeps the encoded default and description") {
     val base   = Schema.stringSchema.withDefault("2024-05").withDescription("a month")
-    val schema = instanceConverter[YearMonth, String](implicitly, base, implicitly)
+    val schema = instanceConverterSchema[YearMonth, String](implicitly, base, implicitly)
     schema.default shouldBe Some(YearMonth.of(2024, 5))
     schema.description shouldBe Some("a month")
   }
@@ -85,6 +86,26 @@ class BaklavaSchemaTests
   test("an underlying default that the type rejects is left out") {
     valueClassLikeSchema[Positive, Int](implicitly, Schema.intSchema.withDefault(0), implicitly).default shouldBe None
     valueClassLikeSchema[Code, String](implicitly, Schema.stringSchema.withDefault("abcd"), implicitly).default shouldBe None
-    instanceConverter[YearMonth, String](implicitly, Schema.stringSchema.withDefault("May"), implicitly).default shouldBe None
+    instanceConverterSchema[YearMonth, String](implicitly, Schema.stringSchema.withDefault("May"), implicitly).default shouldBe None
+  }
+
+  test("an optional value class or converted type is nullable") {
+    implicitly[Schema[Option[UserName]]].nullable shouldBe true
+    implicitly[Schema[Option[LocalDate]]].nullable shouldBe true
+  }
+
+  test("a value class of an Option is nullable, one of a plain type is not") {
+    val nickname = implicitly[Schema[Nickname]]
+    nickname.required shouldBe false
+    nickname.nullable shouldBe true
+    implicitly[Schema[UserName]].nullable shouldBe false
+    implicitly[Schema[Option[Nickname]]].nullable shouldBe true
+  }
+
+  test("a type converted to an Option is nullable, one converted to a plain type is not") {
+    implicit val converter: InstanceConverter[BigInt, Option[String]] =
+      InstanceConverter[BigInt, Option[String]](i => Some(i.toString), _.fold(BigInt(0))(BigInt(_)))
+    implicitly[Schema[BigInt]].nullable shouldBe true
+    implicitly[Schema[LocalDate]].nullable shouldBe false
   }
 }
