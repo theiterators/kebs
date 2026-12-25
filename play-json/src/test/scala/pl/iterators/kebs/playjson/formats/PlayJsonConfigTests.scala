@@ -10,7 +10,7 @@ import pl.iterators.kebs.testkit.model._
 import play.api.libs.json._
 
 object PlayJsonConfigTestDomain {
-  final case class WithDefault(a: Int, b: String = "x")
+  final case class WithDefault(a: Int, b: String = "x", c: Option[Int] = Some(3))
   final case class User(@fieldName("user_name") name: String, age: Int)
   final case class Session(id: String, @transientField cache: List[String] = Nil)
   final case class Point(x: Int, y: Int)
@@ -75,9 +75,19 @@ class PlayJsonConfigTests extends AnyFunSuite with Matchers {
     Json.parse("""{"SomeField":1,"AnotherFieldName":"a","Field1Name":2,"HttpURL":"u"}""")
   }
 
-  test("defaults from JsonConfig") {
+  test("withDefaults: a missing key takes the default") {
     import WithDefaults._
-    Json.parse("""{"a":1}""").validate[WithDefault] shouldBe JsSuccess(WithDefault(1, "x"))
+    Json.parse("""{"a":1}""").validate[WithDefault] shouldBe JsSuccess(WithDefault(1, "x", Some(3)))
+  }
+
+  test("withDefaults: an explicit null for a field that is not an Option is an error") {
+    import WithDefaults._
+    Json.parse("""{"a":1,"b":null}""").validate[WithDefault] shouldBe JsError(JsPath \ "b", "error.expected.jsstring")
+  }
+
+  test("withDefaults: an explicit null for an Option field is None") {
+    import WithDefaults._
+    Json.parse("""{"a":1,"c":null}""").validate[WithDefault] shouldBe JsSuccess(WithDefault(1, "x", None))
   }
 
   test("field annotations") {

@@ -11,7 +11,7 @@ import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
 import pl.iterators.kebs.testkit.model._
 
 object CirceJsonConfigTestDomain {
-  final case class WithDefault(a: Int, b: String = "x")
+  final case class WithDefault(a: Int, b: String = "x", c: Option[Int] = Some(3))
   final case class User(@fieldName("user_name") name: String, age: Int)
   final case class Point(x: Int, y: Int)
   object Point {
@@ -132,9 +132,20 @@ class CirceJsonConfigTests extends AnyFunSuite with Matchers {
     implicitly[Decoder[Shape]].decodeJson(json("""{"circle":{"r":1.0,"label":"c"}}""")) shouldBe Right(Circle(1.0, "c"))
   }
 
-  test("defaults from JsonConfig") {
+  test("withDefaults: a missing key takes the default") {
     import WithDefaults._
-    implicitly[Decoder[WithDefault]].decodeJson(json("""{"a":1}""")) shouldBe Right(WithDefault(1, "x"))
+    implicitly[Decoder[WithDefault]].decodeJson(json("""{"a":1}""")) shouldBe Right(WithDefault(1, "x", Some(3)))
+  }
+
+  test("withDefaults: an explicit null for a field that is not an Option is an error") {
+    import WithDefaults._
+    implicitly[Decoder[WithDefault]].decodeJson(json("""{"a":1,"b":null}""")).left.map(_.getMessage) shouldBe
+    Left("DecodingFailure at .b: Got value 'null' with wrong type, expecting string")
+  }
+
+  test("withDefaults: an explicit null for an Option field is None") {
+    import WithDefaults._
+    implicitly[Decoder[WithDefault]].decodeJson(json("""{"a":1,"c":null}""")) shouldBe Right(WithDefault(1, "x", None))
   }
 
   test("field annotations") {

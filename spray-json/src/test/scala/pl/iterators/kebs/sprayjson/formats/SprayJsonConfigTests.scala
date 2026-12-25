@@ -10,7 +10,7 @@ import pl.iterators.kebs.testkit.model._
 import spray.json._
 
 object SprayJsonConfigTestDomain {
-  final case class WithDefault(a: Int, b: String = "x")
+  final case class WithDefault(a: Int, b: String = "x", c: Option[Int] = Some(3))
   final case class User(@fieldName("user_name") name: String, age: Int)
   final case class Session(id: String, @transientField cache: List[String] = Nil)
   final case class Point(x: Int, y: Int)
@@ -62,9 +62,21 @@ class SprayJsonConfigTests extends AnyFunSuite with Matchers {
     """{"some-field":1,"another-field-name":"a","field1-name":2,"http-url":"u"}""".parseJson
   }
 
-  test("defaults from JsonConfig") {
+  test("withDefaults: a missing key takes the default") {
     import WithDefaults._
-    implicitly[RootJsonFormat[WithDefault]].read("""{"a":1}""".parseJson) shouldBe WithDefault(1, "x")
+    implicitly[RootJsonFormat[WithDefault]].read("""{"a":1}""".parseJson) shouldBe WithDefault(1, "x", Some(3))
+  }
+
+  test("withDefaults: an explicit null for a field that is not an Option is an error") {
+    import WithDefaults._
+    val error = intercept[DeserializationException](implicitly[RootJsonFormat[WithDefault]].read("""{"a":1,"b":null}""".parseJson))
+    error.msg shouldBe "Expected String as JsString, but got null"
+    error.fieldNames shouldBe List("b")
+  }
+
+  test("withDefaults: an explicit null for an Option field is None") {
+    import WithDefaults._
+    implicitly[RootJsonFormat[WithDefault]].read("""{"a":1,"c":null}""".parseJson) shouldBe WithDefault(1, "x", None)
   }
 
   test("field annotations") {
