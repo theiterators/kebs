@@ -7,10 +7,10 @@ import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
 import pl.iterators.kebs.playjson.{KebsPlayJson, KebsPlayJsonCapitalized, KebsPlayJsonSnakified}
 import pl.iterators.kebs.playjson.annotations._
 import pl.iterators.kebs.testkit.model._
+import pl.iterators.kebs.testkit.config._
 import play.api.libs.json._
 
 object PlayJsonConfigTestDomain {
-  final case class WithDefault(a: Int, b: String = "x", c: Option[Int] = Some(3))
   final case class User(@fieldName("user_name") name: String, age: Int)
   final case class Session(id: String, @transientField cache: List[String] = Nil)
   final case class Point(x: Int, y: Int)
@@ -28,12 +28,9 @@ object PlayJsonConfigTestDomain {
   object Comp2 {
     implicit val format: OFormat[Comp2] = Json.format[Comp2]
   }
-  final case class Tag(name: String, x: Int)
-  final case class Tagged(tags: List[Tag], first: Option[Tag])
   final case class Opts(a: Option[Int], b: Option[String])
   final case class HoldsOpts(o: Opts, n: Int)
   final case class IntKeys(byId: Map[Int, String])
-  final case class Page(pageNumber: Int, lastPage: Option[Int])
 }
 
 class PlayJsonConfigTests extends AnyFunSuite with Matchers {

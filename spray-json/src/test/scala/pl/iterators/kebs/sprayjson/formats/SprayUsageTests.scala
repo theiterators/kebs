@@ -7,7 +7,8 @@ import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.testkit.large._
-import pl.iterators.kebs.testkit.nested._
+import pl.iterators.kebs.testkit.nested.{Hidden => _, _}
+import pl.iterators.kebs.testkit.usage._
 import spray.json._
 
 object SprayUsageTestDomain {
@@ -24,19 +25,6 @@ object SprayUsageTestDomain {
   }
 
   final case class Generic[A](x: A, n: Int)
-
-  sealed trait Special
-  case object `my-case`                     extends Special
-  final case class `other+case`(`f-f`: Int) extends Special
-
-  final case class Hidden private (a: Int, b: Int = 3)
-  object Hidden { def apply(a: Int, b: Int): Hidden = new Hidden(a, b.max(0)) }
-  // neither the constructor nor the apply of these can be called here
-  final case class Closed private (a: Int, b: Int)
-  object Closed { private def apply(a: Int, b: Int): Closed = new Closed(a, b) }
-  final case class Token private (value: String)
-  object Token { private def apply(value: String): Token = new Token(value) }
-  final case class Session(token: Token, n: Int)
 
   class Suite {
     object Domain {
@@ -81,9 +69,7 @@ object SprayUsageTestDomain {
     def apply(value: CharSequence, n: Int): Overloaded = new Overloaded(s"overload:$value", n)
   }
 
-  sealed trait Typed
-  final case class Named(`type`: String) extends Typed
-  object TypeProtocol                    extends DefaultJsonProtocol with KebsSprayJson {
+  object TypeProtocol extends DefaultJsonProtocol with KebsSprayJson {
     override def kebsJsonConfig: JsonConfig = JsonConfig.default.withDiscriminator("type")
   }
 }

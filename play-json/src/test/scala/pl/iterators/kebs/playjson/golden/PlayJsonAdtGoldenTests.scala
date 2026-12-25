@@ -9,23 +9,11 @@ import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.playjson.enums.{KebsPlayJsonEnums, KebsPlayJsonValueEnums}
 import pl.iterators.kebs.testkit.model._
+import pl.iterators.kebs.testkit.adts._
 import play.api.libs.json._
-
-object PlayJsonAdtGoldenTestDomain {
-  sealed trait Mark
-  final case class Dot(size: Double)    extends Mark
-  final case class Line(a: Int, b: Int) extends Mark
-  sealed trait Animal
-  sealed trait Pet                         extends Animal
-  final case class Dog(name: String)       extends Pet
-  final case class Wolf(pack: Int, a: Int) extends Animal
-  final case class Zoo(animals: List[Animal], favourite: Option[Animal])
-}
 
 // same models and JSON as the circe and spray-json ADT goldens: every JSON module writes ADTs the same way
 class PlayJsonAdtGoldenTests extends AnyFunSuite with Matchers {
-  import PlayJsonAdtGoldenTestDomain._
-
   object Default       extends KebsPlayJson
   object Flat          extends KebsPlayJson with CaseClass1ToValueClass
   object Discriminated extends KebsPlayJson {

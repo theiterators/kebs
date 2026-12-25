@@ -8,13 +8,12 @@ import pl.iterators.kebs.jsoniter.{KebsJsoniter, KebsJsoniterCapitalized, KebsJs
 import pl.iterators.kebs.jsoniter.annotations._
 import pl.iterators.kebs.testkit.model._
 import pl.iterators.kebs.testkit.nested.RecOption
+import pl.iterators.kebs.testkit.config._
 
 object JsoniterJsonConfigTestDomain {
-  final case class WithDefault(a: Int, b: String = "x", c: Option[Int] = Some(3))
   final case class User(@fieldName("user_name") name: String, age: Int)
   final case class Awkward(@fieldName("ż\"é\\") a: Int, @fieldName("") b: Int)
   final case class Session(id: String, @transientField cache: List[String] = Nil)
-  final case class InnerPart(someField: Int)
   final case class Optional(a: Option[Int], b: Option[String], n: Int)
   final case class Both[A](a: A, n: Int)
   object Both {
@@ -24,8 +23,6 @@ object JsoniterJsonConfigTestDomain {
   final case class HasBoth(both: Both[Option[Int]], other: Option[Int], n: Int)
   final case class Maybe(value: Option[Int])
   final case class HasMaybe(maybe: Maybe, n: Int)
-  final case class OuterPart(innerPart: InnerPart, otherField: String)
-  final case class Page(pageNumber: Int, lastPage: Option[Int])
 }
 
 class JsoniterJsonConfigTests extends JsoniterTestBase {

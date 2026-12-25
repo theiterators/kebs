@@ -4,7 +4,8 @@ import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.jsoniter.KebsJsoniter
-import pl.iterators.kebs.testkit.nested._
+import pl.iterators.kebs.testkit.nested.{Hidden => _, _}
+import pl.iterators.kebs.testkit.usage._
 
 object JsoniterUsageTestDomain {
   object Protocol extends KebsJsoniter
@@ -18,15 +19,6 @@ object JsoniterUsageTestDomain {
   class GenRepository(val n: Int) extends Repository[Gen[Item]]("gen") {
     def this(json: String) = this(readFromString[HasList](json).n)
   }
-
-  final case class Hidden private (a: Int, b: Int = 3)
-  object Hidden { def apply(a: Int, b: Int): Hidden = new Hidden(a, b.max(0)) }
-  // neither the constructor nor the apply of these can be called here
-  final case class Closed private (a: Int, b: Int)
-  object Closed { private def apply(a: Int, b: Int): Closed = new Closed(a, b) }
-  final case class Token private (value: String)
-  object Token { private def apply(value: String): Token = new Token(value) }
-  final case class Session(token: Token, n: Int)
 
   object EarlyProtocol extends KebsJsoniter {
     val early: JsonValueCodec[HasList]      = implicitly[JsonValueCodec[HasList]]

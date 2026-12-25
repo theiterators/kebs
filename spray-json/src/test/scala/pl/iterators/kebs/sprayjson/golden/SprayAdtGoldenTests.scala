@@ -9,23 +9,11 @@ import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonValueEnums}
 import pl.iterators.kebs.testkit.model._
+import pl.iterators.kebs.testkit.adts._
 import spray.json._
-
-object SprayAdtGoldenTestDomain {
-  sealed trait Mark
-  final case class Dot(size: Double)    extends Mark
-  final case class Line(a: Int, b: Int) extends Mark
-  sealed trait Animal
-  sealed trait Pet                         extends Animal
-  final case class Dog(name: String)       extends Pet
-  final case class Wolf(pack: Int, a: Int) extends Animal
-  final case class Zoo(animals: List[Animal], favourite: Option[Animal])
-}
 
 // same models and JSON as CirceAdtGoldenTests: every JSON module writes ADTs the same way
 class SprayAdtGoldenTests extends AnyFunSuite with Matchers {
-  import SprayAdtGoldenTestDomain._
-
   object Default       extends DefaultJsonProtocol with KebsSprayJson
   object Flat          extends DefaultJsonProtocol with KebsSprayJson with CaseClass1ToValueClass
   object Discriminated extends DefaultJsonProtocol with KebsSprayJson {
