@@ -1,9 +1,4 @@
 package pl.iterators.kebs.instances.time.mixins
 
-import pl.iterators.kebs.core.instances.InstanceConverter
-import java.time.Period
-
-trait PeriodDays {
-  implicit val periodDaysFormatter: InstanceConverter[Period, Int] =
-    InstanceConverter.apply[Period, Int](_.getDays, Period.ofDays)
-}
+@deprecated("use PeriodDaysInt", "3.0.0")
+trait PeriodDays extends PeriodDaysInt

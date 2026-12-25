@@ -157,6 +157,11 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **http4s-stir:** `enumUnmarshaller` is public, as in pekko-http. A method of that name in your own `KebsHttp4sStirUnmarshallers` object clashes with it.
 - **http4s:** the type of `WrappedInt[T]`, `EnumString[T]` and the others is the public class `pl.iterators.kebs.http4s.PathVar[T]`. It was a protected class in `KebsHttp4s`; it cannot be instantiated or extended any more.
 
+### instances
+
+- `PeriodDays` is now `PeriodDaysInt`, like `PeriodMonthsInt` and `PeriodYearsInt`. The old name is deprecated.
+- The implicit of `DurationSecondsLong` is `durationSecondsFormatter`. It was `durationMinutesFormatter`, the name of `DurationMinutesLong`'s.
+
 ### Enums
 
 - The implicit methods of the enum traits have an `EnumNaming` parameter. This matters only where they are called or overridden explicitly: `enumDecoderImpl`, `enumEncoderImpl` (circe, play-json), `jsonEnumFormat` (spray-json), `enumMeta` and its array variants (doobie), `enumValueColumn`, its list variants and `enumToFromStringForHstore` (slick), `kebsEnumUnmarshaller`, `asEnum` (pekko-http, http4s-stir), `EnumString`, `enumQueryParamDecoder` (http4s), `toQueryParamEnum`, `toPathParamEnum`, `toHeaderEnum` and `enumLikeSchema` (baklava).
