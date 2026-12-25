@@ -29,6 +29,31 @@ These give kebs the entries of an enum. To write and read them, add the module o
 
 kebs-enumeratum does not bring Enumeratum itself: add `"com.beachape" %% "enumeratum"` in the version you use.
 
+## Packages
+
+Three kinds of packages are called `enums`:
+
+| Package | What it has | Artifact |
+|---|---|---|
+| `pl.iterators.kebs.core.enums` | the type classes the modules read: `EnumLike`, `ValueEnumLike` (with `ValueEnumLikeEntry`), and `EnumNaming` | `kebs-core`, comes with every module |
+| `pl.iterators.kebs.enums` | their instances for Scala 3 enums and `scala.Enumeration` (`KebsEnum`) and for value enums (`KebsValueEnum`). Those for Enumeratum are in `pl.iterators.kebs.enumeratum`: `KebsEnumeratum`, `KebsValueEnumeratum` | `kebs-enum`, `kebs-enumeratum` |
+| `pl.iterators.kebs.<module>.enums` | what the module makes of them (JSON codecs, `Meta`s, schemas): `circe.enums`, `sprayjson.enums`, `playjson.enums`, `jsoniter.enums`, `doobie.enums`, `baklava.params.enums`, `baklava.schema.enums` | the module's own, such as `kebs-circe` |
+
+You need the instances and, where the module has such a package, its support too. The other modules (slick, pekko-http, http4s, http4s-stir, pureconfig, scalacheck) have it in their own traits.
+
+```scala mdoc:invisible
+object EnumPackages {
+  import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
+  import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
+  import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
+  import pl.iterators.kebs.{baklava, circe, doobie, jsoniter, playjson, sprayjson}
+  val modules = List[Any](
+    circe.enums.uppercase, sprayjson.enums.uppercase, playjson.enums.uppercase, jsoniter.enums.uppercase, doobie.enums.uppercase,
+    baklava.params.enums.uppercase, baklava.schema.enums.uppercase
+  )
+}
+```
+
 ## Usage
 
 ```scala mdoc:compile-only
