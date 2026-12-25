@@ -14,7 +14,7 @@ trait KebsEnumeratum {
 }
 
 trait KebsValueEnumeratum {
-  inline implicit def valueEnumeratumScala3[V, E <: ValueEnumEntry[V] & ValueEnumLikeEntry[V]](using
+  inline implicit def valueEnumLikeFromEnumeratum[V, E <: ValueEnumEntry[V] & ValueEnumLikeEntry[V]](using
       m: Mirror.SumOf[E]
   ): ValueEnumLike[V, E] = ${ EnumeratumMacros.valueEnumLike[V, E] }
 }

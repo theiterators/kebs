@@ -163,6 +163,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - Mixing an enum trait with its `Uppercase` / `Lowercase` variant does not compile.
 - **doobie:** the implicit methods also have a `TypeName` parameter, for `InvalidValue`. This matters only where they are called or overridden explicitly.
 - **slick:** in `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, `toFromStringForHstoreEnum` is now `enumToFromStringForHstore`, as in `KebsEnumImplicits`.
+- **The implicits of `KebsEnum`, `KebsEnumeratum` and their value enum traits** have the same names on both Scala versions. This matters only where they are hidden, called or overridden: `enumeratumScala2` is `enumLikeFromEnumeratum`; `valueEnumeratumScala2`, `valueIntEnumeratumScala2` and its relatives, and `valueEnumeratumScala3` are `valueEnumLikeFromEnumeratum`. `scala.Enumeration` has `enumScala` on Scala 3 too, and value enums have `kebsValueEnumScala` on Scala 2 too.
 - **An `EnumLike` of your own** defines `values` and `getName` instead of `valuesToNamesMap`, which is derived from them: replace `new EnumLike[T] { def valuesToNamesMap = Map(A -> "a", B -> "b") }` with `EnumLike(List(A, B), name)`, where `name` is a `T => String`. The entries keep that order; a `Map` of more than four does not.
 
 ### slick

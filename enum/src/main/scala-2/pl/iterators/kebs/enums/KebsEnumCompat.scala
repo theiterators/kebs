@@ -5,36 +5,28 @@ import pl.iterators.kebs.enums.internal.EnumMacrosImpl
 
 import scala.annotation.tailrec
 import scala.language.experimental.macros
-import scala.reflect.macros.whitebox
+import scala.reflect.macros.blackbox
 
 trait KebsEnum {
   implicit def enumScala[E <: Enumeration#Value]: EnumLike[E] = macro EnumMacros.enumerationLikeImpl[E]
 }
 
-// the fixed value types let Scala 2 infer V in codecs shaped like valueEnumCodec[V, E <: ValueEnumLikeEntry[V]]
 trait KebsValueEnum {
+  // the evidence is what lets Scala 2 infer V in codecs shaped like valueEnumCodec[V, E <: ValueEnumLikeEntry[V]]
   // format: off
-  implicit def kebsValueEnumScala[V, E <: ValueEnumLikeEntry[V]]: ValueEnumLike[V, E] = macro EnumMacros.valueEnumLikeImpl[V, E]
-  implicit def kebsIntValueEnumScala[E <: ValueEnumLikeEntry[Int]]: ValueEnumLike[Int, E] = macro EnumMacros.valueEnumLikeImpl[Int, E]
-  implicit def kebsLongValueEnumScala[E <: ValueEnumLikeEntry[Long]]: ValueEnumLike[Long, E] = macro EnumMacros.valueEnumLikeImpl[Long, E]
-  implicit def kebsShortValueEnumScala[E <: ValueEnumLikeEntry[Short]]: ValueEnumLike[Short, E] = macro EnumMacros.valueEnumLikeImpl[Short, E]
-  implicit def kebsByteValueEnumScala[E <: ValueEnumLikeEntry[Byte]]: ValueEnumLike[Byte, E] = macro EnumMacros.valueEnumLikeImpl[Byte, E]
-  implicit def kebsCharValueEnumScala[E <: ValueEnumLikeEntry[Char]]: ValueEnumLike[Char, E] = macro EnumMacros.valueEnumLikeImpl[Char, E]
-  implicit def kebsStringValueEnumScala[E <: ValueEnumLikeEntry[String]]: ValueEnumLike[String, E] = macro EnumMacros.valueEnumLikeImpl[String, E]
+  implicit def kebsValueEnumScala[V, E <: ValueEnumLikeEntry[V]](implicit ev: E <:< ValueEnumLikeEntry[V]): ValueEnumLike[V, E] = macro EnumMacros.valueEnumLikeImpl[V, E]
   // format: on
 }
 
 // an abort only skips the implicit candidate
-final private[enums] class EnumMacros(val c: whitebox.Context) extends hearth.MacroCommonsScala2 with EnumMacrosImpl {
+final private[enums] class EnumMacros(val c: blackbox.Context) extends hearth.MacroCommonsScala2 with EnumMacrosImpl {
   import c.universe._
 
   def enumerationLikeImpl[E: c.WeakTypeTag]: c.Expr[EnumLike[E]] = deriveEnumLike[E](enumerationValues[E])
 
-  def valueEnumLikeImpl[V: c.WeakTypeTag, E <: ValueEnumLikeEntry[V]: c.WeakTypeTag]: c.Expr[ValueEnumLike[V, E]] = {
-    val entry = weakTypeOf[E].baseType(symbolOf[ValueEnumLikeEntry[_]])
-    val value = entry.typeArgs.headOption.getOrElse(c.abort(c.enclosingPosition, s"${weakTypeOf[E]} is not a ValueEnumLikeEntry"))
-    deriveValueEnumLike[V, E](enumCases[E])(value.asInstanceOf[UntypedType].asTyped[V], weakTypeTag[E])
-  }
+  def valueEnumLikeImpl[V: c.WeakTypeTag, E <: ValueEnumLikeEntry[V]: c.WeakTypeTag](
+      ev: c.Expr[E <:< ValueEnumLikeEntry[V]]
+  ): c.Expr[ValueEnumLike[V, E]] = deriveValueEnumLike[V, E](enumCases[E])
 
   // Obj.values, as in kebs 2: id order, inherited values, alias vals listed once
   private def enumerationValues[E: c.WeakTypeTag]: c.Expr[List[E]] = {
