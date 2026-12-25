@@ -111,3 +111,19 @@ object ThingProtocol extends KebsCirce with KebsInstances
 ```
 
 For alternative encodings (e.g. `Instant` as epoch millis), see the [instances documentation](instances.md).
+
+## Next to circe-generic
+
+`deriveEncoder`, `deriveDecoder` and `deriveCodec` are also the names of the methods of `io.circe.generic.semiauto`. With wildcard imports of both in one scope, a call does not compile: it is ambiguous. Qualify it, or rename one on import:
+
+```scala
+import ThingProtocol._
+import io.circe.generic.semiauto
+import io.circe.generic.semiauto.{deriveEncoder => circeEncoder}
+
+deriveEncoder[Thing]          // kebs', with ThingProtocol's configuration
+semiauto.deriveEncoder[Thing] // circe's
+circeEncoder[Thing]           // circe's
+```
+
+Inside an object that extends a kebs protocol, `deriveEncoder` is kebs' even with `import io.circe.generic.semiauto._` at the top of the file or of the object.

@@ -445,6 +445,7 @@ lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     libraryDependencies += pekkoStream    % "test",
     libraryDependencies += pekkoHttp      % "test",
     libraryDependencies += pekkoHttpCirce % "test",
+    libraryDependencies += "io.circe" %% "circe-generic" % circeV % "test",
     // a test compiles snippets to see kebs' warnings
     libraryDependencies ++= (if (tlIsScala3.value)
                                Seq("org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test")
