@@ -194,7 +194,7 @@ val enumeratum = Def.setting("com.beachape" %%% "enumeratum" % "1.9.9")
 
 val pekkoVersion       = "2.0.0"
 val pekkoHttpVersion   = "2.0.1"
-val pekkoHttpJsonV     = "2.0.0"
+val pekkoHttpJsonV     = "2.8.0"
 val pekkoStream        = "org.apache.pekko"     %% "pekko-stream"              % pekkoVersion
 val pekkoStreamTestkit = "org.apache.pekko"     %% "pekko-stream-testkit"      % pekkoVersion
 val pekkoHttp          = "org.apache.pekko"     %% "pekko-http"                % pekkoHttpVersion
