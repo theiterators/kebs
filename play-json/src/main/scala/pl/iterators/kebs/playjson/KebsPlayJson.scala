@@ -36,11 +36,11 @@ trait KebsPlayJson extends KebsPlayJsonSemiauto with KebsPlayJsonAutoCompat {
     super.instanceConverterReads[T, A](rep, reads)
   implicit override def instanceConverterWrites[T, B](implicit rep: InstanceConverter[T, B], writes: Writes[B]): Writes[T] =
     super.instanceConverterWrites[T, B](rep, writes)
+}
 
-  trait KebsPlayJsonSnakified extends KebsPlayJson {
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
-  }
-  trait KebsPlayJsonCapitalized extends KebsPlayJson {
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
-  }
+trait KebsPlayJsonSnakified extends KebsPlayJson {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
+}
+trait KebsPlayJsonCapitalized extends KebsPlayJson {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
 }

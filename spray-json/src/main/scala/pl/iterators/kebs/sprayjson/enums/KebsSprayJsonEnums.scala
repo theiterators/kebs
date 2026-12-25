@@ -1,16 +1,11 @@
-package pl.iterators.kebs.sprayjson
+package pl.iterators.kebs.sprayjson.enums
 
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import spray.json.{JsString, JsValue, JsonFormat}
 
-trait KebsSprayJsonEnums {
-  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
-  protected def kebsSprayJsonEnums: Unit = ()
-
-  @inline protected final def enumNameDeserializationError[E](`enum`: EnumLike[E], name: String): Nothing = {
-    val enumNames = `enum`.names.mkString(", ")
-    spray.json.deserializationError(s"$name should be one of $enumNames")
-  }
+trait KebsSprayJsonEnumsBase {
+  @inline protected final def enumNameDeserializationError[E](`enum`: EnumLike[E], name: String): Nothing =
+    spray.json.deserializationError(`enum`.unknownNameMessage(name))
 
   @inline protected final def enumValueDeserializationError[E](`enum`: EnumLike[E], value: JsValue): Nothing = {
     val enumNames = `enum`.names.mkString(", ")
@@ -31,33 +26,37 @@ trait KebsSprayJsonEnums {
     enumJsonFormat[E](named, named.getName(_), naming.lookup(named, _))
   }
 
-  def jsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E]          = namedJsonFormat(`enum`, EnumNaming.default)
   def lowercaseJsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.lowercase)
   def uppercaseJsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.uppercase)
+}
+
+trait KebsSprayJsonEnums extends KebsSprayJsonEnumsBase {
+  // in each of the three traits and not in their base, so that two of them do not mix (one would silently win)
+  protected def kebsSprayJsonEnums: Unit = ()
+
+  // not in the base: next to an imported variant, it would make a call of spray's jsonFormat ambiguous
+  def jsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.default)
 
   implicit def jsonEnumFormat[E](implicit ev: EnumLike[E], naming: EnumNaming): JsonFormat[E] = namedJsonFormat(ev, naming)
+}
 
-  trait KebsSprayJsonEnumsUppercase {
-    protected def kebsSprayJsonEnums: Unit = ()
+trait KebsSprayJsonEnumsUppercase extends KebsSprayJsonEnumsBase {
+  protected def kebsSprayJsonEnums: Unit = ()
 
-    implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = uppercaseJsonFormat(ev)
-  }
+  implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = uppercaseJsonFormat(ev)
+}
 
-  trait KebsSprayJsonEnumsLowercase {
-    protected def kebsSprayJsonEnums: Unit = ()
+trait KebsSprayJsonEnumsLowercase extends KebsSprayJsonEnumsBase {
+  protected def kebsSprayJsonEnums: Unit = ()
 
-    implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = lowercaseJsonFormat(ev)
-  }
+  implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = lowercaseJsonFormat(ev)
 }
 
 trait KebsSprayJsonValueEnums {
   @inline protected final def valueEnumDeserializationError[V, E <: ValueEnumLikeEntry[V]](
       `enum`: ValueEnumLike[V, E],
       value: V
-  ): Nothing = {
-    val enumValues = `enum`.getValuesToEntriesMap.keys.mkString(", ")
-    spray.json.deserializationError(s"$value is not a member of $enumValues")
-  }
+  ): Nothing = spray.json.deserializationError(`enum`.unknownValueMessage(value))
 
   def jsonFormatValue[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit baseJsonFormat: JsonFormat[V]): JsonFormat[E] =
     new JsonFormat[E] {

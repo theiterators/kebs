@@ -4,7 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
-import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonCapitalized, KebsSprayJsonSnakified}
 import pl.iterators.kebs.sprayjson.annotations._
 import pl.iterators.kebs.testkit.model._
 import spray.json._
@@ -40,6 +40,7 @@ object SprayJsonConfigTestDomain {
     def apply(from: Int, to: Int): Rng = new Rng(from.min(to), from.max(to))
   }
   final case class MultiList(a: Int)(val b: String)
+  final case class Page(pageNumber: Int, lastPage: Option[Int])
 }
 
 class SprayJsonConfigTests extends AnyFunSuite with Matchers {
@@ -52,14 +53,28 @@ class SprayJsonConfigTests extends AnyFunSuite with Matchers {
   object WithDefaults extends DefaultJsonProtocol with KebsSprayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDefaults
   }
-  object WriteNulls extends DefaultJsonProtocol with KebsSprayJson {
+  trait WritingNulls extends DefaultJsonProtocol with KebsSprayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withNoneHandling(NoneHandling.WriteNull)
   }
+  object WriteNulls            extends WritingNulls
+  object WriteNullsSnakified   extends WritingNulls with KebsSprayJsonSnakified
+  object WriteNullsCapitalized extends WritingNulls with KebsSprayJsonCapitalized
 
   test("field naming from JsonConfig") {
     import Kebab._
     implicitly[RootJsonFormat[Naming]].write(Naming(1, "a", 2, "u")) shouldBe
     """{"some-field":1,"another-field-name":"a","field1-name":2,"http-url":"u"}""".parseJson
+  }
+
+  test("a preset keeps the config of the protocol it is mixed into") {
+    locally {
+      import WriteNullsSnakified._
+      Page(1, None).toJson shouldBe """{"page_number":1,"last_page":null}""".parseJson
+    }
+    locally {
+      import WriteNullsCapitalized._
+      Page(1, None).toJson shouldBe """{"PageNumber":1,"LastPage":null}""".parseJson
+    }
   }
 
   test("withDefaults: a missing key takes the default") {

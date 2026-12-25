@@ -5,8 +5,13 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.TimeInstances
-import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonEnums, KebsSprayJsonValueEnums}
-import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnumsLowercase, KebsSprayJsonEnumsUppercase}
+import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.sprayjson.enums.{
+  KebsSprayJsonEnums,
+  KebsSprayJsonEnumsLowercase,
+  KebsSprayJsonEnumsUppercase,
+  KebsSprayJsonValueEnums
+}
 import pl.iterators.kebs.testkit.model._
 import spray.json._
 
@@ -83,7 +88,7 @@ class SprayGoldenTests extends AnyFunSuite with Matchers {
     golden(Naming(1, "a", 2, "u"), """{"SomeField":1,"AnotherFieldName":"a","Field1Name":2,"HttpURL":"u"}""")
   }
 
-  test("enums") {
+  test("an enum is written by name and a value enum by value") {
     import FlatEnums._
     golden(Paint(Color.DarkBlue, Level.High), """{"color":"DarkBlue","level":2}""")
   }

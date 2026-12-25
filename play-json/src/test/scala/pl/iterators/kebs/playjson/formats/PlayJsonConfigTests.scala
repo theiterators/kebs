@@ -4,7 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
-import pl.iterators.kebs.playjson.KebsPlayJson
+import pl.iterators.kebs.playjson.{KebsPlayJson, KebsPlayJsonCapitalized, KebsPlayJsonSnakified}
 import pl.iterators.kebs.playjson.annotations._
 import pl.iterators.kebs.testkit.model._
 import play.api.libs.json._
@@ -33,6 +33,7 @@ object PlayJsonConfigTestDomain {
   final case class Opts(a: Option[Int], b: Option[String])
   final case class HoldsOpts(o: Opts, n: Int)
   final case class IntKeys(byId: Map[Int, String])
+  final case class Page(pageNumber: Int, lastPage: Option[Int])
 }
 
 class PlayJsonConfigTests extends AnyFunSuite with Matchers {
@@ -45,9 +46,12 @@ class PlayJsonConfigTests extends AnyFunSuite with Matchers {
   object WithDefaults extends KebsPlayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDefaults
   }
-  object WriteNulls extends KebsPlayJson {
+  trait WritingNulls extends KebsPlayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withNoneHandling(NoneHandling.WriteNull)
   }
+  object WriteNulls            extends WritingNulls
+  object WriteNullsSnakified   extends WritingNulls with KebsPlayJsonSnakified
+  object WriteNullsCapitalized extends WritingNulls with KebsPlayJsonCapitalized
 
   test("derived reads and writes: None omitted, missing reads as None") {
     import Default._
@@ -73,6 +77,17 @@ class PlayJsonConfigTests extends AnyFunSuite with Matchers {
     import pl.iterators.kebs.playjson.capitalized._
     Json.toJson(Naming(1, "a", 2, "u")) shouldBe
     Json.parse("""{"SomeField":1,"AnotherFieldName":"a","Field1Name":2,"HttpURL":"u"}""")
+  }
+
+  test("a preset keeps the config of the protocol it is mixed into") {
+    locally {
+      import WriteNullsSnakified._
+      Json.toJson(Page(1, None)) shouldBe Json.parse("""{"page_number":1,"last_page":null}""")
+    }
+    locally {
+      import WriteNullsCapitalized._
+      Json.toJson(Page(1, None)) shouldBe Json.parse("""{"PageNumber":1,"LastPage":null}""")
+    }
   }
 
   test("withDefaults: a missing key takes the default") {

@@ -7,7 +7,7 @@ title: Spray JSON
 
 ```scala mdoc:invisible
 import pl.iterators.kebs.enumeratum.KebsEnumeratum
-import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonValueEnums}
+import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json._
 ```
 
@@ -81,7 +81,8 @@ object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson with NullOpt
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
-import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonEnums, KebsSprayJsonValueEnums}
+import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonValueEnums}
 
 object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson
     with KebsEnumeratum with KebsValueEnumeratum with KebsSprayJsonEnums with KebsSprayJsonValueEnums
@@ -92,7 +93,7 @@ object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson
 For uppercase/lowercase enum serialization:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnumsUppercase, KebsSprayJsonEnumsLowercase}
+import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnumsUppercase, KebsSprayJsonValueEnums} // or KebsSprayJsonEnumsLowercase
 
 object ThingProtocol extends DefaultJsonProtocol
     with KebsSprayJson with KebsEnumeratum with KebsSprayJsonEnumsUppercase with KebsSprayJsonValueEnums

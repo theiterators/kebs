@@ -30,11 +30,11 @@ trait KebsSprayJson extends KebsSprayJsonSemiauto with KebsSprayJsonAutoCompat {
     super.jsonFlatFormat[T, A](rep, baseJsonFormat)
   implicit override def jsonConversionFormat2[T, A](implicit rep: InstanceConverter[T, A], baseJsonFormat: JsonFormat[A]): JsonFormat[T] =
     super.jsonConversionFormat2[T, A](rep, baseJsonFormat)
+}
 
-  trait KebsSprayJsonSnakified extends KebsSprayJson { self: DefaultJsonProtocol =>
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
-  }
-  trait KebsSprayJsonCapitalized extends KebsSprayJson { self: DefaultJsonProtocol =>
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
-  }
+trait KebsSprayJsonSnakified extends KebsSprayJson { self: DefaultJsonProtocol =>
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
+}
+trait KebsSprayJsonCapitalized extends KebsSprayJson { self: DefaultJsonProtocol =>
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
 }
