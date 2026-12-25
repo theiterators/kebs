@@ -11,13 +11,21 @@ Path and query parameter codecs for http4s and http4s-stir.
 
 ```scala
 // http4s
-libraryDependencies += "pl.iterators" %% "kebs-http4s" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-http4s" % "@VERSION@"
 
 // http4s-stir (Pekko HTTP-style directives for http4s)
-libraryDependencies += "pl.iterators" %% "kebs-http4s-stir" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-http4s-stir" % "@VERSION@"
+
+// optional: add the ones you use
+libraryDependencies ++= Seq(
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
+  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-instances"  % "@VERSION@", // java.time types, UUID, URI, Currency, Locale
+  "pl.iterators" %% "kebs-opaque"     % "@VERSION@"  // opaque types (Scala 3)
+)
 ```
 
-Both modules also publish Scala.js artifacts.
+Both are published for the JVM, Scala.js and Scala Native.
 
 ## kebs-http4s
 

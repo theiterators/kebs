@@ -10,9 +10,14 @@ Compile-time type distinctions without runtime overhead.
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-tagged" % kebsVersion
-libraryDependencies += "pl.iterators" %% "kebs-tagged-meta" % kebsVersion // for @tagged code generation (Scala 2 only)
+libraryDependencies += "pl.iterators" %% "kebs-tagged" % "@VERSION@"
+
+// for @tagged code generation (Scala 2 only, deprecated)
+libraryDependencies += "pl.iterators" %% "kebs-tagged-meta" % "@VERSION@"
+scalacOptions += "-Ymacro-annotations"
 ```
+
+kebs-tagged does not bring Slick or circe: add the one whose support you use.
 
 ## Basic tagging
 

@@ -35,7 +35,48 @@ To keep the old shape, define an instance that writes it.
 
 **play-json without `CaseClass1ToValueClass`:** a single-field case class is now derived as an object (`{"value":"x"}`). It did not compile before, so this shows up as JSON, not as an error.
 
-**A single-field case of a sealed hierarchy** is written as `{"Dot":2.0}` with `CaseClass1ToValueClass` mixed in. With a discriminator, writing it fails.
+**A single-field case of a sealed hierarchy** is written as `{"Dot":2.0}` with `CaseClass1ToValueClass` mixed in. With a discriminator, writing it fails, because a bare value has no place for one. If you need `{"Dot":{"r":2.0}}`, or use a discriminator, do not mix in `CaseClass1ToValueClass`: [mark](core-concepts.md#valueclasslikevc-f1) your value classes one by one, and leave the cases of the hierarchy unmarked.
+
+```scala mdoc:invisible
+object MigrationChecks {
+  import pl.iterators.kebs.circe.KebsCirce
+  import pl.iterators.kebs.core.json.JsonConfig
+  import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClass}
+
+  final case class Label(value: String) derives ValueClass
+  sealed trait Shape
+  final case class Dot(r: Double)     extends Shape
+  final case class Text(label: Label) extends Shape
+
+  object Wrapped extends KebsCirce
+  object Typed   extends KebsCirce { override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type") }
+  object FlatTyped extends KebsCirce with CaseClass1ToValueClass {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
+  }
+
+  sealed trait Partial extends enumeratum.EnumEntry
+  object Partial extends enumeratum.Enum[Partial] {
+    case object Listed  extends Partial
+    case object LeftOut extends Partial
+    val values = IndexedSeq(Listed)
+  }
+  object Enums extends pl.iterators.kebs.enumeratum.KebsEnumeratum with pl.iterators.kebs.circe.enums.KebsCirceEnums
+}
+```
+
+```scala mdoc:invisible
+{
+  import MigrationChecks._
+  def write[A](a: A)(implicit e: io.circe.Encoder[A]): String = e(a).noSpaces
+
+  { import Wrapped._; assert(write[Shape](Dot(2)) == """{"Dot":{"r":2.0}}""") }
+  { import Typed._; assert(write[Shape](Dot(2)) == """{"r":2.0,"type":"Dot"}""") }
+  { import Typed._; assert(write[Shape](Text(Label("a"))) == """{"label":"a","type":"Text"}""") }
+  { import FlatTyped._; assert(scala.util.Try(write[Shape](Dot(2))).isFailure) }
+  { import Enums._; assert(write[Partial](Partial.LeftOut) == "\"LeftOut\"") }
+  { import Enums._; assert(io.circe.parser.decode[Partial]("\"LeftOut\"").isLeft) }
+}
+```
 
 ## Requirements
 
@@ -52,6 +93,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **kebs-pekko-http** is built on pekko 2.0 and pekko-http 2.0. For pekko 1, stay on kebs 2.
 - **kebs-baklava** is built on baklava 2.4. Move all baklava modules and the baklava sbt plugin to 2.4 or newer: kebs-baklava brings baklava-core 2.4, which would otherwise be mixed with the older versions of the others.
 - **kebs-doobie** needs doobie 1.0.0-RC14, whose organization is `org.typelevel` and package `org.typelevel.doobie`.
+- **The integration modules bring only kebs-core.** If you import from `pl.iterators.kebs.enums`, `.enumeratum` or `.instances`, add `kebs-enum`, `kebs-enumeratum` or `kebs-instances` to your build. In kebs 2, slick, baklava and spray-json brought kebs-enumeratum; circe, play-json and scalacheck kebs-enum; pekko-http both; doobie all three; http4s and http4s-stir kebs-instances.
 - **kebs-circe** no longer brings circe-generic and circe-generic-extras. Add them if you use `semiauto` or `@JsonCodec`.
 - **kebs-scalacheck** derives `Arbitrary` instances itself, and no longer brings magnolify (Scala 2) and scalacheck-derived (Scala 3). Add them if you use them directly. It is published for Scala.js and Scala Native too.
 - **kebs-jsoniter** is [new](jsoniter.md).
@@ -65,10 +107,10 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **A `ValueClassLike` in the type's companion wins over `CaseClass1ToValueClass`.** In kebs 2 the mixin's derived instance won where it was in scope.
 - **A value that a value class, a converter or a case class rejects with an exception** is the module's own error, with the exception's message: a decoding failure in all JSON modules (spray-json threw the exception itself, and the other JSON modules did for case classes), `InvalidValue` in doobie, a failure in pureconfig, a 404 or 400 in pekko-http and http4s, and scalacheck does not generate it. `ValueClassLike` and `InstanceConverter` have an `Either`-returning `from` / `decodeEither` for validating without exceptions (see [core concepts](core-concepts.md#valueclasslikevc-f1)).
 - **Enums are read case-insensitively** by doobie, slick, baklava's `ToHeader` and the `uppercase` / `lowercase` presets too. An exact match wins. Set an `EnumNaming` with `caseInsensitive = false` to turn this off (the presets do not read it).
-- **Enumeratum, Scala 3:** the entries are those of `values`, also when it leaves some out.
+- **Enumeratum, Scala 3:** the entries are those of `values`, also when it leaves some out; kebs 2 took every case object. An entry that is not in `values` is still written but no longer read, so add it there (`val values = findValues` lists all) if it is stored or sent.
 - **spray-json, Scala 3:** a sealed hierarchy without an enum format is written as `{"Red":{}}`. It did not compile before.
 - **spray-json, Scala 3:** a missing field that is not an `Option` fails as "missing required member" (it was read as `null`).
-- **circe:** an unknown case of a sealed hierarchy is reported as "Unknown case 'X', expected one of: ...". The `snakified` / `capitalized` protocols on Scala 2 decode a case object from any object. On Scala 3 the messages are those of circe-generic, they were those of circe's own derivation.
+- **circe:** an unknown case of a sealed hierarchy is reported as "Unknown case 'X', expected one of: ...". The `snakified` / `capitalized` protocols on Scala 2 decode a case object from any object. On Scala 3 the messages are those of circe-generic, they were those of circe's own derivation. If your code or tests compare the messages of a `DecodingFailure`, or you return them to clients, update what expects the old ones.
 - **scalacheck:** an enum whose support is in scope is generated from its `values`.
 - **scalacheck:** generated values differ from kebs 2's, also for the same seed. An `Arbitrary` in a type's companion wins over derivation. On Scala 3, standard library types (`Option`, `List`, …) are generated by ScalaCheck's own instances; they were derived as sealed hierarchies. A recursive type is generated at every size, and a sealed hierarchy without recursion at size 0 too. scalacheck-derived's `RecursionFallback` and magnolify's `Fallback` are not read: recursive types are finite without them (see [ScalaCheck](scalacheck.md#derived-instances)).
 - **pureconfig:** a type with an `InstanceConverter`, and enums and value enums with their support in scope, are read and written by kebs, also if PureConfig or the companion has an instance.

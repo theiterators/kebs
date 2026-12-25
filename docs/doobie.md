@@ -12,7 +12,14 @@ Automatic `Meta` / `Get` / `Put` instances for Doobie.
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-doobie" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-doobie" % "@VERSION@"
+
+// optional: add the ones you use
+libraryDependencies ++= Seq(
+  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
+  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
+)
 ```
 
 ## Usage

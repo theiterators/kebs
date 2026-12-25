@@ -10,8 +10,17 @@ Automatic column type mappings for Slick.
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-slick" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-slick" % "@VERSION@"
+
+// optional: add the ones you use
+libraryDependencies ++= Seq(
+  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
+  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
+)
 ```
+
+The examples use [slick-pg](https://github.com/tminglei/slick-pg). kebs-slick does not bring it: add it for Postgres arrays and hstore.
 
 ## Value class mappings
 

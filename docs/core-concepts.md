@@ -12,6 +12,8 @@ import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.macros.ValueClassLike
 ```
 
+In these pages, a "value class" is a case class with exactly one field that is [marked](#valueclasslikevc-f1) for kebs. It may extend `AnyVal` but does not have to, and extending `AnyVal` does not mark it.
+
 Kebs is built on four typeclasses. Each integration module (circe, slick, pekko-http, etc.) provides implicit derivation rules that delegate to these.
 
 ## ValueClassLike[VC, F1]
