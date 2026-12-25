@@ -79,7 +79,7 @@ ThisBuild / githubWorkflowAddedJobs += WorkflowJob(
 lazy val baseSettings = Seq(
   organization         := "pl.iterators",
   organizationName     := "Iterators",
-  organizationHomepage := Some(url("https://iterato.rs")),
+  organizationHomepage := Some(url("https://www.iteratorshq.com")),
   homepage             := Some(url("https://github.com/theiterators/kebs")),
   scalacOptions ++= Seq(
     "-deprecation",
@@ -102,8 +102,9 @@ lazy val commonMacroSettings = baseSettings ++ Seq(
 )
 
 lazy val publishSettings = Seq(
-  pomIncludeRepository := const(true),
-  licenses             := Seq("MIT License" -> url("http://opensource.org/licenses/MIT")),
+  name                 := moduleName.value,
+  pomIncludeRepository := const(false),
+  licenses             := Seq("MIT License" -> url("https://opensource.org/licenses/MIT")),
   developers           := List(
     Developer(id = "luksow", name = "Łukasz Sowa", email = "lsowa@iteratorshq.com", url = url("https://github.com/luksow")),
     Developer(
@@ -348,7 +349,6 @@ lazy val core = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(coreSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "core",
     description := "Macros and utils supporting Kebs library",
     moduleName  := "kebs-core"
   )
@@ -359,7 +359,6 @@ lazy val baklavaSupport = project
   .settings(baklavaSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "baklava",
     description := "Library to eliminate the boilerplate code that comes with the use of baklava",
     moduleName  := "kebs-baklava"
   )
@@ -370,7 +369,6 @@ lazy val slickSupport = project
   .settings(slickSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "slick",
     description := "Library to eliminate the boilerplate code that comes with the use of Slick",
     moduleName  := "kebs-slick"
   )
@@ -381,7 +379,6 @@ lazy val doobieSupport = project
   .settings(doobieSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "doobie",
     description := "Library to eliminate the boilerplate code that comes with the use of Doobie",
     moduleName  := "kebs-doobie"
   )
@@ -392,7 +389,6 @@ lazy val sprayJsonSupport = project
   .settings(sprayJsonSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "spray-json",
     description := "Automatic generation of Spray json formats for case-classes",
     moduleName  := "kebs-spray-json"
   )
@@ -405,7 +401,6 @@ lazy val playJsonSupport = crossProject(JSPlatform, JVMPlatform)
   .settings(playJsonSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "play-json",
     description := "Automatic generation of Play json formats for case-classes",
     moduleName  := "kebs-play-json"
   )
@@ -418,7 +413,6 @@ lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(circeSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "circe",
     description := "Automatic generation of circe formats for case-classes",
     moduleName  := "kebs-circe"
   )
@@ -459,7 +453,6 @@ lazy val jsoniterSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(jsoniterSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "jsoniter",
     description := "Automatic generation of jsoniter-scala codecs for case classes, sealed hierarchies, value classes and enums",
     moduleName  := "kebs-jsoniter"
   )
@@ -484,7 +477,6 @@ lazy val pekkoHttpSupport = project
   .settings(pekkoHttpSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "pekko-http",
     description := "Automatic generation of pekko-http deserializers for 1-element case classes",
     moduleName  := "kebs-pekko-http"
   )
@@ -506,7 +498,6 @@ lazy val http4sSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(http4sSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "http4s",
     description := "Automatic generation of http4s deserializers for 1-element case classes, opaque and tagged types",
     moduleName  := "kebs-http4s"
   )
@@ -532,7 +523,6 @@ lazy val http4sStirSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
   )
   .settings(publishSettings *)
   .settings(
-    name        := "http4s-stir",
     description := "Automatic generation of http4s-stir deserializers for 1-element case classes, opaque and tagged types",
     moduleName  := "kebs-http4s-stir"
   )
@@ -545,7 +535,6 @@ lazy val jsonschemaSupport = project
   .settings(publishSettings *)
   .settings(disableScala(List("3")))
   .settings(
-    name        := "jsonschema",
     description := "Automatic generation of JSON Schemas for case classes",
     moduleName  := "kebs-jsonschema"
   )
@@ -565,7 +554,6 @@ lazy val scalacheckSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
   .settings(scalacheckSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "scalacheck",
     description := "Automatic generation of scalacheck generators for case classes",
     moduleName  := "kebs-scalacheck"
   )
@@ -594,7 +582,6 @@ lazy val tagged = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(taggedSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "tagged",
     description := "Representation of tagged types",
     moduleName  := "kebs-tagged"
   )
@@ -607,7 +594,6 @@ lazy val opaque = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(opaqueSettings *)
   .settings(publishSettings *)
   .settings(
-    name        := "opaque",
     description := "Representation of opaque types",
     moduleName  := "kebs-opaque"
   )
@@ -633,8 +619,7 @@ lazy val taggedMeta = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(publishSettings *)
   .settings(disableScala(List("3")))
   .settings(
-    name        := "tagged-meta",
-    description := "Representation of tagged types - code generation based on scala-meta",
+    description := "@tagged code generation for tagged types (deprecated)",
     moduleName  := "kebs-tagged-meta"
   )
   .settings(deprecatedModulesTestSettings *)
@@ -653,7 +638,6 @@ lazy val instances = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   )
   .settings(publishSettings *)
   .settings(
-    name        := "instances",
     description := "Standard type mappings",
     moduleName  := "kebs-instances"
   )
@@ -666,8 +650,8 @@ lazy val enumSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(enumSettings *)
   .settings(publishSettings *)
   .settings(
-    name       := "enum",
-    moduleName := "kebs-enum"
+    description := "Support for scala.Enumeration and Scala 3 enums",
+    moduleName  := "kebs-enum"
   )
 
 lazy val enumeratumSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
@@ -678,8 +662,8 @@ lazy val enumeratumSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
   .settings(enumeratumSettings *)
   .settings(publishSettings *)
   .settings(
-    name       := "enumeratum",
-    moduleName := "kebs-enumeratum"
+    description := "Support for Enumeratum enums",
+    moduleName  := "kebs-enumeratum"
   )
 
 lazy val pureConfigSupport = project
@@ -688,8 +672,8 @@ lazy val pureConfigSupport = project
   .settings(pureConfigSettings *)
   .settings(publishSettings *)
   .settings(
-    name       := "pureconfig",
-    moduleName := "kebs-pureconfig"
+    description := "Library to eliminate the boilerplate code that comes with the use of PureConfig",
+    moduleName  := "kebs-pureconfig"
   )
 
 // the examples in docs/ are compiled by mdoc, on Scala 3
