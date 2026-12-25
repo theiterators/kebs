@@ -77,6 +77,88 @@ Recursive types need nothing extra:
 case class Node(value: Int, children: List[Node])
 ```
 
+## How a class is built when it is read
+
+A derived decoder builds a case class the way your code does when it says `Interval(1, 5)`: through the companion's `apply` if you wrote one that takes the fields, and through the constructor otherwise. A rule that the `apply` checks therefore holds for JSON too.
+
+```scala mdoc:compile-only
+final case class Interval(from: Int, to: Int)
+object Interval {
+  def apply(lo: Int, hi: Int): Interval = {
+    require(lo <= hi, "from after to")
+    new Interval(lo, hi)
+  }
+}
+// {"from":1,"to":5} is read as Interval(1, 5)
+// {"from":5,"to":1} is not read: "requirement failed: from after to"
+```
+
+```scala mdoc:invisible
+object ApplyChecks {
+  final case class Interval(from: Int, to: Int)
+  object Interval {
+    def apply(lo: Int, hi: Int): Interval = {
+      require(lo <= hi, "from after to")
+      new Interval(lo, hi)
+    }
+  }
+}
+{
+  import ApplyChecks._
+  import JsonChecks._
+  val good = """{"from":1,"to":5}"""
+  val bad  = """{"from":5,"to":1}"""
+  def rejected(read: => Any): Boolean = scala.util.Try(read).fold(_.getMessage, _.toString).contains("from after to")
+  {
+    import Circe._
+    assert(io.circe.parser.decode[Interval](good) == Right(Interval(1, 5)))
+    assert(io.circe.parser.decode[Interval](bad).isLeft && rejected(io.circe.parser.decode[Interval](bad)))
+  }
+  {
+    import Spray._
+    import spray.json._
+    assert(good.parseJson.convertTo[Interval] == Interval(1, 5))
+    assert(scala.util.Try(bad.parseJson.convertTo[Interval]).isFailure && rejected(bad.parseJson.convertTo[Interval]))
+  }
+  {
+    import Play._
+    import _root_.play.api.libs.json.Json
+    assert(Json.parse(good).as[Interval] == Interval(1, 5))
+    assert(Json.parse(bad).validate[Interval].isError && rejected(Json.parse(bad).validate[Interval]))
+  }
+  {
+    import Jsoniter._
+    import com.github.plokhotnyuk.jsoniter_scala.core.readFromString
+    assert(readFromString[Interval](good) == Interval(1, 5))
+    assert(scala.util.Try(readFromString[Interval](bad)).isFailure && rejected(readFromString[Interval](bad)))
+  }
+}
+```
+
+This follows the language: an `apply` with the types of the fields takes the place of the one the compiler generates, whatever its parameters are called, so `Interval(5, 1)` fails in your code as well. It is the same on Scala 2.13 and 3 and in all four modules, and [value classes](core-concepts.md#valueclasslikevc-f1) are built the same way wherever kebs reads one. Writing does not involve `apply`: it reads the fields.
+
+Which `apply` is used:
+
+- One that **takes the types of the fields, in their order, and returns the class**. What its parameters are called does not matter, and the JSON keys are always the names of the fields. (A parameter that does have the name of a field gets that field.)
+- **Not** one that returns another type, such as `Either[String, Interval]`, or that has a further implicit or `using` parameter list. The constructor is called then: nothing is validated, and nothing warns about it. If every value has to pass the check, make the constructor private: kebs does not get around it, so the class is no longer derived, the code stops compiling, and you write the codec in the companion. (On Scala 2, next to an `apply` with an implicit parameter list the compiler still generates its own public `apply`, and that one is used.)
+- An exception out of `apply` is a decoding failure of the module with the exception's message. It does not escape the decoder.
+
+What follows from it:
+
+- JSON that was stored before a rule existed is not read any more once the `apply` checks it.
+- An `apply` that normalizes, such as one that trims a string, does so when reading too.
+- `copy` and `new` get around an `apply`, as they do everywhere in Scala.
+- It costs nothing when the program runs. A class without an `apply` of its own is built with `new`, as it would be without this rule, and a class with one gets a single call to it.
+
+The derivations that the libraries bring themselves differ here, also between Scala versions. For the `Interval` above and `{"from":5,"to":1}` (circe 0.14.17, play-json 3.0.6, jsoniter-scala 2.43.0):
+
+| | Scala 2.13 | Scala 3 |
+|---|---|---|
+| kebs, all four modules | a decoding failure | a decoding failure |
+| `io.circe.generic.semiauto` | calls `apply`; the exception escapes the decoder | `Interval(5, 1)`: `apply` is not called |
+| play-json's `Json.reads` | calls `apply` and expects the keys `lo` and `hi` | `Interval(5, 1)`: `apply` is not called |
+| jsoniter-scala's `JsonCodecMaker.make` | `Interval(5, 1)`: `apply` is not called | `Interval(5, 1)`: `apply` is not called |
+
 ## Your own instances
 
 An instance that exists is used instead of a derived one. One in scope (imported, mixed in or defined by you) always wins, also a generic one of your own over derived types. One in a companion object, or of the library, wins over a derived object. In circe, spray-json and play-json it does not win over the protocol's codec of a value class, of a type with an `InstanceConverter` or of an enum (in jsoniter: of an enum); put it in scope to use it there.
