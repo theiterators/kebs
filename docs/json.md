@@ -126,11 +126,11 @@ object ThingProtocol extends KebsCirce {
 | `withDiscriminator` | none | a member `"type":"Rect"` instead of the wrapper object |
 | `withDefaults` | off | a missing key takes the default value of the field |
 
-Start from `super.kebsJsonConfig`: `JsonConfig.default` writes `null`s, in spray-json and play-json too.
+Start from `super.kebsJsonConfig`: `JsonConfig.default` writes `null`s, in spray-json and play-json too. `withoutDiscriminator` and `withoutDefaults` take back what the protocol you extend has set.
 
-`Naming` has `identity`, `snakeCase`, `screamingSnakeCase`, `kebabCase`, `camelCase`, `pascalCase`, `lowercase`, `uppercase` and `custom(f)`.
+`Naming` has `identity`, `snakeCase`, `screamingSnakeCase`, `kebabCase`, `camelCase`, `pascalCase` (`httpURL` becomes `HttpUrl`), `capitalized` (only the first letter changes: `HttpURL`), `lowercase`, `uppercase` and `custom(f)`. None of the built-in ones depends on the JVM's default locale.
 
-The presets `snakified` and `capitalized` of each module set the field naming.
+The presets `snakified` and `capitalized` of each module set the field naming. Their traits (`KebsCirceSnakified` and so on), mixed into a protocol of yours, keep its other settings.
 
 ## Annotations
 

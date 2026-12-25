@@ -9,9 +9,15 @@ object EnumNamingDefaults {
   implicit def default: EnumNaming = EnumNaming.default
 }
 
-final case class EnumNaming(naming: Naming, caseInsensitive: Boolean = true) extends EnumNamingDefaults {
+final class EnumNaming private (val naming: Naming, val caseInsensitive: Boolean) extends EnumNamingDefaults {
   def applyTo[E](enumLike: EnumLike[E]): EnumLike[E] =
-    if (naming == Naming.identity) enumLike else EnumLike[E](enumLike.values, e => naming(enumLike.getName(e)))
+    if (naming eq Naming.identity) enumLike
+    else {
+      def rename(entry: E): String = naming(enumLike.getName(entry))
+      lazy val names               = enumLike.values.map(entry => entry -> rename(entry)).toMap
+      // an EnumLike's `values` may leave an entry out
+      EnumLike[E](enumLike.values, entry => names.getOrElse(entry, rename(entry)))
+    }
 
   // an exact match first: names that differ only in case must not resolve to another entry
   def lookup[E](named: EnumLike[E], name: String): Option[E] =
@@ -22,9 +28,13 @@ final case class EnumNaming(naming: Naming, caseInsensitive: Boolean = true) ext
 
   def lookupOrThrow[E](named: EnumLike[E], name: String): E =
     lookup(named, name).getOrElse(throw new NoSuchElementException(s"$name should be one of ${named.names.mkString(", ")}"))
+
+  override def toString: String = s"EnumNaming($naming, caseInsensitive = $caseInsensitive)"
 }
 
 object EnumNaming {
+  def apply(naming: Naming, caseInsensitive: Boolean = true): EnumNaming = new EnumNaming(naming, caseInsensitive)
+
   val default: EnumNaming            = EnumNaming(Naming.identity)
   val uppercase: EnumNaming          = EnumNaming(Naming.uppercase)
   val lowercase: EnumNaming          = EnumNaming(Naming.lowercase)

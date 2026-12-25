@@ -12,7 +12,7 @@ import pl.iterators.kebs.testkit.semiauto._
 
 class CirceSemiautoTests extends AnyFunSuite with Matchers {
   object Protocol extends KebsCirceSemiauto {
-    override def kebsJsonConfig: JsonConfig = JsonConfig.default.withFieldNaming(Naming.snakeCase)
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
   }
   object Auto extends KebsCirce
 

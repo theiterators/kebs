@@ -1,11 +1,10 @@
 package pl.iterators.kebs.jsonschema.macros
 
 import scala.reflect.macros._
-import pl.iterators.kebs.core.macros.MacroUtils
 import pl.iterators.kebs.jsonschema.JsonSchemaWrapper
 
 @deprecated("kebs-jsonschema is deprecated: scala-jsonschema is no longer maintained", "3.0.0")
-class KebsJsonSchemaMacros(override val c: whitebox.Context) extends MacroUtils {
+class KebsJsonSchemaMacros(val c: whitebox.Context) {
   import c.universe._
 
   final def materializeSchema[T: c.WeakTypeTag]: c.Expr[JsonSchemaWrapper[T]] = {

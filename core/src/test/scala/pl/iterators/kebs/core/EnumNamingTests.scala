@@ -38,6 +38,24 @@ class EnumNamingTests extends AnyFunSuite with Matchers {
     EnumNaming.uppercase.applyTo(tones).getName(DarkRed) shouldBe "DARKRED"
   }
 
+  test("an entry's name is transformed once per enum") {
+    var calls = 0
+    val named = EnumNaming(Naming.custom { name => calls += 1; name.reverse }).applyTo(tones)
+    named.getName(Light) shouldBe "thgiL"
+    named.getName(Light) shouldBe "thgiL"
+    named.names shouldBe List("thgiL", "deRkraD")
+    named.withNameOption("thgiL") shouldBe Some(Light)
+    calls shouldBe 2
+  }
+
+  test("an entry that `values` leaves out is renamed too") {
+    EnumNaming.snakeCase.applyTo(EnumLike[Tone](List(Light), _.toString)).getName(DarkRed) shouldBe "dark_red"
+  }
+
+  test("toString shows the naming") {
+    EnumNaming.snakeCase.toString shouldBe "EnumNaming(Naming.snakeCase, caseInsensitive = true)"
+  }
+
   test("lookup is case-insensitive by default, strict on request") {
     val named = EnumNaming.screamingSnakeCase.applyTo(tones)
     EnumNaming.screamingSnakeCase.lookup(named, "dark_red") shouldBe Some(DarkRed)

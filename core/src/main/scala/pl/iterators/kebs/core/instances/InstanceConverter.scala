@@ -12,10 +12,10 @@ trait InstanceConverter[Obj, Val] {
 }
 object InstanceConverter {
   private def errorMessage(clazz: String, value: String, formatOpt: Option[String]): String = {
-    s"$clazz cannot be parsed from $value".concat(formatOpt.fold("")(format => s" – should be in format $format"))
+    s"$clazz cannot be parsed from $value".concat(formatOpt.fold("")(format => s" - should be in format $format"))
   }
 
-  class DecodeErrorException(e: Throwable, msg: String) extends IllegalArgumentException(msg, e)
+  final class DecodeErrorException(e: Throwable, msg: String) extends IllegalArgumentException(msg, e)
 
   def apply[Obj: ClassTag, Val](_encode: Obj => Val, _decode: Val => Obj, format: Option[String] = None): InstanceConverter[Obj, Val] = {
     new InstanceConverter[Obj, Val] {

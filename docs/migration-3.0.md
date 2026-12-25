@@ -109,6 +109,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **doobie:** an unknown enum name or value is an `InvalidValue` too. It was a `NoSuchElementException`.
 - **baklava:** `ToHeader.unapply` returns `None` for a header that a value class or a converter rejects, and a schema leaves out a default that they reject. Both threw the exception.
 - **Enums are read case-insensitively** by doobie, slick, baklava's `ToHeader` and the `uppercase` / `lowercase` presets too. An exact match wins. Set an `EnumNaming` with `caseInsensitive = false` to turn this off (the presets do not read it).
+- **`snakified`, `uppercase` and `lowercase` names** do not depend on the JVM's default locale. Under a Turkish one, `userId` could become `user_ıd`.
 - **Enumeratum, Scala 3:** the entries are those of `values`, also when it leaves some out; kebs 2 took every case object. An entry that is not in `values` is still written but no longer read, so add it there (`val values = findValues` lists all) if it is stored or sent.
 - **spray-json, Scala 3:** a sealed hierarchy without an enum format is written as `{"Red":{}}`. It did not compile before.
 - **spray-json, Scala 3:** a missing field that is not an `Option` fails as "missing required member" (it was read as `null`).
@@ -118,6 +119,13 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **pureconfig:** a type with an `InstanceConverter`, and enums and value enums with their support in scope, are read and written by kebs, also if PureConfig or the companion has an instance.
 
 ## Source changes
+
+### Core
+
+- `SnakifyVariant` and `CapitalizeVariant` are deprecated: use `Naming.snakeCase` and `Naming.capitalized`.
+- Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros.
+- `InstanceConverter.DecodeErrorException` is final.
+- If you used a 3.0 snapshot: `JsonConfig`, `Naming` and `EnumNaming` are no case classes any more. Start from `JsonConfig.default`, `Naming.custom(f)` and `EnumNaming(naming)`. What `Naming.pascalCase` did is now `Naming.capitalized`. `ValueClassLike.catching` is internal.
 
 ### circe
 
