@@ -11,8 +11,15 @@ pull_request_rules:
     conditions:
       - base=master
       - author=scala-steward
-      - check-success=Build and Test (ubuntu-latest, 2.13.11, temurin@17)
-      - check-success=Build and Test (ubuntu-latest, 3.3.0, temurin@17)
+      - check-success=Test (ubuntu-24.04, 2.13, temurin@17, kebsJVM)
+      - check-success=Test (ubuntu-24.04, 2.13, temurin@17, kebsJS)
+      - check-success=Test (ubuntu-24.04, 2.13, temurin@17, kebsNative)
+      - check-success=Test (ubuntu-24.04, 2.13, temurin@21, kebsJVM)
+      - check-success=Test (ubuntu-24.04, 3, temurin@17, kebsJVM)
+      - check-success=Test (ubuntu-24.04, 3, temurin@17, kebsJS)
+      - check-success=Test (ubuntu-24.04, 3, temurin@17, kebsNative)
+      - check-success=Test (ubuntu-24.04, 3, temurin@21, kebsJVM)
+      - check-success=Docs (ubuntu-24.04, 3, temurin@17)
     actions:
       merge:
         method: squash
