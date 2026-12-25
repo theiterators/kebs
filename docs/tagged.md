@@ -3,9 +3,9 @@ sidebar_position: 4
 title: Tagged Types
 ---
 
-# kebs-tagged (Scala 2)
+# kebs-tagged
 
-Compile-time type distinctions without runtime overhead.
+Compile-time type distinctions without runtime overhead, on Scala 2.13 and Scala 3. Only the [`@tagged` annotation](#code-generation-with-tagged) of kebs-tagged-meta is for Scala 2.13 alone; on Scala 3, use [opaque types](opaque.md) for what it generates.
 
 ## Setup
 
@@ -62,7 +62,13 @@ val doubled: Int @@ UserIdTag = userId.map(_ * 2)
 
 **kebs-tagged-meta is deprecated in kebs 3.0**, to be removed in a later release. Use value classes, or [opaque types](opaque.md) on Scala 3.
 
-The `@tagged` annotation generates companion objects with constructors, validators, and `ValueClassLike` instances. It works on both objects and traits:
+The `@tagged` annotation generates companion objects with constructors, validators, and `ValueClassLike` instances. It is a macro annotation: it works on Scala 2.13 only, and needs a compiler flag there:
+
+```scala
+scalacOptions += "-Ymacro-annotations"
+```
+
+It can be put on both objects and traits:
 
 ```scala
 import pl.iterators.kebs.tagged._
