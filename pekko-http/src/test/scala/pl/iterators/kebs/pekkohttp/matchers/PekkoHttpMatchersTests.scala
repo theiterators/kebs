@@ -6,20 +6,19 @@ import org.apache.pekko.http.scaladsl.testkit.{RouteTestTimeout, ScalatestRouteT
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
+import pl.iterators.kebs.circe.{KebsEnumForTests, KebsValueEnumForTests}
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.http.HttpTags._
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DayOfWeekInt, ZonedDateTimeString}
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
-import pl.iterators.kebs.pekkohttp.domain.Domain._
-import pl.iterators.kebs.pekkohttp.{KebsEnumForTests, KebsValueEnumForTests}
+import pl.iterators.kebs.testkit.enums._
+import pl.iterators.kebs.testkit.http._
+import pl.iterators.kebs.testkit.validation.Positive
 
 import java.net.URI
 import java.time.{DayOfWeek, Instant, ZonedDateTime}
 import scala.concurrent.duration._
-
-object PekkoHttpMatchersTests {
-  final case class Positive(value: Int) { require(value > 0, "not positive") }
-}
 
 class PekkoHttpMatchersTests
     extends AnyFunSuite
@@ -37,7 +36,7 @@ class PekkoHttpMatchersTests
   // the first request of a suite can take over the 1s default on a cold CI JVM
   implicit val routeTestTimeout: RouteTestTimeout = RouteTestTimeout(5.seconds)
 
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
     import pl.iterators.kebs.core.macros.ValueClassLike
 
     "implicitly[ValueClassLike[DayOfWeek, Int]]" shouldNot typeCheck
@@ -48,7 +47,7 @@ class PekkoHttpMatchersTests
     "implicitly[ValueClassLike[String, URI]]" shouldNot typeCheck
   }
 
-  test("Extract String to ZonedDateTime") {
+  test("a path segment becomes a ZonedDateTime") {
     val testRoute = path("test" / Segment.to[ZonedDateTime]) { zdt =>
       complete(zdt.toString)
     }
@@ -57,7 +56,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("Extract Int to DayOfWeek") {
+  test("an Int in a path becomes a DayOfWeek") {
     val testRoute = path("test" / IntNumber.to[DayOfWeek]) { dayOfWeek =>
       complete(dayOfWeek.getValue.toString)
     }
@@ -66,7 +65,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("Extract Long to Instant ") {
+  test("a Long in a path becomes an Instant") {
     val testRoute = path("test" / LongNumber.to[Instant]) { instant =>
       complete(instant.toEpochMilli.toString)
     }
@@ -74,7 +73,7 @@ class PekkoHttpMatchersTests
       responseAs[String] shouldEqual "1621258399"
     }
   }
-  test("Extract Double as tagged Double") {
+  test("a Double in a path becomes a tagged Double") {
     val testRoute = path("test" / DoubleNumber.as[TestDouble]) { test =>
       complete(test.toString)
     }
@@ -83,7 +82,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("Extract Long as tagged Long") {
+  test("a Long in a path becomes a tagged Long") {
     val testRoute = path("test" / LongNumber.as[Id]) { id =>
       complete(id.toString)
     }
@@ -92,7 +91,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("Extract UUID as tagged UUID") {
+  test("a UUID in a path becomes a tagged UUID") {
     val testRoute = path("test" / JavaUUID.as[TestId]) { id =>
       complete(id.toString)
     }
@@ -101,7 +100,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("Extract String as Enum") {
+  test("a path segment becomes an enum entry") {
     val testRoute = path("test" / Segment.asEnum[Greeting]) { greeting =>
       complete(greeting.toString)
     }
@@ -110,7 +109,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("Extract String as value class") {
+  test("a path segment becomes a value class") {
     val testRoute = path("test" / Segment.as[S]) { item =>
       complete(item.toString)
     }
@@ -119,7 +118,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("Extract Int as ValueEnum") {
+  test("an Int in a path becomes a value enum entry") {
     val testRoute = path("test" / IntNumber.asValueEnum[LibraryItem]) { item =>
       complete(item.toString)
     }
@@ -128,7 +127,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("Extract String to URI as tagged URI") {
+  test("a path segment becomes a URI, and that a tagged URI") {
     val testRoute = path("test" / Segment.to[URI].as[TestTaggedUri]) { id =>
       complete(id.toString)
     }
@@ -137,7 +136,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("A value that is not one of the enum does not match") {
+  test("a value that is not one of the enum does not match") {
     val testRoute = path("test" / Segment.asEnum[Greeting])(greeting => complete(greeting.toString)) ~
       path("test" / Segment)(other => complete(s"other $other"))
     Get("/test/nope") ~> testRoute ~> check {
@@ -148,7 +147,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("A value that is not one of the value enum does not match") {
+  test("a value that is not one of the value enum does not match") {
     val testRoute = path("test" / IntNumber.asValueEnum[LibraryItem])(item => complete(item.toString)) ~
       path("test" / Segment)(other => complete(s"other $other"))
     Get("/test/9") ~> testRoute ~> check {
@@ -156,8 +155,8 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("A value that a value class rejects does not match") {
-    val testRoute = path("test" / IntNumber.as[PekkoHttpMatchersTests.Positive])(positive => complete(positive.toString)) ~
+  test("a value that a value class rejects does not match") {
+    val testRoute = path("test" / IntNumber.as[Positive])(positive => complete(positive.toString)) ~
       path("test" / Segment)(other => complete(s"other $other"))
     Get("/test/1") ~> testRoute ~> check {
       responseAs[String] shouldEqual "Positive(1)"
@@ -167,7 +166,7 @@ class PekkoHttpMatchersTests
     }
   }
 
-  test("A value that an InstanceConverter rejects does not match") {
+  test("a value that an InstanceConverter rejects does not match") {
     val testRoute = path("test" / IntNumber.to[DayOfWeek])(day => complete(day.toString)) ~
       path("test" / Segment)(other => complete(s"other $other"))
     Get("/test/1") ~> testRoute ~> check {

@@ -28,6 +28,28 @@ object validation {
     }
   }
 
+  final class Ticks(val value: Int)
+  object Ticks {
+    implicit val converter: InstanceConverter[Ticks, Int] = new InstanceConverter[Ticks, Int] {
+      def encode(ticks: Ticks): Int = ticks.value
+      def decode(value: Int): Ticks = if (value < 0) throw new IllegalArgumentException("negative ticks") else new Ticks(value)
+    }
+  }
+
+  final class Broken(val value: String)
+  object Broken {
+    implicit val valueClassLike: ValueClassLike[Broken, String] =
+      new ValueClassLike[Broken, String](new Broken(_), _.value, _ => throw new IllegalStateException("broken from"))
+  }
+  final class BrokenConverted(val value: String)
+  object BrokenConverted {
+    implicit val converter: InstanceConverter[BrokenConverted, String] = new InstanceConverter[BrokenConverted, String] {
+      def encode(broken: BrokenConverted): String                               = broken.value
+      def decode(value: String): BrokenConverted                                = new BrokenConverted(value)
+      override def decodeEither(value: String): Either[String, BrokenConverted] = throw new IllegalStateException("broken decodeEither")
+    }
+  }
+
   final case class Span(start: Int, end: Int) { require(start <= end, "start after end") }
   final case class HasSpan(span: Span, codes: List[Code])
 }

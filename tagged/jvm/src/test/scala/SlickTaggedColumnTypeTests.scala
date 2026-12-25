@@ -19,11 +19,11 @@ class SlickTaggedColumnTypeTests extends AnyFunSuite with Matchers {
   trait NameTag
   type Name = String @@ NameTag
 
-  test("MappedColumnType for tagged types") {
+  test("a tagged type has a column type") {
     "implicitly[BaseColumnType[Long @@ IdTag]]" should compile
   }
 
-  test("MappedColumnType for tagged types (alias)") {
+  test("an alias of a tagged type has a column type") {
     "implicitly[BaseColumnType[Id]]" should compile
   }
 }

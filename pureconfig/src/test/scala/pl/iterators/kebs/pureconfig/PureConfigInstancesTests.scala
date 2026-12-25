@@ -2,10 +2,10 @@ package pl.iterators.kebs.pureconfig
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClassLike}
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
 import pl.iterators.kebs.instances.{NetInstances, TimeInstances, UtilInstances}
+import pl.iterators.kebs.testkit.validation._
 import pureconfig.error.{ConvertFailure, UserValidationFailed}
 import pureconfig.generic.semiauto._
 import pureconfig.{ConfigReader, ConfigSource, ConfigWriter}
@@ -14,25 +14,6 @@ import java.time.{Instant, YearMonth}
 import java.util.{Currency, UUID}
 
 object PureConfigInstancesTestDomain {
-  final case class Positive(value: Int) { require(value > 0, "not positive") }
-  final case class Code(value: String)
-  object Code {
-    implicit val valueClassLike: ValueClassLike[Code, String] =
-      new ValueClassLike[Code, String](Code(_), _.value, s => if (s.length == 3) Right(Code(s)) else Left("not three letters"))
-  }
-  final class Broken(val value: String)
-  object Broken {
-    implicit val valueClassLike: ValueClassLike[Broken, String] =
-      new ValueClassLike[Broken, String](new Broken(_), _.value, _ => throw new IllegalStateException("broken from"))
-  }
-  final class BrokenConverted(val value: String)
-  object BrokenConverted {
-    implicit val converter: InstanceConverter[BrokenConverted, String] = new InstanceConverter[BrokenConverted, String] {
-      def encode(broken: BrokenConverted): String                               = broken.value
-      def decode(value: String): BrokenConverted                                = new BrokenConverted(value)
-      override def decodeEither(value: String): Either[String, BrokenConverted] = throw new IllegalStateException("broken decodeEither")
-    }
-  }
   final case class Price(currency: Currency, since: YearMonth, amount: Positive)
 }
 

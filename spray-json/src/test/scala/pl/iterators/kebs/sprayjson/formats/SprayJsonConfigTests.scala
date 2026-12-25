@@ -7,10 +7,10 @@ import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
 import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonCapitalized, KebsSprayJsonSnakified}
 import pl.iterators.kebs.sprayjson.annotations._
 import pl.iterators.kebs.testkit.model._
+import pl.iterators.kebs.testkit.config._
 import spray.json._
 
 object SprayJsonConfigTestDomain {
-  final case class WithDefault(a: Int, b: String = "x", c: Option[Int] = Some(3))
   final case class User(@fieldName("user_name") name: String, age: Int)
   final case class Session(id: String, @transientField cache: List[String] = Nil)
   final case class Point(x: Int, y: Int)
@@ -33,14 +33,11 @@ object SprayJsonConfigTestDomain {
     import DefaultJsonProtocol._
     implicit val format: RootJsonFormat[Comp2] = jsonFormat1(Comp2.apply)
   }
-  final case class Tag(name: String, x: Int)
-  final case class Tagged(tags: List[Tag], first: Option[Tag])
   final case class Rng private (from: Int, to: Int)
   object Rng {
     def apply(from: Int, to: Int): Rng = new Rng(from.min(to), from.max(to))
   }
   final case class MultiList(a: Int)(val b: String)
-  final case class Page(pageNumber: Int, lastPage: Option[Int])
 }
 
 class SprayJsonConfigTests extends AnyFunSuite with Matchers {

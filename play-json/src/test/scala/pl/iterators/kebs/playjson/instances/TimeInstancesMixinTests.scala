@@ -2,11 +2,13 @@ package pl.iterators.kebs.playjson.instances
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
+import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.time.LocalDateTimeString
 import pl.iterators.kebs.instances.time.mixins.{DurationNanosLong, InstantEpochMilliLong}
 import pl.iterators.kebs.core.instances.InstanceConverter
-import play.api.libs.json.{Format, JsNumber, JsString, JsSuccess}
+import pl.iterators.kebs.testkit.samples
+import play.api.libs.json.{Format, JsError, JsNumber, JsString, JsSuccess}
 
 import java.time._
 import java.time.format.DateTimeFormatter
@@ -14,7 +16,7 @@ import java.time.format.DateTimeFormatter
 class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
   import pl.iterators.kebs.playjson._
 
-  test("Instant epoch milli format") {
+  test("InstantEpochMilliLong writes an Instant as its epoch milliseconds") {
     object TimeInstancesProtocol extends InstantEpochMilliLong
     import TimeInstancesProtocol._
 
@@ -29,7 +31,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     jf.reads(JsNumber(value)) shouldBe JsSuccess(obj)
   }
 
-  test("Duration nanos format, Instant epoch milli format") {
+  test("DurationNanosLong next to InstantEpochMilliLong") {
     object TimeInstancesProtocol extends DurationNanosLong with InstantEpochMilliLong
     import TimeInstancesProtocol._
 
@@ -53,7 +55,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     jf_instant.reads(JsNumber(value_instant)) shouldBe JsSuccess(obj_instant)
   }
 
-  test("LocalDateTime custom format using companion object") {
+  test("a format of LocalDateTime made with InstanceConverter.apply") {
     object TimeInstancesProtocol extends LocalDateTimeString {
       val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm")
 
@@ -66,14 +68,14 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     "implicitly[ValueClassLike[String, LocalDateTime]]" shouldNot typeCheck
 
     val jf    = implicitly[Format[LocalDateTime]]
-    val value = "2007/12/03 10:30"
+    val value = samples.customLocalDateTime
     val obj   = LocalDateTime.parse(value, formatter)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("LocalDateTime custom format with error handling") {
+  test("a format of LocalDateTime with an error message of its own") {
     object TimeInstancesProtocol extends TimeInstances {
       val pattern                      = "yyyy/MM/dd HH:mm"
       val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern(pattern)
@@ -100,10 +102,12 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     "implicitly[ValueClassLike[String, LocalDateTime]]" shouldNot typeCheck
 
     val jf    = implicitly[Format[LocalDateTime]]
-    val value = "2007/12/03 10:30"
+    val value = samples.customLocalDateTime
     val obj   = LocalDateTime.parse(value, formatter)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
+    jf.reads(JsString(samples.localDate)) shouldBe
+    JsError(samples.customLocalDateTimeError)
   }
 }

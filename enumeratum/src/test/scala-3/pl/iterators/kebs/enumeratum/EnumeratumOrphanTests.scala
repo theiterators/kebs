@@ -1,15 +1,8 @@
 package pl.iterators.kebs.enumeratum
 
-import enumeratum.EnumEntry
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.EnumLike
-
-object EnumeratumOrphanTestDomain {
-  sealed trait Orphan extends EnumEntry
-  case object O1      extends Orphan
-  case object O2      extends Orphan
-}
 
 // no Enum companion: kebs 2 listed the case objects via the Mirror
 class EnumeratumOrphanTests extends AnyFunSuite with Matchers with KebsEnumeratum {

@@ -27,6 +27,7 @@ object ValueClassLikeSelectionDomain {
     def from(value: String): Closed          = apply(value)
   }
   final case class MultiList(a: Int)(val b: Int)
+  sealed abstract case class Abstract(value: Int)
 }
 
 class ValueClassLikeSelectionTests extends AnyFunSuite with Matchers with CaseClass1ToValueClass {
@@ -58,5 +59,9 @@ class ValueClassLikeSelectionTests extends AnyFunSuite with Matchers with CaseCl
 
   test("case class with several parameter lists never fails compilation") {
     implicitly[Pick[MultiList]].chosen should (equal("flat") or equal("fallback"))
+  }
+
+  test("an abstract case class without an apply falls back silently") {
+    implicitly[Pick[Abstract]].chosen shouldBe "fallback"
   }
 }

@@ -1,37 +1,7 @@
-package pl.iterators.kebs.circe
+package pl.iterators.kebs.testkit
 
-import java.time.ZonedDateTime
-import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
-
-package object model {
-
-  case class E(noFormat: ZonedDateTime)
-
-  case class DTO1(c: C, i: Int)
-  case class DTO2(c: Option[C], i: Int)
-
-  case class Parametrized1[T](field: T)
-  case class Parametrized2[T0, T1](field1: T0, field2: T1)
-
-  case class C(anInteger: Int)
-  case class D(intField: Int, stringField: String)
-  case object F
-
-  case class Compound(CField: C, DField: D)
-
-  case class R(a: Int, rs: Seq[R])
-
-  enum Greeting {
-    case Hello, GoodBye, Hi, Bye
-  }
-
-  enum LongGreeting(val value: Long) extends ValueEnumLikeEntry[Long] {
-    case Hello   extends LongGreeting(0L)
-    case GoodBye extends LongGreeting(1L)
-    case Hi      extends LongGreeting(2L)
-    case Bye     extends LongGreeting(3L)
-  }
-
+// more fields than a tuple or a function has parameters on Scala 2
+object wide {
   case class F1(f1: String)
 
   case class ClassWith23Fields(
@@ -59,7 +29,6 @@ package object model {
       f22: String,
       f23: Boolean
   )
-
   object ClassWith23Fields {
     val Example = ClassWith23Fields(
       f1 = F1("f1 value"),
@@ -113,7 +82,6 @@ package object model {
       f22: String,
       f23: Boolean
   )
-
   object ClassWith23FieldsNested {
     val Example: ClassWith23FieldsNested = ClassWith23FieldsNested(
       f1 = F1("f1 value"),

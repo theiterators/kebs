@@ -8,7 +8,8 @@ import pl.iterators.kebs.opaque.Opaque
 import pl.iterators.kebs.testkit.nested.*
 
 object JsoniterScala3TestDomain {
-  object Protocol extends KebsJsoniter
+  object Protocol            extends KebsJsoniter
+  object AmbiguousConverters extends KebsJsoniter with TimeInstances with InstantEpochMilliLong
 
   opaque type UserId = String
   object UserId extends Opaque[UserId, String]
@@ -42,10 +43,9 @@ class JsoniterScala3Tests extends JsoniterTestBase {
   }
 
   test("ambiguous converters are reported, not ignored") {
-    object Ambiguous extends KebsJsoniter with TimeInstances with InstantEpochMilliLong
-    "Ambiguous.deriveCodec[Int]" should compile
-    "{ import Ambiguous.*; Ambiguous.deriveCodec[java.time.Instant] }" shouldNot typeCheck
-    "{ import Ambiguous.*; Ambiguous.deriveCodec[pl.iterators.kebs.testkit.model.Event] }" shouldNot typeCheck
+    "{ import AmbiguousConverters.*; AmbiguousConverters.deriveCodec[Int] }" should compile
+    "{ import AmbiguousConverters.*; AmbiguousConverters.deriveCodec[java.time.Instant] }" shouldNot typeCheck
+    "{ import AmbiguousConverters.*; AmbiguousConverters.deriveCodec[pl.iterators.kebs.testkit.model.Event] }" shouldNot typeCheck
   }
 }
 

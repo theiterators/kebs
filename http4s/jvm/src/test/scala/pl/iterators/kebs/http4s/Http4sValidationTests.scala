@@ -9,30 +9,11 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.testkit.validation.{Broken, Code, Ticks}
 
 import java.util.UUID
 
 object Http4sValidationTestDomain {
-  final case class Code(value: String)
-  object Code {
-    implicit val valueClassLike: ValueClassLike[Code, String] =
-      new ValueClassLike[Code, String](Code(_), _.value, s => if (s.length == 3) Right(Code(s)) else Left("not three letters"))
-  }
-
-  final class Ticks(val value: Int)
-  object Ticks {
-    implicit val converter: InstanceConverter[Ticks, Int] = new InstanceConverter[Ticks, Int] {
-      def encode(ticks: Ticks): Int = ticks.value
-      def decode(value: Int): Ticks = if (value < 0) throw new IllegalArgumentException("negative ticks") else new Ticks(value)
-    }
-  }
-
-  final class Broken(val value: String)
-  object Broken {
-    implicit val valueClassLike: ValueClassLike[Broken, String] =
-      new ValueClassLike[Broken, String](new Broken(_), _.value, _ => throw new IllegalStateException("broken from"))
-  }
-
   final class BrokenConverted(val value: Long)
   object BrokenConverted {
     implicit val converter: InstanceConverter[BrokenConverted, Long] = new InstanceConverter[BrokenConverted, Long] {

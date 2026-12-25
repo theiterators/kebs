@@ -14,25 +14,25 @@ class SprayJsonFormatNoFlatTests extends AnyFunSuite with Matchers {
   case class DTO1(c: C)
   case class Parametrized1[T](field: T)
 
-  test("No-flat format for 1-element case class") {
+  test("a one-field case class is an object without CaseClass1ToValueClass") {
     val jf = implicitly[JsonFormat[C]]
     jf.write(C(10)) shouldBe JsObject("i" -> JsNumber(10))
     jf.read(JsObject("i" -> JsNumber(10))) shouldBe C(10)
   }
 
-  test("No-flat format - RootJsonFormat for 1-element case class") {
+  test("the root format of a one-field case class is an object without CaseClass1ToValueClass") {
     val jf = implicitly[RootJsonFormat[C]]
     jf.write(C(10)) shouldBe JsObject("i" -> JsNumber(10))
     jf.read(JsObject("i" -> JsNumber(0))) shouldBe C(0)
   }
 
-  test("No-flat format - parametrized") {
+  test("a generic one-field case class is an object without CaseClass1ToValueClass") {
     val jf = implicitly[JsonFormat[Parametrized1[Double]]]
     jf.write(Parametrized1(15.0)) shouldBe JsObject("field" -> JsNumber(15.0))
     jf.read(JsObject("field" -> JsNumber(15.0))) shouldBe Parametrized1(15.0)
   }
 
-  test("No-flat format - DTO style with 1-element case class field") {
+  test("a field of a one-field case class type is an object without CaseClass1ToValueClass") {
     val jf = implicitly[RootJsonFormat[DTO1]]
     jf.write(DTO1(C(10))) shouldBe JsObject("c" -> JsObject("i" -> JsNumber(10)))
     jf.read(JsObject("c" -> JsObject("i" -> JsNumber(10)))) shouldBe DTO1(C(10))

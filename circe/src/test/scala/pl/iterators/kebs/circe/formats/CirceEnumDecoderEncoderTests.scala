@@ -6,9 +6,9 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsEnumForTests
 import pl.iterators.kebs.circe.enums.KebsCirceEnums
 import pl.iterators.kebs.circe.enums.{KebsCirceEnumsLowercase, KebsCirceEnumsUppercase}
-import pl.iterators.kebs.circe.model.Greeting._
-import pl.iterators.kebs.circe.model._
 import pl.iterators.kebs.core.enums.EnumLike
+import pl.iterators.kebs.testkit.enums.Greeting
+import pl.iterators.kebs.testkit.enums.Greeting._
 
 class CirceEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsEnumForTests {
 
@@ -16,7 +16,7 @@ class CirceEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsEn
   object KebsProtocolUppercase extends KebsCirceEnumsUppercase
   object KebsProtocolLowercase extends KebsCirceEnumsLowercase
 
-  test("enum JsonFormat") {
+  test("an enum is written by name and read whatever the case") {
     import KebsProtocol._
     val decoder = implicitly[Decoder[Greeting]]
     val encoder = implicitly[Encoder[Greeting]]
@@ -60,7 +60,7 @@ class CirceEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsEn
     KebsProtocol.enumDecoder(greetings).decodeJson(Json.fromString("Hello")) shouldBe Right(Hello)
   }
 
-  test("enum JsonFormat - lowercase") {
+  test("the lowercase variant writes and reads lower case names") {
     import KebsProtocolLowercase._
     val decoder = implicitly[Decoder[Greeting]]
     val encoder = implicitly[Encoder[Greeting]]
@@ -70,7 +70,7 @@ class CirceEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsEn
     encoder(GoodBye) shouldBe Json.fromString("goodbye")
   }
 
-  test("enum JsonFormat - uppercase") {
+  test("the uppercase variant writes and reads upper case names") {
     import KebsProtocolUppercase._
     val decoder = implicitly[Decoder[Greeting]]
     val encoder = implicitly[Encoder[Greeting]]

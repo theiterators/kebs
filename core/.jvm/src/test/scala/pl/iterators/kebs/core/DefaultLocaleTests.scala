@@ -2,7 +2,7 @@ package pl.iterators.kebs.core
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.enums.EnumLike
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
 import pl.iterators.kebs.core.naming.Naming
 
 import java.util.Locale
@@ -37,6 +37,26 @@ class DefaultLocaleTests extends AnyFunSuite with Matchers {
       )
     }
     names shouldBe List("user_id", "USER_ID", "user-id", "infoPage", "InfoPage", "info", "INFO")
+  }
+
+  test("renamed enum entries are written and read the same under the default locale tr") {
+    val namings =
+      List(EnumNaming.uppercase, EnumNaming.lowercase, EnumNaming.snakeCase, EnumNaming.screamingSnakeCase, EnumNaming.kebabCase)
+    // a Naming remembers what it renamed: a name that another suite uses too would come from there, whatever the locale
+    val found = underDefaultLocale("tr") {
+      "i".toUpperCase should not be "I"
+      namings.map { naming =>
+        val invoices = naming.applyTo(named("InvoiceItem"))
+        invoices.names ++ List("INVOICE_ITEM", "invoiceitem", "INVOICEITEM", "invoice-item").flatMap(naming.lookup(invoices, _))
+      }
+    }
+    found shouldBe List(
+      List("INVOICEITEM", "InvoiceItem", "InvoiceItem"),
+      List("invoiceitem", "InvoiceItem", "InvoiceItem"),
+      List("invoice_item", "InvoiceItem"),
+      List("INVOICE_ITEM", "InvoiceItem"),
+      List("invoice-item", "InvoiceItem")
+    )
   }
 
   test("letters change case as under an English locale") {

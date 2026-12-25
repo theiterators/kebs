@@ -7,13 +7,12 @@ import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.time.LocalDateString
 import pl.iterators.kebs.instances.time.mixins.{DurationNanosLong, InstantEpochMilliLong}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.testkit.samples._
 import spray.json._
 
-import java.time.{Duration, Instant, LocalDate}
+import java.time.{Instant, LocalDate}
 
 object NumericInstancesTestDomain {
-  final case class Meeting(start: Instant, length: Duration, day: LocalDate)
-
   object Composed extends DefaultJsonProtocol with KebsSprayJson with InstantEpochMilliLong with DurationNanosLong with LocalDateString
   object Defined  extends DefaultJsonProtocol with KebsSprayJson with TimeInstances {
     implicit val instantAsMillis: InstanceConverter[Instant, Long] =
@@ -25,18 +24,16 @@ object NumericInstancesTestDomain {
 class NumericInstancesTests extends AnyFunSuite with Matchers {
   import NumericInstancesTestDomain._
 
-  private val meeting = Meeting(Instant.ofEpochMilli(123456789), Duration.ofNanos(5), LocalDate.of(2007, 12, 3))
-
   test("numeric traits next to the String traits of other types") {
     import Composed._
-    val json = """{"start":123456789,"length":5,"day":"2007-12-03"}""".parseJson
+    val json = meetingInNumbers.parseJson
     meeting.toJson shouldBe json
     json.convertTo[Meeting] shouldBe meeting
   }
 
   test("a converter defined in the protocol wins over the one of TimeInstances") {
     import Defined._
-    val json = """{"start":123456789,"length":"PT0.000000005S","day":"2007-12-03"}""".parseJson
+    val json = meetingWithMillisStart.parseJson
     meeting.toJson shouldBe json
     json.convertTo[Meeting] shouldBe meeting
   }

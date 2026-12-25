@@ -43,30 +43,30 @@ import pl.iterators.kebs.tagged._
 object SprayTestTagsFromTrait extends SprayTestTagsTrait
 
 class SprayAnnotationTests extends AnyFunSuite with Matchers with KebsSprayJson with DefaultJsonProtocol {
-  test("spray implicits are generated (object)") {
+  test("a spray-json format generated in an object") {
     import SprayTestTags._
     implicitly[JsonReader[Name]].read(JsString("Joe")) shouldEqual "Joe"
   }
 
-  test("spray implicits are generated (trait)") {
+  test("a spray-json format generated in a trait") {
     import SprayTestTagsFromTrait._
     implicitly[JsonReader[Ordinary]].read(JsString("Joe")) shouldEqual "Joe"
   }
 
-  test("spray implicits for generic tags are generated") {
+  test("a spray-json format generated for a generic tag") {
     import SprayTestTags._
     trait Marker
     implicitly[JsonReader[Id[Marker]]].read(JsNumber(10)) shouldEqual 10
   }
 
-  test("generated implicits use validation (object)") {
+  test("a spray-json format generated in an object validates") {
     import SprayTestTags._
     val reader = implicitly[JsonReader[PositiveInt]]
     a[DeserializationException] shouldBe thrownBy(reader.read(JsNumber(-10)))
     reader.read(JsNumber(10)) shouldEqual 10
   }
 
-  test("generated implicits use validation (trait)") {
+  test("a spray-json format generated in a trait validates") {
     import SprayTestTagsFromTrait._
     val reader = implicitly[JsonReader[NegativeInt]]
     a[DeserializationException] shouldBe thrownBy(reader.read(JsNumber(10)))
@@ -74,7 +74,7 @@ class SprayAnnotationTests extends AnyFunSuite with Matchers with KebsSprayJson 
   }
 
   case class C(i: Int, j: SprayTestTags.PositiveInt)
-  test("Implicits are found from tag companion object") {
+  test("a spray-json format of a tagged field is found in the tag's companion") {
     val format: JsonFormat[C] = jsonFormat2(C.apply)
     format.read(JsObject("i" -> JsNumber(1), "j" -> JsNumber(2))).j shouldEqual 2
   }

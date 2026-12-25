@@ -43,30 +43,30 @@ import pl.iterators.kebs.tagged._
 object CirceTestTagsFromTrait extends CirceTestTagsTrait
 
 class CirceAnnotationTests extends AnyFunSuite with Matchers with KebsCirce {
-  test("circe implicits are generated (object)") {
+  test("a circe codec generated in an object") {
     import CirceTestTags._
     implicitly[Decoder[Name]].apply(Json.fromString("Joe").hcursor) shouldEqual Right("Joe")
   }
 
-  test("circe implicits are generated (trait)") {
+  test("a circe codec generated in a trait") {
     import CirceTestTagsFromTrait._
     implicitly[Decoder[Ordinary]].apply(Json.fromString("Joe").hcursor) shouldEqual Right("Joe")
   }
 
-  test("spray implicits for generic tags are generated") {
+  test("a circe codec generated for a generic tag") {
     import CirceTestTags._
     trait Marker
     implicitly[Decoder[Id[Marker]]].apply(Json.fromInt(10).hcursor) shouldEqual Right(10)
   }
 
-  test("generated implicits use validation (object)") {
+  test("a circe codec generated in an object validates") {
     import CirceTestTags._
     val decoder = implicitly[Decoder[PositiveInt]]
     decoder.apply(Json.fromInt(-10).hcursor) shouldEqual Left(DecodingFailure(PositiveInt.Negative.toString, List.empty[CursorOp]))
     decoder.apply(Json.fromInt(10).hcursor) shouldEqual Right(10)
   }
 
-  test("generated implicits use validation (trait)") {
+  test("a circe codec generated in a trait validates") {
     import CirceTestTagsFromTrait._
     val decoder = implicitly[Decoder[NegativeInt]]
     decoder.apply(Json.fromInt(10).hcursor) shouldEqual Left(DecodingFailure(NegativeInt.Positive.toString, List.empty[CursorOp]))
@@ -74,7 +74,7 @@ class CirceAnnotationTests extends AnyFunSuite with Matchers with KebsCirce {
   }
 
   case class C(i: Int, j: CirceTestTags.PositiveInt)
-  test("Implicits are found from tag companion object") {
+  test("a circe codec of a tagged field is found in the tag's companion") {
     val decoder: Decoder[C] = implicitly[Decoder[C]]
     decoder.apply(Json.fromFields(List("i" -> Json.fromInt(1), "j" -> Json.fromInt(2))).hcursor).map(_.j) shouldEqual Right(2)
   }

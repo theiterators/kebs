@@ -7,41 +7,10 @@ import pl.iterators.kebs.pekkohttp.unmarshallers.KebsPekkoHttpUnmarshallers
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClassLike}
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.testkit.validation._
 
 import scala.concurrent.duration._
-
-object PekkoHttpValidationTestsDomain {
-  final case class Code(value: String)
-  object Code {
-    implicit val valueClassLike: ValueClassLike[Code, String] =
-      new ValueClassLike[Code, String](Code(_), _.value, s => if (s.length == 3) Right(Code(s)) else Left("not three letters"))
-  }
-
-  final class Ticks(val value: Int)
-  object Ticks {
-    implicit val converter: InstanceConverter[Ticks, Int] = new InstanceConverter[Ticks, Int] {
-      def encode(ticks: Ticks): Int = ticks.value
-      def decode(value: Int): Ticks = if (value < 0) throw new IllegalArgumentException("negative ticks") else new Ticks(value)
-    }
-  }
-
-  final class Broken(val value: String)
-  object Broken {
-    implicit val valueClassLike: ValueClassLike[Broken, String] =
-      new ValueClassLike[Broken, String](new Broken(_), _.value, _ => throw new IllegalStateException("broken from"))
-  }
-
-  final class BrokenConverted(val value: String)
-  object BrokenConverted {
-    implicit val converter: InstanceConverter[BrokenConverted, String] = new InstanceConverter[BrokenConverted, String] {
-      def encode(broken: BrokenConverted): String                               = broken.value
-      def decode(value: String): BrokenConverted                                = new BrokenConverted(value)
-      override def decodeEither(value: String): Either[String, BrokenConverted] = throw new IllegalStateException("broken decodeEither")
-    }
-  }
-}
 
 // Code's own instance wins over CaseClass1ToValueClass
 class PekkoHttpValidationTests
@@ -52,7 +21,6 @@ class PekkoHttpValidationTests
     with ScalaFutures
     with KebsPekkoHttpUnmarshallers
     with CaseClass1ToValueClass {
-  import PekkoHttpValidationTestsDomain._
   implicit val routeTestTimeout: RouteTestTimeout = RouteTestTimeout(5.seconds)
 
   test("a value class's own from decides in paths") {

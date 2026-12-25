@@ -13,14 +13,14 @@ class PureConfigTests extends AnyFunSuite with Matchers with CaseClass1ToValueCl
   import pureconfig.generic.semiauto._
   import pl.iterators.kebs.pureconfig._
 
-  test("Derive ConfigReader for case class 1") {
+  test("a derived reader reads a one-field case class from its field") {
     implicit val myConfigReader: ConfigReader[MyConfig] = deriveReader[MyConfig]
     val config                                          = ConfigFactory.parseString("value = 5, other = test")
     val myConfig                                        = ConfigSource.fromConfig(config).load[MyConfig]
     myConfig shouldBe Right(MyConfig(ValueLike(5), "test"))
   }
 
-  test("Derive ConfigWriter for case class 1") {
+  test("a derived writer writes a one-field case class as its field") {
     implicit val myConfigWriter: ConfigWriter[MyConfig] = deriveWriter[MyConfig]
     val myConfig                                        = MyConfig(ValueLike(5), "test")
     val config                                          = myConfigWriter.to(myConfig)

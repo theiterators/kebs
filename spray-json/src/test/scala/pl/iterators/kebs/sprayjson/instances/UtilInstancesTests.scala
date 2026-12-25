@@ -4,13 +4,14 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.instances.UtilInstances
 import pl.iterators.kebs.sprayjson.KebsSprayJson
+import pl.iterators.kebs.testkit.samples
 import spray.json._
 
 import java.util.{Currency, Locale, UUID}
 
 class UtilInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProtocol with KebsSprayJson with UtilInstances {
 
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
     import pl.iterators.kebs.core.macros.ValueClassLike
 
     "implicitly[ValueClassLike[Currency, String]]" shouldNot typeCheck
@@ -21,43 +22,43 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProto
     "implicitly[ValueClassLike[String, UUID]]" shouldNot typeCheck
   }
 
-  test("Currency standard format") {
+  test("a Currency is written in its standard format and read back") {
     val jf    = implicitly[JsonFormat[Currency]]
-    val value = "PLN"
+    val value = samples.currency
     val obj   = Currency.getInstance(value)
 
     jf.write(obj) shouldBe JsString(value)
     jf.read(JsString(value)) shouldBe obj
   }
 
-  test("Currency wrong format exception") {
+  test("what is not a Currency is rejected") {
     val jf    = implicitly[JsonFormat[Currency]]
-    val value = "not a Currency"
+    val value = samples.notACurrency
 
     assertThrows[DeserializationException](jf.read(JsString(value)))
   }
 
-  test("Locale standard format") {
+  test("a Locale is written in its standard format and read back") {
     val jf    = implicitly[JsonFormat[Locale]]
-    val value = "pl-PL"
+    val value = samples.locale
     val obj   = Locale.forLanguageTag(value)
 
     jf.write(obj) shouldBe JsString(value)
     jf.read(JsString(value)) shouldBe obj
   }
 
-  test("UUID standard format") {
+  test("a UUID is written in its standard format and read back") {
     val jf    = implicitly[JsonFormat[UUID]]
-    val value = "123e4567-e89b-12d3-a456-426614174000"
+    val value = samples.uuid
     val obj   = UUID.fromString(value)
 
     jf.write(obj) shouldBe JsString(value)
     jf.read(JsString(value)) shouldBe obj
   }
 
-  test("UUID wrong format exception") {
+  test("what is not a UUID is rejected") {
     val jf    = implicitly[JsonFormat[UUID]]
-    val value = "not an UUID"
+    val value = samples.notAUuid
 
     assertThrows[DeserializationException](jf.read(JsString(value)))
   }

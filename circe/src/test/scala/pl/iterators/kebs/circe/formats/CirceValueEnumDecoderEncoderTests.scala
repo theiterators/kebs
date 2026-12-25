@@ -4,15 +4,15 @@ import io.circe._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.enums.KebsCirceValueEnums
-import pl.iterators.kebs.circe.model.LongGreeting
-import pl.iterators.kebs.circe.model.LongGreeting._
+import pl.iterators.kebs.testkit.enums.LongGreeting
+import pl.iterators.kebs.testkit.enums.LongGreeting._
 import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
 
 class CirceValueEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsValueEnumForTests {
 
   object KebsProtocol extends KebsCirceValueEnums
 
-  test("value enum JsonFormat") {
+  test("a value enum is written and read by value") {
     import KebsProtocol._
     val decoder = implicitly[Decoder[LongGreeting]]
     val encoder = implicitly[Encoder[LongGreeting]]
@@ -22,7 +22,7 @@ class CirceValueEnumDecoderEncoderTests extends AnyFunSuite with Matchers with K
     encoder(GoodBye) shouldBe Json.fromLong(1)
   }
 
-  test("value enum deserialization error") {
+  test("a value that no entry has is reported with the values there are") {
     import KebsProtocol._
     val decoder = implicitly[Decoder[LongGreeting]]
     decoder(Json.fromLong(4).hcursor) shouldBe Left(DecodingFailure("4 is not a member of 0, 1, 2, 3", List.empty[CursorOp]))

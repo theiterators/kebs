@@ -6,26 +6,27 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirceCapitalized
 import pl.iterators.kebs.circe.model._
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.testkit.wide._
 
 class CirceFormatCapitalizeVariantTests extends AnyFunSuite with Matchers {
   object KebsProtocol extends KebsCirceCapitalized with CaseClass1ToValueClass
   import KebsProtocol._
 
-  test("Flat format remains unchanged") {
+  test("a one-field case class is written as its field, as without the variant") {
     val decoder = implicitly[Decoder[C]]
     val encoder = implicitly[Encoder[C]]
     decoder.apply(Json.fromInt(10).hcursor) shouldBe Right(C(10))
     encoder.apply(C(10)) shouldBe Json.fromInt(10)
   }
 
-  test("Format 0 remains unchanged") {
+  test("a case object is an empty object, as without the variant") {
     val decoder = implicitly[Decoder[F.type]]
     val encoder = implicitly[Encoder[F.type]]
     decoder.apply(Json.fromFields(Seq.empty[(String, Json)]).hcursor) shouldBe Right(F)
     encoder.apply(F) shouldBe Json.fromFields(Seq.empty[(String, Json)])
   }
 
-  test("Format 2 capitalized") {
+  test("the field names of a case class are capitalized") {
     val decoder = implicitly[Decoder[D]]
     val encoder = implicitly[Encoder[D]]
     decoder
@@ -35,7 +36,7 @@ class CirceFormatCapitalizeVariantTests extends AnyFunSuite with Matchers {
     encoder.apply(D(5, "abcd")) shouldBe Json.fromFields(Seq("IntField" -> Json.fromInt(5), "StringField" -> Json.fromString("abcd")))
   }
 
-  test("Format capitalized - compound") {
+  test("the field names of nested case classes are capitalized") {
     val decoder = implicitly[Decoder[Compound]]
     val encoder = implicitly[Encoder[Compound]]
 
@@ -58,7 +59,7 @@ class CirceFormatCapitalizeVariantTests extends AnyFunSuite with Matchers {
       ) shouldBe Right(Compound(C(5), D(10, "abcd")))
   }
 
-  test("Format capitalized - case class with > 22 fields") {
+  test("the field names of a case class with more than 22 fields are capitalized") {
 
     val decoder = implicitly[Decoder[ClassWith23Fields]]
     val encoder = implicitly[Encoder[ClassWith23Fields]]

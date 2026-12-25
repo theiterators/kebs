@@ -46,22 +46,22 @@ class CirceGoldenTests extends AnyFunSuite with Matchers {
       with KebsCirceEnumsLowercase
       with KebsCirceValueEnums
 
-  test("person default") {
+  test("a value class field is an object without CaseClass1ToValueClass") {
     import Default._
     golden(Person(Id("x"), "Ann", 30, None), """{"id":{"value":"x"},"name":"Ann","age":30,"nickname":null}""")
   }
 
-  test("person flat") {
+  test("a value class field is flat with CaseClass1ToValueClass") {
     import Flat._
     golden(Person(Id("x"), "Ann", 30, Some("A")), """{"id":"x","name":"Ann","age":30,"nickname":"A"}""")
   }
 
-  test("naming snakified") {
+  test("field names in snake case") {
     import pl.iterators.kebs.circe.snakified._
     golden(Naming(1, "a", 2, "u"), """{"some_field":1,"another_field_name":"a","field1_name":2,"http_url":"u"}""")
   }
 
-  test("naming capitalized") {
+  test("capitalized field names") {
     import pl.iterators.kebs.circe.capitalized._
     golden(Naming(1, "a", 2, "u"), """{"SomeField":1,"AnotherFieldName":"a","Field1Name":2,"HttpURL":"u"}""")
   }
@@ -76,22 +76,22 @@ class CirceGoldenTests extends AnyFunSuite with Matchers {
     implicitly[Decoder[Paint]].decodeJson(json("""{"color":"darkblue","level":2}""")) shouldBe Right(Paint(Color.DarkBlue, Level.High))
   }
 
-  test("enums uppercase") {
+  test("an enum is written in upper case with the uppercase variant") {
     import FlatEnumsUppercase._
     golden(Paint(Color.DarkBlue, Level.High), """{"color":"DARKBLUE","level":2}""")
   }
 
-  test("enums lowercase") {
+  test("an enum is written in lower case with the lowercase variant") {
     import FlatEnumsLowercase._
     golden(Paint(Color.DarkBlue, Level.High), """{"color":"darkblue","level":2}""")
   }
 
-  test("instance converter") {
+  test("a field with an InstanceConverter is written as what it converts to") {
     import FlatTime._
     golden(Event(Id("e"), Instant.parse("2026-01-02T03:04:05Z")), """{"id":"e","at":"2026-01-02T03:04:05Z"}""")
   }
 
-  test("wide (>22 fields)") {
+  test("a case class with more than 22 fields") {
     import Default._
     golden(
       Wide.sample,
@@ -99,7 +99,7 @@ class CirceGoldenTests extends AnyFunSuite with Matchers {
     )
   }
 
-  test("private-constructor value class (flat)") {
+  test("a value class with a private constructor is read through its apply") {
     import Flat._
     golden(Contact(Email("A@b.pl"), "n"), """{"email":"a@b.pl","name":"n"}""")
   }

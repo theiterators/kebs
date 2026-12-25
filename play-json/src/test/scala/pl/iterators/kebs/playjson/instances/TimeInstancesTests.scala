@@ -2,8 +2,9 @@ package pl.iterators.kebs.playjson.instances
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.instances.InstanceConverter.DecodeErrorException
+import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.TimeInstances
+import pl.iterators.kebs.testkit.samples
 import play.api.libs.json.{Format, JsError, JsNumber, JsString, JsSuccess}
 
 import java.time._
@@ -11,7 +12,7 @@ import java.time._
 class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
   private def isScalaJS = System.getProperty("java.vm.name") == "Scala.js"
   import pl.iterators.kebs.playjson._
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
 
     "implicitly[ValueClassLike[DayOfWeek, Int]]" shouldNot typeCheck
     "implicitly[ValueClassLike[Int, DayOfWeek]]" shouldNot typeCheck
@@ -35,8 +36,8 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     "implicitly[ValueClassLike[String, OffsetTime]]" shouldNot typeCheck
     "implicitly[ValueClassLike[Period, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, Period]]" shouldNot typeCheck
-    "implicitly[ValueClassLike[Year, String]]" shouldNot typeCheck
-    "implicitly[ValueClassLike[String, Year]]" shouldNot typeCheck
+    "implicitly[ValueClassLike[Year, Int]]" shouldNot typeCheck
+    "implicitly[ValueClassLike[Int, Year]]" shouldNot typeCheck
     "implicitly[ValueClassLike[YearMonth, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, YearMonth]]" shouldNot typeCheck
     "implicitly[ValueClassLike[ZoneId, String]]" shouldNot typeCheck
@@ -47,218 +48,218 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     "implicitly[ValueClassLike[String, ZonedDateTime]]" shouldNot typeCheck
   }
 
-  test("DayOfWeek standard format") {
+  test("a DayOfWeek is written in its standard format and read back") {
     val jf    = implicitly[Format[DayOfWeek]]
-    val value = 1
+    val value = samples.dayOfWeek
     val obj   = DayOfWeek.of(value)
 
     jf.writes(obj) shouldBe JsNumber(value)
     jf.reads(JsNumber(value)) shouldBe JsSuccess(obj)
   }
 
-  test("DayOfWeek wrong format exception") {
+  test("what is not a DayOfWeek is rejected") {
     val jf    = implicitly[Format[DayOfWeek]]
-    val value = 8
+    val value = samples.notADayOfWeek
 
     jf.reads(JsNumber(value)) shouldBe a[JsError]
   }
 
-  test("Duration standard format") {
+  test("a Duration is written in its standard format and read back") {
     val jf    = implicitly[Format[Duration]]
-    val value = "PT1H"
+    val value = samples.duration
     val obj   = Duration.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("Duration wrong format exception") {
+  test("what is not a Duration is rejected") {
     val jf    = implicitly[Format[Duration]]
-    val value = "NotADuration"
+    val value = samples.notADuration
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("Instant standard format") {
+  test("an Instant is written in its standard format and read back") {
     val jf    = implicitly[Format[Instant]]
-    val value = "2007-12-03T10:15:30Z"
+    val value = samples.instant
     val obj   = Instant.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("Instant wrong format exception") {
+  test("what is not an Instant is rejected") {
     val jf    = implicitly[Format[Instant]]
-    val value = "NotAnInstant"
+    val value = samples.notAnInstant
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("LocalDate standard format") {
+  test("a LocalDate is written in its standard format and read back") {
     val jf    = implicitly[Format[LocalDate]]
-    val value = "2007-12-03"
+    val value = samples.localDate
     val obj   = LocalDate.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("LocalDate wrong format exception") {
+  test("what is not a LocalDate is rejected") {
     val jf    = implicitly[Format[LocalDate]]
-    val value = "NotALocalDate"
+    val value = samples.notALocalDate
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("LocalDateTime standard format") {
+  test("a LocalDateTime is written in its standard format and read back") {
     val jf    = implicitly[Format[LocalDateTime]]
-    val value = "2007-12-03T10:15:30"
+    val value = samples.localDateTime
     val obj   = LocalDateTime.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("LocalDateTime wrong format exception") {
+  test("what is not a LocalDateTime is rejected") {
     val jf    = implicitly[Format[LocalDateTime]]
-    val value = "NotALocalDateTime"
+    val value = samples.notALocalDateTime
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("LocalTime standard format") {
+  test("a LocalTime is written in its standard format and read back") {
     val jf    = implicitly[Format[LocalTime]]
-    val value = "10:15:30"
+    val value = samples.localTime
     val obj   = LocalTime.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("LocalTime wrong format exception") {
+  test("what is not a LocalTime is rejected") {
     val jf    = implicitly[Format[LocalTime]]
-    val value = "NotALocalTime"
+    val value = samples.notALocalTime
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("Month standard format") {
+  test("a Month is written in its standard format and read back") {
     val jf    = implicitly[Format[Month]]
-    val value = 12
+    val value = samples.month
     val obj   = Month.of(value)
 
     jf.writes(obj) shouldBe JsNumber(value)
     jf.reads(JsNumber(value)) shouldBe JsSuccess(obj)
   }
 
-  test("Month wrong format exception") {
+  test("what is not a Month is rejected") {
     val jf    = implicitly[Format[Month]]
-    val value = 13
+    val value = samples.notAMonth
 
     jf.reads(JsNumber(value)) shouldBe a[JsError]
   }
 
-  test("MonthDay standard format") {
+  test("a MonthDay is written in its standard format and read back") {
     val jf    = implicitly[Format[MonthDay]]
-    val value = "--12-03"
+    val value = samples.monthDay
     val obj   = MonthDay.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("MonthDay wrong format exception") {
+  test("what is not a MonthDay is rejected") {
     val jf    = implicitly[Format[MonthDay]]
-    val value = "NotAMonthDay"
+    val value = samples.notAMonthDay
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("OffsetDateTime standard format") {
+  test("an OffsetDateTime is written in its standard format and read back") {
     val jf    = implicitly[Format[OffsetDateTime]]
-    val value = "2011-12-03T10:15:30+01:00"
+    val value = samples.offsetDateTime
     val obj   = OffsetDateTime.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("OffsetDateTime wrong format exception") {
+  test("what is not an OffsetDateTime is rejected") {
     val jf    = implicitly[Format[OffsetDateTime]]
-    val value = "NotAnOffsetDateTime"
+    val value = samples.notAnOffsetDateTime
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("OffsetTime standard format") {
+  test("an OffsetTime is written in its standard format and read back") {
     val jf    = implicitly[Format[OffsetTime]]
-    val value = "10:15:30+01:00"
+    val value = samples.offsetTime
     val obj   = OffsetTime.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("OffsetTime wrong format exception") {
+  test("what is not an OffsetTime is rejected") {
     val jf    = implicitly[Format[OffsetTime]]
-    val value = "NotAnOffsetTime"
+    val value = samples.notAnOffsetTime
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("Period standard format") {
+  test("a Period is written in its standard format and read back") {
     val jf    = implicitly[Format[Period]]
-    val value = "P2Y"
+    val value = samples.period
     val obj   = Period.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("Period wrong format exception") {
+  test("what is not a Period is rejected") {
     val jf    = implicitly[Format[Period]]
-    val value = "NotAPeriod"
+    val value = samples.notAPeriod
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("Year standard format") {
+  test("a Year is written in its standard format and read back") {
     val jf    = implicitly[Format[Year]]
-    val value = 2007
+    val value = samples.year
     val obj   = Year.of(value)
 
     jf.writes(obj) shouldBe JsNumber(value)
     jf.reads(JsNumber(value)) shouldBe JsSuccess(obj)
   }
 
-  test("Year wrong format exception") {
+  test("what is not a Year is rejected") {
     val jf    = implicitly[Format[Year]]
-    val value = Int.MinValue
+    val value = samples.notAYear
 
     jf.reads(JsNumber(value)) shouldBe a[JsError]
   }
 
-  test("YearMonth standard format") {
+  test("a YearMonth is written in its standard format and read back") {
     val jf    = implicitly[Format[YearMonth]]
-    val value = "2011-12"
+    val value = samples.yearMonth
     val obj   = YearMonth.parse(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("YearMonth wrong format exception") {
+  test("what is not a YearMonth is rejected") {
     val jf    = implicitly[Format[YearMonth]]
-    val value = "NotAYearMonth"
+    val value = samples.notAYearMonth
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("ZoneId standard format") {
+  test("a ZoneId is written in its standard format and read back") {
     if (!isScalaJS) {
       val jf    = implicitly[Format[ZoneId]]
-      val value = "Europe/Warsaw"
+      val value = samples.zoneId
       val obj   = ZoneId.of(value)
 
       jf.writes(obj) shouldBe JsString(value)
@@ -266,33 +267,33 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     }
   }
 
-  test("ZoneId wrong format exception") {
+  test("what is not a ZoneId is rejected") {
     val jf    = implicitly[Format[ZoneId]]
-    val value = "NotAZoneId"
+    val value = samples.notAZoneId
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("ZoneOffset standard format") {
+  test("a ZoneOffset is written in its standard format and read back") {
     val jf    = implicitly[Format[ZoneOffset]]
-    val value = "+01:00"
+    val value = samples.zoneOffset
     val obj   = ZoneOffset.of(value)
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
   }
 
-  test("ZoneOffset wrong format exception") {
+  test("what is not a ZoneOffset is rejected") {
     val jf    = implicitly[Format[ZoneOffset]]
-    val value = "NotAZoneOffset"
+    val value = samples.notAZoneOffset
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }
 
-  test("ZonedDateTime standard format") {
+  test("a ZonedDateTime is written in its standard format and read back") {
     if (!isScalaJS) {
       val jf    = implicitly[Format[ZonedDateTime]]
-      val value = "2011-12-03T10:15:30+01:00[Europe/Warsaw]"
+      val value = samples.zonedDateTime
       val obj   = ZonedDateTime.parse(value)
 
       jf.writes(obj) shouldBe JsString(value)
@@ -300,9 +301,9 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     }
   }
 
-  test("ZonedDateTime wrong format exception") {
+  test("what is not a ZonedDateTime is rejected") {
     val jf    = implicitly[Format[ZonedDateTime]]
-    val value = "NotAZoneOffset"
+    val value = samples.notAZoneOffset
 
     jf.reads(JsString(value)) shouldBe a[JsError]
   }

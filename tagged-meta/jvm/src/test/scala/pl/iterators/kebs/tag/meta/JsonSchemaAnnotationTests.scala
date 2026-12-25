@@ -43,17 +43,17 @@ import pl.iterators.kebs.tagged._
 object JsonSchemaTestTagsFromTrait extends JsonSchemaTestTagsTrait
 
 class JsonSchemaAnnotationTests extends AnyFunSuite with Matchers with KebsJsonSchema {
-  test("json schema implicits are generated (object)") {
+  test("a JSON schema generated in an object") {
     import JsonSchemaTestTags._
     implicitly[JsonSchemaWrapper[Name]].schema shouldEqual Schema.string
   }
 
-  test("spray implicits are generated (trait)") {
+  test("a JSON schema generated in a trait") {
     import JsonSchemaTestTagsFromTrait._
     implicitly[JsonSchemaWrapper[Ordinary]].schema shouldEqual Schema.string
   }
 
-  test("spray implicits for generic tags are generated") {
+  test("a JSON schema generated for a generic tag") {
     import JsonSchemaTestTags._
     trait Marker
     implicitly[JsonSchemaWrapper[Id[Marker]]].schema shouldEqual Schema.integer
@@ -61,7 +61,7 @@ class JsonSchemaAnnotationTests extends AnyFunSuite with Matchers with KebsJsonS
 
   case class C(i: Int, j: JsonSchemaTestTags.PositiveInt)
   case class C2(i: Int, j: Int)
-  test("Implicits are found from tag companion object") {
+  test("a JSON schema of a tagged field is found in the tag's companion") {
     val schema1: Schema[C]  = implicitly[JsonSchemaWrapper[C]].schema
     val schema2: Schema[C2] = json.Json.schema[C2]
     schema1 shouldEqual schema2

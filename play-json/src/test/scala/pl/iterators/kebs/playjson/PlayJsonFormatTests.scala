@@ -9,13 +9,11 @@ import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import play.api.libs.json._
 
-import java.util.UUID
-
 class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToValueClass with KebsEnumeratum with KebsValueEnumeratum {
 
   case class C(i: Int)
   case class D(s: String)
-  case class E(noFormat: UUID)
+  case class E(noFormat: Thread)
 
   case class Parametrized[T](field: T)
 
@@ -43,33 +41,33 @@ class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     case object Bye     extends Greeting
   }
 
-  test("Flat format") {
+  test("a one-field case class is written as its field") {
     val jf = implicitly[Format[C]]
     jf.writes(C(10)) shouldBe JsNumber(10)
     jf.reads(JsNumber(10)) shouldBe JsSuccess(C(10))
   }
 
-  test("Flat format - no implicit JsonFormat") {
-    "implicitly[JsonFormat[E]]" shouldNot typeCheck
+  test("a one-field case class has no format when its field has none") {
+    "implicitly[Format[E]]" shouldNot typeCheck
   }
 
-  test("Flat format - parametrized") {
+  test("a generic one-field case class is written as its field") {
     val jf = implicitly[Format[Parametrized[Double]]]
     jf.writes(Parametrized(15.0)) shouldBe JsNumber(15.0)
     jf.reads(JsNumber(15.0)) shouldBe JsSuccess(Parametrized(15.0))
   }
 
-  test("Reads only") {
+  test("a one-field case class has Reads") {
     val jf = implicitly[Reads[C]]
     jf.reads(JsNumber(10)) shouldBe JsSuccess(C(10))
   }
 
-  test("Writes only") {
+  test("a one-field case class has Writes") {
     val jf = implicitly[Writes[C]]
     jf.writes(C(10)) shouldBe JsNumber(10)
   }
 
-  test("with Json.format") {
+  test("Json.format uses the flat formats of the fields") {
     val jf = Json.format[DTO]
     jf.writes(DTO(C(50), D("a"))) shouldBe Json.obj("c" -> JsNumber(50), "d" -> JsString("a"))
     jf.reads(Json.obj("c" -> JsNumber(50), "d" -> JsString("a"))) shouldBe JsSuccess(DTO(C(50), D("a")))
@@ -77,7 +75,7 @@ class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToVal
 
   import enums._
 
-  test("enum JsonFormat") {
+  test("an enum is written by name and read whatever the case") {
     import Greeting._
     val decoder = implicitly[Reads[Greeting]]
     val encoder = implicitly[Writes[Greeting]]
@@ -87,12 +85,12 @@ class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     encoder.writes(GoodBye) shouldBe JsString("GoodBye")
   }
 
-  test("enum name deserialization error") {
+  test("a JSON value that is not a string is no enum entry") {
     val decoder = implicitly[Reads[Greeting]]
     decoder.reads(JsNumber(BigDecimal(1))) shouldBe a[JsError]
   }
 
-  test("enum JsonFormat - lowercase") {
+  test("an enum is read from lower case names and written as declared") {
     import Greeting._
     val decoder = implicitly[Reads[Greeting]]
     val encoder = implicitly[Writes[Greeting]]
@@ -102,7 +100,7 @@ class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     encoder.writes(GoodBye) shouldBe JsString("GoodBye")
   }
 
-  test("enum JsonFormat - uppercase") {
+  test("an enum is read from upper case names and written as declared") {
     import Greeting._
     val decoder = implicitly[Reads[Greeting]]
     val encoder = implicitly[Writes[Greeting]]
@@ -112,7 +110,7 @@ class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     encoder.writes(GoodBye) shouldBe JsString("GoodBye")
   }
 
-  test("value enum JsonFormat") {
+  test("a value enum is written and read by value") {
     import LongGreeting._
     val decoder = implicitly[Reads[LongGreeting]]
     val encoder = implicitly[Writes[LongGreeting]]
@@ -122,10 +120,8 @@ class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToVal
     encoder.writes(GoodBye) shouldBe JsNumber(1)
   }
 
-  test("value enum deserialization error") {
-    import LongGreeting._
+  test("a value that no entry has is an error") {
     val decoder = implicitly[Reads[LongGreeting]]
     decoder.reads(JsNumber(4)) shouldBe a[JsError]
   }
-
 }

@@ -10,10 +10,11 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.{KebsEnumForTests, KebsValueEnumForTests}
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.http.HttpTags._
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DayOfWeekInt, YearMonthString}
-import pl.iterators.kebs.http4sstir.domain.Domain._
-import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+import pl.iterators.kebs.testkit.enums._
+import pl.iterators.kebs.testkit.http._
 
 import scala.concurrent.duration._
 import java.time.{DayOfWeek, YearMonth}
@@ -36,7 +37,7 @@ class Http4sStirUnmarshallersTests
 
   implicit def runtime: cats.effect.unsafe.IORuntime = cats.effect.unsafe.IORuntime.global
 
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
     import pl.iterators.kebs.core.macros.ValueClassLike
     import java.net.URI
 
@@ -50,42 +51,42 @@ class Http4sStirUnmarshallersTests
 
   private def unmarshal[A, B](value: A)(implicit unmarshaller: Unmarshaller[A, B]): IO[B] = unmarshaller(value)
 
-  test("Unmarshal") {
+  test("a one-field case class is unmarshalled from the type of its field") {
     unmarshal[Int, I](42).unsafeRunSync() shouldBe I(42)
     unmarshal[String, S]("42").unsafeRunSync() shouldBe S("42")
   }
 
-  test("Unmarshal parametrized") {
+  test("a generic one-field case class is unmarshalled from the type of its field") {
     unmarshal[String, P[String]]("42").unsafeRunSync() shouldBe P("42")
   }
 
-  test("Unmarshal case object") {
+  test("a case object has no unmarshaller") {
     "unmarshal[Int, O.type](42)" shouldNot typeCheck
   }
 
-  test("Unmarshal enum") {
+  test("an enum is unmarshalled by name, and an unknown name fails") {
     unmarshal[String, Greeting]("hello").unsafeRunSync() shouldBe Greeting.Hello
     an[IllegalArgumentException] should be thrownBy unmarshal[String, Greeting]("blah").unsafeRunSync()
   }
 
-  test("Unmarshal value enum") {
+  test("a value enum is unmarshalled by value, and an unknown value fails") {
     unmarshal[Int, LibraryItem](3).unsafeRunSync() shouldBe LibraryItem.Magazine
     an[IllegalArgumentException] should be thrownBy unmarshal[Int, LibraryItem](5).unsafeRunSync()
   }
 
-  test("No unmarshaller for case-classes of arity > 1") {
+  test("a case class with two fields has no unmarshaller") {
     """unmarshal[String, CantUnmarshall]("42")""" shouldNot typeCheck
   }
 
-  test("Unmarshalling value enums is type-safe") {
+  test("a value enum of Int has no unmarshaller from a Long") {
     "unmarshal[Long, LibraryItem](1L)" shouldNot typeCheck
   }
 
-  test("Unmarshal from string") {
+  test("a one-field case class of an Int is unmarshalled from a String") {
     unmarshal[String, I]("42").unsafeRunSync() shouldBe I(42)
   }
 
-  test("Unmarshalling parameter") {
+  test("a query parameter becomes a value class") {
     val testRoute = parameters(Symbol("i").as[I]) { i =>
       complete(i.toString)
     }
@@ -94,7 +95,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Unmarshalling optional parameter") {
+  test("an optional query parameter becomes an optional value class") {
     val testRoute = parameters(Symbol("i").as[I].?) { i =>
       complete(i.toString)
     }
@@ -103,7 +104,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Unmarshalling enum parameter") {
+  test("a query parameter becomes an enum entry, and an unknown name is rejected") {
     val testRoute = parameters(Symbol("greeting").as[Greeting]) { greeting =>
       complete(greeting.toString)
     }
@@ -119,7 +120,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Unmarshalling value enum parameter") {
+  test("a query parameter becomes a value enum entry, and an unknown value is rejected") {
     val testRoute = parameters(Symbol("libraryItem").as[LibraryItem]) { item =>
       complete(item.toString)
     }
@@ -131,7 +132,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Case class extraction") {
+  test("query parameters become the value class fields of a case class") {
     val route =
       path("color") {
         parameters(Symbol("red").as[Red], Symbol("green").as[Green], Symbol("blue").as[Blue]).as(Color.apply _) { color =>
@@ -141,7 +142,7 @@ class Http4sStirUnmarshallersTests
     Get("/color?red=1&green=2&blue=3") ~> route ~> check { responseAs[String] shouldEqual "Color(Red(1),Green(2),Blue(3))" }
   }
 
-  test("Unmarshalling instances parameter") {
+  test("a query parameter is read through an InstanceConverter") {
     val testRoute = path("instances") {
       parameters(Symbol("year").as[YearMonth]) { year =>
         complete(year.toString)
@@ -152,7 +153,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Unmarshalling string value enum parameter") {
+  test("a query parameter becomes an entry of a value enum of String, and an unknown value is rejected") {
     val testRoute = parameters(Symbol("shirtSize").as[ShirtSize]) { shirtSize =>
       complete(shirtSize.toString)
     }
@@ -164,7 +165,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("bug: work with default enum values") {
+  test("a missing enum parameter has its default value") {
     val route =
       path("test_enum") {
         parameter(Symbol("sort").as[SortOrder] ? (SortOrder.Desc: SortOrder)) { sort =>
@@ -182,7 +183,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Unmarshal form field from String") {
+  test("a form field is read through an InstanceConverter of a String") {
     val route =
       path("test_form_fields") {
         formFields("yearMonth".as[YearMonth]) { yearMonth =>
@@ -195,7 +196,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Unmarshal form fields from Int") {
+  test("a form field is read through an InstanceConverter of an Int") {
     val route =
       path("test_form_fields") {
         formFields("dayOfWeek".as[DayOfWeek]) { dayOfWeek =>
@@ -208,7 +209,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Unmarshal tagged parameters from Long") {
+  test("a query parameter becomes a tagged Long") {
     val route =
       path("test_tagged") {
         parameter("tagged".as[Id]) { id =>
@@ -221,7 +222,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Unmarshal tagged parameters from UUID") {
+  test("a query parameter becomes a tagged UUID") {
     val route =
       path("test_tagged") {
         parameter("tagged".as[TestId]) { id =>
@@ -234,7 +235,7 @@ class Http4sStirUnmarshallersTests
     }
   }
 
-  test("Unmarshal tagged URI") {
+  test("a query parameter becomes a tagged URI") {
     val route =
       path("test_tagged") {
         parameter("tagged".as[TestTaggedUri]) { id =>

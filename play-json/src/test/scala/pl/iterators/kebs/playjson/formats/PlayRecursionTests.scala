@@ -4,20 +4,11 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.playjson.KebsPlayJson
+import pl.iterators.kebs.testkit.recursion._
 import play.api.libs.json._
 
 object PlayRecursionTestDomain {
-  final case class Thing(id: String, parent: Option[Thing])
-  final case class Tree(value: Int, children: List[Tree])
   final case class Node(label: String, edges: Map[String, Node])
-  final case class A(name: String, b: Option[B])
-  final case class B(as: List[A], n: Int)
-  final case class InnerPair(a: Int, b: String)
-  final case class Wrapper(inner: InnerPair)
-  final case class HasWrapper(w: Wrapper, n: Int)
-  final case class Tree2(value: Int, children: Children2)
-  final case class Children2(list: List[Tree2])
-  final case class RecE(name: String, next: Either[String, List[RecE]])
 }
 
 class PlayRecursionTests extends AnyFunSuite with Matchers {

@@ -25,69 +25,69 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
   case class Parametrized1[T](field: T)
   case class Parametrized2[T0, T1](field1: T0, field2: T1)
 
-  test("Flat format") {
+  test("a one-field case class is written as its field") {
     val jf = implicitly[JsonFormat[C]]
     jf.write(C(10)) shouldBe JsNumber(10)
     jf.read(JsNumber(10)) shouldBe C(10)
   }
 
-  test("Flat format - no implicit JsonFormat") {
+  test("a one-field case class has no format when its field has none") {
     "implicitly[JsonFormat[E]]" shouldNot typeCheck
   }
 
-  test("Flat format - parametrized") {
+  test("a generic one-field case class is written as its field") {
     val jf = implicitly[JsonFormat[Parametrized1[Double]]]
     jf.write(Parametrized1(15.0)) shouldBe JsNumber(15.0)
     jf.read(JsNumber(15.0)) shouldBe Parametrized1(15.0)
   }
 
-  test("Root format 0") {
+  test("a case object is an empty object") {
     val jf = implicitly[RootJsonFormat[F.type]]
     jf.write(F) shouldBe JsObject()
     jf.read(JsObject()) shouldBe F
   }
 
-  test("Root format 1") {
+  test("the root format of a one-field case class is an object") {
     val jf = implicitly[RootJsonFormat[C]]
     jf.write(C(10)) shouldBe JsObject("i" -> JsNumber(10))
     jf.read(JsObject("i" -> JsNumber(0))) shouldBe C(0)
   }
 
-  test("Root format 2") {
+  test("a case class is an object of its fields") {
     val jf = implicitly[RootJsonFormat[D]]
     jf.write(D(10, "abcd")) shouldBe JsObject("i" -> JsNumber(10), "s" -> JsString("abcd"))
     jf.read(JsObject("i" -> JsNumber(5), "s" -> JsString("abcdef"))) shouldBe D(5, "abcdef")
   }
 
-  test("Root format - no implicit JsonFormat") {
+  test("a one-field case class has no root format when its field has none") {
     "implicitly[RootJsonFormat[E]]" shouldNot typeCheck
   }
 
-  test("Root format - parametrized") {
+  test("a generic case class is an object of its fields") {
     val jf = implicitly[RootJsonFormat[Parametrized2[Int, String]]]
     jf.write(Parametrized2(10, "abcd")) shouldBe JsObject("field1" -> JsNumber(10), "field2" -> JsString("abcd"))
     jf.read(JsObject("field1" -> JsNumber(5), "field2" -> JsString("abcdef"))) shouldBe Parametrized2(5, "abcdef")
   }
 
-  test("Json format 2") {
+  test("a case class is an object of its fields as a JsonFormat too") {
     val jf = implicitly[JsonFormat[D]]
     jf.write(D(10, "abcd")) shouldBe JsObject("i" -> JsNumber(10), "s" -> JsString("abcd"))
     jf.read(JsObject("i" -> JsNumber(5), "s" -> JsString("abcdef"))) shouldBe D(5, "abcdef")
   }
 
-  test("Root format - DTO style") {
+  test("a field of a one-field case class type is flat") {
     val jf = implicitly[RootJsonFormat[DTO1]]
     jf.write(DTO1(C(10))) shouldBe JsObject("c" -> JsNumber(10))
     jf.read(JsObject("c" -> JsNumber(10))) shouldBe DTO1(C(10))
   }
 
-  test("Root format - DTO style with Option") {
+  test("an optional field of a one-field case class type is flat, and None when it is missing") {
     val jf = implicitly[RootJsonFormat[DTO2]]
     jf.write(DTO2(Some(C(10)))) shouldBe JsObject("c" -> JsNumber(10))
     jf.read(JsObject()) shouldBe DTO2(None)
   }
 
-  test("Root format - compound") {
+  test("flat fields and object fields next to each other") {
     val jf = implicitly[JsonFormat[Compound]]
     jf.write(Compound(C(5), D(10, "abcd"))) shouldBe JsObject(
       "c" -> JsNumber(5),
@@ -103,7 +103,7 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
   case class Wrapper(a: Inner)
   case class Holder(a: Wrapper)
 
-  test("bug: value <none>") {
+  test("a root format is found inside a pattern match (bug: value <none>)") {
     val anything = 0
     anything match {
       case 0 => implicitly[RootJsonFormat[Holder]]
@@ -116,7 +116,7 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
   @nowarn("cat=deprecation")
   implicit val thingFormat: RootJsonFormat[Thing] = jsonFormatRec[Thing]
 
-  test("bug: mutually recursive") {
+  test("the deprecated jsonFormatRec derives a recursive case class (bug: mutually recursive)") {
     val t  = Thing("child", Some(Thing("parent", None)))
     val jf = implicitly[JsonFormat[Thing]]
     jf.write(t) shouldBe JsObject("thingId" -> JsString("child"), "parent" -> JsObject("thingId" -> JsString("parent")))
@@ -133,7 +133,7 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
 
   implicit val chapterRootFormat: RootJsonFormat[Chapter] = deriveFormat[Chapter]
 
-  test("work with nested single field objects") {
+  test("a one-field case class with a root format of its own is an object inside a list") {
     val json =
       """
         | {
@@ -148,8 +148,8 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
     )
   }
 
-  test("Root format - case class with > 22 fields (issue #7)") {
-    import pl.iterators.kebs.sprayjson.model._
+  test("a case class with more than 22 fields (issue #7)") {
+    import pl.iterators.kebs.testkit.wide._
 
     val jf   = implicitly[JsonFormat[ClassWith23Fields]]
     val obj  = ClassWith23Fields.Example
@@ -184,11 +184,11 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
     jf.read(json) shouldBe obj
   }
 
-  test("Root format with NullOptions - case class with > 22 fields (issue #73)") {
+  test("NullOptions writes None as null in a case class with more than 22 fields (issue #73)") {
     object KebsProtocolNullOptions extends DefaultJsonProtocol with KebsSprayJson with NullOptions
 
     import KebsProtocolNullOptions._
-    import pl.iterators.kebs.sprayjson.model._
+    import pl.iterators.kebs.testkit.wide._
 
     val jf   = implicitly[JsonFormat[ClassWith23Fields]]
     val obj  = ClassWith23Fields.Example
@@ -228,12 +228,12 @@ class SprayJsonFormatTests extends AnyFunSuite with Matchers {
   case class RequestItem(itemCode: String, language: String, answers: Option[List[Answer]], requirements: String, travellers: String)
   case class Answer(answer: String)
 
-  test("issue #11") {
+  test("a case class with a list of case classes with optional lists has a format (issue #11)") {
     "implicitly[JsonFormat[Request]]" should compile
   }
 
-  test("Root format - nested case classes with > 22 fields (issue #78)") {
-    import pl.iterators.kebs.sprayjson.model._
+  test("a case class with more than 22 fields inside another one (issue #78)") {
+    import pl.iterators.kebs.testkit.wide._
 
     val jf = implicitly[JsonFormat[ClassWith23FieldsNested]]
 

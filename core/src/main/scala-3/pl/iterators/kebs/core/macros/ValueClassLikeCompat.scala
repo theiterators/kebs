@@ -50,7 +50,10 @@ private[core] object ValueClassLikeMacros {
     val parameters  = constructor.paramSymss.filterNot(_.headOption.exists(_.isType)).flatten
     val ownApply    = cls.companionModule.methodMember("apply").exists(!_.flags.is(Flags.Synthetic))
     (parameters, cls.caseFields) match {
-      case (List(_), List(field)) if cls.flags.is(Flags.Case) && field.isValDef && isPublic(constructor) && isPublic(field) && !ownApply =>
+      case (List(_), List(field))
+          if cls.flags.is(Flags.Case) && !cls.flags.is(Flags.Abstract) && field.isValDef && isPublic(constructor) && isPublic(
+            field
+          ) && !ownApply =>
         tpe.memberType(field).asType match {
           case '[f] =>
             def construct(value: Expr[f]): Expr[T] =

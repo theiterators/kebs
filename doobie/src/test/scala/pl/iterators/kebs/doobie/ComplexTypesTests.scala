@@ -4,13 +4,13 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import org.typelevel.doobie._
 import org.typelevel.doobie.implicits._
-import org.typelevel.doobie.postgres._
 import org.typelevel.doobie.postgres.implicits._
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.doobie.enums._
 import pl.iterators.kebs.doobie._
 import pl.iterators.kebs.instances.KebsInstances._
 import pl.iterators.kebs.doobie.model._
+import pl.iterators.kebs.testkit.enums.LibraryItem
 
 import java.util.Currency
 

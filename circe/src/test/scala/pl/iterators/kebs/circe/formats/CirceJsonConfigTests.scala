@@ -9,9 +9,10 @@ import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
 import pl.iterators.kebs.testkit.model._
+import pl.iterators.kebs.testkit.adts._
+import pl.iterators.kebs.testkit.config._
 
 object CirceJsonConfigTestDomain {
-  final case class WithDefault(a: Int, b: String = "x", c: Option[Int] = Some(3))
   final case class User(@fieldName("user_name") name: String, age: Int)
   final case class Point(x: Int, y: Int)
   object Point {
@@ -23,11 +24,6 @@ object CirceJsonConfigTestDomain {
   }
   final case class Located(name: String, at: Point)
   final case class Tree(value: Int, children: List[Tree])
-  final case class InnerPart(someField: Int)
-  final case class OuterPart(innerPart: InnerPart, otherField: String)
-  sealed trait Mark
-  final case class Dot(size: Double)      extends Mark
-  final case class Line(a: Int, b: Int)   extends Mark
   final case class Wrapped(value: String) extends AnyVal
   final case class Holder(wrapped: Wrapped, n: Int)
   sealed trait Visit

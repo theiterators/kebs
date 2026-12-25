@@ -96,7 +96,7 @@ class JsoniterPekkoHttpTests extends JsoniterTestBase with BeforeAndAfterAll {
     response(HttpResponse(StatusCodes.Accepted)).status shouldBe StatusCodes.Accepted
   }
 
-  test("received") {
+  test("a body that is received") {
     received[Thing](thingJson) shouldBe thing
     received[List[Thing]](s"[$thingJson]") shouldBe List(thing)
     received[Shape]("""{"Empty":{}}""") shouldBe Empty

@@ -4,14 +4,16 @@ import io.circe.{Decoder, Encoder, Json}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirce
+import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.UtilInstances
+import pl.iterators.kebs.testkit.samples
 
 import java.util.{Currency, Locale, UUID}
 
 class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with UtilInstances {
   private def isScalaJS = System.getProperty("java.vm.name") == "Scala.js"
   private def isNative  = System.getProperty("java.vm.name") == "Scala Native"
-  test("No ValueClassLike implicits derived") {
+  test("a type with an InstanceConverter has no ValueClassLike") {
 
     "implicitly[ValueClassLike[Currency, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, Currency]]" shouldNot typeCheck
@@ -21,11 +23,11 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
     "implicitly[ValueClassLike[String, UUID]]" shouldNot typeCheck
   }
 
-  test("Currency standard format") {
+  test("a Currency is written in its standard format and read back") {
     if (!isScalaJS && !isNative) {
       val encoder = implicitly[Encoder[Currency]]
       val decoder = implicitly[Decoder[Currency]]
-      val value   = "PLN"
+      val value   = samples.currency
       val obj     = Currency.getInstance(value)
 
       encoder(obj) shouldBe Json.fromString(value)
@@ -33,36 +35,36 @@ class UtilInstancesTests extends AnyFunSuite with Matchers with KebsCirce with U
     }
   }
 
-  test("Currency wrong format exception") {
+  test("what is not a Currency is rejected") {
     val decoder = implicitly[Decoder[Currency]]
-    val value   = "not a Currency"
+    val value   = samples.notACurrency
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }
 
-  test("Locale standard format") {
+  test("a Locale is written in its standard format and read back") {
     val encoder = implicitly[Encoder[Locale]]
     val decoder = implicitly[Decoder[Locale]]
-    val value   = "pl-PL"
+    val value   = samples.locale
     val obj     = Locale.forLanguageTag(value)
 
     encoder(obj) shouldBe Json.fromString(value)
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("UUID standard format") {
+  test("a UUID is written in its standard format and read back") {
     val encoder = implicitly[Encoder[UUID]]
     val decoder = implicitly[Decoder[UUID]]
-    val value   = "123e4567-e89b-12d3-a456-426614174000"
+    val value   = samples.uuid
     val obj     = UUID.fromString(value)
 
     encoder(obj) shouldBe Json.fromString(value)
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("UUID wrong format exception") {
+  test("what is not a UUID is rejected") {
     val decoder = implicitly[Decoder[UUID]]
-    val value   = "not an UUID"
+    val value   = samples.notAUuid
 
     decoder(Json.fromString(value).hcursor) shouldBe a[Left[_, _]]
   }

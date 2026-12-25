@@ -5,16 +5,18 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.core.instances.InstanceConverter
+import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.time.LocalDateTimeString
 import pl.iterators.kebs.instances.time.mixins.{DurationNanosLong, InstantEpochMilliLong}
+import pl.iterators.kebs.testkit.samples
 
 import java.time._
 import java.time.format.DateTimeFormatter
 
 class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
 
-  test("Instant epoch milli format") {
+  test("InstantEpochMilliLong writes an Instant as its epoch milliseconds") {
     object TimeInstancesProtocol extends KebsCirce with InstantEpochMilliLong
     import TimeInstancesProtocol._
 
@@ -30,7 +32,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     decoder(Json.fromInt(value).hcursor) shouldBe Right(obj)
   }
 
-  test("Duration nanos format, Instant epoch milli format") {
+  test("DurationNanosLong next to InstantEpochMilliLong") {
     object TimeInstancesProtocol extends KebsCirce with DurationNanosLong with InstantEpochMilliLong
     import TimeInstancesProtocol._
 
@@ -56,7 +58,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
     decoder_instant(Json.fromInt(value_instant).hcursor) shouldBe Right(obj_instant)
   }
 
-  test("LocalDateTime custom format using companion object") {
+  test("a format of LocalDateTime made with InstanceConverter.apply") {
     object TimeInstancesProtocol extends KebsCirce with LocalDateTimeString {
       val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm")
 
@@ -70,14 +72,14 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
 
     val encoder = implicitly[Encoder[LocalDateTime]]
     val decoder = implicitly[Decoder[LocalDateTime]]
-    val value   = "2007/12/03 10:30"
+    val value   = samples.customLocalDateTime
     val obj     = LocalDateTime.parse(value, formatter)
 
     encoder(obj) shouldBe Json.fromString(value)
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
   }
 
-  test("LocalDateTime custom format with error handling") {
+  test("a format of LocalDateTime with an error message of its own") {
     object TimeInstancesProtocol extends KebsCirce with TimeInstances {
       val pattern                      = "yyyy/MM/dd HH:mm"
       val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern(pattern)
@@ -105,10 +107,12 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
 
     val encoder = implicitly[Encoder[LocalDateTime]]
     val decoder = implicitly[Decoder[LocalDateTime]]
-    val value   = "2007/12/03 10:30"
+    val value   = samples.customLocalDateTime
     val obj     = LocalDateTime.parse(value, formatter)
 
     encoder(obj) shouldBe Json.fromString(value)
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
+    decoder(Json.fromString(samples.localDate).hcursor).left.map(_.message) shouldBe
+    Left(samples.customLocalDateTimeError)
   }
 }

@@ -92,7 +92,7 @@ class JsoniterCirceAgreementTests extends JsoniterCirceTestBase {
     agree(nested.RecOptionPage(1, Some(Page(List(nested.RecOptionPage(2, None))))))
   }
 
-  test("naming") {
+  test("field naming") {
     import Snake.Jsoniter._, Snake.Circe._
     agree(model.Naming(1, "a", 2, "u"))
     agree(shapes)
@@ -107,7 +107,7 @@ class JsoniterCirceAgreementTests extends JsoniterCirceTestBase {
     agree(List(Option(1), None))
   }
 
-  test("defaults") {
+  test("missing fields with default values") {
     import Defaults.Jsoniter._, Defaults.Circe._
     agree(WithDefaults(1))
     List("""{"a":1}""", """{"a":1,"c":null}""", """{"a":1,"b":"x"}""", """{"a":1,"c":2,"z":{}}""").foreach { json =>

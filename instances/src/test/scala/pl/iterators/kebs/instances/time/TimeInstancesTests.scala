@@ -12,7 +12,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
   private def isScalaJS     = System.getProperty("java.vm.name") == "Scala.js"
   private def isScalaNative = System.getProperty("java.vm.name") == "Scala Native"
 
-  test("DayOfWeek to Int") {
+  test("a DayOfWeek is encoded as an Int and decoded back") {
     val ico   = implicitly[InstanceConverter[DayOfWeek, Int]]
     val value = 1
     val obj   = DayOfWeek.of(value)
@@ -21,14 +21,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("DayOfWeek wrong format exception") {
+  test("what is not a DayOfWeek is rejected") {
     val ico   = implicitly[InstanceConverter[DayOfWeek, Int]]
     val value = 8
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("Duration to String") {
+  test("a Duration is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[Duration, String]]
     val value = "PT1H"
     val obj   = Duration.parse(value)
@@ -37,14 +37,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("Duration wrong format exception") {
+  test("what is not a Duration is rejected") {
     val ico   = implicitly[InstanceConverter[Duration, String]]
     val value = "NotADuration"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("Instant to String") {
+  test("an Instant is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[Instant, String]]
     val value = "2007-12-03T10:15:30Z"
     val obj   = Instant.parse(value)
@@ -53,14 +53,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("Instant wrong format exception") {
+  test("what is not an Instant is rejected") {
     val ico   = implicitly[InstanceConverter[Instant, String]]
     val value = "NotAnInstant"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("LocalDate to String") {
+  test("a LocalDate is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[LocalDate, String]]
     val value = "2007-12-03"
     val obj   = LocalDate.parse(value)
@@ -69,14 +69,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("LocalDate wrong format exception") {
+  test("what is not a LocalDate is rejected") {
     val ico   = implicitly[InstanceConverter[LocalDate, String]]
     val value = "NotALocalDate"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("LocalDateTime to String") {
+  test("a LocalDateTime is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[LocalDateTime, String]]
     val value = "2007-12-03T10:15:30"
     val obj   = LocalDateTime.parse(value)
@@ -85,14 +85,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("LocalDateTime wrong format exception") {
+  test("what is not a LocalDateTime is rejected") {
     val ico   = implicitly[InstanceConverter[LocalDateTime, String]]
     val value = "NotALocalDateTime"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("LocalTime to String") {
+  test("a LocalTime is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[LocalTime, String]]
     val value = "10:15:30"
     val obj   = LocalTime.parse(value)
@@ -101,14 +101,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("LocalTime wrong format exception") {
+  test("what is not a LocalTime is rejected") {
     val ico   = implicitly[InstanceConverter[LocalTime, String]]
     val value = "NotALocalTime"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("Month to Int") {
+  test("a Month is encoded as an Int and decoded back") {
     val ico   = implicitly[InstanceConverter[Month, Int]]
     val value = 12
     val obj   = Month.of(value)
@@ -117,14 +117,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("Month wrong format exception") {
+  test("what is not a Month is rejected") {
     val ico   = implicitly[InstanceConverter[Month, Int]]
     val value = 13
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("MonthDay to String") {
+  test("a MonthDay is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[MonthDay, String]]
     val value = "--12-03"
     val obj   = MonthDay.parse(value)
@@ -133,14 +133,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("MonthDay wrong format exception") {
+  test("what is not a MonthDay is rejected") {
     val ico   = implicitly[InstanceConverter[MonthDay, String]]
     val value = "NotAMonthDay"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("OffsetDateTime to String") {
+  test("an OffsetDateTime is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[OffsetDateTime, String]]
     val value = "2011-12-03T10:15:30+01:00"
     val obj   = OffsetDateTime.parse(value)
@@ -149,14 +149,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("OffsetDateTime wrong format exception") {
+  test("what is not an OffsetDateTime is rejected") {
     val ico   = implicitly[InstanceConverter[OffsetDateTime, String]]
     val value = "NotAnOffsetDateTime"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("OffsetTime to String") {
+  test("an OffsetTime is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[OffsetTime, String]]
     val value = "10:15:30+01:00"
     val obj   = OffsetTime.parse(value)
@@ -165,14 +165,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("OffsetTime wrong format exception") {
+  test("what is not an OffsetTime is rejected") {
     val ico   = implicitly[InstanceConverter[OffsetTime, String]]
     val value = "NotAnOffsetTime"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("Period to String") {
+  test("a Period is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[Period, String]]
     val value = "P2Y"
     val obj   = Period.parse(value)
@@ -181,14 +181,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("Period wrong format exception") {
+  test("what is not a Period is rejected") {
     val ico   = implicitly[InstanceConverter[Period, String]]
     val value = "NotAPeriod"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("Year to Int") {
+  test("a Year is encoded as an Int and decoded back") {
     val ico   = implicitly[InstanceConverter[Year, Int]]
     val value = 2007
     val obj   = Year.of(value)
@@ -197,14 +197,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("Year wrong format exception") {
+  test("what is not a Year is rejected") {
     val ico   = implicitly[InstanceConverter[Year, Int]]
     val value = Int.MinValue
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("YearMonth to String") {
+  test("a YearMonth is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[YearMonth, String]]
     val value = "2011-12"
     val obj   = YearMonth.parse(value)
@@ -213,14 +213,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("YearMonth wrong format exception") {
+  test("what is not a YearMonth is rejected") {
     val ico   = implicitly[InstanceConverter[YearMonth, String]]
     val value = "NotAYearMonth"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("ZoneId to String") {
+  test("a ZoneId is encoded as a String and decoded back") {
     if (!isScalaJS && !isScalaNative) {
       val ico   = implicitly[InstanceConverter[ZoneId, String]]
       val value = "Europe/Warsaw"
@@ -231,14 +231,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     }
   }
 
-  test("ZoneId wrong format exception") {
+  test("what is not a ZoneId is rejected") {
     val ico   = implicitly[InstanceConverter[ZoneId, String]]
     val value = "NotAZoneId"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("ZoneOffset to String") {
+  test("a ZoneOffset is encoded as a String and decoded back") {
     val ico   = implicitly[InstanceConverter[ZoneOffset, String]]
     val value = "+01:00"
     val obj   = ZoneOffset.of(value)
@@ -247,14 +247,14 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     ico.decode(value) shouldBe obj
   }
 
-  test("ZoneOffset wrong format exception") {
+  test("what is not a ZoneOffset is rejected") {
     val ico   = implicitly[InstanceConverter[ZoneOffset, String]]
     val value = "NotAZoneOffset"
 
     assertThrows[DecodeErrorException](ico.decode(value))
   }
 
-  test("ZonedDateTime to String") {
+  test("a ZonedDateTime is encoded as a String and decoded back") {
     if (!isScalaJS && !isScalaNative) {
       val ico   = implicitly[InstanceConverter[ZonedDateTime, String]]
       val value = "2011-12-03T10:15:30+01:00[Europe/Warsaw]"
@@ -265,7 +265,7 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     }
   }
 
-  test("ZonedDateTime wrong format exception") {
+  test("what is not a ZonedDateTime is rejected") {
     val ico   = implicitly[InstanceConverter[ZonedDateTime, String]]
     val value = "NotAZoneOffset"
 

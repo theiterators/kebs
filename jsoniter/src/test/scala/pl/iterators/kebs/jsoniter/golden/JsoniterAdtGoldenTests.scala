@@ -11,20 +11,11 @@ import pl.iterators.kebs.jsoniter.formats.JsoniterTestBase
 import pl.iterators.kebs.testkit.large._
 import pl.iterators.kebs.testkit.model._
 import pl.iterators.kebs.testkit.{nested => n}
+import pl.iterators.kebs.testkit.adts._
+import pl.iterators.kebs.testkit.usage._
 
 object JsoniterAdtGoldenTestDomain {
-  sealed trait Mark
-  final case class Dot(size: Double)    extends Mark
-  final case class Line(a: Int, b: Int) extends Mark
   final case class Marks(marks: List[Mark])
-  sealed trait Animal
-  sealed trait Pet                         extends Animal
-  final case class Dog(name: String)       extends Pet
-  final case class Wolf(pack: Int, a: Int) extends Animal
-  final case class Zoo(animals: List[Animal], favourite: Option[Animal])
-  sealed trait Special
-  case object `my-case`                     extends Special
-  final case class `other+case`(`f-f`: Int) extends Special
   sealed trait Both
   sealed trait Left            extends Both
   sealed trait Right           extends Both
@@ -90,7 +81,7 @@ class JsoniterAdtGoldenTests extends JsoniterTestBase {
     roundTrip[Box[Int]](Hollow, """{"Hollow":{}}""")
   }
 
-  test("constructor naming") {
+  test("case names follow the constructor naming") {
     import SnakeConstructors._
     roundTrip[Shape](Circle(1.0, "c"), """{"circle":{"r":1.0,"label":"c"}}""")
   }
@@ -132,7 +123,7 @@ class JsoniterAdtGoldenTests extends JsoniterTestBase {
     }
   }
 
-  test("what is not a case") {
+  test("what is not a case of the hierarchy is rejected") {
     import Default._
     rejected[Shape]("{}", "expected one of: Circle, Empty")
     rejected[Shape]("""{"Square":{}}""", "unknown case 'Square', expected one of: Circle, Empty")

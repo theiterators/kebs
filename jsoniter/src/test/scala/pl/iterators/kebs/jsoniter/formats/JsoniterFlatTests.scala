@@ -9,6 +9,7 @@ import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.tagged._
 import pl.iterators.kebs.testkit.model._
 import pl.iterators.kebs.testkit.nested.{FlatChildren, FlatTree, Item, Wrapper}
+import pl.iterators.kebs.testkit.validation.Positive
 
 import java.time.Instant
 
@@ -18,7 +19,6 @@ object JsoniterFlatTestDomain {
   final case class Generic[A](value: A)
   final case class Tags(value: List[Item])
   final case class Maybe(value: Option[String])
-  final case class Positive(value: Int) { require(value > 0, "not positive") }
   final case class HasPositive(p: Positive, n: Int)
   final case class FlatNode(edges: Map[String, FlatNode])
   final case class ByKey(ids: Map[Id, Int], wrapped: Map[Wrapped, Int])
