@@ -61,8 +61,7 @@ class ValueClassLikeSelectionTests extends AnyFunSuite with Matchers with CaseCl
     implicitly[Pick[MultiList]].chosen should (equal("flat") or equal("fallback"))
   }
 
-  // Scala 3 builds it with `new` (ValueClassLikeMacros.plain), so the search does not compile
-  ignore("an abstract case class without an apply falls back silently") {
-    "implicitly[Pick[Abstract]]" should compile
+  test("an abstract case class without an apply falls back silently") {
+    implicitly[Pick[Abstract]].chosen shouldBe "fallback"
   }
 }
