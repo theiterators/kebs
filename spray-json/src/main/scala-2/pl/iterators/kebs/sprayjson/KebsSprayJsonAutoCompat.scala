@@ -3,7 +3,7 @@ package pl.iterators.kebs.sprayjson
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.ValueClassLike
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2, RootKind}
 import pl.iterators.kebs.sprayjson.internal.SprayFormatMacrosImpl
 import spray.json.{JsonFormat, JsonReader, JsonWriter, RootJsonFormat, RootJsonReader, RootJsonWriter}
 
@@ -54,13 +54,6 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
 
   private def isImplicit(tpe: UType): Boolean = c.inferImplicitValue(tpe, silent = true) != EmptyTree
 
-  private def abort(reason: String): Nothing = c.abort(c.enclosingPosition, reason)
-
-  private def isCaseClass(T: UType): Boolean = T.typeSymbol.isClass && T.typeSymbol.asClass.isCaseClass
-  private def isSealed(T: UType): Boolean    = T.typeSymbol.isClass && T.typeSymbol.asClass.isSealed && !isCaseClass(T)
-
-  private def config: Expr[JsonConfig] = c.Expr[JsonConfig](q"${c.prefix}.kebsJsonConfig")
-
   def autoProduct[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = implicitEntry {
     val T = weakTypeOf[T]
     if (!isCaseClass(T)) abort(s"$T is not a case class")
@@ -79,11 +72,11 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
   }
 
   private def auto[T: c.WeakTypeTag](stepsAsideForExisting: Boolean): c.Expr[RootJsonFormat[T]] =
-    formatRole[T](stepsAsideForExisting) match {
+    formatRole[T](stepsAsideForExisting = stepsAsideForExisting) match {
       case EntryPointRole.StepAside => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
       case EntryPointRole.Record    => recordedFormat[T](config)
       case EntryPointRole.Derive    =>
-        block[T](ownSearches = 1, neededFormats[T](config, preferExisting = false), rootName = None)(None)
+        block[T](ownSearches = 1, neededFormats[T](config, RootKind.Implicit), rootName = None)(None)
       case EntryPointRole.UseExisting =>
         val existing = q"$localFormats.existing[${weakTypeOf[T]}]"
         block[T](ownSearches = 1, neededBesideExisting[T](config), rootName = None)(Some(existing))
@@ -95,8 +88,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
   }
 
   def explicitAny[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = {
-    val T = weakTypeOf[T]
-    if (!isCaseClass(T) && !isSealed(T)) rejectUnderivable[T](Type[JsonFormat[T]].plainPrint)
+    requireDerivable[T](Type[JsonFormat[T]].plainPrint)
     explicitly[T]
   }
 
@@ -107,7 +99,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
 
   private def explicitly[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = explicitEntry {
     val enclosing = enclosingImplicit(weakTypeOf[JsonFormat[T]])
-    val needed    = neededFormats[T](config, preferExisting = enclosing.isEmpty, hidesExisting = enclosing.nonEmpty)
+    val needed    = neededFormats[T](config, explicitRoot(enclosing))
     block[T](ownSearches = 0, needed, enclosing)(None)
   }
 

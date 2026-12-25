@@ -7,16 +7,12 @@ import scala.util.control.NonFatal
 
 // called by the code the entry points generate, so its binary API is kept across 3.x as the public one is
 object ArbitraryDerivationRuntime {
-  final class Values(values: Array[Any]) {
-    def at[A](index: Int): A = values(index).asInstanceOf[A]
-  }
-
   def singleton[T](value: T): Arbitrary[T] = Arbitrary(Gen.const(value))
 
   // codecs: the index of each field's Arbitrary (of the item, for options); divisors: of the size each field is generated at,
   // so that values that lead back to the type are finite; options: the fields that are Options of what their codec
   // generates, None at size 0. A value that the type rejects with an exception is not generated.
-  def product[T](codecs: List[Int], divisors: List[Int], options: List[Int], local: LocalCodecs)(build: Values => T): Arbitrary[T] = {
+  def product[T](codecs: List[Int], divisors: List[Int], options: List[Int], local: LocalCodecs)(build: Array[Any] => T): Arbitrary[T] = {
     // the Arbitraries are taken when the first value is generated: they may be created only after this one
     lazy val gen = Gen
       .sequence[Vector[Any], Any](codecs.zip(divisors).zipWithIndex.map { case ((codec, divisor), field) =>
@@ -26,7 +22,7 @@ object ArbitraryDerivationRuntime {
         else arbitrary
       })
       .flatMap { values =>
-        try Gen.const(build(new Values(values.toArray)))
+        try Gen.const(build(values.toArray))
         catch { case NonFatal(_) => Gen.fail }
       }
     Arbitrary(Gen.lzy(gen))

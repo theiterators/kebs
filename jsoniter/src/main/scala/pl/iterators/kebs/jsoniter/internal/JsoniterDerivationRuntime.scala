@@ -4,7 +4,7 @@ import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.macros.ValueClassLike
-import pl.iterators.kebs.core.macros.internal.LocalCodecs
+import pl.iterators.kebs.core.macros.internal.{JsonDerivationRuntime, LocalCodecs}
 
 import scala.collection.Factory
 import scala.collection.mutable.ArrayBuilder
@@ -159,8 +159,6 @@ object JsoniterDerivationRuntime {
     case None => ()
   }
 
-  def value[A](values: Array[Any], index: Int): A = values(index).asInstanceOf[A]
-
   def product[T](config: => JsonConfig, scalaNames: List[String], renamed: List[Option[String]], fieldList: List[Field])(
       writeFields: (Fields, JsonWriter, T) => Unit,
       construct: Array[Any] => T
@@ -168,7 +166,7 @@ object JsoniterDerivationRuntime {
     private lazy val fields: Fields = {
       val current = config
       new Fields(
-        scalaNames.zip(renamed).map { case (name, explicit) => explicit.getOrElse(current.fieldNaming(name)) }.toArray,
+        JsonDerivationRuntime.fieldNames(current, scalaNames, renamed),
         fieldList.toArray,
         writeNull = current.noneHandling == NoneHandling.WriteNull,
         useDefaults = current.useDefaults
@@ -249,7 +247,7 @@ object JsoniterDerivationRuntime {
         val current = cases
         var index   = 0
         while (index < isCase.length && !isCase(index)(x)) index += 1
-        if (index == isCase.length) throw new IllegalStateException(s"Not a case of the sealed hierarchy: $x")
+        if (index == isCase.length) JsonDerivationRuntime.notACase(x)
         current.discriminator match {
           case None =>
             out.writeObjectStart()
@@ -303,10 +301,9 @@ object JsoniterDerivationRuntime {
     }
 
   private def encodeDiscriminated[T](x: T, out: JsonWriter, codec: JsonValueCodec[T], field: String, name: String): Unit = {
-    def reject(reason: String): Nothing = out.encodeError(s"$name $reason, so it cannot carry the '$field' discriminator")
     codec match {
       case codec: ObjectCodec[T] =>
-        if (codec.isField(field)) reject(s"has a field '$field' of its own")
+        if (codec.isField(field)) out.encodeError(JsonDerivationRuntime.hasOwnField(name, field))
         out.writeObjectStart()
         out.writeKey(field)
         out.writeVal(name)
@@ -315,8 +312,8 @@ object JsoniterDerivationRuntime {
       case _ =>
         // not kebs' codec: its object is written again, with the discriminator
         val written = writeToArrayReentrant(x)(codec)
-        if (written.isEmpty || written(0) != '{') reject("is not written as a JSON object")
-        if (readFromArrayReentrant(written)(hasField(field))) reject(s"has a field '$field' of its own")
+        if (written.isEmpty || written(0) != '{') out.encodeError(JsonDerivationRuntime.isNotAnObject(name, field))
+        if (readFromArrayReentrant(written)(hasField(field))) out.encodeError(JsonDerivationRuntime.hasOwnField(name, field))
         val start = writeToArrayReentrant(Map(field -> name))(discriminatorObject).dropRight(1)
         val rest  = written.drop(1)
         out.writeRawVal(if (rest.length == 1) start ++ rest else (start :+ ','.toByte) ++ rest)

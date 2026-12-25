@@ -3,8 +3,10 @@ package pl.iterators.kebs.scalacheck.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import org.scalacheck.Arbitrary
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
 import pl.iterators.kebs.scalacheck.ScalacheckInstancesSupport
+
+private[scalacheck] case object ArbitraryTypeClass extends TypeClass("Arbitrary")
 
 // the JSON modules' derivation, with Arbitrary instances as the codecs
 private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
@@ -19,17 +21,17 @@ private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl {
   // a type that cannot be built is reported when it is derived; on Scala 3 an abort here would only skip this candidate
   def arbitraryRole[T: Type]: EntryPointRole = {
     implicit val ArbitraryT: Type[Arbitrary[T]] = Type.of[Arbitrary[T]]
-    entryPointRole[T]("Arbitrary", stepsAsideForExisting = true, rejectsUnbuildable = false)(
+    entryPointRole[T](ArbitraryTypeClass, stepsAsideForExisting = true, rejectsUnbuildable = false)(
       summonInstance[Arbitrary[T]](derivationEntryPoints).isDefined
     )
   }
 
-  def neededArbitraries[T: Type]: Needed                                = new ArbitraryDerivation(Nil).needed[T](preferExisting = false)
+  def neededArbitraries[T: Type]: Needed                                = new ArbitraryDerivation(Nil).needed[T](RootKind.Implicit)
   def recordedArbitrary[T: Type]: Expr[Arbitrary[T]]                    = new ArbitraryDerivation(Nil).recorded[T]
   def arbitraryLevel[T: Type](recursive: List[Int]): Expr[Arbitrary[T]] = new ArbitraryDerivation(recursive).oneLevel[T]
 
   // recursive: the parts of this level's type that lead back to it
-  final private class ArbitraryDerivation(recursive: List[Int]) extends JsonDerivation[Arbitrary]("Arbitrary") {
+  final private class ArbitraryDerivation(recursive: List[Int]) extends JsonDerivation[Arbitrary](ArbitraryTypeClass) {
     protected def codecType[A: Type]: Type[Arbitrary[A]]           = Type.of[Arbitrary[A]]
     protected def entryPoints: Ignored                             = derivationEntryPoints
     protected def libraryContainers: Ignored                       = nothingIgnored
@@ -81,18 +83,10 @@ private[scalacheck] trait ArbitraryMacrosImpl extends JsonDerivationMacrosImpl {
             Expr.splice(divisors),
             Expr.splice(options),
             Expr.splice(codecs.local)
-          )((values: ArbitraryDerivationRuntime.Values) => Expr.splice(construct(product, Expr.quote(values))))
+          )((values: Array[Any]) => Expr.splice(product.constructFrom(Expr.quote(values))))
         }
       }
     }
-
-    private def construct[T: Type](product: ProductShape[T], values: Expr[ArbitraryDerivationRuntime.Values]): Expr[T] =
-      product.construct(product.fields.map { field =>
-        val fieldType: ?? = field.tpe
-        import fieldType.Underlying as A
-        val index = Expr(field.index)
-        Expr.quote(Expr.splice(values).at[A](Expr.splice(index))).as_??
-      })
 
     protected def sumCodec[T: Type](leaves: List[(String, ??)]): Codecs => Expr[Arbitrary[T]] = {
       val cases          = Expr(leaves.size)

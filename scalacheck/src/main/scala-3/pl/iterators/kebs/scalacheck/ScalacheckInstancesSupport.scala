@@ -17,7 +17,6 @@ final private[scalacheck] class KebsArbitraryMacros(q: Quotes)
       JsonDerivationMacrosScala3,
       ArbitraryMacrosImpl {
 
-  def auto[A](body: => A): A                 = implicitEntry(body)
   def needed[T: Type]: LocalInstances.Needed = untyped(neededArbitraries[T])
 }
 

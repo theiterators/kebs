@@ -1,8 +1,8 @@
 package pl.iterators.kebs.playjson
 
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2}
-import pl.iterators.kebs.playjson.internal.PlayJsonMacrosImpl
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosScala2, RootKind}
+import pl.iterators.kebs.playjson.internal.{PlayJsonMacrosImpl, PlayTypeClass}
 import play.api.libs.json.{OFormat, OWrites, Reads, Writes}
 
 import scala.language.experimental.macros
@@ -29,13 +29,6 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
     with PlayJsonMacrosImpl {
   import c.universe.{Type => UType, _}
 
-  private def abort(reason: String): Nothing = c.abort(c.enclosingPosition, reason)
-
-  private def isCaseClass(T: UType): Boolean = T.typeSymbol.isClass && T.typeSymbol.asClass.isCaseClass
-  private def isSealed(T: UType): Boolean    = T.typeSymbol.isClass && T.typeSymbol.asClass.isSealed && !isCaseClass(T)
-
-  private def config: Expr[JsonConfig] = c.Expr[JsonConfig](q"${c.prefix}.kebsJsonConfig")
-
   private def requireProduct[T: c.WeakTypeTag](): Unit = {
     val T = weakTypeOf[T]
     if (!isCaseClass(T)) abort(s"$T is not a case class")
@@ -53,11 +46,6 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
   // play formats the standard library itself
   private def requireOwn[T: c.WeakTypeTag](): Unit = if (isStandardLibrary[T]) abort(EntryPointRole.leftToLibrary(weakTypeOf[T].toString))
 
-  private def requireDerivable[T: c.WeakTypeTag](instance: => String): Unit = {
-    val T = weakTypeOf[T]
-    if (!isCaseClass(T) && !isSealed(T)) rejectUnderivable[T](instance)
-  }
-
   def autoReads[T: c.WeakTypeTag]: c.Expr[Reads[T]]          = implicitEntry { requireProduct[T](); reads[T] }
   def autoReadsSealed[T: c.WeakTypeTag]: c.Expr[Reads[T]]    = implicitEntry { requireSealed[T](); reads[T] }
   def autoWrites[T: c.WeakTypeTag]: c.Expr[OWrites[T]]       = implicitEntry { requireProduct[T](); writes[T] }
@@ -68,21 +56,21 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
   private def reads[T: c.WeakTypeTag]: c.Expr[Reads[T]] = readsRole[T](stepsAsideForExisting = true) match {
     case EntryPointRole.Record => recordedReads[T](config)
     case EntryPointRole.Derive =>
-      c.Expr[Reads[T]](block(ownSearches = 1, weakTypeOf[Reads[T]])(neededReads[T](config, preferExisting = false), rootName = None))
+      c.Expr[Reads[T]](block(ownSearches = 1, weakTypeOf[Reads[T]])(neededReads[T](config, RootKind.Implicit), rootName = None))
     case _ => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
   }
 
   private def writes[T: c.WeakTypeTag]: c.Expr[OWrites[T]] = writesRole[T] match {
     case EntryPointRole.Record => recordedWrites[T](config)
     case EntryPointRole.Derive =>
-      c.Expr[OWrites[T]](block(ownSearches = 1, weakTypeOf[OWrites[T]])(neededWrites[T](config, preferExisting = false), rootName = None))
+      c.Expr[OWrites[T]](block(ownSearches = 1, weakTypeOf[OWrites[T]])(neededWrites[T](config, RootKind.Implicit), rootName = None))
     case _ => abort(EntryPointRole.leftToInstance(weakTypeOf[T].toString))
   }
 
   private def explicitReadsBlock[T: c.WeakTypeTag]: Tree = {
     val enclosing = enclosingImplicit(weakTypeOf[Reads[T]])
     block(ownSearches = 0, weakTypeOf[Reads[T]])(
-      neededReads[T](config, preferExisting = enclosing.isEmpty, hidesExisting = enclosing.nonEmpty),
+      neededReads[T](config, explicitRoot(enclosing)),
       enclosing
     )
   }
@@ -90,7 +78,7 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
   private def explicitWritesBlock[T: c.WeakTypeTag]: Tree = {
     val enclosing = enclosingImplicit(weakTypeOf[Writes[T]])
     block(ownSearches = 0, weakTypeOf[OWrites[T]])(
-      neededWrites[T](config, preferExisting = enclosing.isEmpty, hidesExisting = enclosing.nonEmpty),
+      neededWrites[T](config, explicitRoot(enclosing)),
       enclosing
     )
   }
@@ -116,7 +104,7 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
     unlessInsideSearch(ownSearches, result) {
       val instances = q"_root_.pl.iterators.kebs.playjson.internal.PlayLocalInstances"
       localInstances(config.tree, needed, rootName) { (instance, config, tpe) =>
-        if (instance.typeClass == "Reads") (tq"_root_.play.api.libs.json.Reads[$tpe]", q"$instances.reads[$tpe]($config)")
+        if (instance.typeClass == PlayTypeClass.Reads) (tq"_root_.play.api.libs.json.Reads[$tpe]", q"$instances.reads[$tpe]($config)")
         else if (instance.isCollection) (tq"_root_.play.api.libs.json.Writes[$tpe]", q"$instances.collectionWrites[$tpe]($config)")
         else (tq"_root_.play.api.libs.json.OWrites[$tpe]", q"$instances.writes[$tpe]($config)")
       }(None)
@@ -126,7 +114,7 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
     import instance.tpe.Underlying as X
     val configExpr = c.Expr[JsonConfig](config)
     val level      =
-      if (instance.typeClass == "Reads") readsLevel[X](configExpr).tree
+      if (instance.typeClass == PlayTypeClass.Reads) readsLevel[X](configExpr).tree
       else if (instance.isCollection) collectionWritesLevel[X](configExpr).tree
       else writesLevel[X](configExpr).tree
     Some(c.untypecheck(level))

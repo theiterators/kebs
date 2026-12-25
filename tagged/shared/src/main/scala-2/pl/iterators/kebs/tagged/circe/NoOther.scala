@@ -3,14 +3,14 @@ package pl.iterators.kebs.tagged.circe
 import scala.language.experimental.macros
 import scala.reflect.macros.whitebox
 
-// evidence that there is no implicit A but the one that asks for this
+/** Evidence that there is no implicit A but the one that asks for this. */
 final class NoOther[A]
 
 object NoOther {
   implicit def noOther[A]: NoOther[A] = macro NoOtherMacro.noOther[A]
 }
 
-final private[circe] class NoOtherMacro(val c: whitebox.Context) {
+final private[tagged] class NoOtherMacro(val c: whitebox.Context) {
   import c.universe._
 
   def noOther[A: c.WeakTypeTag]: Tree = {

@@ -8,7 +8,7 @@ import pl.iterators.kebs.core.macros.ValueClassLike
 
 import scala.reflect.ClassTag
 
-// a value that is rejected is doobie's InvalidValue, with the reason
+/** A value that is rejected is doobie's InvalidValue, with the reason. */
 trait KebsDoobie {
   implicit def valueClassLikeMeta[A, M](implicit vcLike: ValueClassLike[A, M], m: Meta[M], name: TypeName[A]): Meta[A] = {
     implicit val show: Show[M] = Show.fromToString

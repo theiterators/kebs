@@ -5,21 +5,21 @@ import pl.iterators.kebs.core.macros.internal.ValueClassLikeMacrosImpl
 import scala.language.experimental.macros
 import scala.reflect.macros.whitebox
 
-private[macros] object ValueClassLikeHints {
+private[core] object ValueClassLikeHints {
   final val mark       = "CaseClass1ToValueClass in scope, or an implicit ValueClass.derived in its companion"
   final val opaqueType = ""
 }
 
-private[macros] trait ValueClassLikeCompat {
+private[core] trait ValueClassLikeCompat {
   implicit def repFromCaseClass[T <: Product, F](implicit m: ValueClass[T]): ValueClassLike[T, F] = macro ValueClassRepMacros.rep[T, F]
 }
 
-private[macros] trait ValueClassCompat {
+private[core] trait ValueClassCompat {
   def derived[VC]: ValueClass[VC] = macro ValueClassRepMacros.marker[VC]
 }
 
 // whitebox, so that the expansion's type fixes F1 left open by the caller
-final private[macros] class ValueClassRepMacros(val c: whitebox.Context) extends hearth.MacroCommonsScala2 with ValueClassLikeMacrosImpl {
+final private[core] class ValueClassRepMacros(val c: whitebox.Context) extends hearth.MacroCommonsScala2 with ValueClassLikeMacrosImpl {
   // with CaseClass1ToValueClass, tried in every search for a ValueClassLike of a Product, so it gives up before hearth's set-up
   def rep[VC <: Product: c.WeakTypeTag, F1: c.WeakTypeTag](
       m: c.Expr[ValueClass[VC]]

@@ -6,13 +6,15 @@ import hearth.std.StdExtensions
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.ValueClassLike
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, JsonDerivationState}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 
 import java.time._
 import java.util.UUID
 import scala.collection.{Factory, mutable}
 import scala.reflect.ClassTag
+
+private[jsoniter] case object JsoniterTypeClass extends TypeClass("JsonValueCodec")
 
 private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
@@ -24,7 +26,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
       val derivation = new JsoniterDerivation(config)
       def isMade     = derivation.isDerivable[T] || derivation.isInline[T]
       // an existing instance first: another search may be ambiguous
-      entryPointRole[T]("JsonValueCodec", stepsAsideForExisting = false)(existing[T].isDefined) match {
+      entryPointRole[T](JsoniterTypeClass, stepsAsideForExisting = false)(existing[T].isDefined) match {
         case EntryPointRole.Record if isMade                                => EntryPointRole.Record
         case EntryPointRole.Derive if isOffered[T] && isMade                => EntryPointRole.Derive
         case EntryPointRole.UseExisting if needsWhatIsNotOffered[T](config) => EntryPointRole.UseExisting
@@ -77,9 +79,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
 
   def recordedCodec[T: Type](config: Expr[JsonConfig]): Expr[JsonValueCodec[T]] = new JsoniterDerivation(config).recorded[T]
 
-  // an explicit derivation leaves nested uses of T to another instance of it, if there is one
-  def neededCodecs[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean = false): Needed =
-    new JsoniterDerivation(config).needed[T](preferExisting, hidesExisting)
+  def neededCodecs[T: Type](config: Expr[JsonConfig], root: RootKind): Needed = new JsoniterDerivation(config).needed[T](root)
 
   def codecLevel[T: Type](config: Expr[JsonConfig]): Expr[JsonValueCodec[T]] = new JsoniterDerivation(config).oneLevel[T]
 
@@ -151,7 +151,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
   private lazy val IterableOf = Type.Ctor1.of[Iterable]
   private lazy val MapOf      = Type.Ctor2.of[scala.collection.Map]
 
-  final private class JsoniterDerivation(config: Expr[JsonConfig]) extends JsonDerivation[JsonValueCodec]("JsonValueCodec") {
+  final private class JsoniterDerivation(config: Expr[JsonConfig]) extends JsonDerivation[JsonValueCodec](JsoniterTypeClass) {
     protected def codecType[A: Type]: Type[JsonValueCodec[A]] = Type.of[JsonValueCodec[A]]
     override protected def keyTypeClass: Option[String]       = Some("com.github.plokhotnyuk.jsoniter_scala.core.JsonKeyCodec")
     protected def entryPoints: Ignored                        = derivationEntryPoints
@@ -277,7 +277,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
             codecs =>
               Expr.quote {
                 JsoniterDerivationRuntime.tuple[F](Expr.splice(codecs.local), Expr.splice(indices))((values: Array[Any]) =>
-                  Expr.splice(construct(product, Expr.quote(values)))
+                  Expr.splice(product.constructFrom(Expr.quote(values)))
                 )
               }
           )
@@ -291,25 +291,12 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
       Expr(values)
     }
 
-    private def construct[T: Type](product: ProductShape[T], values: Expr[Array[Any]]): Expr[T] =
-      product.construct(product.fields.map { field =>
-        val fieldType: ?? = field.tpe
-        import fieldType.Underlying as A
-        val index = Expr(field.index)
-        Expr.quote(JsoniterDerivationRuntime.value[A](Expr.splice(values), Expr.splice(index))).as_??
-      })
-
     protected def singletonCodec[T: Type](value: Expr[T]): Expr[JsonValueCodec[T]] =
       Expr.quote(JsoniterDerivationRuntime.singleton[T](Expr.splice(value)))
 
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[JsonValueCodec[T]] = {
-      implicit val StringType: Type[String]                     = Type.of[String]
-      implicit val OptionStringType: Type[Option[String]]       = Type.of[Option[String]]
-      implicit val ListStringType: Type[List[String]]           = Type.of[List[String]]
-      implicit val ListOptionType: Type[List[Option[String]]]   = Type.of[List[Option[String]]]
       implicit val Field: Type[JsoniterDerivationRuntime.Field] = Type.of[JsoniterDerivationRuntime.Field]
-      val scalaNames                                            = Expr(product.fields.map(_.name))
-      val renamed                                               = Expr(product.fields.map(_.renamed))
+      val (scalaNames, renamed)                                 = fieldNames(product.fields)
       codecs => {
         val fields = listOf(product.fields.map(readField(product, codecs, _)))
         Expr.quote {
@@ -320,8 +307,8 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
             Expr.splice(fields)
           )(
             (fields: JsoniterDerivationRuntime.Fields, out: JsonWriter, obj: T) =>
-              Expr.splice(writeFields(product, codecs, Expr.quote(fields), Expr.quote(out), Expr.quote(obj))),
-            (values: Array[Any]) => Expr.splice(construct(product, Expr.quote(values)))
+              Expr.splice(writeFields(product, Expr.quote(obj))(writeTo(Expr.quote(out), Expr.quote(fields), codecs))),
+            (values: Array[Any]) => Expr.splice(product.constructFrom(Expr.quote(values)))
           )
         }
       }
@@ -367,44 +354,31 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
           Expr.quote(JsoniterDerivationRuntime.local(Expr.splice(codecs.local), Expr.splice(index)))
       }
 
-    private def writeFields[T: Type](
-        product: ProductShape[T],
-        codecs: Codecs,
-        fields: Expr[JsoniterDerivationRuntime.Fields],
-        out: Expr[JsonWriter],
-        obj: Expr[T]
-    ): Expr[Unit] =
-      statements(product.fields.filterNot(_.transient).map { field =>
-        val fieldType: ?? = field.tpe
-        import fieldType.Underlying as A
-        val index = Expr(field.index)
-        val value = product.value[A](obj, field)
-        product.optionItem(field) match {
-          case Some(item) =>
-            import item.Underlying as X
+    private def writeTo(out: Expr[JsonWriter], fields: Expr[JsoniterDerivationRuntime.Fields], codecs: Codecs): FieldWriter =
+      new FieldWriter {
+        def field[A: Type](index: Expr[Int], value: Expr[A]): Expr[Unit] =
+          (if (isPlain[A](codecs)) writeUnboxed[A](fields, out, index, value) else None).getOrElse(
             Expr.quote {
-              JsoniterDerivationRuntime.writeOption[X](
+              JsoniterDerivationRuntime.write[A](
                 Expr.splice(fields),
                 Expr.splice(out),
                 Expr.splice(index),
-                Expr.splice(value.asInstanceOf[Expr[Option[X]]]),
-                Expr.splice(codecs[X])
+                Expr.splice(value),
+                Expr.splice(codecs[A])
               )
             }
-          case None =>
-            (if (isPlain[A](codecs)) writeUnboxed[A](fields, out, index, value) else None).getOrElse(
-              Expr.quote {
-                JsoniterDerivationRuntime.write[A](
-                  Expr.splice(fields),
-                  Expr.splice(out),
-                  Expr.splice(index),
-                  Expr.splice(value),
-                  Expr.splice(codecs[A])
-                )
-              }
+          )
+        def option[A: Type](index: Expr[Int], value: Expr[Option[A]]): Expr[Unit] =
+          Expr.quote {
+            JsoniterDerivationRuntime.writeOption[A](
+              Expr.splice(fields),
+              Expr.splice(out),
+              Expr.splice(index),
+              Expr.splice(value),
+              Expr.splice(codecs[A])
             )
-        }
-      })
+          }
+      }
 
     private def writeUnboxed[A: Type](
         fields: Expr[JsoniterDerivationRuntime.Fields],
@@ -439,13 +413,11 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
     }
 
     protected def sumCodec[T: Type](leaves: List[(String, ??)]): Codecs => Expr[JsonValueCodec[T]] = {
-      implicit val StringType: Type[String]           = Type.of[String]
-      implicit val ListStringType: Type[List[String]] = Type.of[List[String]]
-      val caseNames                                   = Expr(leaves.map(_._1))
-      val tests                                       = caseTests(leaves)
+      val names = caseNames(leaves)
+      val tests = caseTests(leaves)
       codecs =>
         Expr.quote {
-          JsoniterDerivationRuntime.sum[T](Expr.splice(config), Expr.splice(caseNames), Expr.splice(tests), Expr.splice(codecs.local))
+          JsoniterDerivationRuntime.sum[T](Expr.splice(config), Expr.splice(names), Expr.splice(tests), Expr.splice(codecs.local))
         }
     }
   }

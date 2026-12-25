@@ -6,6 +6,10 @@ import scala.quoted.*
 
 private[kebs] trait JsonDerivationMacrosScala3 extends JsonDerivationMacrosImpl { this: hearth.MacroCommonsScala3 =>
 
+  // for the implementations of the entry points, which are not members of the macros' class
+  def auto[A](body: => A): A       = implicitEntry(body)
+  def explicitly[A](body: => A): A = explicitEntry(body)
+
   override protected def methodsNamed[A: Type](names: Set[String]): Ignored = {
     import quotes.reflect.*
     new Ignored(Members.declared(using quotes)(TypeRepr.of(using summon[Type[A]]))(member => names(member.name)))
@@ -132,7 +136,7 @@ private[kebs] trait JsonDerivationMacrosScala3 extends JsonDerivationMacrosImpl 
 }
 
 // Symbol.methodMember lists every member of the class, and hearth would describe each one
-private[kebs] object Members {
+private[core] object Members {
   // the term members of a type and its companion, inherited ones included
   def declared(using q: Quotes)(tpe: q.reflect.TypeRepr)(wanted: q.reflect.Symbol => Boolean): List[q.reflect.Symbol] = {
     import q.reflect.*
@@ -145,7 +149,7 @@ private[kebs] object Members {
 }
 
 private[kebs] object LocalInstances {
-  final class Untyped(val typeClass: String, val typeRepr: Any, val isCollection: Boolean, recursive: => List[Int]) {
+  final class Untyped(val typeClass: TypeClass, val typeRepr: Any, val isCollection: Boolean, recursive: => List[Int]) {
     lazy val recursiveParts: List[Int] = recursive
   }
 

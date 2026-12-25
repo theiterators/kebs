@@ -6,7 +6,7 @@ import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.core.naming.Naming
 import play.api.libs.json._
 
-// all of KebsPlayJson but its implicit derivation: instances come from deriveReads, deriveWrites and deriveFormat
+/** All of KebsPlayJson but its implicit derivation: instances come from deriveReads, deriveWrites and deriveFormat. */
 trait KebsPlayJsonSemiauto extends KebsPlayJsonDeriveCompat {
   // read through the protocol, not implicitly: another protocol imported in the same scope would make it ambiguous
   def kebsJsonConfig: JsonConfig = JsonConfig.default.withNoneHandling(NoneHandling.Omit)

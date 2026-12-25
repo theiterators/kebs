@@ -14,7 +14,7 @@ final class EnumNaming private (val naming: Naming, val caseInsensitive: Boolean
     if (naming eq Naming.identity) enumLike
     else EnumLike[E](enumLike.values, entry => naming(enumLike.getName(entry)))
 
-  // an exact match first: names that differ only in case must not resolve to another entry
+  /** An exact match first: names that differ only in case must not resolve to another entry. */
   def lookup[E](named: EnumLike[E], name: String): Option[E] =
     named.withNameOption(name) match {
       case None if caseInsensitive => named.withNameInsensitiveOption(name)

@@ -1,7 +1,7 @@
 package pl.iterators.kebs.sprayjson
 
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, FreshQuotes, JsonDerivationMacrosScala3, LocalInstances, RootKind}
 import pl.iterators.kebs.sprayjson.internal.SprayFormatMacrosImpl
 import spray.json.RootJsonFormat
 
@@ -36,12 +36,8 @@ final private[sprayjson] class KebsSprayJsonMacros(q: Quotes)
       JsonDerivationMacrosScala3,
       SprayFormatMacrosImpl {
 
-  def auto[A](body: => A): A       = implicitEntry(body)
-  def explicitly[A](body: => A): A = explicitEntry(body)
-
-  def needed[T: Type](config: Expr[JsonConfig], preferExisting: Boolean): LocalInstances.Needed =
-    untyped(neededFormats[T](config, preferExisting))
-  def neededBeside[T: Type](config: Expr[JsonConfig]): LocalInstances.Needed = untyped(neededBesideExisting[T](config))
+  def needed[T: Type](config: Expr[JsonConfig], root: RootKind): LocalInstances.Needed = untyped(neededFormats[T](config, root))
+  def neededBeside[T: Type](config: Expr[JsonConfig]): LocalInstances.Needed           = untyped(neededBesideExisting[T](config))
 
   // case objects and values of an enum too, as on Scala 2
   def isCaseClass[T: Type]: Boolean = Type.isCaseClass[T] || Type.isCaseObject[T] || Type.isCaseVal[T]
@@ -66,7 +62,7 @@ private[sprayjson] object KebsSprayJsonMacros {
       m.formatRole[T](stepsAsideForExisting = false) match {
         case EntryPointRole.StepAside   => abort(EntryPointRole.leftToInstance(Type.show[T]))
         case EntryPointRole.Record      => m.recordedFormat[T](config)
-        case EntryPointRole.Derive      => block[T](m, config, m.needed[T](config, preferExisting = false))(None)
+        case EntryPointRole.Derive      => block[T](m, config, m.needed[T](config, RootKind.Implicit))(None)
         case EntryPointRole.UseExisting => block[T](m, config, m.neededBeside[T](config))(Some('{ KebsSprayJsonMacros.existing[T] }))
       }
     }
@@ -91,13 +87,13 @@ private[sprayjson] object KebsSprayJsonMacros {
 
   def derivedImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[RootJsonFormat[T]] = {
     val m = macros
-    m.auto(block[T](m, config, m.needed[T](config, preferExisting = false))(None))
+    m.auto(block[T](m, config, m.needed[T](config, RootKind.Implicit))(None))
   }
 
   // recursive uses go through the implicit being defined (implicit val format = jsonFormatN[T]), if there is one
   def explicitlyImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[RootJsonFormat[T]] = {
     val m = macros
-    m.explicitly(block[T](m, config, m.needed[T](config, preferExisting = true))(None))
+    m.explicitly(block[T](m, config, m.needed[T](config, RootKind.Explicit))(None))
   }
 
   def explicitProductImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[RootJsonFormat[T]] =

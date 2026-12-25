@@ -3,7 +3,7 @@ package pl.iterators.kebs.enums.internal
 import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.core.macros.internal.EnumCasesMacrosImpl
 
-private[kebs] trait EnumMacrosImpl extends EnumCasesMacrosImpl { this: hearth.MacroCommons =>
+private[enums] trait EnumMacrosImpl extends EnumCasesMacrosImpl { this: hearth.MacroCommons =>
 
   def enumCases[E: Type]: Expr[List[E]] =
     caseObjectsOf[E].getOrElse(

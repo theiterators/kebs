@@ -3,9 +3,11 @@ package pl.iterators.kebs.sprayjson.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, JsonDerivationRuntime, RootKind, TypeClass}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json.{CollectionFormats, JsValue, JsonFormat, RootJsonFormat, StandardFormats}
+
+private[sprayjson] case object SprayTypeClass extends TypeClass("JsonFormat")
 
 private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
@@ -24,16 +26,14 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
   }
 
   def formatRole[T: Type](stepsAsideForExisting: Boolean): EntryPointRole =
-    entryPointRole[T]("JsonFormat", stepsAsideForExisting)(existing[T].isDefined)
+    entryPointRole[T](SprayTypeClass, stepsAsideForExisting = stepsAsideForExisting)(existing[T].isDefined)
 
   def isDerived[T: Type](config: Expr[JsonConfig]): Boolean = !isLeftToItsLibrary[T] || new SprayDerivation(config).isDerivable[T]
 
   def existingFormat[T: Type]: Expr[RootJsonFormat[T]] =
     asRoot(existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonFormat of ${Type[T].plainPrint}")))
 
-  // an explicit derivation leaves nested uses of T to another instance of it, if there is one
-  def neededFormats[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean = false): Needed =
-    new SprayDerivation(config).needed[T](preferExisting, hidesExisting)
+  def neededFormats[T: Type](config: Expr[JsonConfig], root: RootKind): Needed = new SprayDerivation(config).needed[T](root)
 
   def neededBesideExisting[T: Type](config: Expr[JsonConfig]): Needed = new SprayDerivation(config).neededBeside[T](ignoredAtRoot)
 
@@ -44,7 +44,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
   private def asRoot[T: Type](format: Expr[JsonFormat[T]]): Expr[RootJsonFormat[T]] =
     Expr.quote(SprayDerivationRuntime.asRoot(Expr.splice(format)))
 
-  final private class SprayDerivation(config: Expr[JsonConfig]) extends JsonDerivation[JsonFormat]("JsonFormat") {
+  final private class SprayDerivation(config: Expr[JsonConfig]) extends JsonDerivation[JsonFormat](SprayTypeClass) {
     protected def codecType[A: Type]: Type[JsonFormat[A]] = Type.of[JsonFormat[A]]
     protected def entryPoints: Ignored                    = derivationEntryPoints
     // spray has no formats of these; kebs 2 derived them
@@ -55,50 +55,29 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
       Expr.quote(SprayDerivationRuntime.singleton[T](Expr.splice(value)))
 
     protected def productCodec[T: Type](product: ProductShape[T]): Codecs => Expr[JsonFormat[T]] = {
-      implicit val StringType: Type[String]                   = Type.of[String]
-      implicit val OptionStringType: Type[Option[String]]     = Type.of[Option[String]]
-      implicit val ListStringType: Type[List[String]]         = Type.of[List[String]]
-      implicit val ListOptionType: Type[List[Option[String]]] = Type.of[List[Option[String]]]
-      val scalaNames                                          = Expr(product.fields.map(_.name))
-      val renamed                                             = Expr(product.fields.map(_.renamed))
+      val (scalaNames, renamed) = fieldNames(product.fields)
       codecs =>
         Expr.quote {
           SprayDerivationRuntime.product[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(
             (members: SprayDerivationRuntime.Members, obj: T) =>
-              Expr.splice(writeFields(product, codecs, Expr.quote(members), Expr.quote(obj))),
-            (names: SprayDerivationRuntime.Fields, json: JsValue) =>
+              Expr.splice(writeFields(product, Expr.quote(obj))(addTo(Expr.quote(members), codecs))),
+            (names: JsonDerivationRuntime.Fields, json: JsValue) =>
               Expr.splice(readFields(product, codecs, Expr.quote(names), Expr.quote(json)))
           )
         }
     }
 
-    private def writeFields[T: Type](
-        product: ProductShape[T],
-        codecs: Codecs,
-        members: Expr[SprayDerivationRuntime.Members],
-        obj: Expr[T]
-    ): Expr[Unit] =
-      statements(product.fields.filterNot(_.transient).map { field =>
-        val fieldType: ?? = field.tpe
-        import fieldType.Underlying as A
-        val index = Expr(field.index)
-        val value = product.value[A](obj, field)
-        product.optionItem(field) match {
-          case Some(item) =>
-            import item.Underlying as X
-            Expr.quote {
-              Expr
-                .splice(members)
-                .option[X](Expr.splice(index), Expr.splice(value.asInstanceOf[Expr[Option[X]]]), Expr.splice(codecs[X]))
-            }
-          case None => Expr.quote(Expr.splice(members).add[A](Expr.splice(index), Expr.splice(value), Expr.splice(codecs[A])))
-        }
-      })
+    private def addTo(members: Expr[SprayDerivationRuntime.Members], codecs: Codecs): FieldWriter = new FieldWriter {
+      def field[A: Type](index: Expr[Int], value: Expr[A]): Expr[Unit] =
+        Expr.quote(Expr.splice(members).add[A](Expr.splice(index), Expr.splice(value), Expr.splice(codecs[A])))
+      def option[A: Type](index: Expr[Int], value: Expr[Option[A]]): Expr[Unit] =
+        Expr.quote(Expr.splice(members).option[A](Expr.splice(index), Expr.splice(value), Expr.splice(codecs[A])))
+    }
 
     private def readFields[T: Type](
         product: ProductShape[T],
         codecs: Codecs,
-        names: Expr[SprayDerivationRuntime.Fields],
+        names: Expr[JsonDerivationRuntime.Fields],
         json: Expr[JsValue]
     ): Expr[T] =
       product.construct(product.fields.map(field => argument(product, codecs, field, names, json)))
@@ -107,7 +86,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
         product: ProductShape[T],
         codecs: Codecs,
         field: JsonField,
-        names: Expr[SprayDerivationRuntime.Fields],
+        names: Expr[JsonDerivationRuntime.Fields],
         json: Expr[JsValue]
     ): Expr_?? = {
       val fieldType: ?? = field.tpe
@@ -158,13 +137,11 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
     }
 
     protected def sumCodec[T: Type](leaves: List[(String, ??)]): Codecs => Expr[JsonFormat[T]] = {
-      implicit val StringType: Type[String]           = Type.of[String]
-      implicit val ListStringType: Type[List[String]] = Type.of[List[String]]
-      val caseNames                                   = Expr(leaves.map(_._1))
-      val tests                                       = caseTests(leaves)
+      val names = caseNames(leaves)
+      val tests = caseTests(leaves)
       codecs =>
         Expr.quote {
-          SprayDerivationRuntime.sum[T](Expr.splice(config), Expr.splice(caseNames), Expr.splice(tests), Expr.splice(codecs.local))
+          SprayDerivationRuntime.sum[T](Expr.splice(config), Expr.splice(names), Expr.splice(tests), Expr.splice(codecs.local))
         }
     }
   }
