@@ -37,6 +37,26 @@ object ValueClassLikeTestDomain {
     def apply[A]: Numbered[A]             = new Numbered[A](-1)
     def apply[A](value: Any): Numbered[A] = new Numbered[A](-2)
   }
+
+  final class Suffix(val text: String)
+  final case class Suffixed(value: String)
+  object Suffixed {
+    def apply(value: String)(implicit suffix: Suffix): Suffixed = new Suffixed(value + suffix.text)
+  }
+  final case class Even(value: Int)
+  object Even {
+    def apply(value: Int): Either[String, Even] = if (value % 2 == 0) Right(new Even(value)) else Left("odd")
+  }
+  final case class Odd private (value: Int)
+  object Odd {
+    def apply(value: Int): Either[String, Odd] = if (value % 2 != 0) Right(new Odd(value)) else Left("even")
+  }
+  final case class Ranked(value: Int)
+  object Ranked {
+    def apply(value: Int): Either[String, Ranked]        = if (value > 0) Right(new Ranked(value)) else Left("not positive")
+    implicit val valueClass: ValueClassLike[Ranked, Int] =
+      new ValueClassLike[Ranked, Int](new Ranked(_), _.value, value => Ranked(value))
+  }
 }
 
 class ValueClassLikeTests extends AnyFunSuite with Matchers with CaseClass1ToValueClass {
@@ -55,6 +75,25 @@ class ValueClassLikeTests extends AnyFunSuite with Matchers with CaseClass1ToVal
 
   test("generic case class") {
     implicitly[ValueClassLike[Box[Int], Int]].apply(1) shouldBe Box(1)
+  }
+
+  test("an apply with an implicit parameter list is not used, also where it could be called") {
+    implicit val suffix: Suffix = new Suffix("!")
+    implicitly[ValueClassLike[Suffixed, String]].from("a").map(_.value) shouldBe Right("a")
+  }
+
+  test("an apply that returns an Either is not used") {
+    Even(1) shouldBe Left("odd")
+    implicitly[ValueClassLike[Even, Int]].from(1).map(_.value) shouldBe Right(1)
+  }
+
+  test("an apply that returns an Either does not make up for a constructor that is not accessible") {
+    assertDoesNotCompile("implicitly[ValueClassLike[Odd, Int]]")
+  }
+
+  test("an instance in the companion validates with an apply that returns an Either") {
+    implicitly[ValueClassLike[Ranked, Int]].from(0) shouldBe Left("not positive")
+    implicitly[ValueClassLike[Ranked, Int]].from(1).map(_.value) shouldBe Right(1)
   }
 
   test("uses the companion apply (validation)") {
