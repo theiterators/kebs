@@ -161,6 +161,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 - `PeriodDays` is now `PeriodDaysInt`, like `PeriodMonthsInt` and `PeriodYearsInt`. The old name is deprecated.
 - The implicit of `DurationSecondsLong` is `durationSecondsFormatter`. It was `durationMinutesFormatter`, the name of `DurationMinutesLong`'s.
+- The kebs 2 docs advised `TimeInstances with InstantEpochMilliLong` for an `Instant` as epoch millis. That does not write a number, neither in kebs 2 nor in kebs 3: see [instances](instances.md#alternative-numeric-encodings-mixins) for what does.
 
 ### Enums
 
