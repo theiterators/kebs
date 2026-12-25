@@ -27,13 +27,13 @@ To keep the old shape, define an instance that writes it.
 
 **circe: `deriveEncoder`, `deriveDecoder` and `deriveCodec` called inside a kebs protocol** were those imported from `io.circe.generic.semiauto` and are now kebs' own, which use the protocol's configuration: in a `snakified` one, `fooBar` becomes `foo_bar`. To keep circe's, qualify the call (see [Modules](#modules)).
 
-**circe, Scala 2: recursive types in containers.** For a recursive type in a generic type with a codec of its own (`List[Page[Rec]]`, `NonEmptyList[Rec]` and so on), kebs 2 used that codec outside and a derived object inside, in one document. Kebs 3 uses the codec at every level.
+**circe, Scala 2: recursive types in containers.** For a recursive type in a generic type with a codec of its own (`List[Page[Rec]]`, `NonEmptyList[Rec]` and so on), kebs 2 used that codec outside and a derived object inside, in one document. Kebs 3 uses the codec at every level. JSON stored in the mixed shape is not read by kebs 3: convert it, or read it with a decoder of your own that accepts both.
 
 **spray-json and play-json, and circe on Scala 3: an enum without its support in scope** is written as `{"Red":{}}`. It did not compile before. It needs both the module's enum traits and `KebsEnum` / `KebsValueEnum` or `KebsEnumeratum` / `KebsValueEnumeratum`.
 
-**circe, Scala 3, snakified:** a dash in a field name becomes an underscore (`foo-bar` is `foo_bar`), as on Scala 2.
+**circe, Scala 3, snakified:** a dash in a field name becomes an underscore (`foo-bar` is `foo_bar`), as on Scala 2. To keep the dash, name the field: `@fieldName("foo-bar")`.
 
-**spray-json, Scala 2, more than 22 fields:** kebs 2 left out every field written as `null`, kebs 3 only `None`s.
+**spray-json, Scala 2, more than 22 fields:** kebs 2 left out every field written as `null`, kebs 3 only `None`s. If a reader does not accept the `null`, make the field an `Option`: `None` is left out.
 
 **play-json without `CaseClass1ToValueClass`:** a single-field case class is now derived as an object (`{"value":"x"}`). It did not compile before, so this shows up as JSON, not as an error.
 
@@ -96,7 +96,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **kebs-baklava** is built on baklava 2.4, as kebs 2.3 was. Move all baklava modules and the baklava sbt plugin to 2.4 or newer: kebs-baklava brings baklava-core 2.4, which would otherwise be mixed with the older versions of the others.
 - **kebs-doobie** needs doobie 1.0.0-RC14, whose organization is `org.typelevel` and package `org.typelevel.doobie`.
 - **The integration modules bring only kebs-core.** If you import from `pl.iterators.kebs.enums`, `.enumeratum` or `.instances`, add `kebs-enum`, `kebs-enumeratum` or `kebs-instances` to your build. In kebs 2, slick, baklava and spray-json brought kebs-enumeratum; circe, play-json and scalacheck kebs-enum; pekko-http both; doobie all three; http4s and http4s-stir kebs-instances.
-- **kebs-circe** no longer brings circe-generic and circe-generic-extras. Add them if you use `semiauto` or `@JsonCodec`.
+- **kebs-circe** no longer brings circe-generic and circe-generic-extras. Add them if you use `io.circe.generic.semiauto` or `@JsonCodec`.
 - **kebs-circe has its own `deriveEncoder`, `deriveDecoder` and `deriveCodec`**, named as those of `io.circe.generic.semiauto`. Where both are imported with wildcards in one scope, a call fails to compile as ambiguous. In a class or object that extends a kebs protocol, a call compiles and is to kebs' method, even with `import io.circe.generic.semiauto._` at the top of the file or of the body. To pick one, qualify the call (`semiauto.deriveEncoder[Thing]`, `ThingProtocol.deriveEncoder[Thing]`) or rename on import (`import io.circe.generic.semiauto.{deriveEncoder => circeEncoder}`).
 - **kebs-scalacheck** derives `Arbitrary` instances itself, and no longer brings magnolify (Scala 2) and scalacheck-derived (Scala 3). Add them if you use them directly. It is published for Scala.js and Scala Native too.
 - **kebs-jsoniter** is [new](jsoniter.md).
@@ -104,33 +104,32 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 ## Behaviour
 
-- **pekko-http, http4s-stir:** a path segment that cannot be converted (an unknown enum value, a rejected value class) does not match. It was a 500, it is now a 404 if no other route matches.
-- **pekko-http with spray-json, play-json, or circe on Scala 3:** your own sealed hierarchies now have an instance, so they are sent as JSON, also if their companion has a `Marshaller`.
+- **pekko-http, http4s-stir:** a path segment that cannot be converted (an unknown enum value, a rejected value class) does not match. It was a 500, it is now a 404 if no other route matches. If you handled the exception in an `ExceptionHandler`, use `handleNotFound` of a `RejectionHandler` instead.
+- **pekko-http with spray-json, play-json, or circe on Scala 3:** your own sealed hierarchies now have an instance, so they are sent as JSON, also if their companion has a `Marshaller`. To keep your `Marshaller`, put it into the protocol object as an implicit too: `implicit val colorMarshaller: ToEntityMarshaller[Color] = Color.marshaller`.
 - **Scala 3:** value classes and derived case classes are built with the companion `apply`, so one that validates is honoured when reading, as on Scala 2.
 - **A `ValueClassLike` in the type's companion wins over `CaseClass1ToValueClass`.** In kebs 2 the mixin's derived instance won where it was in scope.
-- **A value that a value class, a converter or a case class rejects with an exception** is the module's own error, with the exception's message: a decoding failure in all JSON modules (spray-json threw the exception itself, and the other JSON modules did for case classes), `InvalidValue` in doobie, a failure in pureconfig, a 404 or 400 in pekko-http and http4s, and scalacheck does not generate it. `ValueClassLike` and `InstanceConverter` have an `Either`-returning `from` / `decodeEither` for validating without exceptions (see [core concepts](core-concepts.md#valueclasslikevc-f1)); an exception out of a hand-written one is that error as well.
-- **doobie:** an unknown enum name or value is an `InvalidValue` too. It was a `NoSuchElementException`.
-- **An unknown enum name or value is reported in the same words by every module:** "X should be one of A, B" for a name and "X is not a member of 1, 2" for a value, with the choices in the order they are declared. Clients can see these texts in 400 responses and in decoding errors. They were "Invalid value 'X'. Expected one of: A, B" in pekko-http and http4s-stir, "enum case not found: X" in http4s, and "3 should be one of 1, 2" for a value in doobie. In circe an unknown name was "\"X\" should be a string of value A, B", which is now only for JSON that is not a string, and an unknown string value had quotes. The exception of `ValueEnumLike.withValue` has the same text; it was "X is not a member of ValueEnum (1, 2)".
+- **A value that a value class, a converter or a case class rejects with an exception** is the module's own error, with the exception's message: a decoding failure in all JSON modules (spray-json threw the exception itself, and the other JSON modules did for case classes), `InvalidValue` in doobie, a failure in pureconfig, a 404 or 400 in pekko-http and http4s, and scalacheck does not generate it. `ValueClassLike` and `InstanceConverter` have an `Either`-returning `from` / `decodeEither` for validating without exceptions (see [core concepts](core-concepts.md#valueclasslikevc-f1)); an exception out of a hand-written one is that error as well. If you caught your own exception around spray-json's `convertTo`, catch `DeserializationException`.
+- **doobie:** an unknown enum name or value is an `InvalidValue` too. It was a `NoSuchElementException`. If you catch that, catch `org.typelevel.doobie.util.invariant.InvalidValue`.
+- **An unknown enum name or value is reported in the same words by every module but pureconfig** (which says "expected one of: A, B" in its own `CannotConvert`): "X should be one of A, B" for a name and "X is not a member of 1, 2" for a value, with the choices in the order they are declared. Clients can see these texts in 400 responses and in decoding errors. They were "Invalid value 'X'. Expected one of: A, B" in pekko-http and http4s-stir, "enum case not found: X" in http4s, and "3 should be one of 1, 2" for a value in doobie. In circe an unknown name was "\"X\" should be a string of value A, B", which is now only for JSON that is not a string, and an unknown string value had quotes. The exception of `ValueEnumLike.withValue` has the same text; it was "X is not a member of ValueEnum (1, 2)". If your code, tests or clients compare the old texts, update them.
 - **baklava:** `ToHeader.unapply` returns `None` for a header that a value class or a converter rejects, and a schema leaves out a default that they reject. Both threw the exception.
-- **baklava:** the schema of a value class, a converted type or a value enum whose underlying type is an `Option` is `nullable`, as that of the `Option` is.
+- **baklava:** the schema of a value class, a converted type or a value enum whose underlying type is an `Option` is `nullable`, as that of the `Option` is. Nothing to change in your code; if you publish the generated schema or generate clients from it, do that again.
 - **Enums are read case-insensitively** by doobie, slick, baklava's `ToHeader` and the `uppercase` / `lowercase` presets too. An exact match wins. Set an `EnumNaming` with `caseInsensitive = false` to turn this off (the presets do not read it).
 - **`snakified`, `uppercase` and `lowercase` names** do not depend on the JVM's default locale. Under a Turkish one, `userId` could become `user_ıd`.
 - **Enumeratum, Scala 3:** the entries are those of `values`, also when it leaves some out; kebs 2 took every case object. An entry that is not in `values` is still written but no longer read, so add it there (`val values = findValues` lists all) if it is stored or sent.
-- **spray-json, Scala 3:** a sealed hierarchy without an enum format is written as `{"Red":{}}`. It did not compile before.
-- **spray-json, Scala 3:** a missing field that is not an `Option` fails as "missing required member" (it was read as `null`).
+- **spray-json, Scala 3:** a missing field that is not an `Option` fails as "missing required member" (it was read as `null`). If the field can be missing, make it an `Option`, or give it a default value and turn on [`withDefaults`](json.md#configuration).
 - **circe:** an unknown case of a sealed hierarchy is reported as "Unknown case 'X', expected one of: ...". The `snakified` / `capitalized` protocols on Scala 2 decode a case object from any object. On Scala 3 the messages are those of circe-generic, they were those of circe's own derivation. If your code or tests compare the messages of a `DecodingFailure`, or you return them to clients, update what expects the old ones.
 - **scalacheck:** an enum whose support is in scope is generated from its `values`.
-- **scalacheck:** generated values differ from kebs 2's, also for the same seed. An `Arbitrary` in a type's companion wins over derivation. On Scala 3, standard library types (`Option`, `List`, …) are generated by ScalaCheck's own instances; they were derived as sealed hierarchies. A recursive type is generated at every size, and a sealed hierarchy without recursion at size 0 too. scalacheck-derived's `RecursionFallback` and magnolify's `Fallback` are not read: recursive types are finite without them (see [ScalaCheck](scalacheck.md#derived-instances)).
+- **scalacheck:** generated values differ from kebs 2's, also for the same seed. An `Arbitrary` in a type's companion wins over derivation. On Scala 3, standard library types (`Option`, `List`, …) are generated by ScalaCheck's own instances; they were derived as sealed hierarchies. A recursive type is generated at every size, and a sealed hierarchy without recursion at size 0 too. scalacheck-derived's `RecursionFallback` and magnolify's `Fallback` are not read: recursive types are finite without them (see [ScalaCheck](scalacheck.md#derived-instances)). Tests that pin a seed or a generated value need new values.
 - **scalacheck:** the `java.time` values are in UTC. In kebs 2 they were in the system's time zone, so the same seed gave other values on another machine.
 - **scalacheck:** `generate` tries up to 100 times more when a value is rejected. It gave up after the second one.
-- **pureconfig:** a type with an `InstanceConverter`, and enums and value enums with their support in scope, are read and written by kebs, also if PureConfig or the companion has an instance.
+- **pureconfig:** a type with an `InstanceConverter`, and enums and value enums with their support in scope, are read and written by kebs, also if PureConfig or the companion has an instance. To keep another instance, define it as an implicit `ConfigReader` and `ConfigWriter` in the object that extends `KebsPureConfig`.
 
 ## Source changes
 
 ### Core
 
 - `SnakifyVariant` and `CapitalizeVariant` are deprecated: use `Naming.snakeCase` and `Naming.capitalized`.
-- Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros.
+- Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros. If your macros use it, copy it from kebs 2.
 - `InstanceConverter.DecodeErrorException` is final.
 - If you used a 3.0 snapshot: `JsonConfig`, `Naming` and `EnumNaming` are no case classes any more. Start from `JsonConfig.default`, `Naming.custom(f)` and `EnumNaming(naming)`. What `Naming.pascalCase` did is now `Naming.capitalized`. `ValueClassLike.catching` is internal, and the third constructor parameter of `ValueClassLike` is named `validate`; `from` is still the member.
 
@@ -138,8 +137,8 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 - **Scala 3:** replace `override implicit val configuration: Configuration` with [`kebsJsonConfig`](json.md#configuration). There is no `withStrictDecoding`. `Naming.kebabCase` also turns `_` into `-`, circe's does not.
 - `derives` on recursive types is not needed any more. Remove it, see above.
-- Removed with it: `exportEncoder`, `exportDecoder` and the implicit `configuration` (Scala 3), `genericSnakifiedEncoder` and its relatives (Scala 2).
-- **Scala 2:** "case-class-like" classes (`class X(val x: Int)`) are not derived. Import one protocol per scope: two cancel each other's implicits.
+- Removed with it: `exportEncoder`, `exportDecoder` and the implicit `configuration` (Scala 3), `genericSnakifiedEncoder` and its relatives (Scala 2). Where you called one, call `deriveEncoder` or `deriveDecoder`.
+- **Scala 2:** "case-class-like" classes (`class X(val x: Int)`) are not derived. Make them case classes, or write their codecs.
 
 ### spray-json
 
@@ -153,7 +152,6 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 ### play-json
 
 - The existing import now derives `Reads` and `OWrites`. Formats you have still win, so nothing has to change. `Json.format` of a case class with several fields can go, unless it uses a `JsonConfiguration` of its own.
-- **Scala 2:** import one protocol per scope.
 - The methods that make `Reads` and `Writes` from an enum are named after them: `enumDecoder` is `enumReads`, `enumEncoder` is `enumWrites`, and likewise the `lowercase…`, `uppercase…` and `valueEnum…` ones. The old names are deprecated and final: override the new ones.
 
 ### scalacheck
@@ -164,8 +162,8 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 ### pekko-http, http4s, http4s-stir
 
 - **pekko-http, http4s-stir:** `KebsPekkoHttpMatchers`, `KebsHttp4sStirMatchers` and the `matchers` packages do not bring `Segment`, `IntNumber` and the other matchers of the library any more. Take them from its `Directives` or `PathMatchers`. With both `import Directives._` and `import matchers._`, they were ambiguous.
-- **pekko-http, http4s-stir:** the implicit class `SegmentEnumIsomorphism` has no type parameter.
-- **http4s-stir:** `enumUnmarshaller` is public, as in pekko-http. A method of that name in your own `KebsHttp4sStirUnmarshallers` object clashes with it.
+- **pekko-http, http4s-stir:** the implicit class `SegmentEnumIsomorphism` has no type parameter. Remove the type argument if you wrote one.
+- **http4s-stir:** `enumUnmarshaller` is public, as in pekko-http. A method of that name in your own `KebsHttp4sStirUnmarshallers` object clashes with it. It is final, so rename yours.
 - **http4s:** the type of `WrappedInt[T]`, `EnumString[T]` and the others is the public class `pl.iterators.kebs.http4s.PathVar[T]`. It was a protected class in `KebsHttp4s`; it cannot be instantiated or extended any more.
 - **http4s:** the implicit `vcLikeQueryParamDecoder` is `valueClassLikeQueryParamDecoder`. The old name is a deprecated method that is not implicit: where you hid or overrode it, use the new name.
 
@@ -178,7 +176,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 ### Enums
 
 - The implicit methods of the enum traits have an `EnumNaming` parameter. This matters only where they are called or overridden explicitly: `enumDecoderImpl`, `enumEncoderImpl` (circe, play-json), `jsonEnumFormat` (spray-json), `enumMeta` and its array variants (doobie), `enumEntryColumn` (`enumValueColumn` in kebs 2), its list variants and `enumToFromStringForHstore` (slick), `kebsEnumUnmarshaller`, `asEnum` (pekko-http, http4s-stir), `EnumString`, `enumQueryParamDecoder` (http4s), `toQueryParamEnum`, `toPathParamEnum`, `toHeaderEnum` and `enumLikeSchema` (baklava).
-- Mixing an enum trait with its `Uppercase` / `Lowercase` variant does not compile.
+- Mixing an enum trait with its `Uppercase` / `Lowercase` variant does not compile. Mix in only the variant.
 - **The `Uppercase` / `Lowercase` enum traits and the `Snakified` / `Capitalized` protocols are top-level traits** in circe, spray-json, play-json, doobie and baklava. They were members of the base trait (`KebsCirceEnums`, `KebsCirce` and so on). Imports from the package are the same. Where you used one as a member of your own protocol (`MyProtocol.KebsCirceSnakified`), import it: `import pl.iterators.kebs.circe.KebsCirceSnakified`.
 - **doobie:** the implicit methods also have a `TypeName` parameter, for `InvalidValue`. This matters only where they are called or overridden explicitly.
 - **doobie:** the implicits of `KebsDoobieEnumsUppercase` and `KebsDoobieEnumsLowercase` have the names of those of `KebsDoobieEnums`: `enumMeta`, `enumArrayMeta` and `enumOptionArrayMeta` (they were `enumUppercaseMeta`, `enumLowercaseMeta` and so on). This matters only where they are hidden, called or overridden.
@@ -188,7 +186,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 ### slick
 
-- `+>` on hstore columns has one type parameter; the second was never used.
+- `+>` on hstore columns has one type parameter; the second was never used. Remove the second type argument if you wrote it.
 - Some implicits have new names, which matters only where they are hidden, called or overridden: `listValueColumnType` is `listValueClassLikeColumnType`, `seqValueColumnType` is `seqValueClassLikeColumnType`, and `enumValueColumn` is `enumEntryColumn`.
 - **Scala 2:** a type with an `EnumLike` and a `ValueEnumLike` of your own is ambiguous in `List` and `Seq` columns, and with `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits` in every column. They stored its name. Define its column yourself, for example with `lowercaseEnumColumn`.
 
@@ -204,11 +202,15 @@ Give the type a public `apply` (it may validate), or an instance of its own: a `
 
 Kebs-scalacheck does not generate such a type either: give it an `Arbitrary` of its own. On Scala 3, kebs 2 generated it through `Mirror.fromProduct`, skipping its checks.
 
+### All JSON modules, Scala 2: one protocol per scope
+
+Import one protocol per scope. Two of them cancel each other's implicits, and the compiler reports only a missing instance. On Scala 3 the last one imported is used (see [JSON derivation](json.md)).
+
 ### All JSON modules: rare compile errors
 
-- a generic codec of your own that needs an instance a type does not have, such as a `RootJsonFormat` or an `Encoder.AsObject` of a type with only a `JsonFormat` or `Encoder` (kebs 2 ignored the codec)
-- in circe, spray-json and play-json, a value class that contains itself; in all of them, types that contain ever larger applications of themselves
-- on Scala 2, a case class with an implicit parameter list
+- a generic codec of your own that needs an instance a type does not have, such as a `RootJsonFormat` or an `Encoder.AsObject` of a type with only a `JsonFormat` or `Encoder` (kebs 2 ignored the codec). Ask for a `JsonFormat` or `Encoder` in your codec instead, or give the type the instance it asks for.
+- in circe, spray-json and play-json, a value class that contains itself; in all of them, types that contain ever larger applications of themselves. Give the type an instance of its own.
+- on Scala 2, a case class with an implicit parameter list. Write its instance by hand.
 
 ## New in kebs 3
 
