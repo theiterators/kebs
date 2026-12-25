@@ -5,7 +5,7 @@ title: Opaque Types
 
 # kebs-opaque (Scala 3)
 
-Zero-cost wrapper types with validation support.
+Constructors, validation and a `ValueClassLike` for opaque types, on JVM, [Scala.js and Scala Native](intro.md#install).
 
 ## Setup
 
