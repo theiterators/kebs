@@ -43,7 +43,7 @@ class Http4sValueEnumTests extends AnyFunSuite with Matchers with KebsValueEnume
 
   private object LevelParam extends QueryParamDecoderMatcher[Level]("level")
 
-  private val LevelVar = ValueEnumInt[Level]
+  private val LevelVar: PathVar[Level] = ValueEnumInt[Level]
 
   private val routes = HttpRoutes.of[IO] {
     case GET -> Root / "path" / LevelVar(level)     => Ok(level.toString)

@@ -72,6 +72,8 @@ val routes = HttpRoutes.of[IO] {
 
 ### Path segment matchers
 
+Each of these gives a `PathVar[T]`:
+
 | Matcher | Extracts | Via |
 |---|---|---|
 | `WrappedInt[T]` | `Int` path segment → `T` | `ValueClassLike[T, Int]` |
