@@ -12,21 +12,47 @@ A library maintained by [Iterators](https://www.iteratorshq.com). Kebs 3 support
 
 ### What is Kebs?
 
-Kebs automatically derives typeclass instances (JSON codecs, DB column mappings, HTTP unmarshallers, etc.) for your domain types so you don't have to write them by hand.
+Kebs derives typeclass instances (JSON codecs, database column mappings, HTTP unmarshallers and so on) for your own types at compile time, so you don't have to write them by hand.
+
+Take two types that wrap a `String`, and circe. By hand, each type needs an encoder:
 
 ```scala
-case class UserId(value: String) extends AnyVal
-case class Email(value: String) extends AnyVal
+import io.circe.Encoder
+import io.circe.syntax._
 
-// Without Kebs — manual boilerplate for every type × every library:
-implicit val userIdCol: BaseColumnType[UserId] = MappedColumnType.base(_.value, UserId.apply)
-implicit val userIdEnc: Encoder[UserId] = Encoder[String].contramap(_.value)
-// ... repeat dozens of times
+case class UserId(value: String)
+case class Email(value: String)
+case class User(id: UserId, email: Email)
 
-// With Kebs — just mix in a trait. Everything is derived at compile time.
+implicit val userIdEncoder: Encoder[UserId] = Encoder[String].contramap(_.value)
+implicit val emailEncoder: Encoder[Email]   = Encoder[String].contramap(_.value)
+implicit val userEncoder: Encoder[User]     = Encoder.forProduct2("id", "email")(user => (user.id, user.email))
+
+val json = User(UserId("u1"), Email("ann@example.com")).asJson.noSpaces // {"id":"u1","email":"ann@example.com"}
 ```
 
 ### Documentation
+
+With kebs, you mix two traits into an object and import it:
+
+```scala
+import io.circe.syntax._
+import pl.iterators.kebs.circe.KebsCirce
+import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+
+case class UserId(value: String)
+case class Email(value: String)
+case class User(id: UserId, email: Email)
+
+object Protocol extends KebsCirce with CaseClass1ToValueClass
+import Protocol._
+
+val json = User(UserId("u1"), Email("ann@example.com")).asJson.noSpaces // {"id":"u1","email":"ann@example.com"}
+```
+
+`KebsCirce` derives the encoders and decoders. `CaseClass1ToValueClass` makes kebs treat every single-field case class as the value inside it. Without it, `id` is written as `{"value":"u1"}`. You can also [mark types one by one](docs/core-concepts.md#valueclasslikevc-f1).
+
+The other modules read the same mark: `kebs-slick` maps a `UserId` to a `String` column, `kebs-pekko-http` reads one from a path or a query parameter, and so on.
 
 **[https://www.iteratorshq.com/open-source/kebs/](https://www.iteratorshq.com/open-source/kebs/)**
 
