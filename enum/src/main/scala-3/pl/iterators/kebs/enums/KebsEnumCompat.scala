@@ -9,7 +9,7 @@ import scala.quoted.*
 trait KebsEnum {
   inline implicit def kebsEnumScala[E <: scala.reflect.Enum](using m: Mirror.SumOf[E]): EnumLike[E] = ${ EnumMacros.enumLike[E] }
   // transparent: an abstract E (no Enumeration object to list) must skip the candidate instead of failing
-  transparent inline implicit def kebsEnumerationScala[E <: Enumeration#Value]: EnumLike[E] = ${ EnumMacros.enumerationLike[E] }
+  transparent inline implicit def enumScala[E <: Enumeration#Value]: EnumLike[E] = ${ EnumMacros.enumerationLike[E] }
 }
 
 trait KebsValueEnum {

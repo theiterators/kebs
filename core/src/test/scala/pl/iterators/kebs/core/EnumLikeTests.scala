@@ -17,6 +17,23 @@ object EnumLikeTestDomain {
   val tones: List[Tone]        = List(Light, Dark, DarkRed, A1, A2, Clash)
 }
 
+object HandWrittenEnumLikeTestDomain {
+  sealed abstract class Weekday(val label: String)
+  case object Monday    extends Weekday("mon")
+  case object Tuesday   extends Weekday("tue")
+  case object Wednesday extends Weekday("wed")
+  case object Thursday  extends Weekday("thu")
+  case object Friday    extends Weekday("fri")
+  case object Saturday  extends Weekday("sat")
+
+  val weekdays: List[Weekday] = List(Monday, Tuesday, Wednesday, Thursday, Friday, Saturday)
+
+  val handWritten: EnumLike[Weekday] = new EnumLike[Weekday] {
+    def values: List[Weekday]       = weekdays
+    def getName(e: Weekday): String = e.label
+  }
+}
+
 class EnumLikeTests extends AnyFunSuite with Matchers {
   import EnumLikeTestDomain._
 
@@ -50,5 +67,25 @@ class EnumLikeTests extends AnyFunSuite with Matchers {
     enumLike.withNameIgnoreCase("LIGHT") shouldBe Light
     enumLike.valueOfIgnoreCase("dArK") shouldBe Dark
     an[NoSuchElementException] should be thrownBy enumLike.withNameUppercaseOnly("Light")
+  }
+
+  test("a hand-written instance keeps the order of its values") {
+    import HandWrittenEnumLikeTestDomain._
+    handWritten.values shouldBe weekdays
+    handWritten.names shouldBe List("mon", "tue", "wed", "thu", "fri", "sat")
+    weekdays.indices.map(handWritten.fromOrdinal) shouldBe weekdays
+    weekdays.map(handWritten.indexOf) shouldBe weekdays.indices
+  }
+
+  test("a hand-written instance has all lookups, computed once") {
+    import HandWrittenEnumLikeTestDomain._
+    handWritten.valuesToNamesMap shouldBe weekdays.map(d => d -> d.label).toMap
+    handWritten.withName("wed") shouldBe Wednesday
+    handWritten.valueOf("fri") shouldBe Friday
+    handWritten.withNameUppercaseOnly("SAT") shouldBe Saturday
+    handWritten.withNameIgnoreCase("Tue") shouldBe Tuesday
+    handWritten.withNameOption("sun") shouldBe None
+    handWritten.valuesToNamesMap should be theSameInstanceAs handWritten.valuesToNamesMap
+    handWritten.getNamesToValuesMap should be theSameInstanceAs handWritten.getNamesToValuesMap
   }
 }
