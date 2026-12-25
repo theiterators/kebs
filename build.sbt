@@ -355,7 +355,7 @@ lazy val core = crossProject(JSPlatform, NativePlatform, JVMPlatform)
 
 lazy val baklavaSupport = project
   .in(file("baklava"))
-  .dependsOn(core.jvm, enumeratumSupport.jvm, instances.jvm % "test -> test", testkit.jvm % "test -> compile")
+  .dependsOn(core.jvm, enumeratumSupport.jvm % "test -> compile", instances.jvm % "test -> test", testkit.jvm % "test -> compile")
   .settings(baklavaSettings *)
   .settings(publishSettings *)
   .settings(
@@ -365,7 +365,7 @@ lazy val baklavaSupport = project
 
 lazy val slickSupport = project
   .in(file("slick"))
-  .dependsOn(core.jvm, enumeratumSupport.jvm, instances.jvm % "test -> test", testkit.jvm % "test -> compile")
+  .dependsOn(core.jvm, enumeratumSupport.jvm % "test -> compile", instances.jvm % "test -> test", testkit.jvm % "test -> compile")
   .settings(slickSettings *)
   .settings(publishSettings *)
   .settings(
@@ -375,7 +375,14 @@ lazy val slickSupport = project
 
 lazy val doobieSupport = project
   .in(file("doobie"))
-  .dependsOn(instances.jvm, enumeratumSupport.jvm, enumSupport.jvm, opaque.jvm % "test -> test", testkit.jvm % "test -> compile")
+  .dependsOn(
+    core.jvm,
+    instances.jvm         % "test -> compile",
+    enumeratumSupport.jvm % "test -> compile",
+    enumSupport.jvm       % "test -> compile",
+    opaque.jvm            % "test -> test",
+    testkit.jvm           % "test -> compile"
+  )
   .settings(doobieSettings *)
   .settings(publishSettings *)
   .settings(
@@ -385,7 +392,7 @@ lazy val doobieSupport = project
 
 lazy val sprayJsonSupport = project
   .in(file("spray-json"))
-  .dependsOn(enumeratumSupport.jvm, instances.jvm % "test -> test", testkit.jvm % "test -> compile")
+  .dependsOn(core.jvm, enumeratumSupport.jvm % "test -> compile", instances.jvm % "test -> test", testkit.jvm % "test -> compile")
   .settings(sprayJsonSettings *)
   .settings(publishSettings *)
   .settings(
@@ -397,7 +404,13 @@ lazy val playJsonSupport = crossProject(JSPlatform, JVMPlatform)
   .withoutSuffixFor(JVMPlatform)
   .crossType(CrossType.Pure)
   .in(file("play-json"))
-  .dependsOn(core, enumSupport, enumeratumSupport % "test -> test", instances % "test -> test", testkit % "test -> compile")
+  .dependsOn(
+    core,
+    enumSupport       % "test -> compile",
+    enumeratumSupport % "test -> test",
+    instances         % "test -> test",
+    testkit           % "test -> compile"
+  )
   .settings(playJsonSettings *)
   .settings(publishSettings *)
   .settings(
@@ -409,7 +422,13 @@ lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .withoutSuffixFor(JVMPlatform)
   .crossType(CrossType.Pure)
   .in(file("circe"))
-  .dependsOn(core, enumSupport, enumeratumSupport % "test -> test", instances % "test -> test", testkit % "test -> compile")
+  .dependsOn(
+    core,
+    enumSupport       % "test -> compile",
+    enumeratumSupport % "test -> test",
+    instances         % "test -> test",
+    testkit           % "test -> compile"
+  )
   .settings(circeSettings *)
   .settings(publishSettings *)
   .settings(
@@ -442,7 +461,7 @@ lazy val jsoniterSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .in(file("jsoniter"))
   .dependsOn(
     core,
-    enumSupport,
+    enumSupport       % "test -> compile",
     enumeratumSupport % "test -> test",
     instances         % "test -> test",
     opaque            % "test -> test",
@@ -467,12 +486,12 @@ lazy val pekkoHttpSupport = project
   .in(file("pekko-http"))
   .dependsOn(
     core.jvm,
-    enumeratumSupport.jvm,
-    enumSupport.jvm,
-    instances.jvm  % "test -> test",
-    tagged.jvm     % "test -> test",
-    taggedMeta.jvm % "test -> test",
-    testkit.jvm    % "test -> compile"
+    enumeratumSupport.jvm % "test -> compile",
+    enumSupport.jvm       % "test -> compile",
+    instances.jvm         % "test -> test",
+    tagged.jvm            % "test -> test",
+    taggedMeta.jvm        % "test -> test",
+    testkit.jvm           % "test -> compile"
   )
   .settings(pekkoHttpSettings *)
   .settings(publishSettings *)
@@ -488,7 +507,7 @@ lazy val http4sSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .in(file("http4s"))
   .dependsOn(
     core,
-    instances,
+    instances   % "test -> compile",
     enumSupport % "test -> test",
     opaque      % "test -> test",
     tagged      % "test -> test",
@@ -509,7 +528,7 @@ lazy val http4sStirSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
   .in(file("http4s-stir"))
   .dependsOn(
     core,
-    instances,
+    instances    % "test -> compile",
     enumSupport  % "test -> test",
     circeSupport % "test -> test",
     opaque       % "test -> test",
@@ -546,7 +565,7 @@ lazy val scalacheckSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
   .in(file("scalacheck"))
   .dependsOn(
     core,
-    enumSupport,
+    enumSupport       % "test -> compile",
     enumeratumSupport % "test -> compile",
     opaque            % "test -> test",
     testkit           % "test -> compile"
