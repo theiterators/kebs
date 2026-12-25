@@ -6,7 +6,8 @@ import type * as Preset from '@docusaurus/preset-classic';
 const projectTitle = 'Kebs';
 const organizationName = 'theiterators';
 const editDocsUrl = 'https://github.com/theiterators/kebs/tree/master/docs/';
-const docsPath = '../docs';
+// mdoc's output (`sbt docs/mdoc`): docs/ itself holds the hidden checks and an unresolved @VERSION@
+const docsPath = '../kebs-docs/target/mdoc';
 const navbarTitle = 'kebs';
 const projectGitHubUrl = 'https://github.com/theiterators/kebs';
 
@@ -66,9 +67,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl: editDocsUrl,
+          editUrl: ({docPath}) => editDocsUrl + docPath,
           path: docsPath
         },
         blog: false,
