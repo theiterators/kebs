@@ -23,11 +23,11 @@ class CirceScala3PrivateConstructorTests extends AnyFunSuite with Matchers {
 
   test("a case class with a private constructor and no public apply is not decoded, and the error says why") {
     import Protocol._
-    typeCheckErrors("Decoder[Span]").map(_.message).mkString should include("Mirror.fromProduct")
+    typeCheckErrors("Decoder[Span]").map(_.message).mkString should include("cannot be built here")
   }
 
   test("a value class with a private constructor and no public apply is not written as an object") {
     import Protocol._
-    typeCheckErrors("Encoder[Holder]").map(_.message).mkString should include("marked as a value class")
+    typeCheckErrors("Encoder[Holder]").map(_.message).mkString should include("cannot be built here")
   }
 }

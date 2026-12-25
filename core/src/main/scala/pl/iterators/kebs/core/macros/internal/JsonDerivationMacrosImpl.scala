@@ -1,8 +1,6 @@
 package pl.iterators.kebs.core.macros.internal
 
 import hearth.MacroCommons
-import hearth.fp.effect.MIO
-import hearth.fp.instances.*
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.annotations.{fieldName, transientField}
 import pl.iterators.kebs.core.macros.{ValueClass, ValueClassLike}
@@ -22,7 +20,7 @@ private[kebs] object EntryPointRole {
 // Derivation shared by the JSON modules; a backend generates the codec code. A root gives every type it needs, and that has
 // no instance, a local implicit instance, and each of those derives one level: its fields are found by ordinary implicit
 // search. So users' instances see derived and recursive types like any other, and nothing is derived inside a search.
-private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
+private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { this: MacroCommons & StdExtensions =>
 
   protected def withFreshSearch[A](search: => A): A = search
 
@@ -134,8 +132,8 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
   private def found[A: Type](result: SummoningResult[A]): Option[Expr[A]] = result match {
     case SummoningResult.Found(instance) => Some(instance)
     case SummoningResult.NotFound(_)     => None
-    case SummoningResult.Ambiguous(_)    => Environment.reportErrorAndAbort(s"Ambiguous instances of ${Type[A].prettyPrint}")
-    case SummoningResult.Diverging(_)    => Environment.reportErrorAndAbort(s"Diverging search for ${Type[A].prettyPrint}")
+    case SummoningResult.Ambiguous(_)    => Environment.reportErrorAndAbort(s"Ambiguous instances of ${Type[A].plainPrint}")
+    case SummoningResult.Diverging(_)    => Environment.reportErrorAndAbort(s"Diverging search for ${Type[A].plainPrint}")
   }
 
   protected def summonInstance[A: Type](ignored: Ignored): Option[Expr[A]] = found(search[A](ignored))
@@ -255,38 +253,43 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
 
     final def oneLevel[T: Type]: Expr[Codec[T]] = JsonDerivationState.asRoot {
       loadExtensions()
-      derivation[T].orElse(composite[T].map(made(_))).getOrElse(rejectMissing[T]).apply()
+      derivation[T].orElse(composite[T].map(made(_, Type[T].plainPrint))).getOrElse(rejectMissing[T]).apply()
     }
 
-    private def made[F: Type](composite: Composite[F]): () => Expr[Codec[F]] = () => withCodecs[F](composite.parts)(composite.build)
+    private def made[F: Type](composite: Composite[F], user: => String): () => Expr[Codec[F]] =
+      () => withCodecs[F](composite.parts, _ => user)(composite.build)
 
     // made at each use, and local only where a user's instance needs one
     final def isInline[F: Type]: Boolean = isStandardLibrary[F] && composite[F].isDefined
 
-    private def withCodecs[T: Type](parts: List[??], areCases: Boolean = false)(build: Codecs => Expr[Codec[T]]): Expr[Codec[T]] = {
-      val distinct = parts.distinctBy(keyOf(_))
+    // userOf: what needs the instance of a part, for the error when there is none
+    private def withCodecs[T: Type](parts: List[??], userOf: Int => String, areCases: Boolean = false)(
+        build: Codecs => Expr[Codec[T]]
+    ): Expr[Codec[T]] = {
+      val distinct = parts.zipWithIndex.distinctBy { case (part, _) => keyOf(part) }
       val missing  = mutable.Set.empty[String]
-      val creators = distinct.map { part =>
+      val creators = distinct.map { case (part, index) =>
         import part.Underlying as F
         implicit val CodecF: Type[Codec[F]] = codecOf[F]
         val instance                        = found(instanceAtLevelOf[F])
         if (instance.isEmpty) missing += keyOf[F]
         val ofObject = if (areCases) objectCodec[F] else None
-        creator[Codec[F]](instance.orElse(ofObject.map(_.apply())).orElse(inlineCodec[F]).getOrElse(rejectMissing[F]))
+        def user     = userOf(index)
+        creator[Codec[F]](instance.orElse(ofObject.map(_.apply())).orElse(inlineCodec[F](user)).getOrElse(noInstance[F](Some(user))))
       }
-      val indices = distinct.map(keyOf(_)).zipWithIndex.toMap
+      val indices = distinct.map { case (part, _) => keyOf(part) }.zipWithIndex.toMap
       withLocalCodecs[Codec[T]](creators)(local => build(new Codecs(indices, missing.toSet, local)))(using codecOf[T])
     }
 
-    private def inlineCodec[F: Type]: Option[Expr[Codec[F]]] =
-      if (isInline[F]) composite[F].map(composite => unlessInProgress[F, Expr[Codec[F]]]("")(made(composite).apply())) else None
+    private def inlineCodec[F: Type](user: => String): Option[Expr[Codec[F]]] =
+      if (isInline[F]) composite[F].map(composite => unlessInProgress[F, Expr[Codec[F]]]("")(made(composite, user).apply())) else None
 
     private var inProgress = Set.empty[String]
 
     // a type that is converted to itself would be followed endlessly
     final protected def unlessInProgress[F: Type, A](purpose: String)(body: => A): A = {
       val name = purpose + keyOf[F]
-      if (inProgress(name)) Environment.reportErrorAndAbort(s"${Type[F].prettyPrint} is converted to itself")
+      if (inProgress(name)) Environment.reportErrorAndAbort(s"${Type[F].plainPrint} is converted to itself")
       inProgress += name
       try body
       finally inProgress -= name
@@ -296,12 +299,20 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
 
     final def hides[A: Type]: Boolean = isHidden[Codec[A]](using codecOf[A])
 
-    protected def rejectMissing[F: Type]: Nothing = Environment.reportErrorAndAbort(
-      s"No ${codecOf[F].prettyPrint} in scope, and kebs derives one only for case classes and sealed hierarchies outside the standard library and pekko"
-    )
+    protected def rejectMissing[F: Type]: Nothing = noInstance[F](neededBy = None)
+
+    private def noInstance[F: Type](neededBy: Option[String]): Nothing = {
+      val instance  = codecOf[F].plainPrint
+      val needed    = neededBy.fold("")(user => s", and $user needs it")
+      val libraries = if (isPekkoHierarchy[F]) "the standard library, pekko and akka" else "the standard library"
+      val orInside  = if (Type.typeArguments[F].isEmpty) "" else ", or one for the type argument that has none"
+      Environment.reportErrorAndAbort(
+        s"No $instance in scope$needed. Kebs derives one only for case classes and sealed hierarchies outside $libraries: define or import an implicit $instance$orInside"
+      )
+    }
 
     final def recorded[A: Type]: Expr[Codec[A]] = entryPoint {
-      if (!isDerivable[A] && !isInline[A]) Environment.reportErrorAndAbort(s"${Type[A].prettyPrint} is not derived here")
+      if (!isDerivable[A] && !isInline[A]) Environment.reportErrorAndAbort(s"${Type[A].plainPrint} is not derived here")
       val key = s"$typeClass ${keyOf[A]}"
       JsonDerivationState.request(JsonDerivationState.Request(typeClass, key, UntypedType.fromTyped[A].asInstanceOf[AnyRef]))
       placeholder[Codec[A]](key)(using codecOf[A])
@@ -311,7 +322,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
     final def needed[T: Type](preferExisting: Boolean, hidesExisting: Boolean = false): Needed = JsonDerivationState.inOneScope {
       if (!isDerivable[T] && !isInline[T]) rejectMissing[T]
       val hidden    = if (hidesExisting) Some(Type[T].as_??) else None
-      val discovery = new Discovery(Type[T].prettyPrint, this :: siblings, hidden)
+      val discovery = new Discovery(Type[T].plainPrint, this :: siblings, hidden)
       discovery.derive[T](this)
       implicit val CodecT: Type[Codec[T]] = codecOf[T]
       val (result, requests)              =
@@ -325,7 +336,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
     // the instances that a root needs as local ones when it has an instance itself
     final def neededBeside[T: Type](ignored: Ignored): Needed = JsonDerivationState.inOneScope {
       implicit val CodecT: Type[Codec[T]] = codecOf[T]
-      val discovery                       = new Discovery(Type[T].prettyPrint, this :: siblings, hidden = None)
+      val discovery                       = new Discovery(Type[T].plainPrint, this :: siblings, hidden = None)
       val (result, requests)              = JsonDerivationState.discovering(search[Codec[T]](ignored))
       requestedBy(result, requests).foreach(discovery.visit)
       new Needed(discovery.instances, rootIsImplicit = true, refersToRoot = true)
@@ -372,9 +383,9 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
           implicit val Rep: Type[ValueClassLike[A, F]] = Type.of[ValueClassLike[A, F]]
           if (summonInstance[ValueClassLike[A, F]](nothingIgnored).isDefined)
             Environment.reportErrorAndAbort(
-              s"${Type[A].prettyPrint} is written as its only field, and there is no ${codecOf[F].prettyPrint} without one of ${Type[A].prettyPrint}"
+              s"${Type[A].plainPrint} is written as its only field, and there is no ${codecOf[F].plainPrint} without one of ${Type[A].plainPrint}"
             )
-          else rejectUnbuildable[A](caseClass, field.param, hasValueClassLike = false)
+          else rejectUnbuildableMarked[A](caseClass, field.param, hasValueClassLike = false)
         case _ => ()
       }
 
@@ -383,7 +394,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
       JsonDerivationState.discovering(JsonDerivationState.insistingOn(search[Codec[A]](entryPoints)))._1 match {
         case SummoningResult.Found(_) =>
           Environment.reportErrorAndAbort(
-            s"There is a ${CodecA.prettyPrint}, but what it needs is in scope only as a less specific type class (a RootJsonFormat that is a JsonFormat, an OWrites that is a Writes)"
+            s"There is a ${CodecA.plainPrint}, but what it needs is in scope only as a less specific type class (a RootJsonFormat that is a JsonFormat, an OWrites that is a Writes)"
           )
         case _ => ()
       }
@@ -426,8 +437,8 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
       elementOf[F] match {
         case Some(element) =>
           import element.Underlying as X
-          Some(() => withCodecs[F](List(element))(codecs => collectionCodec[F, X](codecs)))
-        case None => (if (isInline[F]) None else composite[F].map(made(_))).orElse(ownDerivation[F])
+          Some(() => withCodecs[F](List(element), _ => Type[F].plainPrint)(codecs => collectionCodec[F, X](codecs)))
+        case None => (if (isInline[F]) None else composite[F].map(made(_, Type[F].plainPrint))).orElse(ownDerivation[F])
       }
 
     private def ownDerivation[F: Type]: Option[() => Expr[Codec[F]]] =
@@ -436,10 +447,14 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
       else
         objectCodec[F]
           .orElse(CaseClass.parse[F].toOption.map { caseClass => () =>
-            val product = new ProductShape[F](caseClass)
-            withCodecs[F](partsOf(product))(productCodec[F](product))
+            val product                     = new ProductShape[F](caseClass)
+            def fieldAt(index: Int): String = s"the field ${fieldsOf(product)(index).name} of ${Type[F].plainPrint}"
+            withCodecs[F](partsOf(product), fieldAt)(productCodec[F](product))
           })
-          .orElse(leavesOf[F].map(leaves => () => withCodecs[F](leaves.map(_._2), areCases = true)(sumCodec[F](leaves))))
+          .orElse(leavesOf[F].map { leaves => () =>
+            def caseAt(index: Int): String = s"the case ${leaves(index)._1} of ${Type[F].plainPrint}"
+            withCodecs[F](leaves.map(_._2), caseAt, areCases = true)(sumCodec[F](leaves))
+          })
 
     private def objectCodec[F: Type]: Option[() => Expr[Codec[F]]] =
       Expr.singletonOf[F].map(value => () => singletonCodec[F](value))
@@ -468,7 +483,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
         new JsonField(param, index)
       }
       fields.find(field => field.transient && !field.param.hasDefault).foreach { field =>
-        Environment.reportErrorAndAbort(s"@transientField ${field.name} of ${Type[T].prettyPrint} needs a default value")
+        Environment.reportErrorAndAbort(s"@transientField ${field.name} of ${Type[T].plainPrint} needs a default value")
       }
 
       // Option semantics (missing reads as None, None omitted) unless there is a codec of the Option type itself
@@ -504,11 +519,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
         }
 
       def construct(arguments: List[Expr_??]): Expr[T] =
-        constructed(caseClass, fields.map(_.name).zip(arguments).toMap).getOrElse {
-          Environment.reportErrorAndAbort(
-            s"${Type[T].prettyPrint} has neither a constructor nor an apply accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or an instance of its own"
-          )
-        }
+        constructed(caseClass, fields.map(_.name).zip(arguments)).getOrElse(rejectUnbuildable[T](codecOf[T].plainPrint))
     }
   }
 
@@ -634,7 +645,7 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
       case single :: Nil => single.values.toList
       case Nil           => Nil
       case lists         =>
-        Environment.reportErrorAndAbort(s"kebs derives case classes with one parameter list; ${Type[F].prettyPrint} has ${lists.size}")
+        Environment.reportErrorAndAbort(s"kebs derives case classes with one parameter list; ${Type[F].plainPrint} has ${lists.size}")
     }
 
   private def defaultOf[A: Type](param: Parameter): Option[Expr[A]] =
@@ -651,56 +662,27 @@ private[kebs] trait JsonDerivationMacrosImpl { this: MacroCommons & StdExtension
         .map(_.value.asInstanceOf[Expr[A]])
     }
 
-  // Companion apply first (validating/normalising applys are honoured), then the constructor and an overload of apply that
-  // only accepts the arguments. Never Mirror.fromProduct: it gets around a constructor that is not accessible here, and the
-  // Scala team rules that a leak (scala/scala3#27649).
-  private def constructed[F: Type](caseClass: CaseClass[F], byName: Map[String, Expr_??]): Option[Expr[F]] =
-    viaCompanionApply[F](byName, exactly = true)
-      .orElse(caseClass.construct[MIO](param => MIO.pure(byName(param.name))).unsafe.runSync._2 match {
-        case Right(Some(constructed)) => Some(constructed)
-        case _                        => None
-      })
-      .orElse(viaCompanionApply[F](byName, exactly = false))
+  // companion apply first, so that validating/normalising applys are honoured
+  private def constructed[F: Type](caseClass: CaseClass[F], fields: List[(String, Expr_??)]): Option[Expr[F]] =
+    viaCompanionApply[F](fields)
+      .orElse(viaConstructor[F](caseClass, fields))
+      .orElse(viaOverloadedApply[F](fields))
 
   private def rejectUnbuildableValueClass[A: Type](): Unit =
     for (caseClass <- CaseClass.parse[A].toOption)
       caseClass.primaryConstructor.parameters match {
         case List(single) if single.size == 1 =>
-          rejectUnbuildable[A](caseClass, single.values.head, hasValueClassLike = valueClassOf[A].isDefined)
+          rejectUnbuildableMarked[A](caseClass, single.values.head, hasValueClassLike = valueClassOf[A].isDefined)
         case _ => ()
       }
 
   // a value class that cannot be built here: derived as an object instead, it would change shape
-  private def rejectUnbuildable[A: Type](caseClass: CaseClass[A], field: Parameter, hasValueClassLike: => Boolean): Unit = {
+  private def rejectUnbuildableMarked[A: Type](caseClass: CaseClass[A], field: Parameter, hasValueClassLike: => Boolean): Unit = {
     val fieldType: ?? = field.tpe
     import fieldType.Underlying as F
     implicit val Marked: Type[ValueClass[A]] = Type.of[ValueClass[A]]
-    val probe                                = Map(field.name -> Expr.quote(null.asInstanceOf[F]).as_??)
+    val probe                                = List(field.name -> Expr.quote(null.asInstanceOf[F]).as_??)
     if (constructed(caseClass, probe).isEmpty && summonInstance[ValueClass[A]](nothingIgnored).isDefined && !hasValueClassLike)
-      Environment.reportErrorAndAbort(
-        s"${Type[A].prettyPrint} is marked as a value class, but neither its apply nor its constructor is accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or a ValueClassLike in its companion"
-      )
-  }
-
-  private def viaCompanionApply[F: Type](arguments: Map[String, Expr_??], exactly: Boolean): Option[Expr[F]] = {
-    def walk(method: Method): Option[Expr[F]] = method match {
-      case _: Method.OnInstance     => None
-      case types: Method.ApplyTypes =>
-        val typeParams = types.typeParams.flatten
-        val typeArgs   = Type.typeArguments[F]
-        if (typeParams.size == typeArgs.size) walk(types.apply(typeParams.zip(typeArgs).toMap)) else None
-      case values: Method.ApplyValues =>
-        val params = values.parameters.flatMap(_.toList)
-        val fits   = params.size == arguments.size && params.forall { case (name, param) =>
-          arguments.get(name).exists { argument =>
-            if (exactly) argument.Underlying =:= param.tpe.Underlying else argument.Underlying <:< param.tpe.Underlying
-          }
-        }
-        if (fits) walk(values.apply(params.map { case (name, _) => name -> arguments(name) }.toMap)) else None
-      case result: Method.Result[?] =>
-        import result.Returned
-        if (Returned <:< Type[F]) result.build().toOption.map(_.asInstanceOf[Expr[F]]) else None
-    }
-    Type[F].unsortedMethodsNamed("apply").iterator.filter(_.isAvailable(AtCallSite)).map(walk).collectFirst { case Some(e) => e }
+      rejectUnbuildable[A](Type.of[ValueClassLike[A, F]].plainPrint)
   }
 }
