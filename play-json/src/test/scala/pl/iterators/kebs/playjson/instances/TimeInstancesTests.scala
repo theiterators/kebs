@@ -2,7 +2,7 @@ package pl.iterators.kebs.playjson.instances
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.instances.InstanceConverter.DecodeErrorException
+import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.TimeInstances
 import play.api.libs.json.{Format, JsError, JsNumber, JsString, JsSuccess}
 
@@ -35,8 +35,8 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with TimeInstances {
     "implicitly[ValueClassLike[String, OffsetTime]]" shouldNot typeCheck
     "implicitly[ValueClassLike[Period, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, Period]]" shouldNot typeCheck
-    "implicitly[ValueClassLike[Year, String]]" shouldNot typeCheck
-    "implicitly[ValueClassLike[String, Year]]" shouldNot typeCheck
+    "implicitly[ValueClassLike[Year, Int]]" shouldNot typeCheck
+    "implicitly[ValueClassLike[Int, Year]]" shouldNot typeCheck
     "implicitly[ValueClassLike[YearMonth, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, YearMonth]]" shouldNot typeCheck
     "implicitly[ValueClassLike[ZoneId, String]]" shouldNot typeCheck

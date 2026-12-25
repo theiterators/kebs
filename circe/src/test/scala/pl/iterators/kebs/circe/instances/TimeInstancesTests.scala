@@ -4,6 +4,7 @@ import io.circe.{Decoder, Encoder, Json}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirce
+import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.TimeInstances
 
 import java.time._
@@ -35,8 +36,8 @@ class TimeInstancesTests extends AnyFunSuite with Matchers with KebsCirce with T
     "implicitly[ValueClassLike[String, OffsetTime]]" shouldNot typeCheck
     "implicitly[ValueClassLike[Period, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, Period]]" shouldNot typeCheck
-    "implicitly[ValueClassLike[Year, String]]" shouldNot typeCheck
-    "implicitly[ValueClassLike[String, Year]]" shouldNot typeCheck
+    "implicitly[ValueClassLike[Year, Int]]" shouldNot typeCheck
+    "implicitly[ValueClassLike[Int, Year]]" shouldNot typeCheck
     "implicitly[ValueClassLike[YearMonth, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, YearMonth]]" shouldNot typeCheck
     "implicitly[ValueClassLike[ZoneId, String]]" shouldNot typeCheck

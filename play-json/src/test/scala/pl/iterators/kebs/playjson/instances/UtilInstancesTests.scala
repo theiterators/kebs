@@ -2,7 +2,7 @@ package pl.iterators.kebs.playjson.instances
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.instances.InstanceConverter.DecodeErrorException
+import pl.iterators.kebs.core.macros.ValueClassLike
 import pl.iterators.kebs.instances.UtilInstances
 import play.api.libs.json.{Format, JsError, JsString, JsSuccess}
 
