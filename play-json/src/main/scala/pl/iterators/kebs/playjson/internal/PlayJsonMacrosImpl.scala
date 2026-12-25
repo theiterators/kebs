@@ -40,7 +40,7 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
   }
 
   def existingReads[T: Type]: Expr[Reads[T]] =
-    existingInstance[T].getOrElse(Environment.reportErrorAndAbort(s"No Reads of ${Type[T].prettyPrint}"))
+    existingInstance[T].getOrElse(Environment.reportErrorAndAbort(s"No Reads of ${Type[T].plainPrint}"))
 
   // an explicit derivation leaves nested uses of T to another instance of it, if there is one
   def neededReads[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean = false): Needed =

@@ -7,7 +7,7 @@ private[kebs] trait EnumMacrosImpl extends EnumCasesMacrosImpl { this: hearth.Ma
 
   def enumCases[E: Type]: Expr[List[E]] =
     caseObjectsOf[E].getOrElse(
-      Environment.reportErrorAndAbort(s"${Type[E].prettyPrint} must be an enum whose cases are all objects (no parameters)")
+      Environment.reportErrorAndAbort(s"${Type[E].plainPrint} must be an enum whose cases are all objects (no parameters)")
     )
 
   // names are toString, as in kebs 2

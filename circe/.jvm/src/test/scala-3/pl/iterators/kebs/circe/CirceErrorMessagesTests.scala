@@ -22,10 +22,16 @@ class CirceErrorMessagesTests extends AnyFunSuite with Matchers {
       final case class Span private (from: Int, to: Int)
       final case class Badge private (value: String) derives ValueClass
       final case class Two(a: Int, b: Int)
+      object Enums extends pl.iterators.kebs.enums.KebsEnum with pl.iterators.kebs.enumeratum.KebsEnumeratum
+      enum Mixed { case A; case B(n: Int) }
+      sealed trait Entry extends enumeratum.EnumEntry
+      object Entry { final case class Numbered(n: Int) extends Entry }
       val missing     = Encoder[Upload]
       val unbuildable = Decoder[Span]
       val valueClass  = Encoder[Badge]
       val notOne      = ValueClass.derived[Two]
+      val enumCases   = Enums.kebsEnumScala[Mixed]
+      val enumEntries = Enums.enumLikeFromEnumeratum[Entry]
     }"""
 
   private lazy val errors: List[String] = {
@@ -42,7 +48,7 @@ class CirceErrorMessagesTests extends AnyFunSuite with Matchers {
   }
 
   test("errors have no colour codes") {
-    errors should have size 4
+    errors should have size 6
     all(errors) should not include "\u001b"
   }
 

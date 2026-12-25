@@ -29,7 +29,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
   def isDerived[T: Type](config: Expr[JsonConfig]): Boolean = !isLeftToItsLibrary[T] || new SprayDerivation(config).isDerivable[T]
 
   def existingFormat[T: Type]: Expr[RootJsonFormat[T]] =
-    asRoot(existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonFormat of ${Type[T].prettyPrint}")))
+    asRoot(existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonFormat of ${Type[T].plainPrint}")))
 
   // an explicit derivation leaves nested uses of T to another instance of it, if there is one
   def neededFormats[T: Type](config: Expr[JsonConfig], preferExisting: Boolean, hidesExisting: Boolean = false): Needed =

@@ -38,7 +38,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
   }
 
   def existingCodec[T: Type]: Expr[JsonValueCodec[T]] =
-    existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonValueCodec of ${Type[T].prettyPrint}"))
+    existing[T].getOrElse(Environment.reportErrorAndAbort(s"No JsonValueCodec of ${Type[T].plainPrint}"))
 
   // a user's generic codec may need one of a String or an Option, which the compiler's search would not find
   private def needsWhatIsNotOffered[T: Type](config: Expr[JsonConfig]): Boolean =
