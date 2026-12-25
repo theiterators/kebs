@@ -17,7 +17,7 @@ trait KebsHttp4sStirMatchers {
       segment.flatMap(ico.decodeEither(_).toOption)
   }
 
-  implicit class SegmentEnumIsomorphism[U](segment: PathMatcher1[String]) {
+  implicit class SegmentEnumIsomorphism(segment: PathMatcher1[String]) {
     def asEnum[T](implicit e: EnumLike[T], naming: EnumNaming): PathMatcher1[T] = {
       val named = naming.applyTo(e)
       segment.flatMap(naming.lookup(named, _))

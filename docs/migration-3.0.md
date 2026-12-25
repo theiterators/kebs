@@ -143,6 +143,8 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 ### pekko-http, http4s, http4s-stir
 
 - **pekko-http, http4s-stir:** `KebsPekkoHttpMatchers`, `KebsHttp4sStirMatchers` and the `matchers` packages do not bring `Segment`, `IntNumber` and the other matchers of the library any more. Take them from its `Directives` or `PathMatchers`. With both `import Directives._` and `import matchers._`, they were ambiguous.
+- **pekko-http, http4s-stir:** the implicit class `SegmentEnumIsomorphism` has no type parameter.
+- **http4s-stir:** `enumUnmarshaller` is public, as in pekko-http. A method of that name in your own `KebsHttp4sStirUnmarshallers` object clashes with it.
 
 ### Enums
 
