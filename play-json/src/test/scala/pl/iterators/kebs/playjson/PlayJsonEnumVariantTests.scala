@@ -23,10 +23,10 @@ class PlayJsonEnumVariantTests extends AnyFunSuite with Matchers {
       with KebsPlayJsonEnumsLowercase
       with KebsPlayJsonValueEnums
   object Renaming extends KebsEnumeratum with KebsPlayJsonEnumsUppercase {
-    override def namedEnumDecoder[E](`enum`: EnumLike[E], naming: EnumNaming): Reads[E] =
-      super.namedEnumDecoder(`enum`, EnumNaming.screamingSnakeCase)
-    override def namedEnumEncoder[E](`enum`: EnumLike[E], naming: EnumNaming): Writes[E] =
-      super.namedEnumEncoder(`enum`, EnumNaming.screamingSnakeCase)
+    override def namedEnumReads[E](`enum`: EnumLike[E], naming: EnumNaming): Reads[E] =
+      super.namedEnumReads(`enum`, EnumNaming.screamingSnakeCase)
+    override def namedEnumWrites[E](`enum`: EnumLike[E], naming: EnumNaming): Writes[E] =
+      super.namedEnumWrites(`enum`, EnumNaming.screamingSnakeCase)
   }
 
   private val paint = Paint(Color.DarkBlue, Level.High)
