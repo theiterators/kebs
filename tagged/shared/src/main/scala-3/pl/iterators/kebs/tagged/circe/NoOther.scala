@@ -9,7 +9,7 @@ object NoOther {
   transparent inline implicit def noOther[A]: NoOther[A] = ${ NoOtherMacro.noOther[A] }
 }
 
-private[circe] object NoOtherMacro {
+private[tagged] object NoOtherMacro {
   def noOther[A: Type](using Quotes): Expr[NoOther[A]] = {
     import quotes.reflect.*
     val asking = List("taggedEncoder", "taggedDecoder").flatMap(TypeRepr.of[KebsTaggedCirce].typeSymbol.methodMember)

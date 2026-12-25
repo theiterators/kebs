@@ -7,7 +7,7 @@ import scala.util.Try
 // The compiler reports a search as diverging when it meets a type that is already being searched for, and a macro's search
 // inherits the ones it was expanded in. Its type of interest is being searched for by definition, so a recursive type
 // would never be found. The list is not part of the macro API.
-private[kebs] object FreshSearch {
+private[core] object FreshSearch {
   def apply[A](c: blackbox.Context)(search: => A): A =
     openImplicits(c) match {
       case Some((read, write)) =>

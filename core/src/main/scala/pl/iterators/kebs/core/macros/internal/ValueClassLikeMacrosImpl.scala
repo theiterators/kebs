@@ -2,7 +2,7 @@ package pl.iterators.kebs.core.macros.internal
 
 import pl.iterators.kebs.core.macros.ValueClassLike
 
-private[kebs] trait ValueClassLikeMacrosImpl extends CaseClassConstruction { this: hearth.MacroCommons =>
+private[core] trait ValueClassLikeMacrosImpl extends CaseClassConstruction { this: hearth.MacroCommons =>
 
   // Scala 3: a private field is read with productElement, as kebs 2 did there; on Scala 2 it has no instance, as in kebs 2
   protected def readsPrivateField: Boolean = false

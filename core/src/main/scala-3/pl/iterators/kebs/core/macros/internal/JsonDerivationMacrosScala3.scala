@@ -132,7 +132,7 @@ private[kebs] trait JsonDerivationMacrosScala3 extends JsonDerivationMacrosImpl 
 }
 
 // Symbol.methodMember lists every member of the class, and hearth would describe each one
-private[kebs] object Members {
+private[core] object Members {
   // the term members of a type and its companion, inherited ones included
   def declared(using q: Quotes)(tpe: q.reflect.TypeRepr)(wanted: q.reflect.Symbol => Boolean): List[q.reflect.Symbol] = {
     import q.reflect.*

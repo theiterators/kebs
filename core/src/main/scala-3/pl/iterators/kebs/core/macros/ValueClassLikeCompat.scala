@@ -4,12 +4,12 @@ import pl.iterators.kebs.core.macros.internal.ValueClassLikeMacrosImpl
 
 import scala.quoted.*
 
-private[macros] object ValueClassLikeHints {
+private[core] object ValueClassLikeHints {
   final val mark       = "derives ValueClass, CaseClass1ToValueClass in scope, or an implicit ValueClass.derived in its companion"
   final val opaqueType = "An opaque type has one if its companion extends Opaque of kebs-opaque. "
 }
 
-private[macros] trait ValueClassLikeCompat {
+private[core] trait ValueClassLikeCompat {
   // Not guarded by a Mirror: Mirror.fromProduct is not used to build it, and the Scala team rules that a Mirror should only be
   // synthesised for public constructors (scala/scala3#27649). Transparent, so that a type kebs cannot build skips this
   // candidate (silently, as on Scala 2), and the expansion's type fixes F1.
@@ -17,15 +17,15 @@ private[macros] trait ValueClassLikeCompat {
     ${ ValueClassLikeMacros.materialize[T, F1] }
 }
 
-private[macros] trait ValueClassCompat {
+private[core] trait ValueClassCompat {
   inline def derived[VC]: ValueClass[VC] = ${ ValueClassLikeMacros.marker[VC] }
 }
 
-final private[macros] class ValueClassLikeMacros(q: Quotes) extends hearth.MacroCommonsScala3(using q), ValueClassLikeMacrosImpl {
+final private[core] class ValueClassLikeMacros(q: Quotes) extends hearth.MacroCommonsScala3(using q), ValueClassLikeMacrosImpl {
   override protected def readsPrivateField: Boolean = true
 }
 
-private[macros] object ValueClassLikeMacros {
+private[core] object ValueClassLikeMacros {
   // tried in every search for a ValueClassLike of a Product, tuples included, so it gives up before hearth's set-up
   def materialize[T <: Product: Type, F1: Type](using q: Quotes): Expr[ValueClassLike[T, F1]] = {
     import q.reflect.*

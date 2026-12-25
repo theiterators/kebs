@@ -3,7 +3,7 @@ package pl.iterators.kebs.core.macros.internal
 import scala.collection.mutable
 
 // the strongly connected components of a graph (Tarjan's algorithm): nodes with the same number are in one cycle
-private[kebs] object Cycles {
+private[core] object Cycles {
   def apply(edges: Map[String, List[String]]): Map[String, Int] = {
     val index     = mutable.Map.empty[String, Int]
     val lowLink   = mutable.Map.empty[String, Int]

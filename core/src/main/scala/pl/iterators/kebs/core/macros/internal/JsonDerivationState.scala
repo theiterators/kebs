@@ -3,7 +3,7 @@ package pl.iterators.kebs.core.macros.internal
 import scala.collection.mutable
 
 // what kebs' macros are doing, for the entry points their own implicit searches reach
-private[kebs] object JsonDerivationState {
+private[core] object JsonDerivationState {
 
   // an instance an entry point was asked for; the type belongs to the compiler, not to one macro expansion
   final case class Request(typeClass: String, key: String, tpe: AnyRef)

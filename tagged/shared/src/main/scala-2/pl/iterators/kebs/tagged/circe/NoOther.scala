@@ -10,7 +10,7 @@ object NoOther {
   implicit def noOther[A]: NoOther[A] = macro NoOtherMacro.noOther[A]
 }
 
-final private[circe] class NoOtherMacro(val c: whitebox.Context) {
+final private[tagged] class NoOtherMacro(val c: whitebox.Context) {
   import c.universe._
 
   def noOther[A: c.WeakTypeTag]: Tree = {

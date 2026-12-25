@@ -6,7 +6,7 @@ import hearth.fp.instances.*
 
 // How value classes and derived case classes are built. Never through Mirror.fromProduct: it gets around a constructor that is
 // not accessible here, and the Scala team rules that a leak (scala/scala3#27649).
-private[kebs] trait CaseClassConstruction { this: MacroCommons =>
+private[core] trait CaseClassConstruction { this: MacroCommons =>
 
   // Scala 3 compiles `new` of an abstract class in a macro's result, and it fails when it runs
   protected def viaConstructor[T: Type](caseClass: CaseClass[T], fields: List[(String, Expr_??)]): Option[Expr[T]] =

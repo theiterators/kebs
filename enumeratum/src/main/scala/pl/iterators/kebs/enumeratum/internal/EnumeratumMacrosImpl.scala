@@ -4,7 +4,7 @@ import enumeratum.EnumEntry
 import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.core.macros.internal.EnumCasesMacrosImpl
 
-private[kebs] trait EnumeratumMacrosImpl extends EnumCasesMacrosImpl { this: hearth.MacroCommons =>
+private[enumeratum] trait EnumeratumMacrosImpl extends EnumCasesMacrosImpl { this: hearth.MacroCommons =>
 
   def enumeratumEntries[E: Type](fallback: Option[Expr[List[E]]]): Expr[List[E]] =
     (companionValues[E], fallback) match {

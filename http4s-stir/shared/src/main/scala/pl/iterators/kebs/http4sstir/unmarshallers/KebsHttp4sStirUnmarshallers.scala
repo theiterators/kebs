@@ -24,7 +24,7 @@ trait KebsHttp4sStirEnumUnmarshallers {
     namedEnumUnmarshaller(ev, naming)
 }
 
-private[kebs] trait LowerPriorityKebsHttp4sStirValueEnumUnmarshallers {
+private[http4sstir] trait LowerPriorityKebsHttp4sStirValueEnumUnmarshallers {
   final def valueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E]): Unmarshaller[V, E] = Unmarshaller { v =>
     `enum`.values.find(e => e.value == v) match {
       case Some(enumEntry) => IO.pure(enumEntry)
@@ -80,7 +80,7 @@ trait KebsHttp4sStirUnmarshallers
     valueEnumUnmarshaller(ev)
 }
 
-private[kebs] trait LowPriorityKebsHttp4sStirUnmarshallers {
+private[http4sstir] trait LowPriorityKebsHttp4sStirUnmarshallers {
   implicit def kebsInstancesUnmarshaller[A, B](implicit ico: InstanceConverter[B, A]): Unmarshaller[A, B] =
     eitherUnmarshaller(InstanceConverter.reading(ico))
 

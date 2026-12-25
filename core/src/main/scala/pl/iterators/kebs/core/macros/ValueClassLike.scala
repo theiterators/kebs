@@ -20,7 +20,7 @@ final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, v
 object ValueClassLike extends ValueClassLikeCompat {
   private[kebs] def catching[A, B](f: A => B): A => Either[String, B] = guarded(a => Right(f(a)))
 
-  private[kebs] def guarded[A, B](read: A => Either[String, B]): A => Either[String, B] =
+  private[core] def guarded[A, B](read: A => Either[String, B]): A => Either[String, B] =
     a =>
       try read(a)
       catch { case NonFatal(e) => Left(Option(e.getMessage).getOrElse(e.toString)) }
