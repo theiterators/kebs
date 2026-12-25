@@ -61,22 +61,22 @@ class CirceEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsEn
   }
 
   test("enum JsonFormat - lowercase") {
-    import KebsProtocol._
+    import KebsProtocolLowercase._
     val decoder = implicitly[Decoder[Greeting]]
     val encoder = implicitly[Encoder[Greeting]]
     decoder(Json.fromString("hello").hcursor) shouldBe Right(Hello)
     decoder(Json.fromString("goodbye").hcursor) shouldBe Right(GoodBye)
-    encoder(Hello) shouldBe Json.fromString("Hello")
-    encoder(GoodBye) shouldBe Json.fromString("GoodBye")
+    encoder(Hello) shouldBe Json.fromString("hello")
+    encoder(GoodBye) shouldBe Json.fromString("goodbye")
   }
 
   test("enum JsonFormat - uppercase") {
-    import KebsProtocol._
+    import KebsProtocolUppercase._
     val decoder = implicitly[Decoder[Greeting]]
     val encoder = implicitly[Encoder[Greeting]]
     decoder(Json.fromString("HELLO").hcursor) shouldBe Right(Hello)
     decoder(Json.fromString("GOODBYE").hcursor) shouldBe Right(GoodBye)
-    encoder(Hello) shouldBe Json.fromString("Hello")
-    encoder(GoodBye) shouldBe Json.fromString("GoodBye")
+    encoder(Hello) shouldBe Json.fromString("HELLO")
+    encoder(GoodBye) shouldBe Json.fromString("GOODBYE")
   }
 }

@@ -31,7 +31,7 @@ class PlayJsonGoldenTests extends AnyFunSuite with Matchers {
     golden(Person(Id("x"), "Ann", 30, None), """{"id":"x","name":"Ann","age":30}""")
   }
 
-  test("enums") {
+  test("an enum is written by name and a value enum by value") {
     import Flat._
     import pl.iterators.kebs.playjson.enums._
     implicit val paintFormat: OFormat[Paint] = Json.format[Paint]

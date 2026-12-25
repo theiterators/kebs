@@ -130,7 +130,7 @@ class JsoniterCirceAgreementTests extends JsoniterCirceTestBase {
     agree(List(Id("x")))
   }
 
-  test("enums") {
+  test("enums by name and value enums by value") {
     import Enum1._, Enum2._, Enums._
     agree(Paint(Color.DarkBlue, Level.High))
   }

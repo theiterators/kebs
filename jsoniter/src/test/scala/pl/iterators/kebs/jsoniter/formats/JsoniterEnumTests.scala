@@ -17,7 +17,7 @@ class JsoniterEnumTests extends JsoniterTestBase {
       with KebsJsoniterValueEnums
   object Lowercase extends KebsJsoniter with KebsEnumeratum with KebsJsoniterEnumsLowercase
 
-  test("enums") {
+  test("an enum is written by name and read whatever the case, and nothing else is read") {
     import Protocol._
     roundTrip[Color](Color.DarkBlue, "\"DarkBlue\"")
     readFromString[Color]("\"darkblue\"") shouldBe Color.DarkBlue

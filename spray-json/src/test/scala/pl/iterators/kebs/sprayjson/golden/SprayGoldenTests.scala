@@ -83,7 +83,7 @@ class SprayGoldenTests extends AnyFunSuite with Matchers {
     golden(Naming(1, "a", 2, "u"), """{"SomeField":1,"AnotherFieldName":"a","Field1Name":2,"HttpURL":"u"}""")
   }
 
-  test("enums") {
+  test("an enum is written by name and a value enum by value") {
     import FlatEnums._
     golden(Paint(Color.DarkBlue, Level.High), """{"color":"DarkBlue","level":2}""")
   }
