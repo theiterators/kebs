@@ -58,6 +58,7 @@ trait KebsBaklavaValueEnumsSchema {
       val `enum`: Option[Set[String]]        = Some(valueEnumLike.values.map(_.value.toString).toSet)
       val required: Boolean                  = schema.required
       val additionalProperties: Boolean      = schema.additionalProperties
+      override val nullable: Boolean         = schema.nullable
       val default: Option[E]                 = None
       val description: Option[String]        = schema.description
     }
