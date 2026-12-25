@@ -3,7 +3,7 @@ package pl.iterators.kebs.sprayjson.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, JsonDerivationRuntime, RootKind, TypeClass}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json.{CollectionFormats, JsValue, JsonFormat, RootJsonFormat, StandardFormats}
 
@@ -66,7 +66,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
           SprayDerivationRuntime.product[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(
             (members: SprayDerivationRuntime.Members, obj: T) =>
               Expr.splice(writeFields(product, codecs, Expr.quote(members), Expr.quote(obj))),
-            (names: SprayDerivationRuntime.Fields, json: JsValue) =>
+            (names: JsonDerivationRuntime.Fields, json: JsValue) =>
               Expr.splice(readFields(product, codecs, Expr.quote(names), Expr.quote(json)))
           )
         }
@@ -98,7 +98,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
     private def readFields[T: Type](
         product: ProductShape[T],
         codecs: Codecs,
-        names: Expr[SprayDerivationRuntime.Fields],
+        names: Expr[JsonDerivationRuntime.Fields],
         json: Expr[JsValue]
     ): Expr[T] =
       product.construct(product.fields.map(field => argument(product, codecs, field, names, json)))
@@ -107,7 +107,7 @@ private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl 
         product: ProductShape[T],
         codecs: Codecs,
         field: JsonField,
-        names: Expr[SprayDerivationRuntime.Fields],
+        names: Expr[JsonDerivationRuntime.Fields],
         json: Expr[JsValue]
     ): Expr_?? = {
       val fieldType: ?? = field.tpe

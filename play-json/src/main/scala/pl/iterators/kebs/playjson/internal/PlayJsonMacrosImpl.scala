@@ -3,7 +3,7 @@ package pl.iterators.kebs.playjson.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
+import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, JsonDerivationRuntime, RootKind, TypeClass}
 import pl.iterators.kebs.playjson.KebsPlayJson
 import play.api.libs.json._
 
@@ -89,7 +89,7 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
       codecs =>
         Expr.quote {
           PlayDerivationRuntime.productReads[T](Expr.splice(config), Expr.splice(scalaNames), Expr.splice(renamed))(
-            (names: PlayDerivationRuntime.Fields, json: JsValue) =>
+            (names: JsonDerivationRuntime.Fields, json: JsValue) =>
               Expr.splice(readFields(product, codecs, Expr.quote(names), Expr.quote(json))),
             (values: Array[Any]) => Expr.splice(construct(product, Expr.quote(values)))
           )
@@ -99,7 +99,7 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
     private def readFields[T: Type](
         product: ProductShape[T],
         codecs: Codecs,
-        names: Expr[PlayDerivationRuntime.Fields],
+        names: Expr[JsonDerivationRuntime.Fields],
         json: Expr[JsValue]
     ): Expr[List[JsResult[Any]]] = {
       implicit val ResultType: Type[JsResult[Any]] = Type.of[JsResult[Any]]
@@ -120,7 +120,7 @@ private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { th
         product: ProductShape[T],
         codecs: Codecs,
         field: JsonField,
-        names: Expr[PlayDerivationRuntime.Fields],
+        names: Expr[JsonDerivationRuntime.Fields],
         json: Expr[JsValue]
     ): Expr[JsResult[Any]] = {
       val fieldType: ?? = field.tpe

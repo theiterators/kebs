@@ -1,14 +1,13 @@
 package pl.iterators.kebs.playjson.internal
 
-import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
+import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.macros.ValueClassLike
-import pl.iterators.kebs.core.macros.internal.LocalCodecs
+import pl.iterators.kebs.core.macros.internal.JsonDerivationRuntime.Fields
+import pl.iterators.kebs.core.macros.internal.{JsonDerivationRuntime, LocalCodecs}
 import play.api.libs.json._
 
 // called by code generated in PlayJsonMacrosImpl, so its binary API is kept across 3.x; field reading is play's own JsPath API, so errors are play's
 object PlayDerivationRuntime {
-  final class Fields(val names: Array[String], val writeNull: Boolean, val useDefaults: Boolean)
-
   final class Members(fields: Fields) {
     private val members = List.newBuilder[(String, JsValue)]
 
@@ -23,18 +22,11 @@ object PlayDerivationRuntime {
     }
   }
 
-  private def fields(config: JsonConfig, scalaNames: List[String], renamed: List[Option[String]]): Fields =
-    new Fields(
-      scalaNames.zip(renamed).map { case (name, explicit) => explicit.getOrElse(config.fieldNaming(name)) }.toArray,
-      config.noneHandling == NoneHandling.WriteNull,
-      config.useDefaults
-    )
-
   def productReads[T](config: => JsonConfig, scalaNames: List[String], renamed: List[Option[String]])(
       readFields: (Fields, JsValue) => List[JsResult[Any]],
       construct: Array[Any] => T
   ): Reads[T] = new Reads[T] {
-    private lazy val names = fields(config, scalaNames, renamed)
+    private lazy val names = JsonDerivationRuntime.fields(config, scalaNames, renamed)
     // as Json.reads: field paths of a non-object would all be "missing", and all-Option products would read garbage
     def reads(json: JsValue): JsResult[T] = json match {
       case obj: JsObject => combine(readFields(names, obj), construct)
@@ -45,7 +37,7 @@ object PlayDerivationRuntime {
   def productWrites[T](config: => JsonConfig, scalaNames: List[String], renamed: List[Option[String]])(
       writeFields: (Members, T) => Unit
   ): OWrites[T] = new OWrites[T] {
-    private lazy val names       = fields(config, scalaNames, renamed)
+    private lazy val names       = JsonDerivationRuntime.fields(config, scalaNames, renamed)
     def writes(obj: T): JsObject = {
       val members = new Members(names)
       writeFields(members, obj)
@@ -98,8 +90,7 @@ object PlayDerivationRuntime {
 
     private def readCase(index: Int, json: JsValue): JsResult[T] = codecs.get[Reads[T]](index).reads(json)
 
-    private def unknown(found: String): JsError =
-      JsError(s"Unknown case '$found', expected one of: ${names.mkString(", ")}")
+    private def unknown(found: String): JsError = JsError(JsonDerivationRuntime.unknownCase(found, names))
 
     def reads(json: JsValue): JsResult[T] = (discriminator, json) match {
       case (Some(field), obj: JsObject) =>
@@ -130,21 +121,16 @@ object PlayDerivationRuntime {
           (index, json) =>
             json match {
               case obj: JsObject if obj.value.get(field).exists(_ != JsString(names(index))) =>
-                throw new IllegalArgumentException(
-                  s"${names(index)} has a field '$field' of its own, so it cannot carry the '$field' discriminator"
-                )
+                throw new IllegalArgumentException(JsonDerivationRuntime.hasOwnField(names(index), field))
               case obj: JsObject => obj + (field -> JsString(names(index)))
               case _             =>
-                throw new IllegalArgumentException(
-                  s"${names(index)} is not written as a JSON object, so it cannot carry the '$field' discriminator"
-                )
+                throw new IllegalArgumentException(JsonDerivationRuntime.isNotAnObject(names(index), field))
             }
         case None => (index, json) => JsObject(Seq(names(index) -> json))
       }
 
       def writes(obj: T): JsObject = {
-        val index = tests.indexWhere(_(obj))
-        if (index < 0) throw new IllegalStateException(s"Not a case of the sealed hierarchy: $obj")
+        val index = JsonDerivationRuntime.caseIndex(tests, obj)
         wrap(index, codecs.get[Writes[T]](index).writes(obj))
       }
     }

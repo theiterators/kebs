@@ -1,15 +1,14 @@
 package pl.iterators.kebs.sprayjson.internal
 
-import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
-import pl.iterators.kebs.core.macros.internal.LocalCodecs
+import pl.iterators.kebs.core.json.JsonConfig
+import pl.iterators.kebs.core.macros.internal.JsonDerivationRuntime.Fields
+import pl.iterators.kebs.core.macros.internal.{JsonDerivationRuntime, LocalCodecs}
 import spray.json._
 
 import scala.util.control.NonFatal
 
 // called by code generated in SprayFormatMacrosImpl, so its binary API is kept across 3.x
 object SprayDerivationRuntime {
-  final class Fields(val names: Array[String], val writeNull: Boolean, val useDefaults: Boolean)
-
   final class Members(fields: Fields) {
     private val members = List.newBuilder[JsField]
 
@@ -36,14 +35,7 @@ object SprayDerivationRuntime {
       writeFields: (Members, T) => Unit,
       readFields: (Fields, JsValue) => T
   ): RootJsonFormat[T] = new RootJsonFormat[T] {
-    private lazy val fields = {
-      val current = config
-      new Fields(
-        scalaNames.zip(renamed).map { case (name, explicit) => explicit.getOrElse(current.fieldNaming(name)) }.toArray,
-        current.noneHandling == NoneHandling.WriteNull,
-        current.useDefaults
-      )
-    }
+    private lazy val fields    = JsonDerivationRuntime.fields(config, scalaNames, renamed)
     def write(obj: T): JsValue = {
       val members = new Members(fields)
       writeFields(members, obj)
@@ -81,17 +73,16 @@ object SprayDerivationRuntime {
           (index, json) =>
             json match {
               case JsObject(members) if members.get(field).exists(_ != JsString(names(index))) =>
-                serializationError(s"${names(index)} has a field '$field' of its own, so it cannot carry the '$field' discriminator")
+                serializationError(JsonDerivationRuntime.hasOwnField(names(index), field))
               case JsObject(members) => JsObject(members + (field -> JsString(names(index))))
               case _                 =>
-                serializationError(s"${names(index)} is not written as a JSON object, so it cannot carry the '$field' discriminator")
+                serializationError(JsonDerivationRuntime.isNotAnObject(names(index), field))
             }
         case None => (index, json) => JsObject(names(index) -> json)
       }
 
       def write(obj: T): JsValue = {
-        val index = tests.indexWhere(_(obj))
-        if (index < 0) throw new IllegalStateException(s"Not a case of the sealed hierarchy: $obj")
+        val index = JsonDerivationRuntime.caseIndex(tests, obj)
         wrap(index, codecs.get[JsonFormat[T]](index).write(obj))
       }
 
@@ -110,8 +101,7 @@ object SprayDerivationRuntime {
         case _ => deserializationError("Object expected")
       }
 
-      private def unknown(found: String): Nothing =
-        deserializationError(s"Unknown case '$found', expected one of: ${names.mkString(", ")}")
+      private def unknown(found: String): Nothing = deserializationError(JsonDerivationRuntime.unknownCase(found, names))
     }
 
   // spray's ProductFormats.fromField, error messages and fieldNames included

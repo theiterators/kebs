@@ -5,7 +5,7 @@ import io.circe.DecodingFailure.Reason.{CustomReason, WrongTypeExpectation}
 import io.circe._
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.macros.ValueClassLike
-import pl.iterators.kebs.core.macros.internal.LocalCodecs
+import pl.iterators.kebs.core.macros.internal.{JsonDerivationRuntime, LocalCodecs}
 
 import scala.collection.mutable
 
@@ -25,13 +25,10 @@ object CirceDerivationRuntime {
     }
   }
 
-  private def fieldNames(config: JsonConfig, scalaNames: List[String], renamed: List[Option[String]]): Array[String] =
-    scalaNames.zip(renamed).map { case (name, explicit) => explicit.getOrElse(config.fieldNaming(name)) }.toArray
-
   def productEncoder[T](config: => JsonConfig, scalaNames: List[String], renamed: List[Option[String]])(
       writeFields: (Members, T) => Unit
   ): Encoder.AsObject[T] = new Encoder.AsObject[T] {
-    private lazy val names    = fieldNames(config, scalaNames, renamed)
+    private lazy val names    = JsonDerivationRuntime.fieldNames(config, scalaNames, renamed)
     private lazy val omitNone = config.noneHandling == NoneHandling.Omit
 
     def encodeObject(obj: T): JsonObject = {
@@ -78,7 +75,7 @@ object CirceDerivationRuntime {
       fieldDecoders: => List[FieldDecoder],
       construct: Array[Any] => T
   ): Decoder[T] = new Decoder[T] {
-    private lazy val names       = fieldNames(config, scalaNames, renamed)
+    private lazy val names       = JsonDerivationRuntime.fieldNames(config, scalaNames, renamed)
     private lazy val decoders    = fieldDecoders.toArray
     private lazy val useDefaults = config.useDefaults
 
@@ -136,21 +133,16 @@ object CirceDerivationRuntime {
         (index, json) =>
           json.asObject match {
             case Some(obj) if obj(field).exists(_ != Json.fromString(names(index))) =>
-              throw new IllegalArgumentException(
-                s"${names(index)} has a field '$field' of its own, so it cannot carry the '$field' discriminator"
-              )
+              throw new IllegalArgumentException(JsonDerivationRuntime.hasOwnField(names(index), field))
             case Some(obj) => obj.add(field, Json.fromString(names(index)))
             case None      =>
-              throw new IllegalArgumentException(
-                s"${names(index)} is not written as a JSON object, so it cannot carry the '$field' discriminator"
-              )
+              throw new IllegalArgumentException(JsonDerivationRuntime.isNotAnObject(names(index), field))
           }
       case None => (index, json) => JsonObject.singleton(names(index), json)
     }
 
     def encodeObject(obj: T): JsonObject = {
-      val index = tests.indexWhere(_(obj))
-      if (index < 0) throw new IllegalStateException(s"Not a case of the sealed hierarchy: $obj")
+      val index = JsonDerivationRuntime.caseIndex(tests, obj)
       wrap(index, codecs.get[Encoder[T]](index)(obj))
     }
   }
@@ -164,7 +156,7 @@ object CirceDerivationRuntime {
     }
 
     private def unknown(found: String, json: HCursor): DecodingFailure =
-      DecodingFailure(CustomReason(s"Unknown case '$found', expected one of: ${names.mkString(", ")}"), json.history)
+      DecodingFailure(CustomReason(JsonDerivationRuntime.unknownCase(found, names)), json.history)
 
     private lazy val discriminator = config.discriminator
 
