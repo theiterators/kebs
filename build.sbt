@@ -1,5 +1,3 @@
-import sbt.librarymanagement.ConflictWarning
-
 val scala_2_13             = "2.13.18"
 val scala_3                = "3.9.0"
 val mainScalaVersion       = scala_3
@@ -7,7 +5,6 @@ val supportedScalaVersions = Seq(scala_2_13, scala_3)
 
 ThisBuild / crossScalaVersions := supportedScalaVersions
 ThisBuild / scalaVersion       := mainScalaVersion
-ThisBuild / conflictWarning    := ConflictWarning.disable
 ThisBuild / versionScheme      := Some("early-semver")
 Test / scalafmtOnCompile       := true
 ThisBuild / scalafmtOnCompile  := true
@@ -17,9 +14,9 @@ ThisBuild / publishTo          := {
   else localStaging.value
 }
 
-ThisBuild / tlBaseVersion                       := "3.0"
-ThisBuild / tlCiHeaderCheck                     := false
-ThisBuild / githubWorkflowJavaVersions          := Seq(JavaSpec.temurin("17"), JavaSpec.temurin("21"))
+ThisBuild / tlBaseVersion              := "3.0"
+ThisBuild / tlCiHeaderCheck            := false
+ThisBuild / githubWorkflowJavaVersions := Seq(JavaSpec.temurin("17"), JavaSpec.temurin("21"))
 // Scala Native 0.5.14+ links with clang 15+; ubuntu-22.04 has clang 14
 ThisBuild / githubWorkflowOSes                  := Seq("ubuntu-24.04")
 ThisBuild / githubWorkflowPublishTargetBranches := Seq(RefPredicate.StartsWith(Ref.Tag("v")), RefPredicate.Equals(Ref.Branch("master")))
@@ -49,7 +46,7 @@ val coveredModules = List(
 )
 addCommandAlias(
   "testCoverage",
-  (List("coverage", """set opaque.jvm / coverageEnabled := (opaque.jvm / scalaVersion).value.startsWith("3")""") ++
+  (List("coverage", """set opaque.jvm / coverageEnabled := (opaque.jvm / tlIsScala3).value""") ++
     coveredModules.map(_ + "/test") ++ coveredModules.map(_ + "/coverageReport")).mkString(";", ";", "")
 )
 
@@ -90,25 +87,19 @@ lazy val baseSettings = Seq(
     "-feature",
     "-encoding",
     "utf8"
-  ) ++ (if (scalaVersion.value.startsWith("3"))
+  ) ++ (if (tlIsScala3.value)
           Seq("-Xmax-inlines", "64", "-Yretain-trees")
         else Seq("-Xsource:3", "-Wconf:cat=scala3-migration:s"))
 )
 
 lazy val commonMacroSettings = baseSettings ++ Seq(
-  libraryDependencies ++= (if (scalaVersion.value.startsWith("3")) Nil
+  libraryDependencies ++= (if (tlIsScala3.value) Nil
                            else
                              Seq(
                                "org.scala-lang" % "scala-compiler" % scalaVersion.value % "provided",
                                "org.scala-lang" % "scala-reflect"  % scalaVersion.value
                              ))
 )
-
-lazy val metaSettings = commonSettings ++ Seq(
-  scalacOptions ++= paradiseFlag(scalaVersion.value)
-)
-
-lazy val crossBuildSettings = Seq(crossScalaVersions := supportedScalaVersions)
 
 lazy val publishSettings = Seq(
   pomIncludeRepository := const(true),
@@ -125,7 +116,7 @@ lazy val publishSettings = Seq(
   scmInfo := Some(
     ScmInfo(browseUrl = url("https://github.com/theiterators/kebs"), connection = "scm:git:https://github.com/theiterators/kebs.git")
   )
-) ++ crossBuildSettings
+)
 
 lazy val noPublishSettings =
   Seq(
@@ -164,31 +155,24 @@ def disableScala(v: List[String]) =
     }
   )
 
-def optional(dependency: ModuleID) = dependency % "provided"
-
-def paradiseFlag(scalaVersion: String): Seq[String] =
-  if (scalaVersion == scala_3)
-    Seq.empty
-  else
-    Seq("-Ymacro-annotations")
+val macroAnnotationsFlag = Def.setting(if (tlIsScala3.value) Nil else Seq("-Ymacro-annotations"))
 
 val hearthV = "0.4.7"
 
 val scalaTest  = Def.setting("org.scalatest" %%% "scalatest" % "3.2.20")
 val scalaCheck = Def.setting("org.scalacheck" %%% "scalacheck" % "1.19.0")
 
-val baklava       = "pl.iterators"        %% "baklava-core"    % "2.4.0"
-val slick         = "com.typesafe.slick"  %% "slick"           % "3.6.1"
-val optionalSlick = optional(slick)
-val playJson      = Def.setting("org.playframework" %%% "play-json" % "3.0.6")
-val slickPg       = "com.github.tminglei" %% "slick-pg"        % "0.23.1"
-val doobie        = "org.typelevel"       %% "doobie-core"     % "1.0.0-RC14"
-val h2            = "com.h2database"       % "h2"              % "2.5.252"
-val doobiePg      = "org.typelevel"       %% "doobie-postgres" % "1.0.0-RC14"
-val sprayJson     = "io.spray"            %% "spray-json"      % "1.3.6"
-val circeV        = "0.14.17"
-val circe         = Def.setting("io.circe" %%% "circe-core" % circeV)
-val circeParser   = Def.setting("io.circe" %%% "circe-parser" % circeV)
+val baklava     = "pl.iterators"        %% "baklava-core"    % "2.4.0"
+val slick       = "com.typesafe.slick"  %% "slick"           % "3.6.1"
+val playJson    = Def.setting("org.playframework" %%% "play-json" % "3.0.6")
+val slickPg     = "com.github.tminglei" %% "slick-pg"        % "0.23.1"
+val doobie      = "org.typelevel"       %% "doobie-core"     % "1.0.0-RC14"
+val h2          = "com.h2database"       % "h2"              % "2.5.252"
+val doobiePg    = "org.typelevel"       %% "doobie-postgres" % "1.0.0-RC14"
+val sprayJson   = "io.spray"            %% "spray-json"      % "1.3.6"
+val circeV      = "0.14.17"
+val circe       = Def.setting("io.circe" %%% "circe-core" % circeV)
+val circeParser = Def.setting("io.circe" %%% "circe-parser" % circeV)
 
 val jsoniterV      = "2.43.0"
 val jsoniter       = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %%% "jsoniter-scala-core" % jsoniterV)
@@ -196,10 +180,7 @@ val jsoniterMacros = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %%% "js
 
 val jsonschema = "com.github.andyglow" %% "scala-jsonschema" % "0.7.11"
 
-val enumeratumVersion  = "1.9.9"
-val enumeratum         = Def.setting("com.beachape" %%% "enumeratum" % enumeratumVersion)
-val optionalEnumeratum = Def.setting("com.beachape" %%% "enumeratum" % enumeratumVersion % "provided")
-val enumeratumInTest   = Def.setting("com.beachape" %%% "enumeratum" % enumeratumVersion % "test")
+val enumeratum = Def.setting("com.beachape" %%% "enumeratum" % "1.9.9")
 
 val pekkoVersion       = "2.0.0"
 val pekkoHttpVersion   = "2.0.1"
@@ -228,44 +209,43 @@ val scalaJavaTime = Def.setting("io.github.cquiroz" %%% "scala-java-time" % "2.1
 
 lazy val commonSettings = baseSettings ++ Seq(
   scalacOptions ++=
-    (if (scalaVersion.value.startsWith("3"))
+    (if (tlIsScala3.value)
        Seq("-language:implicitConversions", "-Xkind-projector", "-Xignore-scala2-macros")
      else Seq("-language:implicitConversions", "-language:experimental.macros")),
-//  (scalacOptions in Test) ++= Seq("-Ymacro-debug-lite" /*, "-Xlog-implicits"*/ ),
   libraryDependencies += scalaTest.value % "test"
 )
 
 lazy val baklavaSettings = commonSettings ++ Seq(
   libraryDependencies += baklava,
-  libraryDependencies += (enumeratumInTest.value)
+  libraryDependencies += (enumeratum.value % "test")
 )
 
 lazy val slickSettings = commonSettings ++ Seq(
   libraryDependencies += slick,
-  libraryDependencies += (slickPg % "test"),
-  libraryDependencies += (enumeratumInTest.value)
+  libraryDependencies += (slickPg          % "test"),
+  libraryDependencies += (enumeratum.value % "test")
 )
 
 lazy val doobieSettings = commonSettings ++ Seq(
   libraryDependencies += doobie,
-  libraryDependencies += (h2       % "test"),
-  libraryDependencies += (doobiePg % "test"),
-  libraryDependencies += (enumeratumInTest.value)
+  libraryDependencies += (h2               % "test"),
+  libraryDependencies += (doobiePg         % "test"),
+  libraryDependencies += (enumeratum.value % "test")
 )
 
 lazy val hearthMacroSettings = Seq(
   libraryDependencies += "com.kubuszok" %%% "hearth" % hearthV,
-  libraryDependencies ++= (if (scalaVersion.value.startsWith("3"))
+  libraryDependencies ++= (if (tlIsScala3.value)
                              Seq(compilerPlugin("com.kubuszok" % "hearth-cross-quotes_3" % hearthV))
                            else Nil),
   // harmless on hearth's path-dependent Method/Type ADTs
-  scalacOptions ++= (if (scalaVersion.value.startsWith("3")) Nil
+  scalacOptions ++= (if (tlIsScala3.value) Nil
                      else Seq("-Wconf:msg=The outer reference in this type test cannot be checked at run time:s"))
 )
 
 // users may turn these on, and generated code has to pass
 lazy val generatedCodeTestSettings = Seq(
-  Test / scalacOptions ++= (if (scalaVersion.value.startsWith("3")) Seq("-Xcheck-macros", "-Wconf:msg=cannot be checked at runtime:e")
+  Test / scalacOptions ++= (if (tlIsScala3.value) Seq("-Xcheck-macros", "-Wconf:msg=cannot be checked at runtime:e")
                             else Seq("-Xlint:implicit-recursion", "-Wconf:msg=Implicit resolves to enclosing:e"))
 )
 
@@ -281,20 +261,18 @@ lazy val coreSettings = commonMacroSettings ++ hearthMacroSettings ++ generatedC
 
 lazy val enumSettings = commonMacroSettings ++ hearthMacroSettings ++ Seq(
   libraryDependencies += scalaCheck.value % "test",
-  libraryDependencies += scalaTest.value  % "test",
-  scalacOptions ++= paradiseFlag(scalaVersion.value)
+  libraryDependencies += scalaTest.value  % "test"
 )
 
 lazy val enumeratumSettings = commonMacroSettings ++ hearthMacroSettings ++ Seq(
   libraryDependencies += scalaCheck.value % "test",
   libraryDependencies += scalaTest.value  % "test",
-  libraryDependencies += optionalEnumeratum.value,
-  scalacOptions ++= paradiseFlag(scalaVersion.value)
+  libraryDependencies += enumeratum.value % "provided"
 )
 
 lazy val sprayJsonSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   libraryDependencies += sprayJson,
-  libraryDependencies += optionalEnumeratum.value,
+  libraryDependencies += enumeratum.value   % "test",
   libraryDependencies += pekkoStream        % "test",
   libraryDependencies += pekkoHttpSprayJson % "test"
 )
@@ -302,12 +280,12 @@ lazy val sprayJsonSettings = commonSettings ++ hearthMacroSettings ++ generatedC
 lazy val playJsonSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   Test / scalacOptions -= "-Xcheck-macros", // play's Json.format does not pass
   libraryDependencies += playJson.value,
-  libraryDependencies += (enumeratumInTest.value)
+  libraryDependencies += (enumeratum.value % "test")
 )
 
 lazy val circeSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   libraryDependencies += circe.value,
-  libraryDependencies += optionalEnumeratum.value,
+  libraryDependencies += enumeratum.value % "test",
   libraryDependencies += (circeParser.value % "test")
 )
 
@@ -316,50 +294,51 @@ lazy val pekkoHttpSettings = commonSettings ++ Seq(
   libraryDependencies += pekkoStream,
   libraryDependencies += pekkoStreamTestkit % "test",
   libraryDependencies += pekkoHttpTestkit   % "test",
-  libraryDependencies += enumeratumInTest.value,
-  scalacOptions ++= paradiseFlag(scalaVersion.value)
+  libraryDependencies += enumeratum.value   % "test",
+  Test / scalacOptions ++= macroAnnotationsFlag.value
 )
 
 lazy val http4sSettings = commonSettings ++ Seq(
   libraryDependencies += http4s.value,
-  scalacOptions ++= paradiseFlag(scalaVersion.value)
+  Test / scalacOptions ++= macroAnnotationsFlag.value
 )
 
 lazy val http4sStirSettings = commonSettings ++ Seq(
   libraryDependencies += http4s.value,
   libraryDependencies += http4sStir.value,
-  libraryDependencies += enumeratumInTest.value,
-  scalacOptions ++= paradiseFlag(scalaVersion.value)
+  libraryDependencies += enumeratum.value % "test",
+  Test / scalacOptions ++= macroAnnotationsFlag.value
 )
 
 lazy val jsonschemaSettings = commonSettings ++ Seq(
-  libraryDependencies ++= { if (scalaVersion.value.startsWith("3")) Nil else Seq(jsonschema) },
+  libraryDependencies ++= { if (tlIsScala3.value) Nil else Seq(jsonschema) },
   // the module is deprecated as a whole; the warnings are for its users
   Compile / scalacOptions += "-Wconf:cat=deprecation:s"
 )
 
 lazy val scalacheckSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   libraryDependencies += scalaCheck.value,
-  libraryDependencies += (enumeratumInTest.value)
+  libraryDependencies += (enumeratum.value % "test")
 )
 
 lazy val taggedSettings = commonSettings ++ Seq(
-  libraryDependencies += optionalSlick,
-  libraryDependencies += optional(circe.value)
+  libraryDependencies += slick       % "provided",
+  libraryDependencies += circe.value % "provided"
 )
 
 lazy val opaqueSettings = commonSettings
 
-lazy val taggedMetaSettings = metaSettings ++ Seq(
-  libraryDependencies += optional(sprayJson),
-  libraryDependencies += optional(circe.value)
+lazy val taggedMetaSettings = commonSettings ++ Seq(
+  scalacOptions ++= macroAnnotationsFlag.value,
+  libraryDependencies += sprayJson   % "provided",
+  libraryDependencies += circe.value % "provided"
 )
 
 lazy val instancesSettings = commonSettings
 
 lazy val pureConfigSettings = commonSettings ++ Seq(
   libraryDependencies += pureConfig,
-  libraryDependencies += (if (scalaVersion.value.startsWith("3")) pureConfigGenericScala3 else pureConfigGeneric) % "test"
+  libraryDependencies += (if (tlIsScala3.value) pureConfigGenericScala3 else pureConfigGeneric) % "test"
 )
 
 lazy val core = crossProject(JSPlatform, NativePlatform, JVMPlatform)
@@ -380,10 +359,9 @@ lazy val baklavaSupport = project
   .settings(baklavaSettings *)
   .settings(publishSettings *)
   .settings(
-    name               := "baklava",
-    description        := "Library to eliminate the boilerplate code that comes with the use of baklava",
-    moduleName         := "kebs-baklava",
-    crossScalaVersions := supportedScalaVersions
+    name        := "baklava",
+    description := "Library to eliminate the boilerplate code that comes with the use of baklava",
+    moduleName  := "kebs-baklava"
   )
 
 lazy val slickSupport = project
@@ -392,10 +370,9 @@ lazy val slickSupport = project
   .settings(slickSettings *)
   .settings(publishSettings *)
   .settings(
-    name               := "slick",
-    description        := "Library to eliminate the boilerplate code that comes with the use of Slick",
-    moduleName         := "kebs-slick",
-    crossScalaVersions := supportedScalaVersions
+    name        := "slick",
+    description := "Library to eliminate the boilerplate code that comes with the use of Slick",
+    moduleName  := "kebs-slick"
   )
 
 lazy val doobieSupport = project
@@ -404,10 +381,9 @@ lazy val doobieSupport = project
   .settings(doobieSettings *)
   .settings(publishSettings *)
   .settings(
-    name               := "doobie",
-    description        := "Library to eliminate the boilerplate code that comes with the use of Doobie",
-    moduleName         := "kebs-doobie",
-    crossScalaVersions := supportedScalaVersions
+    name        := "doobie",
+    description := "Library to eliminate the boilerplate code that comes with the use of Doobie",
+    moduleName  := "kebs-doobie"
   )
 
 lazy val sprayJsonSupport = project
@@ -416,10 +392,9 @@ lazy val sprayJsonSupport = project
   .settings(sprayJsonSettings *)
   .settings(publishSettings *)
   .settings(
-    name               := "spray-json",
-    description        := "Automatic generation of Spray json formats for case-classes",
-    moduleName         := "kebs-spray-json",
-    crossScalaVersions := supportedScalaVersions
+    name        := "spray-json",
+    description := "Automatic generation of Spray json formats for case-classes",
+    moduleName  := "kebs-spray-json"
   )
 
 lazy val playJsonSupport = crossProject(JSPlatform, JVMPlatform)
@@ -430,10 +405,9 @@ lazy val playJsonSupport = crossProject(JSPlatform, JVMPlatform)
   .settings(playJsonSettings *)
   .settings(publishSettings *)
   .settings(
-    name               := "play-json",
-    description        := "Automatic generation of Play json formats for case-classes",
-    moduleName         := "kebs-play-json",
-    crossScalaVersions := supportedScalaVersions
+    name        := "play-json",
+    description := "Automatic generation of Play json formats for case-classes",
+    moduleName  := "kebs-play-json"
   )
 
 lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
@@ -442,7 +416,6 @@ lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .in(file("circe"))
   .dependsOn(core, enumSupport, enumeratumSupport % "test -> test", instances % "test -> test", testkit % "test -> compile")
   .settings(circeSettings *)
-  .settings(crossBuildSettings *)
   .settings(publishSettings *)
   .settings(
     name        := "circe",
@@ -454,7 +427,7 @@ lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     libraryDependencies += pekkoHttp      % "test",
     libraryDependencies += pekkoHttpCirce % "test",
     // a test compiles snippets to see kebs' warnings
-    libraryDependencies ++= (if (scalaVersion.value.startsWith("3"))
+    libraryDependencies ++= (if (tlIsScala3.value)
                                Seq("org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test")
                              else Nil),
     Test / resourceGenerators += Def.task {
@@ -466,7 +439,7 @@ lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
 
 lazy val jsoniterSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   libraryDependencies += jsoniter.value,
-  libraryDependencies += optionalEnumeratum.value,
+  libraryDependencies += enumeratum.value % "test",
   libraryDependencies += (circeParser.value % "test")
 )
 lazy val jsoniterSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
@@ -484,7 +457,6 @@ lazy val jsoniterSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     circeSupport      % "test -> compile"
   )
   .settings(jsoniterSettings *)
-  .settings(crossBuildSettings *)
   .settings(publishSettings *)
   .settings(
     name        := "jsoniter",
@@ -512,10 +484,9 @@ lazy val pekkoHttpSupport = project
   .settings(pekkoHttpSettings *)
   .settings(publishSettings *)
   .settings(
-    name               := "pekko-http",
-    description        := "Automatic generation of pekko-http deserializers for 1-element case classes",
-    moduleName         := "kebs-pekko-http",
-    crossScalaVersions := supportedScalaVersions
+    name        := "pekko-http",
+    description := "Automatic generation of pekko-http deserializers for 1-element case classes",
+    moduleName  := "kebs-pekko-http"
   )
   .settings(deprecatedModulesTestSettings *)
 
@@ -533,15 +504,11 @@ lazy val http4sSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     testkit     % "test -> compile"
   )
   .settings(http4sSettings *)
-  .nativeSettings(
-    tlVersionIntroduced := List("2.13", "3").map(_ -> "2.2.0").toMap
-  )
   .settings(publishSettings *)
   .settings(
-    name               := "http4s",
-    description        := "Automatic generation of http4s deserializers for 1-element case classes, opaque and tagged types",
-    moduleName         := "kebs-http4s",
-    crossScalaVersions := supportedScalaVersions
+    name        := "http4s",
+    description := "Automatic generation of http4s deserializers for 1-element case classes, opaque and tagged types",
+    moduleName  := "kebs-http4s"
   )
   .settings(deprecatedModulesTestSettings *)
 
@@ -563,15 +530,11 @@ lazy val http4sStirSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
   .jvmSettings(
     libraryDependencies += http4sStirTestkit.value % "test"
   )
-  .nativeSettings(
-    tlVersionIntroduced := List("2.13", "3").map(_ -> "2.2.0").toMap
-  )
   .settings(publishSettings *)
   .settings(
-    name               := "http4s-stir",
-    description        := "Automatic generation of http4s-stir deserializers for 1-element case classes, opaque and tagged types",
-    moduleName         := "kebs-http4s-stir",
-    crossScalaVersions := supportedScalaVersions
+    name        := "http4s-stir",
+    description := "Automatic generation of http4s-stir deserializers for 1-element case classes, opaque and tagged types",
+    moduleName  := "kebs-http4s-stir"
   )
   .settings(deprecatedModulesTestSettings *)
 
@@ -582,10 +545,9 @@ lazy val jsonschemaSupport = project
   .settings(publishSettings *)
   .settings(disableScala(List("3")))
   .settings(
-    name               := "jsonschema",
-    description        := "Automatic generation of JSON Schemas for case classes",
-    moduleName         := "kebs-jsonschema",
-    crossScalaVersions := supportedScalaVersions
+    name        := "jsonschema",
+    description := "Automatic generation of JSON Schemas for case classes",
+    moduleName  := "kebs-jsonschema"
   )
   .settings(deprecatedModulesTestSettings *)
 
@@ -603,17 +565,16 @@ lazy val scalacheckSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
   .settings(scalacheckSettings *)
   .settings(publishSettings *)
   .settings(
-    name               := "scalacheck",
-    description        := "Automatic generation of scalacheck generators for case classes",
-    moduleName         := "kebs-scalacheck",
-    crossScalaVersions := supportedScalaVersions
+    name        := "scalacheck",
+    description := "Automatic generation of scalacheck generators for case classes",
+    moduleName  := "kebs-scalacheck"
   )
   .jvmSettings(
     // the snippets' compiler runs in the tests' JVM; next to other compilations in sbt's, it saw jars closed under it
     Test / fork := true,
     // for the tests that compile snippets to see the errors
-    libraryDependencies += (if (scalaVersion.value.startsWith("3")) "org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test"
-                            else "org.scala-lang"                                     % "scala-compiler"  % scalaVersion.value % "test"),
+    libraryDependencies += (if (tlIsScala3.value) "org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test"
+                            else "org.scala-lang"                   % "scala-compiler"  % scalaVersion.value % "test"),
     Test / resourceGenerators += Def.task {
       val file = (Test / resourceManaged).value / "kebs-test-classpath.txt"
       IO.write(file, (Test / dependencyClasspath).value.files.mkString(java.io.File.pathSeparator))
@@ -633,10 +594,9 @@ lazy val tagged = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(taggedSettings *)
   .settings(publishSettings *)
   .settings(
-    name               := "tagged",
-    description        := "Representation of tagged types",
-    moduleName         := "kebs-tagged",
-    crossScalaVersions := supportedScalaVersions
+    name        := "tagged",
+    description := "Representation of tagged types",
+    moduleName  := "kebs-tagged"
   )
 
 lazy val opaque = crossProject(JSPlatform, NativePlatform, JVMPlatform)
@@ -647,10 +607,9 @@ lazy val opaque = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(opaqueSettings *)
   .settings(publishSettings *)
   .settings(
-    name               := "opaque",
-    description        := "Representation of opaque types",
-    moduleName         := "kebs-opaque",
-    crossScalaVersions := supportedScalaVersions
+    name        := "opaque",
+    description := "Representation of opaque types",
+    moduleName  := "kebs-opaque"
   )
   .settings(disableScala(List("2.13")))
 
@@ -674,10 +633,9 @@ lazy val taggedMeta = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(publishSettings *)
   .settings(disableScala(List("3")))
   .settings(
-    name               := "tagged-meta",
-    description        := "Representation of tagged types - code generation based on scala-meta",
-    moduleName         := "kebs-tagged-meta",
-    crossScalaVersions := supportedScalaVersions
+    name        := "tagged-meta",
+    description := "Representation of tagged types - code generation based on scala-meta",
+    moduleName  := "kebs-tagged-meta"
   )
   .settings(deprecatedModulesTestSettings *)
 
@@ -793,10 +751,9 @@ lazy val testkit = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .settings(commonSettings *)
   .settings(noPublishSettings *)
   .settings(
-    name               := "testkit",
-    description        := "Shared test models and contract suites (not published)",
-    moduleName         := "kebs-testkit",
-    crossScalaVersions := supportedScalaVersions,
+    name        := "testkit",
+    description := "Shared test models and contract suites (not published)",
+    moduleName  := "kebs-testkit",
     libraryDependencies += enumeratum.value
   )
 
