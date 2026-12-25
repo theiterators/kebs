@@ -10,7 +10,7 @@ Zero-cost wrapper types with validation support.
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-opaque" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-opaque" % "@VERSION@"
 ```
 
 ## Basic usage

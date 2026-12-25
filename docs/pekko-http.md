@@ -10,7 +10,14 @@ Automatic unmarshallers and path matchers for Pekko HTTP.
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-pekko-http" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-pekko-http" % "@VERSION@"
+
+// optional: add the ones you use
+libraryDependencies ++= Seq(
+  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
+  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
+)
 ```
 
 It is built on pekko 2.0 and pekko-http 2.0.

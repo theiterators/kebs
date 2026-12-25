@@ -14,7 +14,14 @@ Automatic `Encoder` / `Decoder` derivation for Circe, on JVM, Scala.js and Scala
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-circe" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-circe" % "@VERSION@"
+
+// optional: add the ones you use
+libraryDependencies ++= Seq(
+  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
+  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
+)
 ```
 
 kebs-circe does not depend on circe-generic. Add it yourself if you use `semiauto` or `@JsonCodec`.

@@ -16,7 +16,14 @@ Automatic `JsonFormat` derivation for spray-json.
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-spray-json" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-spray-json" % "@VERSION@"
+
+// optional: add the ones you use
+libraryDependencies ++= Seq(
+  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
+  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
+)
 ```
 
 ## Basic usage

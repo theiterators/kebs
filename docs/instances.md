@@ -14,7 +14,13 @@ Pre-built `InstanceConverter` instances for common types. Used by other modules 
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-instances" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
+```
+
+The converters do nothing on their own: a module such as kebs-circe uses them. The examples on this page need it:
+
+```scala
+libraryDependencies += "pl.iterators" %% "kebs-circe" % "@VERSION@"
 ```
 
 ## Import everything

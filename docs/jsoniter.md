@@ -10,7 +10,14 @@ Automatic `JsonValueCodec` derivation for [jsoniter-scala](https://github.com/pl
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-jsoniter" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-jsoniter" % "@VERSION@"
+
+// optional: add the ones you use
+libraryDependencies ++= Seq(
+  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
+  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
+)
 ```
 
 ## Basic usage

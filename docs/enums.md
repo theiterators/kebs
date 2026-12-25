@@ -18,12 +18,16 @@ Enum support modules providing `EnumLike` / `ValueEnumLike` instances.
 ## Setup
 
 ```scala
-// Scala 3 native enums + scala.Enumeration
-libraryDependencies += "pl.iterators" %% "kebs-enum" % kebsVersion
+// Scala 3 enums and scala.Enumeration
+libraryDependencies += "pl.iterators" %% "kebs-enum" % "@VERSION@"
 
 // Enumeratum (Scala 2 & 3)
-libraryDependencies += "pl.iterators" %% "kebs-enumeratum" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-enumeratum" % "@VERSION@"
 ```
+
+These give kebs the entries of an enum. To write and read them, add the module of your library, such as [kebs-circe](circe.md).
+
+kebs-enumeratum does not bring Enumeratum itself: add `"com.beachape" %% "enumeratum"` in the version you use.
 
 ## Usage
 

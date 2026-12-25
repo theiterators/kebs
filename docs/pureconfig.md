@@ -15,7 +15,14 @@ PureConfig `ConfigReader` / `ConfigWriter` instances.
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-pureconfig" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-pureconfig" % "@VERSION@"
+
+// optional: add the ones you use
+libraryDependencies ++= Seq(
+  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
+  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
+)
 ```
 
 ## Usage

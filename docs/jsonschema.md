@@ -12,7 +12,7 @@ JSON Schema generation via [scala-jsonschema](https://github.com/andyglow/scala-
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %% "kebs-jsonschema" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-jsonschema" % "@VERSION@"
 ```
 
 ## Usage

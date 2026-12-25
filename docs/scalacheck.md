@@ -10,7 +10,13 @@ title: ScalaCheck
 ## Setup
 
 ```scala
-libraryDependencies += "pl.iterators" %%% "kebs-scalacheck" % kebsVersion
+libraryDependencies += "pl.iterators" %% "kebs-scalacheck" % "@VERSION@"
+
+// optional: add the ones you use
+libraryDependencies ++= Seq(
+  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
+  "pl.iterators" %% "kebs-enum"       % "@VERSION@"  // Scala 3 enums and scala.Enumeration
+)
 ```
 
 ## Usage
