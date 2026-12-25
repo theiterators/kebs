@@ -31,6 +31,12 @@ change on both.
 Compiling formats the sources with scalafmt (`scalafmtOnCompile`). Compile main and test code on both Scala versions
 before you commit. `sbt scalafmtSbt` formats the build files.
 
+CI fails on a file that is not formatted. To check without compiling:
+
+```bash
+sbt scalafmtCheckAll scalafmtSbtCheck
+```
+
 ## Documentation and website
 
 The Scala examples in `docs/*.md` are compiled by [mdoc](https://scalameta.org/mdoc/), on Scala 3:

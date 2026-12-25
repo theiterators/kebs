@@ -16,6 +16,7 @@ ThisBuild / publishTo          := {
 
 ThisBuild / tlBaseVersion              := "3.0"
 ThisBuild / tlCiHeaderCheck            := false
+ThisBuild / tlCiScalafmtCheck          := true
 ThisBuild / githubWorkflowJavaVersions := Seq(JavaSpec.temurin("17"), JavaSpec.temurin("21"))
 // Scala Native 0.5.14+ links with clang 15+; ubuntu-22.04 has clang 14
 ThisBuild / githubWorkflowOSes                  := Seq("ubuntu-24.04")
@@ -445,7 +446,7 @@ lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     libraryDependencies += pekkoStream    % "test",
     libraryDependencies += pekkoHttp      % "test",
     libraryDependencies += pekkoHttpCirce % "test",
-    libraryDependencies += "io.circe" %% "circe-generic" % circeV % "test",
+    libraryDependencies += "io.circe"    %% "circe-generic" % circeV % "test",
     // a test compiles snippets to see kebs' warnings
     libraryDependencies ++= (if (tlIsScala3.value)
                                Seq("org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test")
