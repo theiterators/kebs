@@ -27,7 +27,7 @@ class ValueClassScala2ErrorTests extends AnyFunSuite with Matchers {
     val two    = error("ValueClass.derived[Two]")
     val closed = error("ValueClassLike.repFromCaseClass[Closed, String](ValueClass.unchecked[Closed])")
     two should include("Two must have exactly one field")
-    closed should include("Closed")
+    closed should include("Closed cannot be built here")
     two + closed should not include "\u001b"
   }
 }

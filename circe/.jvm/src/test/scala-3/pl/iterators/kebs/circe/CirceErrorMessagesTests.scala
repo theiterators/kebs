@@ -45,4 +45,19 @@ class CirceErrorMessagesTests extends AnyFunSuite with Matchers {
     errors should have size 4
     all(errors) should not include "\u001b"
   }
+
+  test("a missing instance: which, what needs it, and what to do") {
+    errors.head should include("No io.circe.Encoder[java.io.InputStream] in scope")
+    errors.head should include("the field content of Snippet.Upload needs it")
+    errors.head should include("define or import an implicit io.circe.Encoder[java.io.InputStream]")
+    errors.head should not include "pekko"
+  }
+
+  test("a type that cannot be built here: one wording, with the instance to define instead") {
+    val List(caseClass, valueClass) = errors.filter(_.contains("cannot be built here")): @unchecked
+    caseClass should (include("Snippet.Span") and include("define an implicit io.circe.Decoder[Snippet.Span]"))
+    valueClass should include("Snippet.Badge")
+    valueClass should include("define an implicit pl.iterators.kebs.core.macros.ValueClassLike[Snippet.Badge, java.lang.String]")
+    all(errors) should not include "Mirror"
+  }
 }

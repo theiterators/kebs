@@ -40,6 +40,10 @@ private[kebs] trait CaseClassConstruction { this: MacroCommons =>
     overload(exactly = true).orElse(overload(exactly = false))
   }
 
+  protected def rejectUnbuildable[T: Type](instance: String): Nothing = Environment.reportErrorAndAbort(
+    s"${Type[T].plainPrint} cannot be built here: neither its constructor nor an apply of its companion that takes its fields is accessible. Give the companion a public apply (it may validate), or define an implicit $instance"
+  )
+
   // exactly: at the types of the arguments, not at wider ones
   private def accept(params: List[(String, Parameter)], arguments: List[Expr_??], exactly: Boolean): Boolean =
     params.size == arguments.size && params.zip(arguments).forall { case ((_, param), argument) =>

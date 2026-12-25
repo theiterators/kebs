@@ -44,11 +44,7 @@ private[kebs] trait ValueClassLikeMacrosImpl extends CaseClassConstruction { thi
       val fields = List(field -> arg.as_??)
       viaCompanionApply[T](fields)
         .orElse(viaConstructor[T](caseClass, fields))
-        .getOrElse(
-          Environment.reportErrorAndAbort(
-            s"${Type[T].plainPrint} has neither an apply nor a constructor accessible here, and kebs does not build it through Mirror.fromProduct: give it a public apply (it may validate) or a ValueClassLike in its companion"
-          )
-        )
+        .getOrElse(rejectUnbuildable[T](Type.of[ValueClassLike[T, F]].plainPrint))
     }
 
     def access(value: Expr[T]): Expr[F] =
