@@ -140,6 +140,13 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 
 - The implicit derivation is `kebsAutoArbitrary`; it was `arb`.
 
+### pekko-http, http4s, http4s-stir
+
+- **pekko-http, http4s-stir:** `KebsPekkoHttpMatchers`, `KebsHttp4sStirMatchers` and the `matchers` packages do not bring `Segment`, `IntNumber` and the other matchers of the library any more. Take them from its `Directives` or `PathMatchers`. With both `import Directives._` and `import matchers._`, they were ambiguous.
+- **pekko-http, http4s-stir:** the implicit class `SegmentEnumIsomorphism` has no type parameter.
+- **http4s-stir:** `enumUnmarshaller` is public, as in pekko-http. A method of that name in your own `KebsHttp4sStirUnmarshallers` object clashes with it.
+- **http4s:** the type of `WrappedInt[T]`, `EnumString[T]` and the others is the public class `pl.iterators.kebs.http4s.PathVar[T]`. It was a protected class in `KebsHttp4s`; it cannot be instantiated or extended any more.
+
 ### Enums
 
 - The implicit methods of the enum traits have an `EnumNaming` parameter. This matters only where they are called or overridden explicitly: `enumDecoderImpl`, `enumEncoderImpl` (circe, play-json), `jsonEnumFormat` (spray-json), `enumMeta` and its array variants (doobie), `enumValueColumn`, its list variants and `enumToFromStringForHstore` (slick), `kebsEnumUnmarshaller`, `asEnum` (pekko-http, http4s-stir), `EnumString`, `enumQueryParamDecoder` (http4s), `toQueryParamEnum`, `toPathParamEnum`, `toHeaderEnum` and `enumLikeSchema` (baklava).

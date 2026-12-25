@@ -8,75 +8,76 @@ import pl.iterators.kebs.core.macros.ValueClassLike
 import java.util.UUID
 import scala.util.Try
 
+final class PathVar[A] private[http4s] (read: String => Option[A]) {
+  // parsing throws, and so can a hand-written from: neither may become a 500
+  def unapply(str: String): Option[A] =
+    if (str.nonEmpty) Try(read(str)).toOption.flatten else None
+}
+
 trait KebsHttp4s {
-  protected class PathVar[A](cast: String => Try[A]) {
-    def unapply(str: String): Option[A] =
-      if (str.nonEmpty)
-        cast(str).toOption
-      else
-        None
-  }
-
-  private def read[A, T](from: A => Either[String, T]): A => Try[T] = from(_).left.map(new IllegalArgumentException(_)).toTry
-
   object WrappedString {
-    def apply[T](implicit rep: ValueClassLike[T, String]) = new PathVar[T](str => Try(str).flatMap(read(rep.from)))
+    def apply[T](implicit rep: ValueClassLike[T, String]): PathVar[T] = new PathVar(str => rep.from(str).toOption)
   }
 
   object InstanceString {
-    def apply[T](implicit rep: InstanceConverter[T, String]) = new PathVar[T](str => Try(str).flatMap(read(rep.decodeEither)))
+    def apply[T](implicit rep: InstanceConverter[T, String]): PathVar[T] = new PathVar(str => rep.decodeEither(str).toOption)
   }
 
   object EnumString {
-    def apply[T](implicit e: EnumLike[T], naming: EnumNaming) = {
+    def apply[T](implicit e: EnumLike[T], naming: EnumNaming): PathVar[T] = {
       val named = naming.applyTo(e)
-      new PathVar[T](str => Try(naming.lookup(named, str).getOrElse(throw new IllegalArgumentException(s"enum case not found: $str"))))
+      new PathVar(naming.lookup(named, _))
     }
   }
 
   object ValueEnumString {
-    def apply[T <: ValueEnumLikeEntry[String]](implicit e: ValueEnumLike[String, T]) = new PathVar[T](str => Try(e.withValue(str)))
+    def apply[T <: ValueEnumLikeEntry[String]](implicit e: ValueEnumLike[String, T]): PathVar[T] =
+      new PathVar(str => e.withValueOption(str))
   }
 
   object ValueEnumInt {
-    def apply[T <: ValueEnumLikeEntry[Int]](implicit e: ValueEnumLike[Int, T]) = new PathVar[T](str => Try(e.withValue(str.toInt)))
+    def apply[T <: ValueEnumLikeEntry[Int]](implicit e: ValueEnumLike[Int, T]): PathVar[T] =
+      new PathVar(str => e.withValueOption(str.toInt))
   }
 
   object ValueEnumLong {
-    def apply[T <: ValueEnumLikeEntry[Long]](implicit e: ValueEnumLike[Long, T]) = new PathVar[T](str => Try(e.withValue(str.toLong)))
+    def apply[T <: ValueEnumLikeEntry[Long]](implicit e: ValueEnumLike[Long, T]): PathVar[T] =
+      new PathVar(str => e.withValueOption(str.toLong))
   }
 
   object ValueEnumShort {
-    def apply[T <: ValueEnumLikeEntry[Short]](implicit e: ValueEnumLike[Short, T]) = new PathVar[T](str => Try(e.withValue(str.toShort)))
+    def apply[T <: ValueEnumLikeEntry[Short]](implicit e: ValueEnumLike[Short, T]): PathVar[T] =
+      new PathVar(str => e.withValueOption(str.toShort))
   }
 
   object ValueEnumByte {
-    def apply[T <: ValueEnumLikeEntry[Byte]](implicit e: ValueEnumLike[Byte, T]) = new PathVar[T](str => Try(e.withValue(str.toByte)))
+    def apply[T <: ValueEnumLikeEntry[Byte]](implicit e: ValueEnumLike[Byte, T]): PathVar[T] =
+      new PathVar(str => e.withValueOption(str.toByte))
   }
 
   object WrappedInt {
-    def apply[T](implicit rep: ValueClassLike[T, Int]) = new PathVar[T](str => Try(str.toInt).flatMap(read(rep.from)))
+    def apply[T](implicit rep: ValueClassLike[T, Int]): PathVar[T] = new PathVar(str => rep.from(str.toInt).toOption)
   }
 
   object InstanceInt {
-    def apply[T](implicit rep: InstanceConverter[T, Int]) = new PathVar[T](str => Try(str.toInt).flatMap(read(rep.decodeEither)))
+    def apply[T](implicit rep: InstanceConverter[T, Int]): PathVar[T] = new PathVar(str => rep.decodeEither(str.toInt).toOption)
   }
 
   object WrappedLong {
-    def apply[T](implicit rep: ValueClassLike[T, Long]) = new PathVar[T](str => Try(str.toLong).flatMap(read(rep.from)))
+    def apply[T](implicit rep: ValueClassLike[T, Long]): PathVar[T] = new PathVar(str => rep.from(str.toLong).toOption)
   }
 
   object InstanceLong {
-    def apply[T](implicit rep: InstanceConverter[T, Long]) = new PathVar[T](str => Try(str.toLong).flatMap(read(rep.decodeEither)))
+    def apply[T](implicit rep: InstanceConverter[T, Long]): PathVar[T] = new PathVar(str => rep.decodeEither(str.toLong).toOption)
   }
 
   object WrappedUUID {
-    def apply[T](implicit rep: ValueClassLike[T, UUID]) = new PathVar[T](str => Try(UUID.fromString(str)).flatMap(read(rep.from)))
+    def apply[T](implicit rep: ValueClassLike[T, UUID]): PathVar[T] = new PathVar(str => rep.from(UUID.fromString(str)).toOption)
   }
 
   object InstanceUUID {
-    def apply[T](implicit rep: InstanceConverter[T, UUID]) =
-      new PathVar[T](str => Try(UUID.fromString(str)).flatMap(read(rep.decodeEither)))
+    def apply[T](implicit rep: InstanceConverter[T, UUID]): PathVar[T] =
+      new PathVar(str => rep.decodeEither(UUID.fromString(str)).toOption)
   }
 
   implicit def vcLikeQueryParamDecoder[T, U](implicit rep: ValueClassLike[T, U], qpd: QueryParamDecoder[U]): QueryParamDecoder[T] =

@@ -8,7 +8,7 @@ import cats.effect.IO
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
 trait KebsHttp4sStirEnumUnmarshallers {
-  private final def enumUnmarshaller[E](`enum`: EnumLike[E]): FromStringUnmarshaller[E] = namedEnumUnmarshaller(`enum`, EnumNaming.default)
+  final def enumUnmarshaller[E](`enum`: EnumLike[E]): FromStringUnmarshaller[E] = namedEnumUnmarshaller(`enum`, EnumNaming.default)
 
   final def namedEnumUnmarshaller[E](`enum`: EnumLike[E], naming: EnumNaming): FromStringUnmarshaller[E] = {
     val named = naming.applyTo(`enum`)
@@ -72,14 +72,12 @@ trait KebsHttp4sStirUnmarshallers
     extends LowPriorityKebsUnmarshallers
     with KebsHttp4sStirEnumUnmarshallers
     with KebsHttp4sStirValueEnumUnmarshallers {
-  @inline
   implicit def kebsFromStringUnmarshaller[A, B](implicit
       rep: ValueClassLike[B, A],
       fsu: FromStringUnmarshaller[A]
   ): FromStringUnmarshaller[B] =
     fsu andThen kebsUnmarshaller(rep)
 
-  @inline
   implicit def kebsInstancesFromStringUnmarshaller[A, B](implicit
       ico: InstanceConverter[B, A],
       fsu: FromStringUnmarshaller[A]
@@ -93,8 +91,11 @@ trait KebsHttp4sStirUnmarshallers
 
 private[kebs] trait LowPriorityKebsUnmarshallers {
   implicit def kebsInstancesUnmarshaller[A, B](implicit ico: InstanceConverter[B, A]): Unmarshaller[A, B] =
-    Unmarshaller.strict[A, B](ico.decodeEither(_).fold(e => throw new IllegalArgumentException(e), identity))
+    eitherUnmarshaller(ico.decodeEither)
 
   implicit def kebsUnmarshaller[A, B](implicit rep: ValueClassLike[B, A]): Unmarshaller[A, B] =
-    Unmarshaller.strict[A, B](rep.from(_).fold(e => throw new IllegalArgumentException(e), identity))
+    eitherUnmarshaller(rep.from)
+
+  private def eitherUnmarshaller[A, B](read: A => Either[String, B]): Unmarshaller[A, B] =
+    Unmarshaller(value => IO.fromEither(read(value).left.map(new IllegalArgumentException(_))))
 }

@@ -1,7 +1,7 @@
 package pl.iterators.kebs.pekkohttp
 
 import org.apache.pekko.http.scaladsl.model.Uri.Path
-import org.apache.pekko.http.scaladsl.server.{PathMatcher, PathMatcher1}
+import org.apache.pekko.http.scaladsl.server.{PathMatcher, PathMatcher1, PathMatchers}
 import org.apache.pekko.http.scaladsl.testkit.ScalatestRouteTest
 import org.apache.pekko.http.scaladsl.unmarshalling.FromStringUnmarshaller
 import org.scalatest.concurrent.ScalaFutures
@@ -23,7 +23,7 @@ class PekkoHttpEnumGoldenTests
     with KebsEnumeratum
     with KebsValueEnumeratum {
   object Unmarshallers extends KebsPekkoHttpUnmarshallers
-  object Paths         extends KebsPekkoHttpMatchers
+  object Paths         extends PathMatchers with KebsPekkoHttpMatchers
 
   private def unmarshalled[A](raw: String)(implicit unmarshaller: FromStringUnmarshaller[A]): Option[A] =
     Try(unmarshaller(raw).futureValue).toOption

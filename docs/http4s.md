@@ -25,7 +25,7 @@ libraryDependencies ++= Seq(
 )
 ```
 
-Both are published for the JVM, Scala.js and Scala Native.
+Both are published for the JVM, Scala.js and Scala Native: use `%%%` on the last two.
 
 ## kebs-http4s
 
@@ -71,6 +71,8 @@ val routes = HttpRoutes.of[IO] {
 ```
 
 ### Path segment matchers
+
+Each of these gives a `PathVar[T]`:
 
 | Matcher | Extracts | Via |
 |---|---|---|
@@ -145,4 +147,4 @@ formFields("yearMonth".as[YearMonth]) { yearMonth => complete(yearMonth.toString
 import pl.iterators.kebs.http4sstir.matchers.KebsHttp4sStirMatchers // or: import pl.iterators.kebs.http4sstir.matchers._
 ```
 
-Same extension methods as [Pekko HTTP matchers](pekko-http.md#path-matchers): `.as[T]`, `.to[T]`, `.asEnum[T]`, `.asValueEnum[T]`, and chaining (`.to[URI].as[Website]`).
+Same extension methods as [Pekko HTTP matchers](pekko-http.md#path-matchers): `.as[T]`, `.to[T]`, `.asEnum[T]`, `.asValueEnum[T]`, and chaining (`.to[URI].as[Website]`). `Segment`, `IntNumber` and the others come from http4s-stir's `Directives`.
