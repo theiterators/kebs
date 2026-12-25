@@ -31,6 +31,12 @@ class ValueClassLikeScala3SelectionTests extends AnyFunSuite with Matchers with 
     typeCheckErrors("implicitly[ValueClassLike[PrivateCtor, String]]").map(_.message).mkString should include("accessible here")
   }
 
+  test("what marks a value class, in Scala 3's terms") {
+    val message = typeCheckErrors("implicitly[ValueClassLike[PrivateCtor, String]]").map(_.message).mkString
+    message should include("(derives ValueClass, CaseClass1ToValueClass in scope, or an implicit ValueClass.derived in its companion)")
+    message should include("An opaque type has one if its companion extends Opaque of kebs-opaque. Otherwise")
+  }
+
   test("protected-constructor value class without a public apply falls back silently") {
     implicitly[Pick[ProtectedCtor]].chosen shouldBe "fallback"
   }

@@ -443,7 +443,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       JsonDerivationState.discovering(JsonDerivationState.insistingOn(search[Codec[A]](entryPoints)))._1 match {
         case SummoningResult.Found(_) =>
           Environment.reportErrorAndAbort(
-            s"There is a ${CodecA.plainPrint}, but what it needs is in scope only as a less specific type class (a RootJsonFormat that is a JsonFormat, an OWrites that is a Writes)"
+            s"There is a ${CodecA.plainPrint}, but what it needs is in scope only as $typeClass, not as the more specific type class that it asks for. Let it ask for $typeClass"
           )
         case _ => ()
       }
