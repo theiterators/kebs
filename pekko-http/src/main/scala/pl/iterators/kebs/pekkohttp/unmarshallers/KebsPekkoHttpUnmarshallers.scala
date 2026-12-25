@@ -92,8 +92,17 @@ trait KebsPekkoHttpUnmarshallers
 
 private[kebs] trait LowPriorityKebsPekkoHttpUnmarshallers {
   implicit def kebsInstancesUnmarshaller[A, B](implicit ico: InstanceConverter[B, A]): Unmarshaller[A, B] =
-    Unmarshaller.strict[A, B](ico.decodeEither(_).fold(e => throw new IllegalArgumentException(e), identity))
+    eitherUnmarshaller(ico.decodeEither)
 
   implicit def kebsUnmarshaller[A, B](implicit rep: ValueClassLike[B, A]): Unmarshaller[A, B] =
-    Unmarshaller.strict[A, B](rep.from(_).fold(e => throw new IllegalArgumentException(e), identity))
+    eitherUnmarshaller(rep.from)
+
+  private def eitherUnmarshaller[A, B](read: A => Either[String, B]): Unmarshaller[A, B] =
+    Unmarshaller(_ =>
+      value =>
+        read(value) match {
+          case Right(result) => FastFuture.successful(result)
+          case Left(message) => FastFuture.failed(new IllegalArgumentException(message))
+        }
+    )
 }
