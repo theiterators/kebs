@@ -22,12 +22,12 @@ trait KebsCirceSemiauto extends KebsCirceDeriveCompat {
     decoder.emap(rep.decodeEither)
 }
 
-trait KebsCirce extends KebsCirceSemiauto with KebsCirceAutoCompat {
-  trait KebsCirceSnakified extends KebsCirce {
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
-  }
+trait KebsCirce extends KebsCirceSemiauto with KebsCirceAutoCompat
 
-  trait KebsCirceCapitalized extends KebsCirce {
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
-  }
+trait KebsCirceSnakified extends KebsCirce {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
+}
+
+trait KebsCirceCapitalized extends KebsCirce {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
 }

@@ -166,6 +166,8 @@ import pl.iterators.kebs.jsoniter.snakified._
 import pl.iterators.kebs.jsoniter.capitalized._
 ```
 
+Or mix `KebsJsoniterSnakified` or `KebsJsoniterCapitalized` into a protocol of your own.
+
 Single fields can be renamed or left out:
 
 ```scala mdoc:compile-only
@@ -184,7 +186,7 @@ import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterValueEnu
 object ThingProtocol extends KebsJsoniter with KebsEnumeratum with KebsValueEnumeratum with KebsJsoniterEnums with KebsJsoniterValueEnums
 ```
 
-`KebsJsoniterEnumsUppercase` and `KebsJsoniterEnumsLowercase` change the case of the names.
+`KebsJsoniterEnumsUppercase` and `KebsJsoniterEnumsLowercase` take the place of `KebsJsoniterEnums` to change the case of the names. Or import from the packages `enums`, `enums.uppercase` and `enums.lowercase`, which need the enum's support too. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
 
 ## pekko-http
 

@@ -96,6 +96,8 @@ import pl.iterators.kebs.playjson.snakified._
 import pl.iterators.kebs.playjson.capitalized._
 ```
 
+Or mix `KebsPlayJsonSnakified` or `KebsPlayJsonCapitalized` into a protocol of your own.
+
 ## Enum support
 
 ```scala mdoc:compile-only
@@ -109,4 +111,4 @@ object ThingProtocol extends KebsPlayJson
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
-Naming styles: an implicit [`EnumNaming`](enums.md#naming-styles), or the presets in `enums.uppercase` and `enums.lowercase`.
+Naming styles: an implicit [`EnumNaming`](enums.md#naming-styles), or the presets in `enums.uppercase` and `enums.lowercase`. In a protocol of your own, `KebsPlayJsonEnumsUppercase` and `KebsPlayJsonEnumsLowercase` take the place of `KebsPlayJsonEnums`.

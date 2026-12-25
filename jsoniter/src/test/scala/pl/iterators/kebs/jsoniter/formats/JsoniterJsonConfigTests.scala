@@ -4,7 +4,7 @@ import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
-import pl.iterators.kebs.jsoniter.KebsJsoniter
+import pl.iterators.kebs.jsoniter.{KebsJsoniter, KebsJsoniterCapitalized, KebsJsoniterSnakified}
 import pl.iterators.kebs.jsoniter.annotations._
 import pl.iterators.kebs.testkit.model._
 import pl.iterators.kebs.testkit.nested.RecOption
@@ -25,6 +25,7 @@ object JsoniterJsonConfigTestDomain {
   final case class Maybe(value: Option[Int])
   final case class HasMaybe(maybe: Maybe, n: Int)
   final case class OuterPart(innerPart: InnerPart, otherField: String)
+  final case class Page(pageNumber: Int, lastPage: Option[Int])
 }
 
 class JsoniterJsonConfigTests extends JsoniterTestBase {
@@ -40,9 +41,12 @@ class JsoniterJsonConfigTests extends JsoniterTestBase {
   object OmittingFlat extends KebsJsoniter with CaseClass1ToValueClass {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withNoneHandling(NoneHandling.Omit)
   }
-  object Omitting extends KebsJsoniter {
+  trait OmittingNone extends KebsJsoniter {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withNoneHandling(NoneHandling.Omit)
   }
+  object Omitting            extends OmittingNone
+  object OmittingSnakified   extends OmittingNone with KebsJsoniterSnakified
+  object OmittingCapitalized extends OmittingNone with KebsJsoniterCapitalized
 
   test("field naming") {
     roundTrip(Naming(1, "a", 2, "u"), """{"some-field":1,"another-field-name":"a","field1-name":2,"http-url":"u"}""")(
@@ -62,6 +66,11 @@ class JsoniterJsonConfigTests extends JsoniterTestBase {
     roundTrip(Naming(1, "a", 2, "u"), """{"SomeField":1,"AnotherFieldName":"a","Field1Name":2,"HttpURL":"u"}""")(
       capitalized.deriveCodec[Naming]
     )
+  }
+
+  test("a preset keeps the config of the protocol it is mixed into") {
+    roundTrip(Page(1, None), """{"page_number":1}""")(OmittingSnakified.deriveCodec[Page])
+    roundTrip(Page(1, None), """{"PageNumber":1}""")(OmittingCapitalized.deriveCodec[Page])
   }
 
   test("NoneHandling.Omit") {

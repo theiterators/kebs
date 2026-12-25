@@ -96,7 +96,7 @@ implicit val enumNaming: EnumNaming = EnumNaming(Naming.custom(_.reverse), caseI
 
 Reading is case-insensitive unless `caseInsensitive = false`; an exact match always wins. Have one `EnumNaming` per scope, or shadow it under the same name.
 
-The `uppercase` and `lowercase` presets of the modules keep their naming: they do not read an implicit `EnumNaming`.
+The `uppercase` and `lowercase` presets of the modules keep their naming: they do not read an implicit `EnumNaming`. Mix in one enum trait per module, such as `KebsCirceEnums` or `KebsCirceEnumsUppercase`: two of them do not compile together.
 
 ## Value enums
 

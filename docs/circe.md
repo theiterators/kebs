@@ -118,7 +118,7 @@ import pl.iterators.kebs.circe.enums.uppercase._  // UPPERCASE + value enums
 import pl.iterators.kebs.circe.enums.lowercase._  // lowercase + value enums
 ```
 
-Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+In a protocol of your own, `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase` take the place of `KebsCirceEnums`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
 
 ## Instance support (java.time, UUID, etc.)
 

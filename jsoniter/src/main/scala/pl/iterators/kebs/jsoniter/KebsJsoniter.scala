@@ -9,12 +9,12 @@ trait KebsJsoniterSemiauto extends KebsJsoniterDeriveCompat {
   def kebsJsonConfig: JsonConfig = JsonConfig.default
 }
 
-trait KebsJsoniter extends KebsJsoniterSemiauto with KebsJsoniterAutoCompat {
-  trait KebsJsoniterSnakified extends KebsJsoniter {
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
-  }
+trait KebsJsoniter extends KebsJsoniterSemiauto with KebsJsoniterAutoCompat
 
-  trait KebsJsoniterCapitalized extends KebsJsoniter {
-    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
-  }
+trait KebsJsoniterSnakified extends KebsJsoniter {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
+}
+
+trait KebsJsoniterCapitalized extends KebsJsoniter {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
 }
