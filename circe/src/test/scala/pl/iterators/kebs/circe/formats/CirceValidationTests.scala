@@ -41,4 +41,10 @@ class CirceValidationTests extends AnyFunSuite with Matchers {
     }
     failure[Span]("\"1-2\"").left.toOption.get should include("no spans")
   }
+
+  test("a from or a decodeEither that throws is a decoding failure") {
+    import Protocol._
+    failure[Throwing]("\"x\"").left.toOption.get should include("from threw")
+    failure[ThrowingConverted]("\"x\"").left.toOption.get should include("decodeEither threw")
+  }
 }

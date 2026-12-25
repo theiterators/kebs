@@ -33,6 +33,14 @@ class JsoniterValidationTests extends JsoniterTestBase {
     roundTrip(HasSpan(Span(1, 2), List(Code("abc"))), """{"span":{"start":1,"end":2},"codes":["abc"]}""")(deriveCodec[HasSpan])
   }
 
+  test("a from or a decodeEither that throws is a decoding error, also in a key") {
+    import Protocol._
+    rejected[Throwing]("\"x\"", "from threw")(deriveCodec[Throwing])
+    rejected[ThrowingConverted]("\"x\"", "decodeEither threw")(deriveCodec[ThrowingConverted])
+    rejected[Map[Throwing, Int]]("""{"x":1}""", "from threw")(deriveCodec[Map[Throwing, Int]])
+    rejected[Map[ThrowingConverted, Int]]("""{"x":1}""", "decodeEither threw")(deriveCodec[Map[ThrowingConverted, Int]])
+  }
+
   test("a rejection without a message is reported by the exception's class") {
     import Protocol._
     rejected[Silent]("-1", "java.lang.IllegalStateException")(deriveCodec[Silent])

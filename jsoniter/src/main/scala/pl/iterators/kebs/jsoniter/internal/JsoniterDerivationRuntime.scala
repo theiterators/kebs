@@ -341,11 +341,11 @@ object JsoniterDerivationRuntime {
 
   def valueClass[T, A](codecs: LocalCodecs, rep: ValueClassLike[T, A]): JsonValueCodec[T]   = wrapped(codecs, rep.from, rep.unapply)
   def converted[T, A](codecs: LocalCodecs, rep: InstanceConverter[T, A]): JsonValueCodec[T] =
-    wrapped(codecs, rep.decodeEither, rep.encode)
+    wrapped(codecs, InstanceConverter.reading(rep), rep.encode)
   def valueClassKey[T, A](base: JsonKeyCodec[A], rep: ValueClassLike[T, A]): JsonKeyCodec[T] =
     wrappedKey(base, rep.from, rep.unapply)
   def convertedKey[T, A](base: JsonKeyCodec[A], rep: InstanceConverter[T, A]): JsonKeyCodec[T] =
-    wrappedKey(base, rep.decodeEither, rep.encode)
+    wrappedKey(base, InstanceConverter.reading(rep), rep.encode)
 
   private def wrapped[T, A](codecs: LocalCodecs, wrap: A => Either[String, T], unwrap: T => A): JsonValueCodec[T] = new OwnCodec[T] {
     private def codec: JsonValueCodec[A] = codecs.get[JsonValueCodec[A]](0)

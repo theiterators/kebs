@@ -83,7 +83,7 @@ trait KebsPekkoHttpUnmarshallers
 
 private[kebs] trait LowPriorityKebsPekkoHttpUnmarshallers {
   implicit def kebsInstancesUnmarshaller[A, B](implicit ico: InstanceConverter[B, A]): Unmarshaller[A, B] =
-    eitherUnmarshaller(ico.decodeEither)
+    eitherUnmarshaller(InstanceConverter.reading(ico))
 
   implicit def kebsUnmarshaller[A, B](implicit rep: ValueClassLike[B, A]): Unmarshaller[A, B] =
     eitherUnmarshaller(rep.from)

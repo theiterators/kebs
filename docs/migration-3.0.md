@@ -108,7 +108,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **pekko-http with spray-json, play-json, or circe on Scala 3:** your own sealed hierarchies now have an instance, so they are sent as JSON, also if their companion has a `Marshaller`.
 - **Scala 3:** value classes and derived case classes are built with the companion `apply`, so one that validates is honoured when reading, as on Scala 2.
 - **A `ValueClassLike` in the type's companion wins over `CaseClass1ToValueClass`.** In kebs 2 the mixin's derived instance won where it was in scope.
-- **A value that a value class, a converter or a case class rejects with an exception** is the module's own error, with the exception's message: a decoding failure in all JSON modules (spray-json threw the exception itself, and the other JSON modules did for case classes), `InvalidValue` in doobie, a failure in pureconfig, a 404 or 400 in pekko-http and http4s, and scalacheck does not generate it. `ValueClassLike` and `InstanceConverter` have an `Either`-returning `from` / `decodeEither` for validating without exceptions (see [core concepts](core-concepts.md#valueclasslikevc-f1)).
+- **A value that a value class, a converter or a case class rejects with an exception** is the module's own error, with the exception's message: a decoding failure in all JSON modules (spray-json threw the exception itself, and the other JSON modules did for case classes), `InvalidValue` in doobie, a failure in pureconfig, a 404 or 400 in pekko-http and http4s, and scalacheck does not generate it. `ValueClassLike` and `InstanceConverter` have an `Either`-returning `from` / `decodeEither` for validating without exceptions (see [core concepts](core-concepts.md#valueclasslikevc-f1)); an exception out of a hand-written one is that error as well.
 - **doobie:** an unknown enum name or value is an `InvalidValue` too. It was a `NoSuchElementException`.
 - **An unknown enum name or value is reported in the same words by every module:** "X should be one of A, B" for a name and "X is not a member of 1, 2" for a value, with the choices in the order they are declared. Clients can see these texts in 400 responses and in decoding errors. They were "Invalid value 'X'. Expected one of: A, B" in pekko-http and http4s-stir, "enum case not found: X" in http4s, and "3 should be one of 1, 2" for a value in doobie. In circe an unknown name was "\"X\" should be a string of value A, B", which is now only for JSON that is not a string, and an unknown string value had quotes. The exception of `ValueEnumLike.withValue` has the same text; it was "X is not a member of ValueEnum (1, 2)".
 - **baklava:** `ToHeader.unapply` returns `None` for a header that a value class or a converter rejects, and a schema leaves out a default that they reject. Both threw the exception.
@@ -132,7 +132,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - `SnakifyVariant` and `CapitalizeVariant` are deprecated: use `Naming.snakeCase` and `Naming.capitalized`.
 - Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros.
 - `InstanceConverter.DecodeErrorException` is final.
-- If you used a 3.0 snapshot: `JsonConfig`, `Naming` and `EnumNaming` are no case classes any more. Start from `JsonConfig.default`, `Naming.custom(f)` and `EnumNaming(naming)`. What `Naming.pascalCase` did is now `Naming.capitalized`. `ValueClassLike.catching` is internal.
+- If you used a 3.0 snapshot: `JsonConfig`, `Naming` and `EnumNaming` are no case classes any more. Start from `JsonConfig.default`, `Naming.custom(f)` and `EnumNaming(naming)`. What `Naming.pascalCase` did is now `Naming.capitalized`. `ValueClassLike.catching` is internal, and the third constructor parameter of `ValueClassLike` is named `validate`; `from` is still the member.
 
 ### circe
 
@@ -148,6 +148,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - Removed: `FieldNamingStrategy`, `namingStrategy`, `nullOptions` (Scala 3), `snakifiedJsonFormatN`, `capitalizedJsonFormatN`, `_kebs_getField` (Scala 2). Override [`kebsJsonConfig`](json.md#configuration), or mix in `NullOptions`.
 - To hide derivation, hide `kebsAutoJsonFormat` and `kebsAutoJsonFormatSealed`. Hiding `jsonFormatN` has no effect any more.
 - `KebsSprayJsonEnums` and `KebsSprayJsonValueEnums` are in `pl.iterators.kebs.sprayjson.enums`, like their variants. The old imports still compile and are deprecated.
+- The implicit `jsonConversionFormat2` is now `instanceConverterFormat`. This matters only where it is hidden, called or overridden.
 
 ### play-json
 

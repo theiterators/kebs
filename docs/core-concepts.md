@@ -21,7 +21,9 @@ Kebs is built on four typeclasses. Each integration module (circe, slick, pekko-
 Represents an isomorphism between a wrapper type `VC` and its underlying type `F1`.
 
 ```scala
-final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, val from: F1 => Either[String, VC])
+final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, validate: F1 => Either[String, VC]) {
+  val from: F1 => Either[String, VC]
+}
 ```
 
 Instances are derived for:
@@ -46,7 +48,7 @@ object Percent {
 
 A case class with more fields and such an `apply` needs a codec of your own, in its companion.
 
-Modules read values through `from`: a value that `apply` rejects with an exception is the module's own error (a decoding failure, a 404 for a path segment, a 400 for a parameter, doobie's `InvalidValue`), with the exception's message. Derived instances build `from` that way. To validate without exceptions, define the instance in the companion; it wins over a derived one:
+Modules read values through `from`: a value that `apply` rejects with an exception is the module's own error (a decoding failure, a 404 for a path segment, a 400 for a parameter, doobie's `InvalidValue`), with the exception's message. Derived instances build `from` that way. To validate without exceptions, define the instance in the companion, with the validating function as its third argument; it wins over a derived one. `from` never throws: an exception out of that function is a rejection as well.
 
 ```scala mdoc:compile-only
 final case class Code(value: String)
@@ -179,7 +181,7 @@ Factory method:
 InstanceConverter[UUID, String](_.toString, UUID.fromString, Some("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"))
 ```
 
-The optional `format` string is used in error messages when `decode` fails (throws `DecodeErrorException`). Modules read through `decodeEither`, which returns that message; override it to validate without exceptions.
+The optional `format` string is used in error messages when `decode` fails (throws `DecodeErrorException`). Modules read through `decodeEither`, which returns that message; override it to validate without exceptions. One that throws all the same is a rejection in every module but kebs-slick.
 
 Unlike `ValueClassLike`, `InstanceConverter` is for types that are not simple wrappers — they have their own structure and parsing can fail.
 

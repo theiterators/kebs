@@ -9,7 +9,7 @@ import java.util.UUID
 import scala.util.Try
 
 final class PathVar[A] private[http4s] (read: String => Option[A]) {
-  // parsing throws, and so can a hand-written from: neither may become a 500
+  // parsing throws, which may not become a 500
   def unapply(str: String): Option[A] =
     if (str.nonEmpty) Try(read(str)).toOption.flatten else None
 }
@@ -20,7 +20,7 @@ trait KebsHttp4s {
   }
 
   object InstanceString {
-    def apply[T](implicit rep: InstanceConverter[T, String]): PathVar[T] = new PathVar(str => rep.decodeEither(str).toOption)
+    def apply[T](implicit rep: InstanceConverter[T, String]): PathVar[T] = new PathVar(str => InstanceConverter.reading(rep)(str).toOption)
   }
 
   object EnumString {
@@ -60,7 +60,8 @@ trait KebsHttp4s {
   }
 
   object InstanceInt {
-    def apply[T](implicit rep: InstanceConverter[T, Int]): PathVar[T] = new PathVar(str => rep.decodeEither(str.toInt).toOption)
+    def apply[T](implicit rep: InstanceConverter[T, Int]): PathVar[T] =
+      new PathVar(str => InstanceConverter.reading(rep)(str.toInt).toOption)
   }
 
   object WrappedLong {
@@ -68,7 +69,8 @@ trait KebsHttp4s {
   }
 
   object InstanceLong {
-    def apply[T](implicit rep: InstanceConverter[T, Long]): PathVar[T] = new PathVar(str => rep.decodeEither(str.toLong).toOption)
+    def apply[T](implicit rep: InstanceConverter[T, Long]): PathVar[T] =
+      new PathVar(str => InstanceConverter.reading(rep)(str.toLong).toOption)
   }
 
   object WrappedUUID {
@@ -77,18 +79,18 @@ trait KebsHttp4s {
 
   object InstanceUUID {
     def apply[T](implicit rep: InstanceConverter[T, UUID]): PathVar[T] =
-      new PathVar(str => rep.decodeEither(UUID.fromString(str)).toOption)
+      new PathVar(str => InstanceConverter.reading(rep)(UUID.fromString(str)).toOption)
   }
 
   implicit def valueClassLikeQueryParamDecoder[T, U](implicit rep: ValueClassLike[T, U], qpd: QueryParamDecoder[U]): QueryParamDecoder[T] =
-    qpd.emap(orParseFailure(rep.from))
+    qpd.emap(rep.from(_).left.map(parseFailure))
   @deprecated("use valueClassLikeQueryParamDecoder", "3.0.0")
   def vcLikeQueryParamDecoder[T, U](implicit rep: ValueClassLike[T, U], qpd: QueryParamDecoder[U]): QueryParamDecoder[T] =
     valueClassLikeQueryParamDecoder[T, U]
   implicit def instanceConverterQueryParamDecoder[T, U](implicit
       rep: InstanceConverter[T, U],
       qpd: QueryParamDecoder[U]
-  ): QueryParamDecoder[T] = qpd.emap(orParseFailure(rep.decodeEither))
+  ): QueryParamDecoder[T] = qpd.emap(InstanceConverter.reading(rep)(_).left.map(parseFailure))
   implicit def enumQueryParamDecoder[E](implicit e: EnumLike[E], naming: EnumNaming): QueryParamDecoder[E] = {
     val named = naming.applyTo(e)
     QueryParamDecoder[String].emap(str => naming.lookup(named, str).toRight(parseFailure(named.unknownNameMessage(str))))
@@ -97,10 +99,6 @@ trait KebsHttp4s {
       e: ValueEnumLike[V, E],
       qpd: QueryParamDecoder[V]
   ): QueryParamDecoder[E] = qpd.emap(value => e.withValueOption(value).toRight(parseFailure(e.unknownValueMessage(value))))
-
-  // a hand-written from or decodeEither can throw
-  private def orParseFailure[U, T](read: U => Either[String, T]): U => Either[ParseFailure, T] =
-    ValueClassLike.catching(read)(_).flatten.left.map(parseFailure)
 
   private def parseFailure(message: String): ParseFailure = ParseFailure(message, message)
 }

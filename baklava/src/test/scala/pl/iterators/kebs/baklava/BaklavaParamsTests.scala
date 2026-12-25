@@ -61,4 +61,9 @@ class BaklavaParamsTests
   test("a header that an instance converter rejects is not read") {
     implicitly[ToHeader[LocalDate]].unapply("not a date") shouldBe None
   }
+
+  test("a header whose from or decodeEither throws is not read") {
+    implicitly[ToHeader[Throwing]].unapply("x") shouldBe None
+    implicitly[ToHeader[ThrowingConverted]].unapply("x") shouldBe None
+  }
 }
