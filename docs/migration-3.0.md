@@ -125,7 +125,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - `SnakifyVariant` and `CapitalizeVariant` are deprecated: use `Naming.snakeCase` and `Naming.capitalized`.
 - Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros.
 - `InstanceConverter.DecodeErrorException` is final.
-- If you used a 3.0 snapshot: what `Naming.pascalCase` did is now `Naming.capitalized`.
+- If you used a 3.0 snapshot: `JsonConfig`, `Naming` and `EnumNaming` are no case classes any more. Start from `JsonConfig.default`, `Naming.custom(f)` and `EnumNaming(naming)`. What `Naming.pascalCase` did is now `Naming.capitalized`. `ValueClassLike.catching` is internal.
 
 ### circe
 
