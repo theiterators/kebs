@@ -3,7 +3,7 @@ package pl.iterators.kebs.core.macros.internal
 import hearth.MacroCommons
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.annotations.{fieldName, transientField}
-import pl.iterators.kebs.core.macros.{ValueClass, ValueClassLike}
+import pl.iterators.kebs.core.valueclasses.{ValueClass, ValueClassLike}
 
 import scala.annotation.nowarn
 import scala.collection.mutable

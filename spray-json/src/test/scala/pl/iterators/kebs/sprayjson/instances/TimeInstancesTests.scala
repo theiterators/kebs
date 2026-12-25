@@ -12,7 +12,7 @@ import java.time._
 class TimeInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProtocol with KebsSprayJson with TimeInstances {
 
   test("a type with an InstanceConverter has no ValueClassLike") {
-    import pl.iterators.kebs.core.macros.ValueClassLike
+    import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
     "implicitly[ValueClassLike[DayOfWeek, Int]]" shouldNot typeCheck
     "implicitly[ValueClassLike[Int, DayOfWeek]]" shouldNot typeCheck

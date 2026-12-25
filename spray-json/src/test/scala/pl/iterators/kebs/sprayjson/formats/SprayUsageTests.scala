@@ -4,7 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.testkit.large._
 import pl.iterators.kebs.testkit.nested.{Hidden => _, _}

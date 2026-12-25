@@ -4,7 +4,7 @@ import io.circe.{Decoder, Encoder}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirce
-import pl.iterators.kebs.core.macros.ValueClass
+import pl.iterators.kebs.core.valueclasses.ValueClass
 
 import scala.compiletime.testing.typeCheckErrors
 

@@ -27,7 +27,7 @@ libraryDependencies ++= Seq(
 ```scala mdoc:compile-only
 import pl.iterators.kebs.doobie._
 import pl.iterators.kebs.doobie.enums._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
 import pl.iterators.kebs.enumeratum._ // or pl.iterators.kebs.enums._ for Scala 3 enums and scala.Enumeration
 import pl.iterators.kebs.instances.KebsInstances._
 ```

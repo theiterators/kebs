@@ -5,7 +5,7 @@ import hearth.MacroCommons
 import hearth.std.StdExtensions
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.JsonConfig
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.core.macros.internal.{EntryPointRole, JsonDerivationMacrosImpl, RootKind, TypeClass}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 

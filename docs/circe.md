@@ -8,7 +8,7 @@ title: Circe
 ```scala mdoc:invisible
 import io.circe.Codec
 import pl.iterators.kebs.circe.KebsCirce
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 
 object ThingProtocol extends KebsCirce with CaseClass1ToValueClass
 
@@ -38,7 +38,7 @@ kebs-circe does not depend on circe-generic. Add it yourself if you use `io.circ
 ```scala mdoc:compile-only
 import io.circe.syntax._
 import pl.iterators.kebs.circe.KebsCirce
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 
 object ThingProtocol extends KebsCirce with CaseClass1ToValueClass
 import ThingProtocol._
@@ -54,7 +54,7 @@ Or, without a protocol of your own, import:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.circe._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
 ```
 
 ```scala mdoc:invisible
@@ -64,7 +64,7 @@ object BasicChecks {
   def protocol = { import ThingProtocol._; (thing.asJson.noSpaces, thing.asJson.as[Thing]) }
   def packages = {
     import pl.iterators.kebs.circe._
-    import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+    import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
     (thing.asJson.noSpaces, thing.asJson.as[Thing])
   }
 }

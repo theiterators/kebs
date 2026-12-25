@@ -6,7 +6,7 @@ title: Play JSON
 # kebs-play-json
 
 ```scala mdoc:invisible
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.playjson.KebsPlayJson
 import play.api.libs.json._
 
@@ -34,7 +34,7 @@ libraryDependencies ++= Seq(
 ## Basic usage
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.playjson.KebsPlayJson
 import play.api.libs.json._
 
@@ -52,7 +52,7 @@ Or, without a protocol of your own, import:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.playjson._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
 ```
 
 ```scala mdoc:invisible
@@ -61,7 +61,7 @@ object BasicChecks {
   def protocol = { import ThingProtocol._; (Json.stringify(Json.toJson(thing)), Json.toJson(thing).as[Thing]) }
   def packages = {
     import pl.iterators.kebs.playjson._
-    import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+    import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
     (Json.stringify(Json.toJson(thing)), Json.toJson(thing).as[Thing])
   }
 }

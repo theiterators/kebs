@@ -2,7 +2,7 @@ package pl.iterators.kebs.core
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.{ValueClass, ValueClassLike}
+import pl.iterators.kebs.core.valueclasses.{ValueClass, ValueClassLike}
 
 object ValueClassDerivesTestDomain {
   final case class Email(value: String) derives ValueClass

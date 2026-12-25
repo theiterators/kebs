@@ -8,13 +8,13 @@ title: JSON derivation
 ```scala mdoc:invisible
 import io.circe.{Codec, Encoder}
 import pl.iterators.kebs.circe.{KebsCirce, KebsCirceSemiauto}
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 
 final case class Thing(name: String, size: Option[Int])
 
 object JsonChecks {
   import pl.iterators.kebs.core.json.JsonConfig
-  import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+  import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 
   sealed trait Shape
   final case class Rect(w: Double, h: Double) extends Shape

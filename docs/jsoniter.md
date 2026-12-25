@@ -8,7 +8,7 @@ title: Jsoniter
 ```scala mdoc:invisible
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
-import pl.iterators.kebs.core.macros.{CaseClass1ToValueClass, ValueClass}
+import pl.iterators.kebs.core.valueclasses.{CaseClass1ToValueClass, ValueClass}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 
 object ThingProtocol extends KebsJsoniter with CaseClass1ToValueClass
@@ -45,7 +45,7 @@ kebs-jsoniter does not depend on jsoniter-scala-macros. Add it yourself if you u
 
 ```scala mdoc:compile-only
 import com.github.plokhotnyuk.jsoniter_scala.core._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 
 object ThingProtocol extends KebsJsoniter with CaseClass1ToValueClass
@@ -62,7 +62,7 @@ Or, without a protocol of your own, import:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.jsoniter._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
 ```
 
 ```scala mdoc:invisible
@@ -71,7 +71,7 @@ object BasicChecks {
   def protocol = { import ThingProtocol._; (writeToString(thing), readFromString[Thing](writeToString(thing))) }
   def packages = {
     import pl.iterators.kebs.jsoniter._
-    import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+    import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
     (writeToString(thing), readFromString[Thing](writeToString(thing)))
   }
   def things = { import ThingProtocol._; readFromString[List[Thing]](writeToString(List(thing))) }

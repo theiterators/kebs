@@ -1,6 +1,6 @@
 package pl.iterators.kebs.testkit
 
-import pl.iterators.kebs.core.macros.ValueClass
+import pl.iterators.kebs.core.valueclasses.ValueClass
 
 object semiauto {
   final case class Id(value: String)

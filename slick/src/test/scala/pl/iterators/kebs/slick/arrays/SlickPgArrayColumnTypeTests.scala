@@ -3,7 +3,7 @@ package pl.iterators.kebs.slick.arrays
 import com.github.tminglei.slickpg._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import pl.iterators.kebs.testkit.model.Color
 

@@ -48,7 +48,7 @@ Provides automatic `FromStringUnmarshaller` for value classes, enums, and instan
 ```scala mdoc:compile-only
 import pl.iterators.kebs.pekkohttp.unmarshallers.KebsPekkoHttpUnmarshallers
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.time.YearMonthString
 
 // For Scala 3 enums and scala.Enumeration, use instead:
@@ -91,7 +91,7 @@ import java.net.URI
 import java.time.{DayOfWeek, Instant, ZonedDateTime}
 import java.util.UUID
 import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.enumeratum.KebsValueEnumeratum
 import pl.iterators.kebs.enums.KebsEnum
 import pl.iterators.kebs.instances.net.URIString
@@ -118,7 +118,7 @@ import Matchers._
 object PackageChecks {
   import org.apache.pekko.http.scaladsl.server.PathMatcher1
   import org.apache.pekko.http.scaladsl.server.Directives.LongNumber
-  import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+  import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
   import pl.iterators.kebs.pekkohttp.matchers._
   val userId: PathMatcher1[UserId] = LongNumber.as[UserId]
 }

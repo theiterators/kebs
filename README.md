@@ -38,7 +38,7 @@ With kebs, you mix two traits into an object and import it:
 ```scala
 import io.circe.syntax._
 import pl.iterators.kebs.circe.KebsCirce
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 
 case class UserId(value: String)
 case class Email(value: String)

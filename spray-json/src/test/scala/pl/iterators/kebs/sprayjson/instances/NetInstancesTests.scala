@@ -28,7 +28,7 @@ class NetInstancesTests extends AnyFunSuite with Matchers with DefaultJsonProtoc
   }
 
   test("a type with an InstanceConverter has no ValueClassLike") {
-    import pl.iterators.kebs.core.macros.ValueClassLike
+    import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
     "implicitly[ValueClassLike[URI, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, URI]]" shouldNot typeCheck

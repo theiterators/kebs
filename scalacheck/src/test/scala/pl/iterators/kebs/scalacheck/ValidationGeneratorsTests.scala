@@ -3,7 +3,7 @@ package pl.iterators.kebs.scalacheck
 import org.scalacheck.Arbitrary
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.testkit.validation._
 
 class ValidationGeneratorsTests extends AnyFunSuite with Matchers {

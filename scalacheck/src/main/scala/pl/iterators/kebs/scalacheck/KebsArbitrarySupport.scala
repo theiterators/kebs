@@ -2,7 +2,7 @@ package pl.iterators.kebs.scalacheck
 
 import org.scalacheck.{Arbitrary, Gen}
 import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
 import java.net.URI
 import java.time.temporal.{ChronoUnit, TemporalAdjusters}

@@ -2,7 +2,7 @@ package pl.iterators.kebs.slick
 
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pl.iterators.kebs.slick.hstore.KebsHStoreColumnExtensionMethods
 import slick.ast.{BaseTypedType, NumericTypedType}
 import slick.jdbc.{JdbcProfile, JdbcType}

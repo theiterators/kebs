@@ -6,7 +6,7 @@ title: PureConfig
 # kebs-pureconfig
 
 ```scala mdoc:invisible
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.pureconfig.KebsPureConfig
 ```
 
@@ -29,7 +29,7 @@ libraryDependencies ++= Seq(
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.pureconfig._
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
 ```
 
 Or as a mixin:

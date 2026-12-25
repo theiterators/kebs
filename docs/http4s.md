@@ -35,7 +35,7 @@ import java.time.{DayOfWeek, Instant, Year}
 import java.util.{Currency, UUID}
 import org.http4s.HttpRoutes
 import org.http4s.dsl.io._
-import pl.iterators.kebs.core.macros.ValueClass
+import pl.iterators.kebs.core.valueclasses.ValueClass
 ```
 
 ```scala mdoc:silent

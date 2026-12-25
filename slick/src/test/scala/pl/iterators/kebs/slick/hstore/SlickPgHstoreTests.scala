@@ -3,7 +3,7 @@ package pl.iterators.kebs.slick.hstore
 import com.github.tminglei.slickpg._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import slick.lifted.ProvenShape
 
 import java.time.YearMonth
@@ -42,7 +42,7 @@ class SlickPgHstoreTests extends AnyFunSuite with Matchers {
   }
 
   test("a converted type is not a value class") {
-    import pl.iterators.kebs.core.macros.ValueClassLike
+    import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
     "implicitly[ValueClassLike[YearMonth, String]]" shouldNot typeCheck
     "implicitly[ValueClassLike[String, YearMonth]]" shouldNot typeCheck

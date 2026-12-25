@@ -3,7 +3,7 @@ package pl.iterators.kebs.slick.arrays
 import com.github.tminglei.slickpg._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import slick.lifted.ProvenShape
 
 import java.time.YearMonth
@@ -39,8 +39,8 @@ class SlickPgArrayTests extends AnyFunSuite with Matchers {
   }
 
   test("a converted type is not a value class") {
-    "implicitly[pl.iterators.kebs.core.macros.ValueClassLike[YearMonth, String]]" shouldNot typeCheck
-    "implicitly[pl.iterators.kebs.core.macros.ValueClassLike[String, YearMonth]]" shouldNot typeCheck
+    "implicitly[pl.iterators.kebs.core.valueclasses.ValueClassLike[YearMonth, String]]" shouldNot typeCheck
+    "implicitly[pl.iterators.kebs.core.valueclasses.ValueClassLike[String, YearMonth]]" shouldNot typeCheck
   }
 
   test("array operators on a List column of a value class") {

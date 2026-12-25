@@ -2,7 +2,7 @@ package pl.iterators.kebs.pureconfig
 
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.core.instances.InstanceConverter
-import pl.iterators.kebs.core.macros.ValueClassLike
+import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pureconfig.error.{CannotConvert, UserValidationFailed}
 import pureconfig.{ConfigReader, ConfigWriter}
 

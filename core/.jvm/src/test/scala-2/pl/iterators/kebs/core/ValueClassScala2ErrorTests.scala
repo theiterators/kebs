@@ -18,7 +18,7 @@ class ValueClassScala2ErrorTests extends AnyFunSuite with Matchers {
     val toolBox = currentMirror.mkToolBox()
     intercept[ToolBoxError](
       toolBox.typecheck(
-        toolBox.parse(s"import pl.iterators.kebs.core.macros._; import pl.iterators.kebs.core.ValueClassScala2ErrorDomain._; $code")
+        toolBox.parse(s"import pl.iterators.kebs.core.valueclasses._; import pl.iterators.kebs.core.ValueClassScala2ErrorDomain._; $code")
       )
     ).getMessage
   }
