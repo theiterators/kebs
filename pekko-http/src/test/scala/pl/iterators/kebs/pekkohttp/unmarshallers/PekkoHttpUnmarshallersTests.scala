@@ -104,7 +104,7 @@ class PekkoHttpUnmarshallersTests
     Get("/?greeting=blah") ~> testRoute ~> check {
       rejection shouldEqual MalformedQueryParamRejection(
         "greeting",
-        "Invalid value 'blah'. Expected one of: Hello, GoodBye, Hi, Bye",
+        "blah should be one of Hello, GoodBye, Hi, Bye",
         None
       )
     }
@@ -118,7 +118,7 @@ class PekkoHttpUnmarshallersTests
       responseAs[String] shouldEqual "Book"
     }
     Get("/?libraryItem=10") ~> testRoute ~> check {
-      rejection shouldEqual MalformedQueryParamRejection("libraryItem", "Invalid value '10'. Expected one of: 1, 2, 3, 4", None)
+      rejection shouldEqual MalformedQueryParamRejection("libraryItem", "10 is not a member of 1, 2, 3, 4", None)
     }
   }
 
@@ -153,7 +153,7 @@ class PekkoHttpUnmarshallersTests
       responseAs[String] shouldEqual "Medium"
     }
     Get("/?shirtSize=XL") ~> testRoute ~> check {
-      rejection shouldEqual MalformedQueryParamRejection("shirtSize", "Invalid value 'XL'. Expected one of: S, M, L", None)
+      rejection shouldEqual MalformedQueryParamRejection("shirtSize", "XL is not a member of S, M, L", None)
     }
   }
 

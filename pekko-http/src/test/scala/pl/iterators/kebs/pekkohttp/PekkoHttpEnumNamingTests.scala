@@ -16,6 +16,9 @@ class PekkoHttpEnumNamingTests extends AnyFunSuite with Matchers with Directives
   test("enum parameters use the EnumNaming in scope") {
     val route = parameters(Symbol("color").as[Color])(color => complete(color.toString))
     Get("/?color=dark_blue") ~> route ~> check(responseAs[String] shouldEqual "DarkBlue")
+    Get("/?color=DarkBlue") ~> route ~> check {
+      rejection shouldEqual MalformedQueryParamRejection("color", "DarkBlue should be one of RED, DARK_BLUE", None)
+    }
   }
 
   test("enum path segments use the EnumNaming in scope") {
@@ -27,7 +30,7 @@ class PekkoHttpEnumNamingTests extends AnyFunSuite with Matchers with Directives
     val route = parameters("color".as(enumUnmarshaller(implicitly[EnumLike[Color]])))(color => complete(color.toString))
     Get("/?color=darkblue") ~> route ~> check(responseAs[String] shouldEqual "DarkBlue")
     Get("/?color=DARK_BLUE") ~> route ~> check {
-      rejection shouldEqual MalformedQueryParamRejection("color", "Invalid value 'DARK_BLUE'. Expected one of: Red, DarkBlue", None)
+      rejection shouldEqual MalformedQueryParamRejection("color", "DARK_BLUE should be one of Red, DarkBlue", None)
     }
   }
 }

@@ -91,9 +91,7 @@ trait KebsHttp4s {
   ): QueryParamDecoder[T] = qpd.emap(orParseFailure(rep.decodeEither))
   implicit def enumQueryParamDecoder[E](implicit e: EnumLike[E], naming: EnumNaming): QueryParamDecoder[E] = {
     val named = naming.applyTo(e)
-    QueryParamDecoder[String].emap(str =>
-      naming.lookup(named, str).toRight(ParseFailure(s"enum case not found: $str", s"enum case not found: $str"))
-    )
+    QueryParamDecoder[String].emap(str => naming.lookup(named, str).toRight(parseFailure(named.unknownNameMessage(str))))
   }
   implicit def valueEnumQueryParamDecoder[V, E <: ValueEnumLikeEntry[V]](implicit
       e: ValueEnumLike[V, E],
