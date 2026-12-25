@@ -13,7 +13,6 @@ import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DayOfWeekInt, YearMonthString}
 import pl.iterators.kebs.http4sstir.domain.Domain._
-import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
 
 import scala.concurrent.duration._
 import java.time.{DayOfWeek, YearMonth}

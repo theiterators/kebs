@@ -44,7 +44,6 @@ abstract class SprayPekkoHttpTestBase extends AnyFunSuite with Matchers with Bef
 class SprayPekkoHttpTests extends SprayPekkoHttpTestBase {
   import SprayPekkoHttpTestDomain._
   import Protocol._
-  import system.dispatcher
 
   test("case classes and sealed hierarchies are sent as JSON") {
     sent(Thing(1, "x")) shouldBe ((json, """{"a":1,"b":"x"}"""))

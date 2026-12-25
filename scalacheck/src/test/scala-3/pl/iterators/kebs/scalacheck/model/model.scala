@@ -2,7 +2,6 @@ package pl.iterators.kebs.scalacheck
 
 import pl.iterators.kebs.opaque.Opaque
 import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
-import java.time._
 
 package object model {
   enum Greeting {

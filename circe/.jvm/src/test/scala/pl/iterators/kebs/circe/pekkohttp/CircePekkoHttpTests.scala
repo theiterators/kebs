@@ -42,7 +42,6 @@ abstract class CircePekkoHttpTestBase extends AnyFunSuite with Matchers with Bef
 class CircePekkoHttpTests extends CircePekkoHttpTestBase {
   import CircePekkoHttpTestDomain._
   import Protocol._
-  import system.dispatcher
 
   test("case classes and sealed hierarchies are sent as JSON") {
     sent(Thing(1, "x")) shouldBe ((json, """{"a":1,"b":"x"}"""))

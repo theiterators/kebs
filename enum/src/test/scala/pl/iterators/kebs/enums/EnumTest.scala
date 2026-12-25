@@ -1,6 +1,5 @@
 package pl.iterators.kebs.enums
 
-import scala.collection.immutable
 import org.scalacheck.Prop.forAll
 import org.scalacheck.{Gen, Properties}
 import pl.iterators.kebs.core.enums.EnumLike

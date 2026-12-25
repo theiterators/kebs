@@ -121,9 +121,7 @@ class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToVal
   }
 
   test("value enum deserialization error") {
-    import LongGreeting._
     val decoder = implicitly[Reads[LongGreeting]]
     decoder.reads(JsNumber(4)) shouldBe a[JsError]
   }
-
 }
