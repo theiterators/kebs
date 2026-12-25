@@ -3,7 +3,7 @@ package pl.iterators.kebs.jsoniter.enums
 import com.github.plokhotnyuk.jsoniter_scala.core.{JsonReader, JsonValueCodec, JsonWriter}
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
-trait KebsJsoniterEnumsBase {
+trait KebsJsoniterEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   def namedEnumCodec[E](`enum`: EnumLike[E], naming: EnumNaming): JsonValueCodec[E] = {
     val named = naming.applyTo(`enum`)
     new JsonValueCodec[E] {
@@ -20,25 +20,18 @@ trait KebsJsoniterEnumsBase {
   def enumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E]          = namedEnumCodec(`enum`, EnumNaming.default)
   def uppercaseEnumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(`enum`, EnumNaming.uppercase)
   def lowercaseEnumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(`enum`, EnumNaming.lowercase)
+
+  implicit def enumCodecImpl[E](implicit ev: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(ev, kebsEnumNaming)
 }
 
-trait KebsJsoniterEnums extends KebsJsoniterEnumsBase {
-  // in each of the three traits and not in their base, so that two of them do not mix (one would silently win)
-  protected def kebsJsoniterEnums: Unit = ()
-
-  implicit def enumCodecImpl[E](implicit ev: EnumLike[E], naming: EnumNaming): JsonValueCodec[E] = namedEnumCodec(ev, naming)
-}
+trait KebsJsoniterEnums extends KebsJsoniterEnumsBase
 
 trait KebsJsoniterEnumsUppercase extends KebsJsoniterEnumsBase {
-  protected def kebsJsoniterEnums: Unit = ()
-
-  implicit def enumCodecImpl[E](implicit ev: EnumLike[E]): JsonValueCodec[E] = uppercaseEnumCodec(ev)
+  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 trait KebsJsoniterEnumsLowercase extends KebsJsoniterEnumsBase {
-  protected def kebsJsoniterEnums: Unit = ()
-
-  implicit def enumCodecImpl[E](implicit ev: EnumLike[E]): JsonValueCodec[E] = lowercaseEnumCodec(ev)
+  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsJsoniterValueEnums {

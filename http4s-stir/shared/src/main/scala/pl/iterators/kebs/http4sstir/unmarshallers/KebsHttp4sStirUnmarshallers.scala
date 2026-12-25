@@ -7,7 +7,7 @@ import pl.iterators.stir.unmarshalling.PredefinedFromStringUnmarshallers._
 import cats.effect.IO
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
-trait KebsHttp4sStirEnumUnmarshallers {
+trait KebsHttp4sStirEnumUnmarshallers extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   final def enumUnmarshaller[E](`enum`: EnumLike[E]): FromStringUnmarshaller[E] = namedEnumUnmarshaller(`enum`, EnumNaming.default)
 
   final def namedEnumUnmarshaller[E](`enum`: EnumLike[E], naming: EnumNaming): FromStringUnmarshaller[E] = {
@@ -20,8 +20,8 @@ trait KebsHttp4sStirEnumUnmarshallers {
     }
   }
 
-  implicit def kebsEnumUnmarshaller[E](implicit ev: EnumLike[E], naming: EnumNaming): FromStringUnmarshaller[E] =
-    namedEnumUnmarshaller(ev, naming)
+  implicit def kebsEnumUnmarshaller[E](implicit ev: EnumLike[E]): FromStringUnmarshaller[E] =
+    namedEnumUnmarshaller(ev, kebsEnumNaming)
 }
 
 private[http4sstir] trait LowerPriorityKebsHttp4sStirValueEnumUnmarshallers {
