@@ -7,7 +7,7 @@ import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.instances.time.LocalDateTimeString
 import pl.iterators.kebs.instances.time.mixins.{DurationNanosLong, InstantEpochMilliLong}
 import pl.iterators.kebs.core.instances.InstanceConverter
-import play.api.libs.json.{Format, JsNumber, JsString, JsSuccess}
+import play.api.libs.json.{Format, JsError, JsNumber, JsString, JsSuccess}
 
 import java.time._
 import java.time.format.DateTimeFormatter
@@ -106,5 +106,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
 
     jf.writes(obj) shouldBe JsString(value)
     jf.reads(JsString(value)) shouldBe JsSuccess(obj)
+    jf.reads(JsString("2007-12-03")) shouldBe
+    JsError("class java.time.LocalDateTime cannot be parsed from 2007-12-03 – should be in format yyyy/MM/dd HH:mm")
   }
 }

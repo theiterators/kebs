@@ -111,5 +111,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
 
     encoder(obj) shouldBe Json.fromString(value)
     decoder(Json.fromString(value).hcursor) shouldBe Right(obj)
+    decoder(Json.fromString("2007-12-03").hcursor).left.map(_.message) shouldBe
+    Left("class java.time.LocalDateTime cannot be parsed from 2007-12-03 – should be in format yyyy/MM/dd HH:mm")
   }
 }

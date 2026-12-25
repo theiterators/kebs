@@ -106,5 +106,7 @@ class TimeInstancesMixinTests extends AnyFunSuite with Matchers {
 
     jf.write(obj) shouldBe JsString(value)
     jf.read(JsString(value)) shouldBe obj
+    the[DeserializationException] thrownBy jf.read(JsString("2007-12-03")) should have message
+    "class java.time.LocalDateTime cannot be parsed from 2007-12-03 – should be in format yyyy/MM/dd HH:mm"
   }
 }
