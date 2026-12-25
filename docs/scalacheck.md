@@ -5,7 +5,7 @@ title: ScalaCheck
 
 # kebs-scalacheck
 
-`Arbitrary` instances for ScalaCheck, derived by kebs, on JVM, Scala.js and Scala Native (since kebs 3).
+`Arbitrary` instances for ScalaCheck, derived by kebs, on JVM, [Scala.js and Scala Native](intro.md#install) (both since kebs 3).
 
 ## Setup
 
@@ -27,7 +27,7 @@ import pl.iterators.kebs.scalacheck.KebsArbitrarySupport._
 
 or mix `KebsArbitrarySupport` into an object of your own, and import that. `import pl.iterators.kebs.scalacheck._` alone brings only `generate` (see below), no instances. `KebsArbitrarySupport` gives `Arbitrary` instances for:
 - case classes and sealed hierarchies (Scala 3 enums too), derived by kebs
-- value classes and single-field case classes with `CaseClass1ToValueClass` or `derives ValueClass`, from the wrapped value; a value that `ValueClassLike.from` rejects is not generated
+- value classes, from the wrapped value; a value that `ValueClassLike.from` rejects is not generated
 - opaque types (Scala 3)
 - enums and value enums, from their values, when their support is in scope (`KebsEnum`, `KebsEnumeratum`, … — see [enums](enums.md))
 - common Java types: `Instant`, `ZonedDateTime`, `LocalDate`, `LocalDateTime`, `LocalTime`, `Duration`, `URI`, `URL` (Scala.js and Scala Native have no `URL`). The `java.time` values are in UTC, whatever the system's time zone

@@ -12,13 +12,13 @@ import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.macros.ValueClassLike
 ```
 
-In these pages, a "value class" is a case class with exactly one field that is [marked](#valueclasslikevc-f1) for kebs. It may extend `AnyVal` but does not have to, and extending `AnyVal` does not mark it.
+In Scala, a "value class" is a class that extends `AnyVal`. In these pages it is something else: a case class with exactly one field that is [marked](#valueclasslikevc-f1) for kebs, which treats it as the value inside. It may extend `AnyVal` but does not have to, and extending `AnyVal` does not mark it. Marked or not, a case class with exactly one field is called a single-field case class.
 
 Kebs is built on four typeclasses. Each integration module (circe, slick, pekko-http, etc.) provides implicit derivation rules that delegate to these.
 
 ## ValueClassLike[VC, F1]
 
-Represents an isomorphism between a wrapper type `VC` and its underlying type `F1`.
+Connects a type `VC` that wraps one value with `F1`, the type of that value.
 
 ```scala
 final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, validate: F1 => Either[String, VC]) {
@@ -27,7 +27,7 @@ final class ValueClassLike[VC, F1](val apply: F1 => VC, val unapply: VC => F1, v
 ```
 
 Instances are derived for:
-- Case classes with exactly one field (value classes among them) that are marked as value classes (below)
+- Value classes: the single-field case classes that you mark (below)
 - Tagged types (`String @@ MyTag`) declared with kebs-tagged-meta's `@tagged` (Scala 2)
 - Opaque types (Scala 3)
 
@@ -76,7 +76,7 @@ assert(implicitly[ValueClassLike[Email, String]].apply("a@b.c") == Email("a@b.c"
 assert(implicitly[ValueClassLike[Phone, String]].unapply(Phone("123")) == "123")
 ```
 
-Only a type with exactly one field can be marked. To treat every single-field case class as its field, mix in `CaseClass1ToValueClass` instead, or import its companion's members:
+Only a single-field case class can be marked. To mark every one of them, mix in `CaseClass1ToValueClass` instead, or import its companion's members:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.core.macros.CaseClass1ToValueClass
@@ -90,7 +90,7 @@ import pl.iterators.kebs.core.macros.CaseClass1ToValueClass._
 
 The derivation lives in `ValueClassLike`'s companion, so an instance in the type's own companion always wins over it.
 
-Integration modules use `ValueClassLike` to bridge wrapper types to their underlying representations — e.g. a `BaseColumnType[VC]` is derived from `BaseColumnType[F1]` + `ValueClassLike[VC, F1]`.
+Integration modules use `ValueClassLike` to treat a `VC` as its `F1` — e.g. a `BaseColumnType[VC]` is derived from `BaseColumnType[F1]` + `ValueClassLike[VC, F1]`.
 
 ## EnumLike[T]
 
@@ -183,7 +183,7 @@ InstanceConverter[UUID, String](_.toString, UUID.fromString, Some("xxxxxxxx-xxxx
 
 The optional `format` string is used in error messages when `decode` fails (throws `DecodeErrorException`). Modules read through `decodeEither`, which returns that message; override it to validate without exceptions. One that throws all the same is a rejection in every module but kebs-slick.
 
-Unlike `ValueClassLike`, `InstanceConverter` is for types that are not simple wrappers — they have their own structure and parsing can fail.
+Unlike `ValueClassLike`, `InstanceConverter` is for types that do not wrap one value: they have a structure of their own, which has to be parsed.
 
 The `kebs-instances` module provides pre-built converters for `java.time` types, `UUID`, `URI`, `Currency`, `Locale`, etc.
 
@@ -193,16 +193,16 @@ Field and constructor naming, `None` handling, discriminator and default values 
 
 ## Stdlib typeclass derivation
 
-The `kebs-core` `support` package automatically derives standard Scala typeclasses for wrapper types:
+The `kebs-core` `support` package automatically derives standard Scala typeclasses for every type with a `ValueClassLike`:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.core.support._
 ```
 
 This provides:
-- `Numeric[A]` — when `A` wraps a numeric type (enables `.sum`, `.min`, `.max`, arithmetic)
-- `Integral[A]` — integer division for `Int`/`Long`-backed wrappers
-- `Fractional[A]` — real division for `BigDecimal`/`Double`-backed wrappers
+- `Numeric[A]` — when `A` wraps a number (enables `.sum`, `.min`, `.max`, arithmetic)
+- `Integral[A]` — integer division, when `A` wraps an `Int`, a `Long` or the like
+- `Fractional[A]` — real division, when `A` wraps a `BigDecimal`, a `Double` or the like
 - `Ordering[A]` — sorting and comparison (via `Numeric`)
 - `PartialOrdering[A]` — partial order derivation
 - `Equiv[A]` — equivalence derivation
