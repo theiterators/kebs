@@ -49,6 +49,6 @@ The schemas of converted types have a `format`: `"date"` for `LocalDate`, `"date
 
 ### Enum casing
 
-Mix in `KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` or their `Lowercase` counterparts instead of `KebsBaklavaEnumsParams` and `KebsBaklavaEnumsSchema`. For another [naming style](enums.md#naming-styles), override `kebsEnumNaming` in the object: its parameters and its schemas have the same names.
+For another [naming style](enums.md#naming-styles), override `kebsEnumNaming` in the object: its parameters and its schemas have the same names.
 
 `KebsBaklavaEnumsParams` is three traits: `KebsBaklavaEnumsPathParams`, `KebsBaklavaEnumsQueryParams` and `KebsBaklavaEnumsHeaders`. Mix them into objects of their own where one of the three is [named differently](enums.md#different-names-in-different-places).

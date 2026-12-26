@@ -170,13 +170,11 @@ trait SnakeCaseProfile extends ExPostgresProfile with KebsSlickSupport {
 }
 ```
 
-`KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, also inner traits of `KebsSlickSupport`, take the place of `KebsEnumImplicits` for lower and upper case. They cannot be mixed in next to it: they also store value enums differently (below).
-
 ### Value enums
 
-Value enums (entries with a typed `.value`) are stored by their value with all three traits, so the casing does not affect them.
+Value enums (entries with a typed `.value`) are stored by their value, so the naming does not affect them.
 
-A Scala 3 enum with a value is also a plain enum where both `KebsEnum` and `KebsValueEnum` are in scope. Its value is then stored only by `KebsEnumImplicits`, in ordinary and hstore columns; `List` and `Seq` columns, and the casing variants, store its name. Without `KebsEnum`, it is stored by value everywhere.
+A Scala 3 enum with a value is also a plain enum where both `KebsEnum` and `KebsValueEnum` are in scope. Its value is then stored in ordinary and hstore columns, and its name in `List` and `Seq` columns. Without `KebsEnum`, it is stored by value everywhere, and without `KebsValueEnum` by name. The deprecated `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits` [store its name everywhere](migration-3.0.md#the-presets-are-deprecated).
 
 Enums and value enums also work as Postgres array column types (`List[MyEnum]`, `Seq[MyEnum]`) and as hstore map keys/values. With `ArrayImplicits`, slick-pg's array operators work on these columns:
 

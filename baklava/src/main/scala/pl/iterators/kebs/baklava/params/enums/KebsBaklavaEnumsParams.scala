@@ -38,10 +38,18 @@ trait KebsBaklavaEnumsParamsBase extends KebsBaklavaEnumsQueryParams with KebsBa
 
 trait KebsBaklavaEnumsParams extends KebsBaklavaEnumsParamsBase
 
+@deprecated(
+  "extend KebsBaklavaEnumsParams and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsBaklavaEnumsUppercaseParams extends KebsBaklavaEnumsParamsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
+@deprecated(
+  "extend KebsBaklavaEnumsParams and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsBaklavaEnumsLowercaseParams extends KebsBaklavaEnumsParamsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }

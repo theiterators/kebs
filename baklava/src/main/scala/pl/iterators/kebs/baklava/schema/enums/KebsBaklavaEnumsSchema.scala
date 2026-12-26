@@ -26,10 +26,18 @@ trait KebsBaklavaEnumsSchemaBase extends _root_.pl.iterators.kebs.core.enums.Keb
 
 trait KebsBaklavaEnumsSchema extends KebsBaklavaEnumsSchemaBase
 
+@deprecated(
+  "extend KebsBaklavaEnumsSchema and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsBaklavaEnumsUppercaseSchema extends KebsBaklavaEnumsSchemaBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
+@deprecated(
+  "extend KebsBaklavaEnumsSchema and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsBaklavaEnumsLowercaseSchema extends KebsBaklavaEnumsSchemaBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }

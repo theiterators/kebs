@@ -7,12 +7,12 @@ package enums
 )
 object `package` extends KebsBaklavaEnumsSchema with KebsBaklavaValueEnumsSchema {
   @deprecated(
-    "extend KebsBaklavaEnumsUppercaseSchema with KebsBaklavaValueEnumsSchema in an object of your own and import that: the ready-made objects are removed in kebs 4",
+    "extend KebsBaklavaEnumsSchema with KebsBaklavaValueEnumsSchema in an object of your own, override kebsEnumNaming with EnumNaming.uppercase and import that: the ready-made objects are removed in kebs 4",
     "3.0.0"
   )
   object uppercase extends KebsBaklavaEnumsUppercaseSchema with KebsBaklavaValueEnumsSchema
   @deprecated(
-    "extend KebsBaklavaEnumsLowercaseSchema with KebsBaklavaValueEnumsSchema in an object of your own and import that: the ready-made objects are removed in kebs 4",
+    "extend KebsBaklavaEnumsSchema with KebsBaklavaValueEnumsSchema in an object of your own, override kebsEnumNaming with EnumNaming.lowercase and import that: the ready-made objects are removed in kebs 4",
     "3.0.0"
   )
   object lowercase extends KebsBaklavaEnumsLowercaseSchema with KebsBaklavaValueEnumsSchema

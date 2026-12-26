@@ -11,10 +11,18 @@ trait KebsJsoniterSemiauto extends KebsJsoniterDeriveCompat {
 
 trait KebsJsoniter extends KebsJsoniterSemiauto with KebsJsoniterAutoCompat
 
+@deprecated(
+  "extend KebsJsoniter and override kebsJsonConfig with super.kebsJsonConfig.withFieldNaming(Naming.snakeCase): the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsJsoniterSnakified extends KebsJsoniter {
   override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
 }
 
+@deprecated(
+  "extend KebsJsoniter and override kebsJsonConfig with super.kebsJsonConfig.withFieldNaming(Naming.capitalized): the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsJsoniterCapitalized extends KebsJsoniter {
   override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
 }

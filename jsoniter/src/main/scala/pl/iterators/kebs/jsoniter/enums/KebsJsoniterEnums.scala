@@ -17,8 +17,10 @@ trait KebsJsoniterEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnum
     }
   }
 
-  def enumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E]          = namedEnumCodec(`enum`, EnumNaming.default)
+  def enumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(`enum`, EnumNaming.default)
+  @deprecated("use namedEnumCodec with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
   def uppercaseEnumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(`enum`, EnumNaming.uppercase)
+  @deprecated("use namedEnumCodec with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
   def lowercaseEnumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(`enum`, EnumNaming.lowercase)
 
   implicit def enumCodecImpl[E](implicit ev: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(ev, kebsEnumNaming)
@@ -26,10 +28,18 @@ trait KebsJsoniterEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnum
 
 trait KebsJsoniterEnums extends KebsJsoniterEnumsBase
 
+@deprecated(
+  "extend KebsJsoniterEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsJsoniterEnumsUppercase extends KebsJsoniterEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
+@deprecated(
+  "extend KebsJsoniterEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsJsoniterEnumsLowercase extends KebsJsoniterEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }

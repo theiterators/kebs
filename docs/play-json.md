@@ -85,15 +85,21 @@ assert(Json.stringify(ExplicitChecks.format.writes(BasicChecks.thing)) == """{"i
 
 They also tell why a type cannot be derived. Through an implicit search, play's own "No Json serializer found" hides the reason.
 
-## Snakified / capitalized field names
+## Field names
+
+Fields are written as they are named. For snake case, set it in `kebsJsonConfig` of the protocol:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.playjson.KebsPlayJsonSnakified // or KebsPlayJsonCapitalized
+import pl.iterators.kebs.core.json.JsonConfig
+import pl.iterators.kebs.core.naming.Naming
+import pl.iterators.kebs.playjson.KebsPlayJson
 
-object ThingProtocol extends KebsPlayJsonSnakified // userId is written as "user_id", or as "UserId"
+object ThingProtocol extends KebsPlayJson {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase) // userId is written as "user_id"
+}
 ```
 
-Other styles are set in the [configuration](json.md#configuration).
+The other styles and settings are in the [configuration](json.md#configuration).
 
 ## Enum support
 
@@ -108,15 +114,18 @@ object ThingProtocol extends KebsPlayJson
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
-The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `KebsPlayJsonEnumsUppercase` and `KebsPlayJsonEnumsLowercase` are `KebsPlayJsonEnums` with upper and lower case set.
+The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles).
 
 ```scala mdoc:invisible
 enum Shade { case DarkBlue }
 object EnumChecks {
-  import pl.iterators.kebs.playjson.enums.{KebsPlayJsonEnums, KebsPlayJsonEnumsUppercase}
+  import pl.iterators.kebs.core.enums.EnumNaming
+  import pl.iterators.kebs.playjson.enums.KebsPlayJsonEnums
   import pl.iterators.kebs.enums.KebsEnum
   object Names     extends KebsPlayJson with KebsEnum with KebsPlayJsonEnums
-  object Uppercase extends KebsPlayJson with KebsEnum with KebsPlayJsonEnumsUppercase
+  object Uppercase extends KebsPlayJson with KebsEnum with KebsPlayJsonEnums {
+    override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  }
   def names     = { import Names._; Json.stringify(Json.toJson(Shade.DarkBlue: Shade)) }
   def uppercase = { import Uppercase._; Json.stringify(Json.toJson(Shade.DarkBlue: Shade)) }
 }
