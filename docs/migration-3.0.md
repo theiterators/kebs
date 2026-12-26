@@ -172,18 +172,20 @@ A trait adds instances; how they are written is a member of your object. A trait
 |---|---|
 | `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`; their counterparts in spray-json, play-json, jsoniter, doobie and baklava (`KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` and so on) | the trait without the casing (`KebsCirceEnums`), with `kebsEnumNaming` overridden |
 | slick: `KebsUppercaseEnumImplicits` and `KebsLowercaseEnumImplicits` | `KebsEnumImplicits`, with `kebsEnumNaming` overridden |
+| `KebsCirceSnakified` and `KebsCirceCapitalized`; their counterparts in spray-json, play-json and jsoniter | the protocol trait (`KebsCirce`), with `kebsJsonConfig` overridden |
 
 ```scala
 // before
-object JsonProtocol extends KebsCirce with KebsCirceEnumsUppercase with KebsEnumeratum
+object JsonProtocol extends KebsCirceSnakified with KebsCirceEnumsUppercase with KebsEnumeratum
 
 // after
 object JsonProtocol extends KebsCirce with KebsCirceEnums with KebsEnumeratum {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
   override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 ```
 
-The naming is of the whole object, with the deprecated traits too. Where one object mixes in two of different casing (`KebsCirceEnumsUppercase with KebsDoobieEnumsLowercase`), the one mixed in last counts for both; in kebs 2 each had its own. Make it [two objects](enums.md#different-names-in-different-places).
+The enum naming is of the whole object, with the deprecated traits too. Where one object mixes in two of different casing (`KebsCirceEnumsUppercase with KebsDoobieEnumsLowercase`), the one mixed in last counts for both; in kebs 2 each had its own. Make it [two objects](enums.md#different-names-in-different-places).
 
 **slick:** with `KebsEnumImplicits`, a Scala 3 enum with a value is stored by its value in ordinary and hstore columns where `KebsValueEnum` is in scope too. The deprecated traits store its name. To keep the name, leave `KebsValueEnum` out of that `API` trait.
 

@@ -24,10 +24,18 @@ trait KebsCirceSemiauto extends KebsCirceDeriveCompat {
 
 trait KebsCirce extends KebsCirceSemiauto with KebsCirceAutoCompat
 
+@deprecated(
+  "extend KebsCirce and override kebsJsonConfig with super.kebsJsonConfig.withFieldNaming(Naming.snakeCase): the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsCirceSnakified extends KebsCirce {
   override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
 }
 
+@deprecated(
+  "extend KebsCirce and override kebsJsonConfig with super.kebsJsonConfig.withFieldNaming(Naming.capitalized): the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsCirceCapitalized extends KebsCirce {
   override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
 }

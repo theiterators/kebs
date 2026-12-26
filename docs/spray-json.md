@@ -99,16 +99,22 @@ assert(ExplicitChecks.format.write(BasicChecks.thing).compactPrint == """{"id":"
 
 `jsonFormatN`, `jsonFormatRec` and `jsonFormatSealed` are deprecated. They are `deriveFormat` restricted to one kind of type: the first two compile only for a case class, `jsonFormatSealed` only for a sealed hierarchy. Recursive types need nothing extra.
 
-## Snakified / capitalized field names
+## Field names
+
+Fields are written as they are named. For snake case, set it in `kebsJsonConfig` of the protocol:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.sprayjson.KebsSprayJsonSnakified // or KebsSprayJsonCapitalized
+import pl.iterators.kebs.core.json.JsonConfig
+import pl.iterators.kebs.core.naming.Naming
+import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json._
 
-object ThingProtocol extends DefaultJsonProtocol with KebsSprayJsonSnakified // userId is written as "user_id", or as "UserId"
+object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase) // userId is written as "user_id"
+}
 ```
 
-Other styles are set in the [configuration](json.md#configuration).
+The other styles and settings are in the [configuration](json.md#configuration).
 
 ## Enum support
 

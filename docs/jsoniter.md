@@ -140,15 +140,21 @@ import ThingProtocol._
 implicit val codec: JsonValueCodec[Option[Thing]] = deriveCodec[Option[Thing]]
 ```
 
-## Snakified / capitalized field names
+## Field names
+
+Fields are written as they are named. For snake case, set it in `kebsJsonConfig` of the protocol:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.jsoniter.KebsJsoniterSnakified // or KebsJsoniterCapitalized
+import pl.iterators.kebs.core.json.JsonConfig
+import pl.iterators.kebs.core.naming.Naming
+import pl.iterators.kebs.jsoniter.KebsJsoniter
 
-object ThingProtocol extends KebsJsoniterSnakified // userId is written as "user_id", or as "UserId"
+object ThingProtocol extends KebsJsoniter {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase) // userId is written as "user_id"
+}
 ```
 
-Other styles are set in the [configuration](json.md#configuration).
+The other styles and settings are in the [configuration](json.md#configuration).
 
 ## Enum support
 

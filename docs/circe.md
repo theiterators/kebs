@@ -82,15 +82,21 @@ assert(ExplicitChecks.codec(BasicChecks.thing).noSpaces == """{"id":"x","tags":[
 
 `io.circe.generic.semiauto` has methods with the same names: see [below](#next-to-circe-generic).
 
-## Snakified / capitalized field names
+## Field names
+
+Fields are written as they are named. For snake case, set it in `kebsJsonConfig` of the protocol:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.circe.KebsCirceSnakified // or KebsCirceCapitalized
+import pl.iterators.kebs.core.json.JsonConfig
+import pl.iterators.kebs.core.naming.Naming
+import pl.iterators.kebs.circe.KebsCirce
 
-object ThingProtocol extends KebsCirceSnakified // userId is written as "user_id", or as "UserId"
+object ThingProtocol extends KebsCirce {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase) // userId is written as "user_id"
+}
 ```
 
-Other styles are set in the [configuration](json.md#configuration).
+The other styles and settings are in the [configuration](json.md#configuration).
 
 ## Enum support
 
