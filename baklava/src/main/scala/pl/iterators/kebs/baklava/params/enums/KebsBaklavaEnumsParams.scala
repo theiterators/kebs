@@ -5,27 +5,36 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 
 import scala.annotation.unused
 
-trait KebsBaklavaEnumsParamsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsBaklavaEnumsQueryParams extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   protected def namedEnumQueryParam[T](_enum: EnumLike[T], naming: EnumNaming): ToQueryParam[T] = new ToQueryParam[T] {
     private val named                     = naming.applyTo(_enum)
     override def apply(t: T): Seq[String] = Seq(named.getName(t))
   }
 
+  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] = namedEnumQueryParam(_enum, kebsEnumNaming)
+}
+
+trait KebsBaklavaEnumsPathParams extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   protected def namedEnumPathParam[T](_enum: EnumLike[T], naming: EnumNaming): ToPathParam[T] = new ToPathParam[T] {
     private val named                = naming.applyTo(_enum)
     override def apply(t: T): String = named.getName(t)
   }
 
+  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T] = namedEnumPathParam(_enum, kebsEnumNaming)
+}
+
+trait KebsBaklavaEnumsHeaders extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   protected def namedEnumHeader[T](_enum: EnumLike[T], naming: EnumNaming): ToHeader[T] = new ToHeader[T] {
     private val named                              = naming.applyTo(_enum)
     override def apply(value: T): Option[String]   = Some(named.getName(value))
     override def unapply(value: String): Option[T] = naming.lookup(named, value)
   }
 
-  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] = namedEnumQueryParam(_enum, kebsEnumNaming)
-  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T]   = namedEnumPathParam(_enum, kebsEnumNaming)
-  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T]         = namedEnumHeader(_enum, kebsEnumNaming)
+  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T] = namedEnumHeader(_enum, kebsEnumNaming)
 }
+
+// a trait for each place, so that an object of its own can name one of them differently
+trait KebsBaklavaEnumsParamsBase extends KebsBaklavaEnumsQueryParams with KebsBaklavaEnumsPathParams with KebsBaklavaEnumsHeaders
 
 trait KebsBaklavaEnumsParams extends KebsBaklavaEnumsParamsBase
 

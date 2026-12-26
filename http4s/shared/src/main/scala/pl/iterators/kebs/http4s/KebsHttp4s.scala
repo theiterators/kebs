@@ -14,7 +14,7 @@ final class PathVar[A] private[http4s] (read: String => Option[A]) {
     if (str.nonEmpty) Try(read(str)).toOption.flatten else None
 }
 
-trait KebsHttp4s extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsHttp4sPathVars extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   object WrappedString {
     def apply[T](implicit rep: ValueClassLike[T, String]): PathVar[T] = new PathVar(str => rep.from(str).toOption)
   }
@@ -82,7 +82,9 @@ trait KebsHttp4s extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
     def apply[T](implicit rep: InstanceConverter[T, UUID]): PathVar[T] =
       new PathVar(str => InstanceConverter.reading(rep)(UUID.fromString(str)).toOption)
   }
+}
 
+trait KebsHttp4sQueryParamDecoders extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   implicit def valueClassLikeQueryParamDecoder[T, U](implicit rep: ValueClassLike[T, U], qpd: QueryParamDecoder[U]): QueryParamDecoder[T] =
     qpd.emap(rep.from(_).left.map(parseFailure))
   @deprecated("use valueClassLikeQueryParamDecoder", "3.0.0")
@@ -104,3 +106,6 @@ trait KebsHttp4s extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
 
   private def parseFailure(message: String): ParseFailure = ParseFailure(message, message)
 }
+
+// a trait for each place, so that an object of its own can name one of them differently
+trait KebsHttp4s extends KebsHttp4sPathVars with KebsHttp4sQueryParamDecoders

@@ -230,3 +230,9 @@ InstanceConverter[Obj, Val] + Encoder[Val]     → Encoder[Obj]
 ```
 
 The same pattern applies to decoders, column types, unmarshallers, etc. You define your domain types, and Kebs provides the glue.
+
+## Objects of your own
+
+The traits of kebs are mixed into an object of your own, which you import where its implicits are needed. What can be set is a member of that object: [`kebsJsonConfig`](json.md#configuration) and [`kebsEnumNaming`](enums.md#naming-styles). An object has one value of each, so what is set differently goes into [another object](enums.md#different-names-in-different-places).
+
+One object for a service is the simplest. Where you import several into one scope, give each trait to one of them only. The implicits of a trait that two of them have are used from neither on Scala 2, which reports a missing instance, and from the object imported last on Scala 3.
