@@ -169,9 +169,11 @@ trait KebsSlickSupport { this: JdbcProfile =>
     def enumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
       namedEnumColumn(`enum`, EnumNaming.default)
 
+    @deprecated("use namedEnumColumn with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
     def uppercaseEnumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
       namedEnumColumn(`enum`, EnumNaming.uppercase)
 
+    @deprecated("use namedEnumColumn with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
     def lowercaseEnumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
       namedEnumColumn(`enum`, EnumNaming.lowercase)
 

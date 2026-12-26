@@ -28,11 +28,15 @@ trait KebsCirceEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNam
     enumEncoder[E](named, (e: E) => named.getName(e))
   }
 
-  def enumDecoder[E](`enum`: EnumLike[E]): Decoder[E]          = namedEnumDecoder(`enum`, EnumNaming.default)
-  def enumEncoder[E](`enum`: EnumLike[E]): Encoder[E]          = namedEnumEncoder(`enum`, EnumNaming.default)
+  def enumDecoder[E](`enum`: EnumLike[E]): Decoder[E] = namedEnumDecoder(`enum`, EnumNaming.default)
+  def enumEncoder[E](`enum`: EnumLike[E]): Encoder[E] = namedEnumEncoder(`enum`, EnumNaming.default)
+  @deprecated("use namedEnumDecoder with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
   def lowercaseEnumDecoder[E](`enum`: EnumLike[E]): Decoder[E] = namedEnumDecoder(`enum`, EnumNaming.lowercase)
+  @deprecated("use namedEnumEncoder with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
   def lowercaseEnumEncoder[E](`enum`: EnumLike[E]): Encoder[E] = namedEnumEncoder(`enum`, EnumNaming.lowercase)
+  @deprecated("use namedEnumDecoder with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
   def uppercaseEnumDecoder[E](`enum`: EnumLike[E]): Decoder[E] = namedEnumDecoder(`enum`, EnumNaming.uppercase)
+  @deprecated("use namedEnumEncoder with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
   def uppercaseEnumEncoder[E](`enum`: EnumLike[E]): Encoder[E] = namedEnumEncoder(`enum`, EnumNaming.uppercase)
 
   implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Decoder[E] = namedEnumDecoder(ev, kebsEnumNaming)

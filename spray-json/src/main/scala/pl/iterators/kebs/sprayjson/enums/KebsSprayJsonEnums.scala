@@ -26,7 +26,9 @@ trait KebsSprayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnu
     enumJsonFormat[E](named, named.getName(_), naming.lookup(named, _))
   }
 
+  @deprecated("use namedJsonFormat with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
   def lowercaseJsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.lowercase)
+  @deprecated("use namedJsonFormat with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
   def uppercaseJsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.uppercase)
 
   implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = namedJsonFormat(ev, kebsEnumNaming)
