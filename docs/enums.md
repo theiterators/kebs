@@ -144,7 +144,19 @@ What is stored in a database need not follow the API either: the object with `Ke
 
 ### One enum that is named differently
 
-Give it an instance of its own in the object. Most modules have methods that take a naming, such as `namedEnumEncoder` and `namedEnumDecoder` of circe:
+Give it an instance of its own in the object. Every place has a method that takes the enum and its naming:
+
+| The name is in | Method |
+|---|---|
+| JSON | `namedEnumEncoder`, `namedEnumDecoder` (circe), `namedJsonFormat` (spray-json), `namedEnumReads`, `namedEnumWrites` (play-json), `namedEnumCodec` (jsoniter) |
+| a path segment | `.asNamedEnum[T](naming)` (pekko-http, http4s-stir), `NamedEnumString[T](naming)` (http4s), `namedEnumPathParam` (baklava) |
+| a query parameter or a form field | `namedEnumUnmarshaller` (pekko-http, http4s-stir), `namedEnumQueryParamDecoder` (http4s), `namedEnumQueryParam` (baklava) |
+| a header | `namedEnumHeader` (baklava) |
+| a schema | `namedEnumSchema` (baklava) |
+| a database column | `namedEnumMeta`, `namedEnumArrayMeta`, `namedEnumOptionArrayMeta` (doobie), `namedEnumColumn`, `namedEnumListColumn`, `namedEnumSeqColumn`, `namedEnumToFromStringForHstore` (slick) |
+| configuration | `namedEnumReader`, `namedEnumWriter` (pureconfig) |
+
+They are public members of the [trait of the place](#different-names-in-different-places). With circe:
 
 ```scala mdoc:silent
 object MixedNames extends KebsCirce with KebsEnum with KebsCirceEnums {

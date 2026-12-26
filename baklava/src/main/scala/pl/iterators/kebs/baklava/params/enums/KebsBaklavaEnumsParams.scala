@@ -6,8 +6,8 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 import scala.annotation.unused
 
 trait KebsBaklavaEnumsQueryParams extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
-  protected def namedEnumQueryParam[T](_enum: EnumLike[T], naming: EnumNaming): ToQueryParam[T] = new ToQueryParam[T] {
-    private val named                     = naming.applyTo(_enum)
+  def namedEnumQueryParam[T](`enum`: EnumLike[T], naming: EnumNaming): ToQueryParam[T] = new ToQueryParam[T] {
+    private val named                     = naming.applyTo(`enum`)
     override def apply(t: T): Seq[String] = Seq(named.getName(t))
   }
 
@@ -15,8 +15,8 @@ trait KebsBaklavaEnumsQueryParams extends _root_.pl.iterators.kebs.core.enums.Ke
 }
 
 trait KebsBaklavaEnumsPathParams extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
-  protected def namedEnumPathParam[T](_enum: EnumLike[T], naming: EnumNaming): ToPathParam[T] = new ToPathParam[T] {
-    private val named                = naming.applyTo(_enum)
+  def namedEnumPathParam[T](`enum`: EnumLike[T], naming: EnumNaming): ToPathParam[T] = new ToPathParam[T] {
+    private val named                = naming.applyTo(`enum`)
     override def apply(t: T): String = named.getName(t)
   }
 
@@ -24,8 +24,8 @@ trait KebsBaklavaEnumsPathParams extends _root_.pl.iterators.kebs.core.enums.Keb
 }
 
 trait KebsBaklavaEnumsHeaders extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
-  protected def namedEnumHeader[T](_enum: EnumLike[T], naming: EnumNaming): ToHeader[T] = new ToHeader[T] {
-    private val named                              = naming.applyTo(_enum)
+  def namedEnumHeader[T](`enum`: EnumLike[T], naming: EnumNaming): ToHeader[T] = new ToHeader[T] {
+    private val named                              = naming.applyTo(`enum`)
     override def apply(value: T): Option[String]   = Some(named.getName(value))
     override def unapply(value: String): Option[T] = naming.lookup(named, value)
   }

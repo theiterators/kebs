@@ -149,6 +149,16 @@ path("greeting" / Segment.asEnum[Greeting])    // "hello" → Greeting.Hello
 
 The names are those of [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPekkoHttpMatchers`. Enum parameters take those of the object with `KebsPekkoHttpUnmarshallers`: mix both into one object, or give both one trait with the naming.
 
+A segment that is named differently takes its naming:
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.core.enums.EnumNaming
+
+path("greeting" / Segment.asNamedEnum[Greeting](EnumNaming.kebabCase))
+```
+
+For a parameter, there is `namedEnumUnmarshaller`: see [one enum that is named differently](enums.md#one-enum-that-is-named-differently).
+
 ### `.asValueEnum[T]` — value enum by value
 
 Converts a segment via `ValueEnumLike`:

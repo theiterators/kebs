@@ -170,6 +170,8 @@ trait SnakeCaseProfile extends ExPostgresProfile with KebsSlickSupport {
 }
 ```
 
+[One enum that is named differently](enums.md#one-enum-that-is-named-differently) gets a column type of its own in the `API` trait, made with `namedEnumColumn`. `namedEnumListColumn` and `namedEnumSeqColumn` make those of its arrays, and `namedEnumToFromStringForHstore` the one for hstore.
+
 ### Value enums
 
 Value enums (entries with a typed `.value`) are stored by their value, so the naming does not affect them.

@@ -15,20 +15,32 @@ import pl.iterators.kebs.testkit.model._
 import play.api.libs.json._
 
 class PlayJsonEnumNamingTests extends EnumNamingSpec {
-  private def wire(protocol: KebsPlayJsonEnumsBase): Wire = new Wire {
-    import protocol._
-    override def write(shade: Shade): String = implicitly[Writes[Shade]].writes(shade) match {
+  private def wireOf(writes: Writes[Shade], reads: Reads[Shade]): Wire = new Wire {
+    override def write(shade: Shade): String = writes.writes(shade) match {
       case JsString(name) => name
       case other          => fail(other.toString)
     }
     override def read(name: String): Either[String, Shade] =
-      implicitly[Reads[Shade]].reads(JsString(name)).asEither.left.map(_.flatMap(_._2).flatMap(_.messages).mkString("; "))
+      reads.reads(JsString(name)).asEither.left.map(_.flatMap(_._2).flatMap(_.messages).mkString("; "))
+  }
+  private def wire(protocol: KebsPlayJsonEnumsBase): Wire = {
+    import protocol._
+    wireOf(implicitly[Writes[Shade]], implicitly[Reads[Shade]])
   }
 
   protected def default: Wire                        = wire(new KebsPlayJsonEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsPlayJsonEnums { override def kebsEnumNaming: EnumNaming = naming })
   override protected def uppercase: Wire             = wire(new KebsPlayJsonEnumsUppercase {})
   override protected def lowercase: Wire             = wire(new KebsPlayJsonEnumsLowercase {})
+  protected def own(naming: EnumNaming): Wire        = {
+    object Own extends KebsPlayJsonEnums {
+      override def kebsEnumNaming: EnumNaming = elsewhere
+      implicit val shadeWrites: Writes[Shade] = namedEnumWrites(Shade.enumLike, naming)
+      implicit val shadeReads: Reads[Shade]   = namedEnumReads(Shade.enumLike, naming)
+    }
+    import Own._
+    wireOf(implicitly[Writes[Shade]], implicitly[Reads[Shade]])
+  }
 
   object Protocol extends KebsEnumeratum with KebsValueEnumeratum with KebsPlayJsonEnums with KebsPlayJsonValueEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase

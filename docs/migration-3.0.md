@@ -280,6 +280,7 @@ Import one protocol per scope. Two of them cancel each other's implicits, and th
 
 - [JSON derivation](json.md) on both Scala versions in all four modules: sealed hierarchies, recursive types, naming, discriminators, default values, `@fieldName`, `@transientField`
 - [naming styles](enums.md#naming-styles) for enums, set in one place for every module: `kebsEnumNaming`. Each place has a trait, so an object of its own can [name it differently](enums.md#different-names-in-different-places): `KebsHttp4sPathVars`, `KebsBaklavaEnumsPathParams` and so on
+- [one enum that is named differently](enums.md#one-enum-that-is-named-differently): every module has a method that takes the enum and its naming, for every place it puts a name in (`namedEnumDecoder`, `namedEnumMeta`, `.asNamedEnum`, `NamedEnumString` and so on)
 - `AnyVal` case classes on Scala 3 (kebs 2 did not compile them), written as the wrapped value with `CaseClass1ToValueClass`
 - [explicit derivation](json.md#explicit-derivation) with the same names in all JSON modules (`derive*`), and semi-automatic protocols (`KebsCirceSemiauto` and so on) that derive nothing implicitly
 - [value classes per type](core-concepts.md#valueclasslikevc-f1): `derives ValueClass` (Scala 3) or an implicit `ValueClass.derived` in the companion, instead of `CaseClass1ToValueClass` for a whole scope

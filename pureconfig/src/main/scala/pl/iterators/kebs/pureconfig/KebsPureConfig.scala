@@ -1,6 +1,6 @@
 package pl.iterators.kebs.pureconfig
 
-import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.valueclasses.ValueClassLike
 import pureconfig.error.{CannotConvert, UserValidationFailed}
@@ -17,15 +17,17 @@ trait KebsPureConfig extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming 
   implicit def instanceConverterWriter[T, V](implicit converter: InstanceConverter[T, V], writer: ConfigWriter[V]): ConfigWriter[T] =
     writer.contramap(converter.encode)
 
-  implicit def enumReader[E](implicit e: EnumLike[E]): ConfigReader[E] = {
-    val naming = kebsEnumNaming
-    val named  = naming.applyTo(e)
+  def namedEnumReader[E](`enum`: EnumLike[E], naming: EnumNaming): ConfigReader[E] = {
+    val named = naming.applyTo(`enum`)
     ConfigReader[String].emap(name => naming.lookup(named, name).toRight(notOneOf(name, named.names)))
   }
-  implicit def enumWriter[E](implicit e: EnumLike[E]): ConfigWriter[E] = {
-    val named = kebsEnumNaming.applyTo(e)
+  def namedEnumWriter[E](`enum`: EnumLike[E], naming: EnumNaming): ConfigWriter[E] = {
+    val named = naming.applyTo(`enum`)
     ConfigWriter[String].contramap(named.getName)
   }
+
+  implicit def enumReader[E](implicit e: EnumLike[E]): ConfigReader[E] = namedEnumReader(e, kebsEnumNaming)
+  implicit def enumWriter[E](implicit e: EnumLike[E]): ConfigWriter[E] = namedEnumWriter(e, kebsEnumNaming)
 
   implicit def valueEnumReader[V, E <: ValueEnumLikeEntry[V]](implicit e: ValueEnumLike[V, E], reader: ConfigReader[V]): ConfigReader[E] =
     reader.emap(value => e.withValueOption(value).toRight(notOneOf(value, e.values.map(_.value))))

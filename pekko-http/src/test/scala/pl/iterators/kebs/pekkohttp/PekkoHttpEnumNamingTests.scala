@@ -1,6 +1,7 @@
 package pl.iterators.kebs.pekkohttp
 
-import org.apache.pekko.http.scaladsl.server.{Directives, MalformedQueryParamRejection}
+import org.apache.pekko.http.scaladsl.server.{Directives, MalformedQueryParamRejection, Route}
+import org.apache.pekko.http.scaladsl.unmarshalling.FromStringUnmarshaller
 import org.apache.pekko.http.scaladsl.testkit.{RouteTestTimeout, ScalatestRouteTest}
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
 import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers
@@ -14,9 +15,11 @@ import scala.concurrent.duration._
 class PekkoHttpEnumNamingTests extends EnumNamingSpec with Directives with ScalatestRouteTest {
   implicit val routeTestTimeout: RouteTestTimeout = RouteTestTimeout(5.seconds)
 
-  private def wire(protocol: KebsPekkoHttpEnumUnmarshallers): Wire = new Wire {
+  private def wire(protocol: KebsPekkoHttpEnumUnmarshallers): Wire = {
     import protocol._
-    private val route                                      = parameter("shade".as[Shade])(shade => complete(shade.name))
+    wireOf(parameter("shade".as[Shade])(shade => complete(shade.name)))
+  }
+  private def wireOf(route: Route): Wire = new Wire {
     override def read(name: String): Either[String, Shade] = Get("/?shade=" + name) ~> route ~> check {
       if (handled) Shade.values.find(_.name == responseAs[String]).toRight("no such entry")
       else
@@ -32,6 +35,15 @@ class PekkoHttpEnumNamingTests extends EnumNamingSpec with Directives with Scala
   protected def configured(naming: EnumNaming): Wire = wire(new KebsPekkoHttpEnumUnmarshallers {
     override def kebsEnumNaming: EnumNaming = naming
   })
+
+  protected def own(naming: EnumNaming): Wire = {
+    object Own extends KebsPekkoHttpEnumUnmarshallers {
+      override def kebsEnumNaming: EnumNaming                       = elsewhere
+      implicit val shadeUnmarshaller: FromStringUnmarshaller[Shade] = namedEnumUnmarshaller(Shade.enumLike, naming)
+    }
+    import Own._
+    wireOf(parameter("shade".as[Shade])(shade => complete(shade.name)))
+  }
 
   test("parameters and path segments of one object share its kebsEnumNaming") {
     object Api extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpMatchers {
@@ -60,9 +72,11 @@ class PekkoHttpEnumNamingTests extends EnumNamingSpec with Directives with Scala
 class PekkoHttpEnumSegmentNamingTests extends EnumNamingSpec with Directives with ScalatestRouteTest {
   implicit val routeTestTimeout: RouteTestTimeout = RouteTestTimeout(5.seconds)
 
-  private def wire(protocol: KebsPekkoHttpMatchers): Wire = new Wire {
+  private def wire(protocol: KebsPekkoHttpMatchers): Wire = {
     import protocol._
-    private val route                                      = path("shades" / Segment.asEnum[Shade])(shade => complete(shade.name))
+    wireOf(path("shades" / Segment.asEnum[Shade])(shade => complete(shade.name)))
+  }
+  private def wireOf(route: Route): Wire = new Wire {
     override def read(name: String): Either[String, Shade] = Get("/shades/" + name) ~> route ~> check {
       if (handled) Shade.values.find(_.name == responseAs[String]).toRight("no such entry") else Left("")
     }
@@ -72,4 +86,9 @@ class PekkoHttpEnumSegmentNamingTests extends EnumNamingSpec with Directives wit
   override protected def explains: Boolean           = false
   protected def default: Wire                        = wire(new KebsPekkoHttpMatchers {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsPekkoHttpMatchers { override def kebsEnumNaming: EnumNaming = naming })
+  protected def own(naming: EnumNaming): Wire        = {
+    val protocol = new KebsPekkoHttpMatchers { override def kebsEnumNaming: EnumNaming = elsewhere }
+    import protocol._
+    wireOf(path("shades" / Segment.asNamedEnum[Shade](naming))(shade => complete(shade.name)))
+  }
 }

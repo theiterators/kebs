@@ -6,19 +6,21 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 import scala.reflect.ClassTag
 
 trait KebsBaklavaEnumsSchemaBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
-  protected def namedEnumSchema[T](enumLike: EnumLike[T], naming: EnumNaming)(implicit cls: ClassTag[T]): Schema[T] =
+  def namedEnumSchema[T](`enum`: EnumLike[T], naming: EnumNaming)(implicit cls: ClassTag[T]): Schema[T] = {
+    val names = naming.applyTo(`enum`).names.toSet
     new Schema[T] {
       val className: String                  = cls.runtimeClass.getName
       val `type`: SchemaType                 = SchemaType.StringType
       val format: Option[String]             = None
       val properties: Map[String, Schema[?]] = Map.empty
       val items: Option[Schema[?]]           = None
-      val `enum`: Option[Set[String]]        = Some(naming.applyTo(enumLike).names.toSet)
+      val `enum`: Option[Set[String]]        = Some(names)
       val required: Boolean                  = true
       val additionalProperties: Boolean      = false
       val default: Option[T]                 = None
       val description: Option[String]        = None
     }
+  }
 
   implicit def enumLikeSchema[T](implicit enumLike: EnumLike[T], cls: ClassTag[T]): Schema[T] =
     namedEnumSchema(enumLike, kebsEnumNaming)

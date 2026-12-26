@@ -19,6 +19,17 @@ object SlickEnumNamingTests {
   }
   def renamed(to: EnumNaming): Renamed = new Renamed { def naming: EnumNaming = to }
 
+  // one enum with a column type of its own
+  trait Own extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+    def naming: EnumNaming
+    def ofShade: EnumNaming
+    override val api: EnumAPI = new EnumAPI {}
+    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsEnumImplicits {
+      override def kebsEnumNaming: EnumNaming              = naming
+      implicit lazy val shadeColumn: BaseColumnType[Shade] = namedEnumColumn(Shade.enumLike, ofShade)
+    }
+  }
+
   // a preset that is told otherwise
   trait KebabUppercase extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
     override val api: EnumAPI = new EnumAPI {}
@@ -55,6 +66,24 @@ class SlickEnumNamingTests extends EnumNamingSpec {
   override protected def lowercase: Wire = {
     import LowercaseDriver.api._
     wire(LowercaseDriver)(implicitly[BaseColumnType[Shade]])
+  }
+  protected def own(shadeNaming: EnumNaming): Wire = {
+    val driver = new Own { def naming: EnumNaming = elsewhere; def ofShade: EnumNaming = shadeNaming }
+    import driver.api._
+    wire(driver)(implicitly[BaseColumnType[Shade]])
+  }
+
+  test("a list, a Seq and an hstore value of one enum are named on their own too") {
+    val driver = renamed(elsewhere)
+    import driver.api._
+    val list = mapped[List[Shade], List[String]](driver)(namedEnumListColumn(Shade.enumLike, EnumNaming.kebabCase))
+    list.map(List(Shade.DarkBlue)) shouldBe List("dark-blue")
+    list.comap(List("dark-blue")) shouldBe List(Shade.DarkBlue)
+    val seq = mapped[Seq[Shade], List[String]](driver)(namedEnumSeqColumn(Shade.enumLike, EnumNaming.kebabCase))
+    seq.map(Seq(Shade.DarkBlue)) shouldBe List("dark-blue")
+    val hstore = namedEnumToFromStringForHstore(Shade.enumLike, EnumNaming.kebabCase)
+    hstore.to(Shade.DarkBlue) shouldBe "dark-blue"
+    hstore.from("dark-blue") shouldBe Shade.DarkBlue
   }
 
   test("lists and hstore values are named like single columns") {

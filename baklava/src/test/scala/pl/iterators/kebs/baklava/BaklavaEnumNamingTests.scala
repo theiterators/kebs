@@ -17,10 +17,13 @@ import pl.iterators.kebs.testkit.EnumNamingSpec.Shade
 
 // a path parameter written, a header read: a name that no entry has is not read, and there is no message
 class BaklavaEnumNamingTests extends EnumNamingSpec {
-  private def wire(protocol: KebsBaklavaEnumsParamsBase): Wire = new Wire {
+  private def wireOf(path: ToPathParam[Shade], header: ToHeader[Shade]): Wire = new Wire {
+    override def write(shade: Shade): String               = path(shade)
+    override def read(name: String): Either[String, Shade] = header.unapply(name).toRight("")
+  }
+  private def wire(protocol: KebsBaklavaEnumsParamsBase): Wire = {
     import protocol._
-    override def write(shade: Shade): String               = implicitly[ToPathParam[Shade]].apply(shade)
-    override def read(name: String): Either[String, Shade] = implicitly[ToHeader[Shade]].unapply(name).toRight("")
+    wireOf(implicitly[ToPathParam[Shade]], implicitly[ToHeader[Shade]])
   }
 
   override protected def explains: Boolean           = false
@@ -28,8 +31,25 @@ class BaklavaEnumNamingTests extends EnumNamingSpec {
   protected def configured(naming: EnumNaming): Wire = wire(new KebsBaklavaEnumsParams {
     override def kebsEnumNaming: EnumNaming = naming
   })
-  override protected def uppercase: Wire = wire(new KebsBaklavaEnumsUppercaseParams {})
-  override protected def lowercase: Wire = wire(new KebsBaklavaEnumsLowercaseParams {})
+  override protected def uppercase: Wire      = wire(new KebsBaklavaEnumsUppercaseParams {})
+  override protected def lowercase: Wire      = wire(new KebsBaklavaEnumsLowercaseParams {})
+  protected def own(naming: EnumNaming): Wire = {
+    object Own extends KebsBaklavaEnumsParams {
+      override def kebsEnumNaming: EnumNaming    = elsewhere
+      implicit val shadePath: ToPathParam[Shade] = namedEnumPathParam(Shade.enumLike, naming)
+      implicit val shadeHeader: ToHeader[Shade]  = namedEnumHeader(Shade.enumLike, naming)
+    }
+    import Own._
+    wireOf(implicitly[ToPathParam[Shade]], implicitly[ToHeader[Shade]])
+  }
+
+  test("the parameters and the schema of one enum are made outside the object too") {
+    object Docs extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema { override def kebsEnumNaming: EnumNaming = elsewhere }
+    Docs.namedEnumQueryParam(Shade.enumLike, EnumNaming.kebabCase).apply(Shade.DarkBlue) shouldBe Seq("dark-blue")
+    Docs.namedEnumPathParam(Shade.enumLike, EnumNaming.kebabCase).apply(Shade.DarkBlue) shouldBe "dark-blue"
+    Docs.namedEnumHeader(Shade.enumLike, EnumNaming.kebabCase).apply(Shade.DarkBlue) shouldBe Some("dark-blue")
+    Docs.namedEnumSchema(Shade.enumLike, EnumNaming.kebabCase).`enum` shouldBe Some(Set("red", "dark-blue", "mb"))
+  }
 
   test("the schema and the parameters of one object share its kebsEnumNaming") {
     object Docs extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema {
