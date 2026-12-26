@@ -1,0 +1,31 @@
+package pl.iterators.kebs.pureconfig.enums
+
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
+import pureconfig.error.CannotConvert
+import pureconfig.{ConfigReader, ConfigWriter}
+
+trait KebsPureConfigEnums extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+  def namedEnumReader[E](`enum`: EnumLike[E], naming: EnumNaming): ConfigReader[E] = {
+    val named = naming.applyTo(`enum`)
+    ConfigReader[String].emap(name => naming.lookup(named, name).toRight(KebsPureConfigEnums.notOneOf(name, named.names)))
+  }
+  def namedEnumWriter[E](`enum`: EnumLike[E], naming: EnumNaming): ConfigWriter[E] = {
+    val named = naming.applyTo(`enum`)
+    ConfigWriter[String].contramap(named.getName)
+  }
+
+  implicit def enumReader[E](implicit e: EnumLike[E]): ConfigReader[E] = namedEnumReader(e, kebsEnumNaming)
+  implicit def enumWriter[E](implicit e: EnumLike[E]): ConfigWriter[E] = namedEnumWriter(e, kebsEnumNaming)
+}
+
+trait KebsPureConfigValueEnums {
+  implicit def valueEnumReader[V, E <: ValueEnumLikeEntry[V]](implicit e: ValueEnumLike[V, E], reader: ConfigReader[V]): ConfigReader[E] =
+    reader.emap(value => e.withValueOption(value).toRight(KebsPureConfigEnums.notOneOf(value, e.values.map(_.value))))
+  implicit def valueEnumWriter[V, E <: ValueEnumLikeEntry[V]](implicit e: ValueEnumLike[V, E], writer: ConfigWriter[V]): ConfigWriter[E] =
+    writer.contramap(_.value)
+}
+
+private[enums] object KebsPureConfigEnums {
+  def notOneOf(value: Any, expected: Seq[Any]): CannotConvert =
+    CannotConvert(value.toString, "a value of the enum", s"expected one of: ${expected.mkString(", ")}")
+}

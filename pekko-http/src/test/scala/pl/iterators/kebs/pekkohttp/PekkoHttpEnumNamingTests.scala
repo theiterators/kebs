@@ -46,7 +46,7 @@ class PekkoHttpEnumNamingTests extends EnumNamingSpec with Directives with Scala
   }
 
   test("parameters and path segments of one object share its kebsEnumNaming") {
-    object Api extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpMatchers {
+    object Api extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpMatchers {
       override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
     }
     import Api._
@@ -56,7 +56,7 @@ class PekkoHttpEnumNamingTests extends EnumNamingSpec with Directives with Scala
   }
 
   test("enumUnmarshaller does not use the object's kebsEnumNaming") {
-    object Api extends KebsPekkoHttpUnmarshallers {
+    object Api extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers {
       override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
     }
     import Api._

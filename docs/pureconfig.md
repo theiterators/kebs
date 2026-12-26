@@ -40,11 +40,13 @@ object MyConf extends KebsPureConfig with CaseClass1ToValueClass {
 Besides value classes, there are readers and writers of:
 
 - types with an `InstanceConverter` (see [instances](instances.md))
-- enums and value enums (see [enums](enums.md)); [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPureConfig` sets the names, and `namedEnumReader` and `namedEnumWriter` make those of [one enum that is named differently](enums.md#one-enum-that-is-named-differently)
+- enums, with `KebsPureConfigEnums`, and value enums, with `KebsPureConfigValueEnums`, [as in every module](enums.md#enums-in-a-module). [`kebsEnumNaming`](enums.md#naming-styles) of the object sets the names, and `namedEnumReader` and `namedEnumWriter` make those of [one enum that is named differently](enums.md#one-enum-that-is-named-differently)
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.UtilInstances
+import pl.iterators.kebs.pureconfig.enums.{KebsPureConfigEnums, KebsPureConfigValueEnums}
 
-object MyConf extends KebsPureConfig with KebsEnumeratum with KebsValueEnumeratum with UtilInstances
+object MyConf extends KebsPureConfig with KebsPureConfigEnums with KebsPureConfigValueEnums
+    with KebsEnumeratum with KebsValueEnumeratum with UtilInstances
 ```

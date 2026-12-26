@@ -43,10 +43,12 @@ object SortOrder extends Enum[SortOrder] {
 }
 ```
 
-Provides automatic `FromStringUnmarshaller` for value classes, enums, and instance types in `parameters`, `formFields`, and `entity` directives:
+`KebsPekkoHttpUnmarshallers` provides automatic `FromStringUnmarshaller` for value classes and instance types in `parameters`, `formFields`, and `entity` directives. `KebsPekkoHttpEnumUnmarshallers` adds those for enums, read by name, and `KebsPekkoHttpValueEnumUnmarshallers` those for value enums, read by value, [as in every module](enums.md#enums-in-a-module):
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.pekkohttp.unmarshallers.KebsPekkoHttpUnmarshallers
+import pl.iterators.kebs.pekkohttp.unmarshallers.{
+  KebsPekkoHttpEnumUnmarshallers, KebsPekkoHttpUnmarshallers, KebsPekkoHttpValueEnumUnmarshallers
+}
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.time.YearMonthString
@@ -55,6 +57,7 @@ import pl.iterators.kebs.instances.time.YearMonthString
 // import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
 
 object Unmarshallers extends KebsPekkoHttpUnmarshallers
+    with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers
     with CaseClass1ToValueClass with KebsEnumeratum with KebsValueEnumeratum with YearMonthString
 import Unmarshallers._
 
@@ -147,7 +150,7 @@ Converts a string segment via `EnumLike` (case-insensitive):
 path("greeting" / Segment.asEnum[Greeting])    // "hello" → Greeting.Hello
 ```
 
-The names are those of [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPekkoHttpMatchers`. Enum parameters take those of the object with `KebsPekkoHttpUnmarshallers`: mix both into one object, or give both one trait with the naming.
+The names are those of [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPekkoHttpMatchers`. Enum parameters take those of the object with `KebsPekkoHttpEnumUnmarshallers`: mix both into one object, or give both one trait with the naming.
 
 A segment that is named differently takes its naming:
 

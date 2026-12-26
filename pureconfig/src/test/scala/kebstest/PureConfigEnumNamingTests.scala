@@ -1,7 +1,7 @@
 package kebstest
 
 import pl.iterators.kebs.core.enums.EnumNaming
-import pl.iterators.kebs.pureconfig.KebsPureConfig
+import pl.iterators.kebs.pureconfig.enums.KebsPureConfigEnums
 import pl.iterators.kebs.testkit.EnumNamingSpec
 import pl.iterators.kebs.testkit.EnumNamingSpec.Shade
 import pureconfig.{ConfigReader, ConfigSource, ConfigWriter}
@@ -13,15 +13,15 @@ class PureConfigEnumNamingTests extends EnumNamingSpec {
     override def read(name: String): Either[String, Shade] =
       ConfigSource.string(s"""key = "$name"""").at("key").load[Shade](reader).left.map(_.head.description)
   }
-  private def wire(protocol: KebsPureConfig): Wire = {
+  private def wire(protocol: KebsPureConfigEnums): Wire = {
     import protocol._
     wireOf(implicitly[ConfigReader[Shade]], implicitly[ConfigWriter[Shade]])
   }
 
-  protected def default: Wire                        = wire(new KebsPureConfig {})
-  protected def configured(naming: EnumNaming): Wire = wire(new KebsPureConfig { override def kebsEnumNaming: EnumNaming = naming })
+  protected def default: Wire                        = wire(new KebsPureConfigEnums {})
+  protected def configured(naming: EnumNaming): Wire = wire(new KebsPureConfigEnums { override def kebsEnumNaming: EnumNaming = naming })
   protected def own(naming: EnumNaming): Wire        = {
-    object Own extends KebsPureConfig {
+    object Own extends KebsPureConfigEnums {
       override def kebsEnumNaming: EnumNaming       = elsewhere
       implicit val shadeReader: ConfigReader[Shade] = namedEnumReader(Shade.enumLike, naming)
       implicit val shadeWriter: ConfigWriter[Shade] = namedEnumWriter(Shade.enumLike, naming)

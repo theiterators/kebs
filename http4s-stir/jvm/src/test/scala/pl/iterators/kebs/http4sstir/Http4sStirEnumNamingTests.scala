@@ -47,7 +47,7 @@ class Http4sStirEnumNamingTests extends EnumNamingSpec with Directives with Scal
   }
 
   test("parameters and path segments of one object share its kebsEnumNaming") {
-    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirMatchers {
+    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsHttp4sStirMatchers {
       override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
     }
     import Api._
@@ -57,7 +57,7 @@ class Http4sStirEnumNamingTests extends EnumNamingSpec with Directives with Scal
   }
 
   test("enumUnmarshaller does not use the object's kebsEnumNaming") {
-    object Api extends KebsHttp4sStirUnmarshallers {
+    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers {
       override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
     }
     import Api._

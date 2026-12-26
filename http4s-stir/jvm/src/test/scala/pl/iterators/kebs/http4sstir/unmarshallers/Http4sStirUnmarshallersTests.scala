@@ -26,6 +26,8 @@ class Http4sStirUnmarshallersTests
     with ScalaFutures
     with Directives
     with KebsHttp4sStirUnmarshallers
+    with KebsHttp4sStirEnumUnmarshallers
+    with KebsHttp4sStirValueEnumUnmarshallers
     with URIString
     with YearMonthString
     with DayOfWeekInt

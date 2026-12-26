@@ -32,6 +32,13 @@ private[http4sstir] trait LowerPriorityKebsHttp4sStirValueEnumUnmarshallers {
     }
   }
 
+  implicit def kebsValueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](implicit ev: ValueEnumLike[V, E]): Unmarshaller[V, E] =
+    valueEnumUnmarshaller(ev)
+}
+
+// those from a String come first: they are more specific than the unmarshaller of an enum by name,
+// so an entry with a name and a value is read by its value
+trait KebsHttp4sStirValueEnumUnmarshallers extends LowerPriorityKebsHttp4sStirValueEnumUnmarshallers {
   implicit def kebsValueEnumFromStringUnmarshaller[E <: ValueEnumLikeEntry[String]](implicit
       ev: ValueEnumLike[String, E]
   ): FromStringUnmarshaller[E] = valueEnumUnmarshaller(ev)
@@ -54,15 +61,8 @@ private[http4sstir] trait LowerPriorityKebsHttp4sStirValueEnumUnmarshallers {
     byteFromStringUnmarshaller andThen valueEnumUnmarshaller(ev)
 }
 
-trait KebsHttp4sStirValueEnumUnmarshallers extends LowerPriorityKebsHttp4sStirValueEnumUnmarshallers {
-  implicit def kebsValueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](implicit ev: ValueEnumLike[V, E]): Unmarshaller[V, E] =
-    valueEnumUnmarshaller(ev)
-}
-
-trait KebsHttp4sStirUnmarshallers
-    extends LowPriorityKebsHttp4sStirUnmarshallers
-    with KebsHttp4sStirEnumUnmarshallers
-    with KebsHttp4sStirValueEnumUnmarshallers {
+// value classes and types with a converter; enums come with KebsHttp4sStirEnumUnmarshallers and KebsHttp4sStirValueEnumUnmarshallers
+trait KebsHttp4sStirUnmarshallers extends LowPriorityKebsHttp4sStirUnmarshallers {
   implicit def kebsFromStringUnmarshaller[A, B](implicit
       rep: ValueClassLike[B, A],
       fsu: FromStringUnmarshaller[A]
@@ -74,10 +74,6 @@ trait KebsHttp4sStirUnmarshallers
       fsu: FromStringUnmarshaller[A]
   ): FromStringUnmarshaller[B] =
     fsu andThen kebsInstancesUnmarshaller(ico)
-
-  // this is to make both 2.13.x and 3.x compilers happy
-  override implicit def kebsValueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](implicit ev: ValueEnumLike[V, E]): Unmarshaller[V, E] =
-    valueEnumUnmarshaller(ev)
 }
 
 private[http4sstir] trait LowPriorityKebsHttp4sStirUnmarshallers {
