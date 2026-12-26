@@ -164,6 +164,29 @@ Scala 2 reports a use only if the compiled code still refers to the object, and 
 
 A class or a trait imported from one of these packages (`import pl.iterators.kebs.circe.KebsCirce`) is not deprecated.
 
+### The preset traits are deprecated
+
+A trait adds instances; how they are written is a member of your object. A trait that only set such a member still works and is deprecated, and kebs 4 will not have it. Both compilers report every use.
+
+| Deprecated | Instead |
+|---|---|
+| `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`; their counterparts in spray-json, play-json, jsoniter, doobie and baklava (`KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` and so on) | the trait without the casing (`KebsCirceEnums`), with `kebsEnumNaming` overridden |
+| slick: `KebsUppercaseEnumImplicits` and `KebsLowercaseEnumImplicits` | `KebsEnumImplicits`, with `kebsEnumNaming` overridden |
+
+```scala
+// before
+object JsonProtocol extends KebsCirce with KebsCirceEnumsUppercase with KebsEnumeratum
+
+// after
+object JsonProtocol extends KebsCirce with KebsCirceEnums with KebsEnumeratum {
+  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+}
+```
+
+The naming is of the whole object, with the deprecated traits too. Where one object mixes in two of different casing (`KebsCirceEnumsUppercase with KebsDoobieEnumsLowercase`), the one mixed in last counts for both; in kebs 2 each had its own. Make it [two objects](enums.md#different-names-in-different-places).
+
+**slick:** with `KebsEnumImplicits`, a Scala 3 enum with a value is stored by its value in ordinary and hstore columns where `KebsValueEnum` is in scope too. The deprecated traits store its name. To keep the name, leave `KebsValueEnum` out of that `API` trait.
+
 ### Core
 
 - `ValueClassLike`, `ValueClass` and `CaseClass1ToValueClass` moved from `pl.iterators.kebs.core.macros` to `pl.iterators.kebs.core.valueclasses`. The old paths are deprecated aliases: change the import.
@@ -214,7 +237,7 @@ A class or a trait imported from one of these packages (`import pl.iterators.keb
 
 ### Enums
 
-- **How enums are named is a member**, `kebsEnumNaming`, of the object that mixes the enum traits in, in every module (see [naming styles](enums.md#naming-styles)). The `Uppercase` / `Lowercase` variants are the base trait with it overridden: of several in one object, the one mixed in last counts. In slick, `KebsEnumImplicits` and a casing variant in one `API` trait do not compile.
+- **How enums are named is a member**, `kebsEnumNaming`, of the object that mixes the enum traits in, in every module (see [naming styles](enums.md#naming-styles)). The `Uppercase` / `Lowercase` variants are the base trait with it overridden, and [deprecated](#the-preset-traits-are-deprecated): of several in one object, the one mixed in last counts. In slick, `KebsEnumImplicits` and a casing variant in one `API` trait do not compile.
 - **The `Uppercase` / `Lowercase` enum traits and the `Snakified` / `Capitalized` protocols are top-level traits** in circe, spray-json, play-json, doobie and baklava. They were members of the base trait (`KebsCirceEnums`, `KebsCirce` and so on). Imports from the package are the same. Where you used one as a member of your own protocol (`MyProtocol.KebsCirceSnakified`), import it: `import pl.iterators.kebs.circe.KebsCirceSnakified`.
 - **doobie:** the implicit methods also have a `TypeName` parameter, for `InvalidValue`. This matters only where they are called or overridden explicitly.
 - **doobie:** the implicits of `KebsDoobieEnumsUppercase` and `KebsDoobieEnumsLowercase` have the names of those of `KebsDoobieEnums`: `enumMeta`, `enumArrayMeta` and `enumOptionArrayMeta` (they were `enumUppercaseMeta`, `enumLowercaseMeta` and so on). This matters only where they are hidden, called or overridden.

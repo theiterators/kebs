@@ -163,14 +163,17 @@ object ThingProtocol extends KebsJsoniter
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
-The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `KebsJsoniterEnumsUppercase` and `KebsJsoniterEnumsLowercase` are `KebsJsoniterEnums` with upper and lower case set.
+The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles).
 
 ```scala mdoc:invisible
 object EnumChecks {
-  import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterEnumsUppercase}
+  import pl.iterators.kebs.core.enums.EnumNaming
+  import pl.iterators.kebs.jsoniter.enums.KebsJsoniterEnums
   import pl.iterators.kebs.enums.KebsEnum
   object Names     extends KebsJsoniter with KebsEnum with KebsJsoniterEnums
-  object Uppercase extends KebsJsoniter with KebsEnum with KebsJsoniterEnumsUppercase
+  object Uppercase extends KebsJsoniter with KebsEnum with KebsJsoniterEnums {
+    override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  }
   def names     = { import Names._; writeToString[Color](Color.Red) }
   def uppercase = { import Uppercase._; writeToString[Color](Color.Red) }
 }

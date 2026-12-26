@@ -55,10 +55,18 @@ trait KebsPlayJsonEnums extends KebsPlayJsonEnumsBase {
   final def uppercaseEnumEncoder[E](`enum`: EnumLike[E]): Writes[E] = uppercaseEnumWrites(`enum`)
 }
 
+@deprecated(
+  "extend KebsPlayJsonEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsPlayJsonEnumsUppercase extends KebsPlayJsonEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
+@deprecated(
+  "extend KebsPlayJsonEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsPlayJsonEnumsLowercase extends KebsPlayJsonEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }

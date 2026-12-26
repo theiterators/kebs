@@ -57,7 +57,7 @@ Via Doobie's own machinery, this also enables `List[A]`, `Vector[A]`, etc.
 
 ### Enum names
 
-`KebsDoobieEnums` stores an enum by the name of its entry. `KebsDoobieEnumsUppercase` and `KebsDoobieEnumsLowercase` are `KebsDoobieEnums` with upper and lower case set. For another [naming style](enums.md#naming-styles), override `kebsEnumNaming`:
+`KebsDoobieEnums` stores an enum by the name of its entry. For another [naming style](enums.md#naming-styles), override `kebsEnumNaming`:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.core.enums.EnumNaming

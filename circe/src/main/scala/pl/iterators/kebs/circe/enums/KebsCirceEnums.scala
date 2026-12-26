@@ -41,10 +41,18 @@ trait KebsCirceEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNam
 
 trait KebsCirceEnums extends KebsCirceEnumsBase
 
+@deprecated(
+  "extend KebsCirceEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsCirceEnumsUppercase extends KebsCirceEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
+@deprecated(
+  "extend KebsCirceEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsCirceEnumsLowercase extends KebsCirceEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }

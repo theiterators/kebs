@@ -26,10 +26,18 @@ trait KebsJsoniterEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnum
 
 trait KebsJsoniterEnums extends KebsJsoniterEnumsBase
 
+@deprecated(
+  "extend KebsJsoniterEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsJsoniterEnumsUppercase extends KebsJsoniterEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
+@deprecated(
+  "extend KebsJsoniterEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsJsoniterEnumsLowercase extends KebsJsoniterEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }

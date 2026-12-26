@@ -268,10 +268,18 @@ trait KebsSlickSupport { this: JdbcProfile =>
   // The presets do not mix with KebsEnumImplicits: they differ in how a Scala 3 enum with a value is stored, not only in the naming.
   trait KebsEnumImplicits extends SlickEnumImplicits with SlickValueEnumImplicits
 
+  @deprecated(
+    "mix in KebsEnumImplicits and override kebsEnumNaming with EnumNaming.lowercase. That stores a Scala 3 enum with a value by its value, see the migration guide: the preset traits are removed in kebs 4",
+    "3.0.0"
+  )
   trait KebsLowercaseEnumImplicits extends SlickCasedEnumImplicits {
     override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
   }
 
+  @deprecated(
+    "mix in KebsEnumImplicits and override kebsEnumNaming with EnumNaming.uppercase. That stores a Scala 3 enum with a value by its value, see the migration guide: the preset traits are removed in kebs 4",
+    "3.0.0"
+  )
   trait KebsUppercaseEnumImplicits extends SlickCasedEnumImplicits {
     override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
   }

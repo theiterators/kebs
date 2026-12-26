@@ -108,15 +108,18 @@ object ThingProtocol extends KebsPlayJson
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
-The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `KebsPlayJsonEnumsUppercase` and `KebsPlayJsonEnumsLowercase` are `KebsPlayJsonEnums` with upper and lower case set.
+The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles).
 
 ```scala mdoc:invisible
 enum Shade { case DarkBlue }
 object EnumChecks {
-  import pl.iterators.kebs.playjson.enums.{KebsPlayJsonEnums, KebsPlayJsonEnumsUppercase}
+  import pl.iterators.kebs.core.enums.EnumNaming
+  import pl.iterators.kebs.playjson.enums.KebsPlayJsonEnums
   import pl.iterators.kebs.enums.KebsEnum
   object Names     extends KebsPlayJson with KebsEnum with KebsPlayJsonEnums
-  object Uppercase extends KebsPlayJson with KebsEnum with KebsPlayJsonEnumsUppercase
+  object Uppercase extends KebsPlayJson with KebsEnum with KebsPlayJsonEnums {
+    override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  }
   def names     = { import Names._; Json.stringify(Json.toJson(Shade.DarkBlue: Shade)) }
   def uppercase = { import Uppercase._; Json.stringify(Json.toJson(Shade.DarkBlue: Shade)) }
 }

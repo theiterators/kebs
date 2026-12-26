@@ -37,10 +37,18 @@ trait KebsSprayJsonEnums extends KebsSprayJsonEnumsBase {
   def jsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.default)
 }
 
+@deprecated(
+  "extend KebsSprayJsonEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsSprayJsonEnumsUppercase extends KebsSprayJsonEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
+@deprecated(
+  "extend KebsSprayJsonEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsSprayJsonEnumsLowercase extends KebsSprayJsonEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }

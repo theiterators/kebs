@@ -124,15 +124,18 @@ object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
-The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `KebsSprayJsonEnumsUppercase` and `KebsSprayJsonEnumsLowercase` are `KebsSprayJsonEnums` with upper and lower case set.
+The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles).
 
 ```scala mdoc:invisible
 enum Shade { case DarkBlue }
 object EnumChecks {
-  import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonEnumsUppercase}
+  import pl.iterators.kebs.core.enums.EnumNaming
+  import pl.iterators.kebs.sprayjson.enums.KebsSprayJsonEnums
   import pl.iterators.kebs.enums.KebsEnum
   object Names     extends DefaultJsonProtocol with KebsSprayJson with KebsEnum with KebsSprayJsonEnums
-  object Uppercase extends DefaultJsonProtocol with KebsSprayJson with KebsEnum with KebsSprayJsonEnumsUppercase
+  object Uppercase extends DefaultJsonProtocol with KebsSprayJson with KebsEnum with KebsSprayJsonEnums {
+    override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  }
   def names     = { import Names._; (Shade.DarkBlue: Shade).toJson.compactPrint }
   def uppercase = { import Uppercase._; (Shade.DarkBlue: Shade).toJson.compactPrint }
 }
