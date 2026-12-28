@@ -11,12 +11,6 @@ title: ScalaCheck
 
 ```scala
 libraryDependencies += "pl.iterators" %% "kebs-scalacheck" % "@VERSION@"
-
-// optional: add the ones you use
-libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@"  // Scala 3 enums and scala.Enumeration
-)
 ```
 
 ## Usage
@@ -34,7 +28,7 @@ import Generators._
 - case classes and sealed hierarchies (Scala 3 enums too), derived by kebs
 - value classes, from the wrapped value; a value that `ValueClassLike.from` rejects is not generated
 - opaque types (Scala 3)
-- enums and value enums, from their values, when their support is in scope (`KebsEnum`, `KebsEnumeratum`, … — see [enums](enums.md))
+- [enums and value enums](enums.md#what-an-enum-is), from their entries: for an Enumeratum enum, those of its `values`
 - common Java types: `Instant`, `ZonedDateTime`, `LocalDate`, `LocalDateTime`, `LocalTime`, `Duration`, `URI`, `URL` (Scala.js and Scala Native have no `URL`). The `java.time` values are in UTC, whatever the system's time zone
 - `String` (using `Gen.alphaNumStr`)
 

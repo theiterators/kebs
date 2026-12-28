@@ -3,26 +3,20 @@ package pl.iterators.kebs.slick.enums
 import com.github.tminglei.slickpg._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
+import pl.iterators.kebs.core.enums.{EnumNaming, ValueEnumLikeEntry}
+import pl.iterators.kebs.enums.KebsEnum
 import pl.iterators.kebs.slick.KebsSlickSupport
 
 object SlickNamedValueEnumTests {
+  // an enum and a value enum
   enum Rank(val value: Int) extends ValueEnumLikeEntry[Int] {
     case Low  extends Rank(1)
     case High extends Rank(2)
   }
-  // both instances, as with KebsEnum and KebsValueEnum in scope
-  object Rank {
-    implicit val names: EnumLike[Rank]             = EnumLike(Rank.values.toList, _.toString)
-    implicit val entries: ValueEnumLike[Int, Rank] = ValueEnumLike(Rank.values.toList)
-  }
 
-  enum Grade(val value: Int) extends ValueEnumLikeEntry[Int] {
+  // an enum only
+  enum Grade(val value: Int) {
     case Pass extends Grade(1)
-  }
-  // the names only, as with KebsEnum and without KebsValueEnum
-  object Grade {
-    implicit val names: EnumLike[Grade] = EnumLike(Grade.values.toList, _.toString)
   }
 
   trait LegacyUppercase extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
@@ -40,6 +34,21 @@ object SlickNamedValueEnumTests {
     }
   }
   object Uppercase extends Uppercase
+
+  trait UppercaseNames extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+    override val api: EnumAPI = new EnumAPI {}
+    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsSlickEnums {
+      override def kebsDatabaseEnumNaming: EnumNaming = EnumNaming.uppercase
+    }
+  }
+  object UppercaseNames extends UppercaseNames
+
+  // a profile of kebs 2 for enums by name: KebsEnum without KebsValueEnum
+  trait Kebs2Names extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+    override val api: EnumAPI = new EnumAPI {}
+    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsEnumImplicits with KebsEnum
+  }
+  object Kebs2Names extends Kebs2Names
 
   object Legacy {
     import EnumProfiles.LegacyDriver.api._
@@ -81,7 +90,7 @@ class SlickNamedValueEnumTests extends AnyFunSuite with Matchers {
     Traits.contains(List(Rank.High)) shouldBe """select "ranks" @> '{2}' from "rows""""
   }
 
-  test("KebsSlickEnums with KebsSlickValueEnums: the naming names an enum that is a plain enum only") {
+  test("KebsSlickEnums with KebsSlickValueEnums: the naming names an enum that is no value enum") {
     import Uppercase.api._
     stored(Uppercase)(implicitly[BaseColumnType[Rank]], Rank.High) shouldBe 2
     stored(Uppercase)(implicitly[BaseColumnType[List[Rank]]], List(Rank.High)) shouldBe List(2)
@@ -90,12 +99,29 @@ class SlickNamedValueEnumTests extends AnyFunSuite with Matchers {
     implicitly[Uppercase.ToFromStringForHstore[Grade]].to(Grade.Pass) shouldBe "PASS"
   }
 
+  // the way to store the name of an enum with a value: kebs finds its values without a trait
+  test("KebsSlickEnums alone: an enum with a value is stored by name, in a list too") {
+    import UppercaseNames.api._
+    stored(UppercaseNames)(implicitly[BaseColumnType[Rank]], Rank.High) shouldBe "HIGH"
+    stored(UppercaseNames)(implicitly[BaseColumnType[List[Rank]]], List(Rank.High)) shouldBe List("HIGH")
+    stored(UppercaseNames)(implicitly[BaseColumnType[Seq[Rank]]], Seq(Rank.High)) shouldBe List("HIGH")
+    implicitly[UppercaseNames.ToFromStringForHstore[Rank]].to(Rank.High) shouldBe "HIGH"
+  }
+
   test("KebsEnumImplicits: an enum with a value is stored by value in a column of its own, by name in a list") {
     import LegacyDriver.api._
     stored(LegacyDriver)(implicitly[BaseColumnType[Rank]], Rank.High) shouldBe 2
     stored(LegacyDriver)(implicitly[BaseColumnType[List[Rank]]], List(Rank.High)) shouldBe List("High")
     stored(LegacyDriver)(implicitly[BaseColumnType[Seq[Rank]]], Seq(Rank.High)) shouldBe List("High")
     implicitly[LegacyDriver.ToFromStringForHstore[Rank]].to(Rank.High) shouldBe "2"
+  }
+
+  // the support traits in scope say which enums there are: kebs finds no value enum by itself here
+  test("KebsEnumImplicits with KebsEnum and without KebsValueEnum stores an enum with a value by name, as kebs 2 did") {
+    import Kebs2Names.api._
+    stored(Kebs2Names)(implicitly[BaseColumnType[Rank]], Rank.High) shouldBe "High"
+    stored(Kebs2Names)(implicitly[BaseColumnType[List[Rank]]], List(Rank.High)) shouldBe List("High")
+    implicitly[Kebs2Names.ToFromStringForHstore[Rank]].to(Rank.High) shouldBe "High"
   }
 
   test("an enum with a value is stored by name - uppercase") {
@@ -114,7 +140,7 @@ class SlickNamedValueEnumTests extends AnyFunSuite with Matchers {
     implicitly[LowercaseDriver.ToFromStringForHstore[Rank]].to(Rank.High) shouldBe "high"
   }
 
-  test("KebsEnumImplicits with a naming stores an enum with a value by value, and by name where it is a plain enum only") {
+  test("KebsEnumImplicits with a naming stores an enum with a value by value, and by name where it is no value enum") {
     import LegacyUppercase.api._
     stored(LegacyUppercase)(implicitly[BaseColumnType[Rank]], Rank.High) shouldBe 2
     stored(LegacyUppercase)(implicitly[BaseColumnType[List[Rank]]], List(Rank.High)) shouldBe List("HIGH")

@@ -12,12 +12,8 @@ Automatic column type mappings for Slick.
 ```scala
 libraryDependencies += "pl.iterators" %% "kebs-slick" % "@VERSION@"
 
-// optional: add the ones you use
-libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
-  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
-)
+// optional: java.time types, UUID, URI, Currency, Locale
+libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 ```
 
 The examples use [slick-pg](https://github.com/tminglei/slick-pg). kebs-slick does not bring it: add it for Postgres arrays and hstore.
@@ -132,28 +128,10 @@ Value classes, instance types, enums, and value enums can all be used as hstore 
 
 Two traits switch enums on in the `API` trait, as in [every other module](enums.md#enums-in-a-module): `KebsSlickEnums` stores enums by name, and `KebsSlickValueEnums` stores value enums by value.
 
-For Enumeratum (Scala 2 & 3):
-
 ```scala mdoc:compile-only
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
-
 trait MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
   override val api: API = new API {}
   trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsSlickEnums with KebsSlickValueEnums
-      with KebsEnumeratum with KebsValueEnumeratum
-}
-object MyPostgresProfile extends MyPostgresProfile
-```
-
-For Scala 3 enums and `scala.Enumeration`:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
-
-trait MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
-  override val api: API = new API {}
-  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsSlickEnums with KebsSlickValueEnums
-      with KebsEnum with KebsValueEnum
 }
 object MyPostgresProfile extends MyPostgresProfile
 ```
@@ -164,11 +142,10 @@ By default, enums are stored using their entry name. For [another naming style](
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.core.enums.EnumNaming
-import pl.iterators.kebs.enums.KebsEnum
 
 trait SnakeCaseProfile extends ExPostgresProfile with KebsSlickSupport {
   override val api: API = new API {}
-  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsSlickEnums with KebsEnum {
+  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsSlickEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.snakeCase // DarkBlue <-> "dark_blue"
   }
 }
@@ -180,7 +157,7 @@ trait SnakeCaseProfile extends ExPostgresProfile with KebsSlickSupport {
 
 Value enums (entries with a typed `.value`) are stored by their value, so the naming does not affect them.
 
-A Scala 3 enum with a value is also a plain enum where both `KebsEnum` and `KebsValueEnum` are in scope. With both traits of slick, its value is stored in every column: ordinary, `List`, `Seq` and hstore. With `KebsSlickEnums` alone, or without `KebsValueEnum`, its name is stored.
+A Scala 3 enum with a value is an enum too. With both traits, its value is stored in every column: ordinary, `List`, `Seq` and hstore. With `KebsSlickEnums` alone, its name is stored.
 
 `KebsEnumImplicits`, the one trait of kebs 2, still works and is [deprecated](migration-3.0.md#slick-two-enum-traits): it stores the value of such an enum in ordinary and hstore columns, and its name in `List` and `Seq` columns. The deprecated `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits` [store its name everywhere](migration-3.0.md#the-presets-are-deprecated).
 
@@ -190,7 +167,6 @@ Enums and value enums also work as Postgres array column types (`List[MyEnum]`, 
 trait EnumArrayProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
   override val api: API = new API {}
   trait API extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsSlickEnums with KebsSlickValueEnums
-      with pl.iterators.kebs.enums.KebsEnum with pl.iterators.kebs.enums.KebsValueEnum
 }
 object EnumArrayProfile extends EnumArrayProfile
 object Weekday          extends Enumeration { val Monday, Tuesday = Value }

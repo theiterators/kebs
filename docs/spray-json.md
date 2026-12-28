@@ -23,12 +23,8 @@ Automatic `JsonFormat` derivation for spray-json.
 ```scala
 libraryDependencies += "pl.iterators" %% "kebs-spray-json" % "@VERSION@"
 
-// optional: add the ones you use
-libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
-  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
-)
+// optional: java.time types, UUID, URI, Currency, Locale
+libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 ```
 
 ## Basic usage
@@ -119,16 +115,13 @@ The other styles and settings are in the [configuration](json.md#configuration).
 ## Enum support
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonValueEnums}
 import spray.json._
 
 object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson
-    with KebsEnumeratum with KebsValueEnumeratum with KebsSprayJsonEnums with KebsSprayJsonValueEnums
+    with KebsSprayJsonEnums with KebsSprayJsonValueEnums
 ```
-
-`KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
 The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `kebsJsonEnumNaming` is the member for JSON alone, where the object has [other usages](enums.md#different-names-in-different-places) too.
 
@@ -137,9 +130,8 @@ enum Shade { case DarkBlue }
 object EnumChecks {
   import pl.iterators.kebs.core.enums.EnumNaming
   import pl.iterators.kebs.sprayjson.enums.KebsSprayJsonEnums
-  import pl.iterators.kebs.enums.KebsEnum
-  object Names     extends DefaultJsonProtocol with KebsSprayJson with KebsEnum with KebsSprayJsonEnums
-  object Uppercase extends DefaultJsonProtocol with KebsSprayJson with KebsEnum with KebsSprayJsonEnums {
+  object Names     extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnums
+  object Uppercase extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
   }
   def names     = { import Names._; (Shade.DarkBlue: Shade).toJson.compactPrint }

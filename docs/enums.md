@@ -3,7 +3,7 @@ sidebar_position: 5
 title: Enums
 ---
 
-# kebs-enum / kebs-enumeratum
+# Enums
 
 ```scala mdoc:invisible
 import io.circe.{Decoder, Encoder}
@@ -12,47 +12,52 @@ import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.circe.enums.KebsCirceEnums
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, KebsEnumNaming}
-import pl.iterators.kebs.enums.KebsEnum
 import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers
 import pl.iterators.kebs.pekkohttp.unmarshallers.{KebsPekkoHttpEnumUnmarshallers, KebsPekkoHttpUnmarshallers}
 
 enum Shade { case DarkBlue }
-object EnumInstances extends KebsEnum
 ```
 
-`EnumLike` and `ValueEnumLike` instances for your enums, on JVM, [Scala.js and Scala Native](intro.md#install).
+kebs writes and reads enums by name and value enums by value, on JVM, [Scala.js and Scala Native](intro.md#install). It finds their entries by itself: there is no module to add and no trait to mix in for that. What to mix in is [the enum traits of the module](#enums-in-a-module) that writes and reads them, such as [kebs-circe](circe.md).
 
-## Setup
+## What an enum is
 
-```scala
-// Scala 3 enums and scala.Enumeration
-libraryDependencies += "pl.iterators" %% "kebs-enum" % "@VERSION@"
+| Kind | Entries | Name |
+|---|---|---|
+| a Scala 3 `enum` whose cases have no parameters | its cases, in the order they are declared | `toString` |
+| `scala.Enumeration` (`Weekday.Value`) | `Weekday.values`, in the order of the ids | `toString` |
+| an Enumeratum enum: a sealed type whose entries have an `entryName`, and whose companion has `values` | the companion's `values` | `entryName` |
+| a [value enum](#value-enums): a sealed type whose entries extend `ValueEnumLikeEntry[V]`. That is a Scala 3 `enum` with a value, case objects with one, or a value enum of Enumeratum | the companion's `values` where it has them, its cases otherwise | none: it is written by `value` |
 
-// Enumeratum (Scala 2 & 3)
-libraryDependencies += "pl.iterators" %% "kebs-enumeratum" % "@VERSION@"
+kebs does not bring Enumeratum: add `"com.beachape" %% "enumeratum"` in the version you use. On Scala 3, an Enumeratum enum without `values` in its companion has its case objects as entries.
+
+A Scala 3 `enum` with a case that has parameters is no enum for kebs: it is a sealed hierarchy like any other.
+
+For another type, or other entries, define an `EnumLike` or a `ValueEnumLike` in the companion of the type or in your object: yours is used.
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.core.enums.EnumLike
+
+sealed trait Planet
+object Planet {
+  case object Mercury extends Planet
+  case object Venus   extends Planet
+  implicit val planets: EnumLike[Planet] = EnumLike(List(Mercury, Venus), _.toString)
+}
 ```
-
-These give kebs the entries of an enum. To write and read them, add the module of your library, such as [kebs-circe](circe.md).
-
-kebs-enumeratum does not bring Enumeratum itself: add `"com.beachape" %% "enumeratum"` in the version you use.
 
 ## Packages
 
-Three kinds of packages are called `enums`:
+Two kinds of packages are called `enums`:
 
 | Package | What it has | Artifact |
 |---|---|---|
-| `pl.iterators.kebs.core.enums` | the type classes the modules read: `EnumLike`, `ValueEnumLike` (with `ValueEnumLikeEntry`), and the [naming](#naming-styles): `EnumNaming`, `KebsEnumNaming` | `kebs-core`, comes with every module |
-| `pl.iterators.kebs.enums` | their instances for Scala 3 enums and `scala.Enumeration` (`KebsEnum`) and for value enums (`KebsValueEnum`). Those for Enumeratum are in `pl.iterators.kebs.enumeratum`: `KebsEnumeratum`, `KebsValueEnumeratum` | `kebs-enum`, `kebs-enumeratum` |
+| `pl.iterators.kebs.core.enums` | the type classes the modules read, and the instances kebs finds: `EnumLike`, `ValueEnumLike` (with `ValueEnumLikeEntry`), and the [naming](#naming-styles): `EnumNaming`, `KebsEnumNaming` | `kebs-core`, comes with every module |
 | `pl.iterators.kebs.<module>.enums` | what the module makes of them (JSON codecs, `Meta`s, schemas, readers): `circe.enums`, `sprayjson.enums`, `playjson.enums`, `jsoniter.enums`, `doobie.enums`, `pureconfig.enums`, `baklava.params.enums`, `baklava.schema.enums` | the module's own, such as `kebs-circe` |
-
-You need the instances and the [support of the module](#enums-in-a-module).
 
 ```scala mdoc:invisible
 object EnumPackages {
   import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
-  import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
-  import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
   import pl.iterators.kebs.{baklava, circe, doobie, http4s, http4sstir, jsoniter, pekkohttp, playjson, pureconfig, sprayjson}
   val modules = List[Class[?]](
     classOf[circe.enums.KebsCirceEnums], classOf[circe.enums.KebsCirceValueEnums],
@@ -69,16 +74,6 @@ object EnumPackages {
   )
 }
 ```
-
-## Usage
-
-Mix the traits into a protocol of your own, as the pages of the modules show:
-
-- `KebsEnum`: Scala 3 enums, and `scala.Enumeration` on Scala 2 and 3
-- `KebsValueEnum`: Scala 3 enums with a [value](#value-enums), and sealed hierarchies of case objects with one on Scala 2 and 3
-- `KebsEnumeratum`, `KebsValueEnumeratum`: Enumeratum's `Enum`, and its value enums
-
-The entries of an Enumeratum enum are those of its `values`.
 
 ## Enums in a module
 
@@ -98,27 +93,30 @@ The trait of a module (`KebsCirce`, `KebsDoobie`, `KebsPekkoHttpUnmarshallers`, 
 | http4s-stir | `http4sstir.unmarshallers.KebsHttp4sStirEnumUnmarshallers` | `http4sstir.unmarshallers.KebsHttp4sStirValueEnumUnmarshallers` |
 | http4s | `http4s.KebsHttp4sEnumQueryParamDecoders` | `http4s.KebsHttp4sValueEnumQueryParamDecoders` |
 
-All are in `pl.iterators.kebs`, except those of slick: they are members of `KebsSlickSupport`, for the `API` trait of the [profile](slick.md#enum-support). With both traits, an entry that has a name and a value is written by its value in these modules.
+All are in `pl.iterators.kebs`, except those of slick: they are members of `KebsSlickSupport`, for the `API` trait of the [profile](slick.md#enum-support).
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.doobie.KebsDoobie
 import pl.iterators.kebs.doobie.enums.{KebsDoobieEnums, KebsDoobieValueEnums}
-import pl.iterators.kebs.enums.KebsValueEnum
 
-object Database extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums with KebsEnum with KebsValueEnum
+object Database extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums
 ```
+
+An entry that has a name and a value, such as a Scala 3 `enum` with a value, is written by its value with both traits, and by its name with the trait for enums alone.
+
+Without the trait for enums, an enum is no enum for that module. In JSON it is then a sealed hierarchy, an object for each case: `{"Red":{}}`.
 
 Two things are different:
 
 - What you call by name needs no trait: the path matchers `.asEnum` and `.asValueEnum` of pekko-http and http4s-stir, and the path variables `EnumString` and `ValueEnumInt` of http4s.
-- **kebs-scalacheck** generates enums with `KebsArbitrarySupport` alone.
+- **kebs-scalacheck** generates enums from their entries with `KebsArbitrarySupport` alone.
 
 ## Naming styles
 
 How enum entries are named is set in one place: `kebsEnumNaming`, a member of the object that the enum traits are mixed into. Every module that writes or reads enums by name takes it from there (circe, spray-json, play-json, jsoniter, doobie, slick, pekko-http, http4s, http4s-stir, baklava, pureconfig):
 
 ```scala mdoc:silent
-object JsonProtocol extends KebsCirce with KebsEnum with KebsCirceEnums {
+object JsonProtocol extends KebsCirce with KebsCirceEnums {
   override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase // DarkBlue <-> "DARK_BLUE"
 }
 ```
@@ -128,7 +126,7 @@ There are `default` (names as they are), `uppercase`, `lowercase`, `snakeCase`, 
 ```scala mdoc:silent
 import pl.iterators.kebs.core.naming.Naming
 
-object ReversedNames extends KebsCirce with KebsEnum with KebsCirceEnums {
+object ReversedNames extends KebsCirce with KebsCirceEnums {
   override def kebsEnumNaming: EnumNaming = EnumNaming(Naming.custom(_.reverse), caseInsensitive = false)
 }
 ```
@@ -146,12 +144,10 @@ trait ApiEnumNaming extends KebsEnumNaming {
   override def kebsEnumNaming: EnumNaming = EnumNaming.snakeCase
 }
 
-object ApiJson   extends KebsCirce with KebsEnum with KebsCirceEnums with ApiEnumNaming
+object ApiJson   extends KebsCirce with KebsCirceEnums with ApiEnumNaming
 object ApiRoutes extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpMatchers with ApiEnumNaming
 object ApiDocs   extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema with ApiEnumNaming
 ```
-
-`KebsEnum` is in one of them only, as they are [imported together](core-concepts.md#objects-of-your-own).
 
 ### Different names in different places
 
@@ -172,7 +168,7 @@ One object can therefore name each of them. Where an API is in snake case and it
 ```scala mdoc:silent
 object Api extends KebsCirce with KebsCirceEnums
     with KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpMatchers
-    with KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema with KebsEnum {
+    with KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema {
   override def kebsEnumNaming: EnumNaming     = EnumNaming.snakeCase // JSON, ?shade=dark_blue, headers, the schema
   override def kebsPathEnumNaming: EnumNaming = EnumNaming.kebabCase // /shades/dark-blue
 }
@@ -203,7 +199,7 @@ Give it an instance of its own in the object. Every place has a method that take
 They are public members of the [trait that reads the name](#different-names-in-different-places). With circe:
 
 ```scala mdoc:silent
-object MixedNames extends KebsCirce with KebsEnum with KebsCirceEnums {
+object MixedNames extends KebsCirce with KebsCirceEnums {
   implicit val shadeEncoder: Encoder[Shade] = namedEnumEncoder(implicitly[EnumLike[Shade]], EnumNaming.kebabCase)
   implicit val shadeDecoder: Decoder[Shade] = namedEnumDecoder(implicitly[EnumLike[Shade]], EnumNaming.kebabCase)
 }
@@ -213,8 +209,8 @@ object MixedNames extends KebsCirce with KebsEnum with KebsCirceEnums {
 {
   import io.circe.Json
   import pl.iterators.baklava.{Schema, ToPathParam, ToQueryParam}
-  def written(protocol: KebsCirceEnums & KebsEnum): Json = { import protocol.*; summon[Encoder[Shade]].apply(Shade.DarkBlue) }
-  def read(protocol: KebsCirceEnums & KebsEnum, name: String) = { import protocol.*; summon[Decoder[Shade]].decodeJson(Json.fromString(name)) }
+  def written(protocol: KebsCirceEnums): Json = { import protocol.*; summon[Encoder[Shade]].apply(Shade.DarkBlue) }
+  def read(protocol: KebsCirceEnums, name: String) = { import protocol.*; summon[Decoder[Shade]].decodeJson(Json.fromString(name)) }
   assert(written(JsonProtocol) == Json.fromString("DARK_BLUE"))
   assert(read(JsonProtocol, "dark_blue") == Right(Shade.DarkBlue))
   assert(written(ReversedNames) == Json.fromString("eulBkraD"))
@@ -260,3 +256,11 @@ object LibraryItem extends IntEnum[LibraryItem] {
 ```
 
 On Scala 3, Enumeratum's `findValues` for value enums needs `scalacOptions += "-Yretain-trees"` (an Enumeratum requirement).
+
+## The support traits of kebs 2
+
+In kebs 2 the entries of an enum came from a trait: `KebsEnum` and `KebsValueEnum` of kebs-enum, `KebsEnumeratum` and `KebsValueEnumeratum` of kebs-enumeratum. Kebs 3 does not need them, nor these two modules.
+
+They still work, and code that has them finds the enums it found in kebs 2: **while one of them is in scope, the enums are those that the traits in scope cover, and no others.** With `KebsEnumeratum` alone, a Scala 3 `enum` is no enum; with `KebsEnum` and without `KebsValueEnum`, a Scala 3 `enum` with a value is an enum only. That is so for an object that mixes them in, for `import pl.iterators.kebs.enums._` and `import pl.iterators.kebs.enumeratum._`, and for the enums declared inside an object that mixes them in.
+
+Take all of them out of an object to let kebs find every kind there. The [migration guide](migration-3.0.md#enums-are-found-without-a-support-trait) says what to look at first.

@@ -29,7 +29,7 @@ To keep the old shape, define an instance that writes it.
 
 **circe, Scala 2: recursive types in containers.** For a recursive type in a generic type with a codec of its own (`List[Page[Rec]]`, `NonEmptyList[Rec]` and so on), kebs 2 used that codec outside and a derived object inside, in one document. Kebs 3 uses the codec at every level. JSON stored in the mixed shape is not read by kebs 3: convert it, or read it with a decoder of your own that accepts both.
 
-**spray-json and play-json, and circe on Scala 3: an enum without its support in scope** is written as `{"Red":{}}`. It did not compile before. It needs both the module's enum traits and `KebsEnum` / `KebsValueEnum` or `KebsEnumeratum` / `KebsValueEnumeratum`.
+**spray-json and play-json, and circe on Scala 3: an enum that is no enum for the protocol** is written as `{"Red":{}}`. It did not compile before. To write its name or value, the protocol needs the module's enum traits (`KebsCirceEnums`, `KebsCirceValueEnums`). Where it also has a support trait of kebs 2, such as `KebsEnumeratum`, the enum must be of a kind that [those in scope cover](#enums-are-found-without-a-support-trait).
 
 **circe, Scala 3, snakified:** a dash in a field name becomes an underscore (`foo-bar` is `foo_bar`), as on Scala 2. To keep the dash, name the field: `@fieldName("foo-bar")`.
 
@@ -95,7 +95,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **kebs-pekko-http** is built on pekko 2.0 and pekko-http 2.0. For pekko 1, stay on kebs 2.
 - **kebs-baklava** is built on baklava 2.4, as kebs 2.3 was. Move all baklava modules and the baklava sbt plugin to 2.4 or newer: kebs-baklava brings baklava-core 2.4, which would otherwise be mixed with the older versions of the others.
 - **kebs-doobie** needs doobie 1.0.0-RC14, whose organization is `org.typelevel` and package `org.typelevel.doobie`.
-- **The integration modules bring only kebs-core.** If you import from `pl.iterators.kebs.enums`, `.enumeratum` or `.instances`, add `kebs-enum`, `kebs-enumeratum` or `kebs-instances` to your build. In kebs 2, slick, baklava and spray-json brought kebs-enumeratum; circe, play-json and scalacheck kebs-enum; pekko-http both; doobie all three; http4s and http4s-stir kebs-instances.
+- **The integration modules bring only kebs-core.** If you import from `pl.iterators.kebs.enums`, `.enumeratum` or `.instances`, add `kebs-enum`, `kebs-enumeratum` or `kebs-instances` to your build. Enums need neither of the first two once the [support traits are taken out](#enums-are-found-without-a-support-trait). In kebs 2, slick, baklava and spray-json brought kebs-enumeratum; circe, play-json and scalacheck kebs-enum; pekko-http both; doobie all three; http4s and http4s-stir kebs-instances.
 - **kebs-circe** no longer brings circe-generic and circe-generic-extras. Add them if you use `io.circe.generic.semiauto` or `@JsonCodec`.
 - **kebs-circe has its own `deriveEncoder`, `deriveDecoder` and `deriveCodec`**, named as those of `io.circe.generic.semiauto`. Where both are imported with wildcards in one scope, a call fails to compile as ambiguous. In a class or object that extends a kebs protocol, a call compiles and is to kebs' method, even with `import io.circe.generic.semiauto._` at the top of the file or of the body. To pick one, qualify the call (`semiauto.deriveEncoder[Thing]`, `ThingProtocol.deriveEncoder[Thing]`) or rename on import (`import io.circe.generic.semiauto.{deriveEncoder => circeEncoder}`).
 - **kebs-scalacheck** derives `Arbitrary` instances itself, and no longer brings magnolify (Scala 2) and scalacheck-derived (Scala 3). Add them if you use them directly. It is published for Scala.js and Scala Native too.
@@ -118,7 +118,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **Enumeratum, Scala 3:** the entries are those of `values`, also when it leaves some out; kebs 2 took every case object. An entry that is not in `values` is still written but no longer read, so add it there (`val values = findValues` lists all) if it is stored or sent.
 - **spray-json, Scala 3:** a missing field that is not an `Option` fails as "missing required member" (it was read as `null`). If the field can be missing, make it an `Option`, or give it a default value and turn on [`withDefaults`](json.md#configuration).
 - **circe:** an unknown case of a sealed hierarchy is reported as "Unknown case 'X', expected one of: ...". The `snakified` / `capitalized` protocols on Scala 2 decode a case object from any object. On Scala 3 the messages are those of circe-generic, they were those of circe's own derivation. If your code or tests compare the messages of a `DecodingFailure`, or you return them to clients, update what expects the old ones.
-- **scalacheck:** an enum whose support is in scope is generated from its `values`.
+- **scalacheck:** an enum is generated from its entries, which for an Enumeratum enum are those of its `values`. Kebs 2 generated every case object. Where a support trait of kebs 2 is in scope, this goes for the enums [it covers](#enums-are-found-without-a-support-trait).
 - **scalacheck:** generated values differ from kebs 2's, also for the same seed. An `Arbitrary` in a type's companion wins over derivation. On Scala 3, standard library types (`Option`, `List`, …) are generated by ScalaCheck's own instances; they were derived as sealed hierarchies. A recursive type is generated at every size, and a sealed hierarchy without recursion at size 0 too. scalacheck-derived's `RecursionFallback` and magnolify's `Fallback` are not read: recursive types are finite without them (see [ScalaCheck](scalacheck.md#derived-instances)). Tests that pin a seed or a generated value need new values.
 - **scalacheck:** the `java.time` values are in UTC. In kebs 2 they were in the system's time zone, so the same seed gave other values on another machine.
 - **scalacheck:** `generate` tries up to 100 times more when a value is rejected. It gave up after the second one.
@@ -188,7 +188,7 @@ object JsonProtocol extends KebsCirce with KebsCirceEnums with KebsEnumeratum {
 
 A deprecated trait names its own usage only, as in kebs 2: `KebsCirceEnumsUppercase with KebsDoobieEnumsLowercase` in one object writes JSON in upper case and stores lower case, and `kebsEnumNaming` of that object changes neither. Of two for one usage (`KebsCirceEnumsUppercase with KebsSprayJsonEnumsLowercase`), the one mixed in last counts for both; in kebs 2 each had its own.
 
-**slick:** the deprecated traits store a Scala 3 enum with a value by its name, and so does `KebsSlickEnums` alone. With `KebsSlickValueEnums` next to it, such an enum is stored by its value where `KebsValueEnum` is in scope too. To keep the name, leave `KebsValueEnum` out of that `API` trait, or give the enum a column type of its own there with `namedEnumColumn`.
+**slick:** the deprecated traits store a Scala 3 enum with a value by its name, and so does `KebsSlickEnums` alone. With `KebsSlickValueEnums` next to it, such an enum is stored by its value: always in an `API` trait without the support traits of kebs 2, and in one that has them if `KebsValueEnum` is among them. To keep the name, leave `KebsSlickValueEnums` out, or give the enum a column type of its own there with `namedEnumColumn`.
 
 ### slick: two enum traits
 
@@ -203,7 +203,7 @@ trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsSlickEnums wit
     with KebsEnumeratum with KebsValueEnumeratum
 ```
 
-The two traits store what `KebsEnumImplicits` stores, with one exception: an entry that has a name and a value, which is a Scala 3 enum with a value where both `KebsEnum` and `KebsValueEnum` are in scope. `KebsEnumImplicits` stores its value in ordinary and hstore columns and its name in `List` and `Seq` columns. The two traits store its value in all of them. Where such a `List` column holds names, define its column type in the `API` trait:
+The two traits store what `KebsEnumImplicits` stores, with one exception: an entry that has a name and a value, which is a Scala 3 enum with a value (in an `API` trait with the support traits of kebs 2: where both `KebsEnum` and `KebsValueEnum` are among them). `KebsEnumImplicits` stores its value in ordinary and hstore columns and its name in `List` and `Seq` columns. The two traits store its value in all of them. Where such a `List` column holds names, define its column type in the `API` trait:
 
 ```scala
 implicit lazy val sizeListColumn: BaseColumnType[List[Size]] =
@@ -213,6 +213,28 @@ implicit lazy val sizeListColumn: BaseColumnType[List[Size]] =
 On Scala 2, give it a name that none of your columns or parameters has: one of the same name hides the implicit.
 
 `KebsEnumImplicits` and `KebsSlickEnums` in one `API` trait do not compile.
+
+### Enums are found without a support trait
+
+Kebs 3 finds the entries of an enum by itself: Scala 3 enums, `scala.Enumeration`, Enumeratum enums and value enums (see [what an enum is](enums.md#what-an-enum-is)). `KebsEnum`, `KebsValueEnum`, `KebsEnumeratum` and `KebsValueEnumeratum`, which gave them in kebs 2, are not needed any more, and neither are kebs-enum and kebs-enumeratum.
+
+**Code that has them is not affected.** While one of the four is in scope, the enums are those that the traits in scope cover, and no others, as in kebs 2. That holds for an object that mixes them in, for `import pl.iterators.kebs.enums._` and `import pl.iterators.kebs.enumeratum._`, and for the enums declared inside an object that mixes them in.
+
+```scala
+// kebs 2, and unchanged in kebs 3: Enumeratum enums by name, nothing else is an enum here
+object JsonProtocol extends KebsCirce with KebsCirceEnums with KebsEnumeratum
+
+// kebs 3: every kind of enum by name
+object JsonProtocol extends KebsCirce with KebsCirceEnums
+```
+
+Taking the support traits out of an object is therefore a change to check, not a rename. All four go at once: one that stays keeps the others' enums out. Look for enums of the kinds they did not cover, in what the object writes and reads:
+
+- **An enum that had no support** was no enum for kebs. In JSON it was an object for each case (`{"Red":{}}`) or had a codec in its companion; elsewhere it had an instance of its own or did not compile. With the module's enum trait it is now written by its name, and that instance wins over one in the companion, as for every enum. To keep what was written, define the instance in the object.
+- **A Scala 3 enum with a value** (`extends ValueEnumLikeEntry[V]`) that had `KebsEnum` and no `KebsValueEnum` was written by its name. It is a value enum too: with the module's trait for value enums it is written by its value. To keep the name, leave that trait out, or give the enum an instance of its own with the module's [`namedEnum…` method](enums.md#one-enum-that-is-named-differently).
+- **Any sealed type whose entries have an `entryName: String`** and whose companion has `values` is an enum, as those of Enumeratum are.
+
+The same goes for an object that has a module's enum trait and never had a support trait, because its enums had an `EnumLike` of their own: kebs now finds every other enum there as well.
 
 ### Core
 
@@ -309,7 +331,7 @@ Import one protocol per scope. Two of them cancel each other's implicits, and th
 - `AnyVal` case classes on Scala 3 (kebs 2 did not compile them), written as the wrapped value with `CaseClass1ToValueClass`
 - [explicit derivation](json.md#explicit-derivation) with the same names in all JSON modules (`derive*`), and semi-automatic protocols (`KebsCirceSemiauto` and so on) that derive nothing implicitly
 - [value classes per type](core-concepts.md#valueclasslikevc-f1): `derives ValueClass` (Scala 3) or an implicit `ValueClass.derived` in the companion, instead of `CaseClass1ToValueClass` for a whole scope
-- `scala.Enumeration` on Scala 3, `KebsValueEnum` on Scala 2
+- enums [without a support trait](enums.md#what-an-enum-is): kebs finds Scala 3 enums, `scala.Enumeration`, Enumeratum enums and value enums by itself. `scala.Enumeration` on Scala 3, and value enums of case objects on Scala 2
 - value enums in http4s, enums in scalacheck, and in pureconfig converters and enums (`KebsPureConfigEnums`, `KebsPureConfigValueEnums`)
 - enums are [switched on the same way in every module](enums.md#enums-in-a-module): a trait for enums and a trait for value enums
 - slick columns for value enums also in `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, and for a `List` or `Seq` of them
