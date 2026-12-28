@@ -150,7 +150,7 @@ Converts a string segment via `EnumLike` (case-insensitive):
 path("greeting" / Segment.asEnum[Greeting])    // "hello" → Greeting.Hello
 ```
 
-The names are those of [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPekkoHttpMatchers`. Enum parameters take those of the object with `KebsPekkoHttpEnumUnmarshallers`: mix both into one object, or give both one trait with the naming.
+The names are those of [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPekkoHttpMatchers`, and enum parameters take those of the object with `KebsPekkoHttpEnumUnmarshallers`: in one object they are the same. To name them differently, override [`kebsPathEnumNaming` or `kebsQueryEnumNaming`](enums.md#different-names-in-different-places).
 
 A segment that is named differently takes its naming:
 

@@ -30,9 +30,15 @@ class JsoniterEnumNamingTests extends EnumNamingSpec {
 
   protected def default: Wire                        = wire(new KebsJsoniterEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsJsoniterEnums { override def kebsEnumNaming: EnumNaming = naming })
-  override protected def uppercase: Wire             = wire(new KebsJsoniterEnumsUppercase {})
-  override protected def lowercase: Wire             = wire(new KebsJsoniterEnumsLowercase {})
-  protected def own(naming: EnumNaming): Wire        = {
+  protected def usage(naming: EnumNaming): Wire      = wire(new KebsJsoniterEnums {
+    override def kebsEnumNaming: EnumNaming     = elsewhere
+    override def kebsJsonEnumNaming: EnumNaming = naming
+  })
+  override protected def uppercase: Wire                               = wire(new KebsJsoniterEnumsUppercase {})
+  override protected def uppercasePresetIn: Option[EnumNaming => Wire] =
+    Some(general => wire(new KebsJsoniterEnumsUppercase { override def kebsEnumNaming: EnumNaming = general }))
+  override protected def lowercase: Wire      = wire(new KebsJsoniterEnumsLowercase {})
+  protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsJsoniterEnums {
       override def kebsEnumNaming: EnumNaming        = elsewhere
       implicit val shadeCodec: JsonValueCodec[Shade] = namedEnumCodec(Shade.enumLike, naming)

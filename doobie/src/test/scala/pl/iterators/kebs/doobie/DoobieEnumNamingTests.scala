@@ -22,9 +22,15 @@ class DoobieEnumNamingTests extends EnumNamingSpec {
 
   protected def default: Wire                        = wire(new KebsDoobieEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsDoobieEnums { override def kebsEnumNaming: EnumNaming = naming })
-  override protected def uppercase: Wire             = wire(new KebsDoobieEnumsUppercase {})
-  override protected def lowercase: Wire             = wire(new KebsDoobieEnumsLowercase {})
-  protected def own(naming: EnumNaming): Wire        = {
+  protected def usage(naming: EnumNaming): Wire      = wire(new KebsDoobieEnums {
+    override def kebsEnumNaming: EnumNaming         = elsewhere
+    override def kebsDatabaseEnumNaming: EnumNaming = naming
+  })
+  override protected def uppercase: Wire                               = wire(new KebsDoobieEnumsUppercase {})
+  override protected def uppercasePresetIn: Option[EnumNaming => Wire] =
+    Some(general => wire(new KebsDoobieEnumsUppercase { override def kebsEnumNaming: EnumNaming = general }))
+  override protected def lowercase: Wire      = wire(new KebsDoobieEnumsLowercase {})
+  protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsDoobieEnums {
       override def kebsEnumNaming: EnumNaming = elsewhere
       implicit val shadeMeta: Meta[Shade]     = namedEnumMeta(Shade.enumLike, naming)

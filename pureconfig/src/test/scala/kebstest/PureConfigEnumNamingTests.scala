@@ -20,7 +20,11 @@ class PureConfigEnumNamingTests extends EnumNamingSpec {
 
   protected def default: Wire                        = wire(new KebsPureConfigEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsPureConfigEnums { override def kebsEnumNaming: EnumNaming = naming })
-  protected def own(naming: EnumNaming): Wire        = {
+  protected def usage(naming: EnumNaming): Wire      = wire(new KebsPureConfigEnums {
+    override def kebsEnumNaming: EnumNaming       = elsewhere
+    override def kebsConfigEnumNaming: EnumNaming = naming
+  })
+  protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsPureConfigEnums {
       override def kebsEnumNaming: EnumNaming       = elsewhere
       implicit val shadeReader: ConfigReader[Shade] = namedEnumReader(Shade.enumLike, naming)

@@ -170,8 +170,8 @@ A trait adds instances; how they are written is a member of your object. A trait
 
 | Deprecated | Instead |
 |---|---|
-| `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`; their counterparts in spray-json, play-json, jsoniter, doobie and baklava (`KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` and so on) | the trait without the casing (`KebsCirceEnums`), with `kebsEnumNaming` overridden |
-| slick: `KebsUppercaseEnumImplicits` and `KebsLowercaseEnumImplicits` | `KebsEnumImplicits`, with `kebsEnumNaming` overridden |
+| `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`; their counterparts in spray-json, play-json, jsoniter, doobie and baklava (`KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` and so on) | the trait without the casing (`KebsCirceEnums`), with the member of its usage overridden: `kebsJsonEnumNaming`, `kebsDatabaseEnumNaming`, `kebsSchemaEnumNaming`, and the three of baklava's parameters. In an object with that usage only, `kebsEnumNaming` does the same |
+| slick: `KebsUppercaseEnumImplicits` and `KebsLowercaseEnumImplicits` | `KebsEnumImplicits`, with `kebsDatabaseEnumNaming` or `kebsEnumNaming` overridden |
 | `KebsCirceSnakified` and `KebsCirceCapitalized`; their counterparts in spray-json, play-json and jsoniter | the protocol trait (`KebsCirce`), with `kebsJsonConfig` overridden |
 | the methods for one enum: `lowercaseEnumDecoder`, `uppercaseEnumEncoder` (circe), `lowercaseJsonFormat` (spray-json), `lowercaseEnumReads` (play-json), `lowercaseEnumCodec` (jsoniter), `lowercaseEnumColumn` (slick) and their `uppercase` counterparts | the method that takes a naming: `namedEnumDecoder(enum, EnumNaming.lowercase)`, `namedJsonFormat`, `namedEnumReads`, `namedEnumCodec`, `namedEnumColumn` |
 
@@ -186,7 +186,7 @@ object JsonProtocol extends KebsCirce with KebsCirceEnums with KebsEnumeratum {
 }
 ```
 
-The enum naming is of the whole object, with the deprecated traits too. Where one object mixes in two of different casing (`KebsCirceEnumsUppercase with KebsDoobieEnumsLowercase`), the one mixed in last counts for both; in kebs 2 each had its own. Make it [two objects](enums.md#different-names-in-different-places).
+A deprecated trait names its own usage only, as in kebs 2: `KebsCirceEnumsUppercase with KebsDoobieEnumsLowercase` in one object writes JSON in upper case and stores lower case, and `kebsEnumNaming` of that object changes neither. Of two for one usage (`KebsCirceEnumsUppercase with KebsSprayJsonEnumsLowercase`), the one mixed in last counts for both; in kebs 2 each had its own.
 
 **slick:** with `KebsEnumImplicits`, a Scala 3 enum with a value is stored by its value in ordinary and hstore columns where `KebsValueEnum` is in scope too. The deprecated traits store its name. To keep the name, leave `KebsValueEnum` out of that `API` trait.
 
@@ -241,7 +241,7 @@ The enum naming is of the whole object, with the deprecated traits too. Where on
 
 ### Enums
 
-- **How enums are named is a member**, `kebsEnumNaming`, of the object that mixes the enum traits in, in every module (see [naming styles](enums.md#naming-styles)). The `Uppercase` / `Lowercase` variants are the base trait with it overridden, and [deprecated](#the-presets-are-deprecated): of several in one object, the one mixed in last counts. In slick, `KebsEnumImplicits` and a casing variant in one `API` trait do not compile.
+- **How enums are named is a member**, `kebsEnumNaming`, of the object that mixes the enum traits in, in every module (see [naming styles](enums.md#naming-styles)). Each usage has a member of its own that falls back to it: `kebsJsonEnumNaming`, `kebsPathEnumNaming`, `kebsQueryEnumNaming`, `kebsHeaderEnumNaming`, `kebsSchemaEnumNaming`, `kebsDatabaseEnumNaming`, `kebsConfigEnumNaming`. The `Uppercase` / `Lowercase` variants are the base trait with the member of its usage overridden, and [deprecated](#the-presets-are-deprecated): of several for one usage in one object, the one mixed in last counts. In slick, `KebsEnumImplicits` and a casing variant in one `API` trait do not compile.
 - **The `Uppercase` / `Lowercase` enum traits and the `Snakified` / `Capitalized` protocols are top-level traits** in circe, spray-json, play-json, doobie and baklava. They were members of the base trait (`KebsCirceEnums`, `KebsCirce` and so on). Imports from the package are the same. Where you used one as a member of your own protocol (`MyProtocol.KebsCirceSnakified`), import it: `import pl.iterators.kebs.circe.KebsCirceSnakified`.
 - **doobie:** the implicit methods also have a `TypeName` parameter, for `InvalidValue`. This matters only where they are called or overridden explicitly.
 - **doobie:** the implicits of `KebsDoobieEnumsUppercase` and `KebsDoobieEnumsLowercase` have the names of those of `KebsDoobieEnums`: `enumMeta`, `enumArrayMeta` and `enumOptionArrayMeta` (they were `enumUppercaseMeta`, `enumLowercaseMeta` and so on). This matters only where they are hidden, called or overridden.
@@ -280,7 +280,7 @@ Import one protocol per scope. Two of them cancel each other's implicits, and th
 ## New in kebs 3
 
 - [JSON derivation](json.md) on both Scala versions in all four modules: sealed hierarchies, recursive types, naming, discriminators, default values, `@fieldName`, `@transientField`
-- [naming styles](enums.md#naming-styles) for enums, set in one place for every module: `kebsEnumNaming`. Each place has a trait, so an object of its own can [name it differently](enums.md#different-names-in-different-places): `KebsHttp4sPathVars`, `KebsBaklavaEnumsPathParams` and so on
+- [naming styles](enums.md#naming-styles) for enums, set in one place for every module: `kebsEnumNaming`. Each usage has a member of its own, the same in every module, so one object can [name it differently](enums.md#different-names-in-different-places): `kebsPathEnumNaming` for path segments, `kebsDatabaseEnumNaming` for what is stored, and so on
 - [one enum that is named differently](enums.md#one-enum-that-is-named-differently): every module has a method that takes the enum and its naming, for every place it puts a name in (`namedEnumDecoder`, `namedEnumMeta`, `.asNamedEnum`, `NamedEnumString` and so on)
 - `AnyVal` case classes on Scala 3 (kebs 2 did not compile them), written as the wrapped value with `CaseClass1ToValueClass`
 - [explicit derivation](json.md#explicit-derivation) with the same names in all JSON modules (`derive*`), and semi-automatic protocols (`KebsCirceSemiauto` and so on) that derive nothing implicitly

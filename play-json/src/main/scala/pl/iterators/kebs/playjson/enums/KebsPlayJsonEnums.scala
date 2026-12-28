@@ -3,7 +3,7 @@ package pl.iterators.kebs.playjson.enums
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import play.api.libs.json.{JsError, JsSuccess, Reads, Writes}
 
-trait KebsPlayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsPlayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJsonEnumNaming {
   protected final def enumReads[E](`enum`: EnumLike[E], _comap: String => Option[E]): Reads[E] =
     Reads.StringReads.flatMapResult { str =>
       _comap(str) match {
@@ -35,8 +35,8 @@ trait KebsPlayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnum
   @deprecated("use namedEnumWrites with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
   def uppercaseEnumWrites[E](`enum`: EnumLike[E]): Writes[E] = namedEnumWrites(`enum`, EnumNaming.uppercase)
 
-  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Reads[E]  = namedEnumReads(ev, kebsEnumNaming)
-  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Writes[E] = namedEnumWrites(ev, kebsEnumNaming)
+  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Reads[E]  = namedEnumReads(ev, kebsJsonEnumNaming)
+  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Writes[E] = namedEnumWrites(ev, kebsJsonEnumNaming)
 }
 
 trait KebsPlayJsonEnums extends KebsPlayJsonEnumsBase {
@@ -60,19 +60,19 @@ trait KebsPlayJsonEnums extends KebsPlayJsonEnumsBase {
 }
 
 @deprecated(
-  "extend KebsPlayJsonEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "extend KebsPlayJsonEnums and override kebsJsonEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsPlayJsonEnumsUppercase extends KebsPlayJsonEnumsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  override def kebsJsonEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 @deprecated(
-  "extend KebsPlayJsonEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "extend KebsPlayJsonEnums and override kebsJsonEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsPlayJsonEnumsLowercase extends KebsPlayJsonEnumsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
+  override def kebsJsonEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsPlayJsonValueEnums {

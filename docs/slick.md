@@ -156,7 +156,7 @@ object MyPostgresProfile extends MyPostgresProfile
 
 ### Enum casing strategies
 
-By default, enums are stored using their entry name. For [another naming style](enums.md#naming-styles), override `kebsEnumNaming` in the `API` trait:
+By default, enums are stored using their entry name. For [another naming style](enums.md#naming-styles), override `kebsEnumNaming` in the `API` trait, or `kebsDatabaseEnumNaming`, the member for the [database alone](enums.md#different-names-in-different-places):
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.core.enums.EnumNaming

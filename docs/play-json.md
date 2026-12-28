@@ -114,7 +114,7 @@ object ThingProtocol extends KebsPlayJson
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
-The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles).
+The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `kebsJsonEnumNaming` is the member for JSON alone, where the object has [other usages](enums.md#different-names-in-different-places) too.
 
 ```scala mdoc:invisible
 enum Shade { case DarkBlue }

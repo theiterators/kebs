@@ -30,14 +30,34 @@ object SlickEnumNamingTests {
     }
   }
 
+  // the member for the database, next to another kebsEnumNaming
+  trait Usage extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+    def naming: EnumNaming
+    def general: EnumNaming
+    override val api: EnumAPI = new EnumAPI {}
+    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsEnumImplicits {
+      override def kebsEnumNaming: EnumNaming         = general
+      override def kebsDatabaseEnumNaming: EnumNaming = naming
+    }
+  }
+
   // a preset that is told otherwise
   trait KebabUppercase extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
     override val api: EnumAPI = new EnumAPI {}
     trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsUppercaseEnumImplicits {
-      override def kebsEnumNaming: EnumNaming = EnumNaming.kebabCase
+      override def kebsDatabaseEnumNaming: EnumNaming = EnumNaming.kebabCase
     }
   }
   object KebabUppercase extends KebabUppercase
+
+  // a preset next to another kebsEnumNaming
+  trait UppercaseAmong extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
+    def general: EnumNaming
+    override val api: EnumAPI = new EnumAPI {}
+    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsUppercaseEnumImplicits {
+      override def kebsEnumNaming: EnumNaming = general
+    }
+  }
 }
 
 class SlickEnumNamingTests extends EnumNamingSpec {
@@ -63,9 +83,19 @@ class SlickEnumNamingTests extends EnumNamingSpec {
     import UppercaseDriver.api._
     wire(UppercaseDriver)(implicitly[BaseColumnType[Shade]])
   }
+  override protected def uppercasePresetIn: Option[EnumNaming => Wire] = Some { naming =>
+    val driver = new UppercaseAmong { def general: EnumNaming = naming }
+    import driver.api._
+    wire(driver)(implicitly[BaseColumnType[Shade]])
+  }
   override protected def lowercase: Wire = {
     import LowercaseDriver.api._
     wire(LowercaseDriver)(implicitly[BaseColumnType[Shade]])
+  }
+  protected def usage(databaseNaming: EnumNaming): Wire = {
+    val driver = new Usage { def naming: EnumNaming = databaseNaming; def general: EnumNaming = elsewhere }
+    import driver.api._
+    wire(driver)(implicitly[BaseColumnType[Shade]])
   }
   protected def own(shadeNaming: EnumNaming): Wire = {
     val driver = new Own { def naming: EnumNaming = elsewhere; def ofShade: EnumNaming = shadeNaming }
@@ -94,7 +124,7 @@ class SlickEnumNamingTests extends EnumNamingSpec {
     list.comap(List("dark_blue")) shouldBe List(Shade.DarkBlue)
   }
 
-  test("a preset's kebsEnumNaming can be overridden too") {
+  test("a preset's kebsDatabaseEnumNaming can be overridden too") {
     import KebabUppercase.api._
     wire(KebabUppercase)(implicitly[BaseColumnType[Shade]]).write(Shade.DarkBlue) shouldBe "dark-blue"
   }

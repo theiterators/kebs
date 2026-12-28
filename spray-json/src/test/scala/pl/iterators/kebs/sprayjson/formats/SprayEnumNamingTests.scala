@@ -32,9 +32,15 @@ class SprayEnumNamingTests extends EnumNamingSpec {
 
   protected def default: Wire                        = wire(new KebsSprayJsonEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsSprayJsonEnums { override def kebsEnumNaming: EnumNaming = naming })
-  override protected def uppercase: Wire             = wire(new KebsSprayJsonEnumsUppercase {})
-  override protected def lowercase: Wire             = wire(new KebsSprayJsonEnumsLowercase {})
-  protected def own(naming: EnumNaming): Wire        = {
+  protected def usage(naming: EnumNaming): Wire      = wire(new KebsSprayJsonEnums {
+    override def kebsEnumNaming: EnumNaming     = elsewhere
+    override def kebsJsonEnumNaming: EnumNaming = naming
+  })
+  override protected def uppercase: Wire                               = wire(new KebsSprayJsonEnumsUppercase {})
+  override protected def uppercasePresetIn: Option[EnumNaming => Wire] =
+    Some(general => wire(new KebsSprayJsonEnumsUppercase { override def kebsEnumNaming: EnumNaming = general }))
+  override protected def lowercase: Wire      = wire(new KebsSprayJsonEnumsLowercase {})
+  protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsSprayJsonEnums {
       override def kebsEnumNaming: EnumNaming     = elsewhere
       implicit val shadeFormat: JsonFormat[Shade] = namedJsonFormat(Shade.enumLike, naming)

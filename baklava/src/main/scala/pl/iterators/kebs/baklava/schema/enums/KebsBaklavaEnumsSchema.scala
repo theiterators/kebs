@@ -5,7 +5,7 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 
 import scala.reflect.ClassTag
 
-trait KebsBaklavaEnumsSchemaBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsBaklavaEnumsSchemaBase extends _root_.pl.iterators.kebs.core.enums.KebsSchemaEnumNaming {
   def namedEnumSchema[T](`enum`: EnumLike[T], naming: EnumNaming)(implicit cls: ClassTag[T]): Schema[T] = {
     val names = naming.applyTo(`enum`).names.toSet
     new Schema[T] {
@@ -23,25 +23,25 @@ trait KebsBaklavaEnumsSchemaBase extends _root_.pl.iterators.kebs.core.enums.Keb
   }
 
   implicit def enumLikeSchema[T](implicit enumLike: EnumLike[T], cls: ClassTag[T]): Schema[T] =
-    namedEnumSchema(enumLike, kebsEnumNaming)
+    namedEnumSchema(enumLike, kebsSchemaEnumNaming)
 }
 
 trait KebsBaklavaEnumsSchema extends KebsBaklavaEnumsSchemaBase
 
 @deprecated(
-  "extend KebsBaklavaEnumsSchema and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "extend KebsBaklavaEnumsSchema and override kebsSchemaEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsBaklavaEnumsUppercaseSchema extends KebsBaklavaEnumsSchemaBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  override def kebsSchemaEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 @deprecated(
-  "extend KebsBaklavaEnumsSchema and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "extend KebsBaklavaEnumsSchema and override kebsSchemaEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsBaklavaEnumsLowercaseSchema extends KebsBaklavaEnumsSchemaBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
+  override def kebsSchemaEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsBaklavaValueEnumsSchema {

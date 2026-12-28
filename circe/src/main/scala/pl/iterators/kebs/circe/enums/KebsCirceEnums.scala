@@ -3,7 +3,7 @@ package pl.iterators.kebs.circe.enums
 import io.circe._
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
-trait KebsCirceEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsCirceEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJsonEnumNaming {
   @inline protected final def enumValueDeserializationError[E](`enum`: EnumLike[E], value: Json): String = {
     val enumNames = `enum`.names.mkString(", ")
     s"$value should be a string of value $enumNames"
@@ -39,26 +39,26 @@ trait KebsCirceEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNam
   @deprecated("use namedEnumEncoder with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
   def uppercaseEnumEncoder[E](`enum`: EnumLike[E]): Encoder[E] = namedEnumEncoder(`enum`, EnumNaming.uppercase)
 
-  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Decoder[E] = namedEnumDecoder(ev, kebsEnumNaming)
-  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Encoder[E] = namedEnumEncoder(ev, kebsEnumNaming)
+  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Decoder[E] = namedEnumDecoder(ev, kebsJsonEnumNaming)
+  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Encoder[E] = namedEnumEncoder(ev, kebsJsonEnumNaming)
 }
 
 trait KebsCirceEnums extends KebsCirceEnumsBase
 
 @deprecated(
-  "extend KebsCirceEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "extend KebsCirceEnums and override kebsJsonEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsCirceEnumsUppercase extends KebsCirceEnumsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  override def kebsJsonEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 @deprecated(
-  "extend KebsCirceEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "extend KebsCirceEnums and override kebsJsonEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsCirceEnumsLowercase extends KebsCirceEnumsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
+  override def kebsJsonEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsCirceValueEnums {

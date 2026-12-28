@@ -8,7 +8,7 @@ import pl.iterators.kebs.doobie.KebsDoobie
 
 import scala.reflect.ClassTag
 
-trait KebsDoobieEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsDoobieEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsDatabaseEnumNaming {
   def namedEnumMeta[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit m: Meta[String], name: TypeName[E]): Meta[E] = {
     val named = naming.applyTo(`enum`)
     m.tiemap(entry(named, naming))(named.getName)
@@ -38,39 +38,39 @@ trait KebsDoobieEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNa
     name => naming.lookup(named, name).toRight(named.unknownNameMessage(name))
 
   implicit def enumMeta[E](implicit e: EnumLike[E], m: Meta[String], name: TypeName[E]): Meta[E] =
-    namedEnumMeta(e, kebsEnumNaming)
+    namedEnumMeta(e, kebsDatabaseEnumNaming)
   implicit def enumArrayMeta[E](implicit
       e: EnumLike[E],
       m: Meta[Array[String]],
       cte: ClassTag[E],
       name: TypeName[Array[E]]
   ): Meta[Array[E]] =
-    namedEnumArrayMeta(e, kebsEnumNaming)
+    namedEnumArrayMeta(e, kebsDatabaseEnumNaming)
   implicit def enumOptionArrayMeta[E](implicit
       e: EnumLike[E],
       m: Meta[Array[Option[String]]],
       cte: ClassTag[Option[E]],
       name: TypeName[Array[Option[E]]]
   ): Meta[Array[Option[E]]] =
-    namedEnumOptionArrayMeta(e, kebsEnumNaming)
+    namedEnumOptionArrayMeta(e, kebsDatabaseEnumNaming)
 }
 
 trait KebsDoobieEnums extends KebsDoobieEnumsBase
 
 @deprecated(
-  "extend KebsDoobieEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "extend KebsDoobieEnums and override kebsDatabaseEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsDoobieEnumsUppercase extends KebsDoobieEnumsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  override def kebsDatabaseEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 @deprecated(
-  "extend KebsDoobieEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "extend KebsDoobieEnums and override kebsDatabaseEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsDoobieEnumsLowercase extends KebsDoobieEnumsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
+  override def kebsDatabaseEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsDoobieValueEnums {

@@ -5,53 +5,57 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 
 import scala.annotation.unused
 
-trait KebsBaklavaEnumsQueryParams extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsBaklavaEnumsQueryParams extends _root_.pl.iterators.kebs.core.enums.KebsQueryEnumNaming {
   def namedEnumQueryParam[T](`enum`: EnumLike[T], naming: EnumNaming): ToQueryParam[T] = new ToQueryParam[T] {
     private val named                     = naming.applyTo(`enum`)
     override def apply(t: T): Seq[String] = Seq(named.getName(t))
   }
 
-  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] = namedEnumQueryParam(_enum, kebsEnumNaming)
+  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] = namedEnumQueryParam(_enum, kebsQueryEnumNaming)
 }
 
-trait KebsBaklavaEnumsPathParams extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsBaklavaEnumsPathParams extends _root_.pl.iterators.kebs.core.enums.KebsPathEnumNaming {
   def namedEnumPathParam[T](`enum`: EnumLike[T], naming: EnumNaming): ToPathParam[T] = new ToPathParam[T] {
     private val named                = naming.applyTo(`enum`)
     override def apply(t: T): String = named.getName(t)
   }
 
-  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T] = namedEnumPathParam(_enum, kebsEnumNaming)
+  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T] = namedEnumPathParam(_enum, kebsPathEnumNaming)
 }
 
-trait KebsBaklavaEnumsHeaders extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsBaklavaEnumsHeaders extends _root_.pl.iterators.kebs.core.enums.KebsHeaderEnumNaming {
   def namedEnumHeader[T](`enum`: EnumLike[T], naming: EnumNaming): ToHeader[T] = new ToHeader[T] {
     private val named                              = naming.applyTo(`enum`)
     override def apply(value: T): Option[String]   = Some(named.getName(value))
     override def unapply(value: String): Option[T] = naming.lookup(named, value)
   }
 
-  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T] = namedEnumHeader(_enum, kebsEnumNaming)
+  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T] = namedEnumHeader(_enum, kebsHeaderEnumNaming)
 }
 
-// a trait for each place, so that an object of its own can name one of them differently
+// a trait for each place: each reads the naming of its own usage
 trait KebsBaklavaEnumsParamsBase extends KebsBaklavaEnumsQueryParams with KebsBaklavaEnumsPathParams with KebsBaklavaEnumsHeaders
 
 trait KebsBaklavaEnumsParams extends KebsBaklavaEnumsParamsBase
 
 @deprecated(
-  "extend KebsBaklavaEnumsParams and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "extend KebsBaklavaEnumsParams and override kebsPathEnumNaming, kebsQueryEnumNaming and kebsHeaderEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsBaklavaEnumsUppercaseParams extends KebsBaklavaEnumsParamsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  override def kebsPathEnumNaming: EnumNaming   = EnumNaming.uppercase
+  override def kebsQueryEnumNaming: EnumNaming  = EnumNaming.uppercase
+  override def kebsHeaderEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 @deprecated(
-  "extend KebsBaklavaEnumsParams and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "extend KebsBaklavaEnumsParams and override kebsPathEnumNaming, kebsQueryEnumNaming and kebsHeaderEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsBaklavaEnumsLowercaseParams extends KebsBaklavaEnumsParamsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
+  override def kebsPathEnumNaming: EnumNaming   = EnumNaming.lowercase
+  override def kebsQueryEnumNaming: EnumNaming  = EnumNaming.lowercase
+  override def kebsHeaderEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsBaklavaValueEnumsParams {

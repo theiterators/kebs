@@ -30,9 +30,15 @@ class PlayJsonEnumNamingTests extends EnumNamingSpec {
 
   protected def default: Wire                        = wire(new KebsPlayJsonEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsPlayJsonEnums { override def kebsEnumNaming: EnumNaming = naming })
-  override protected def uppercase: Wire             = wire(new KebsPlayJsonEnumsUppercase {})
-  override protected def lowercase: Wire             = wire(new KebsPlayJsonEnumsLowercase {})
-  protected def own(naming: EnumNaming): Wire        = {
+  protected def usage(naming: EnumNaming): Wire      = wire(new KebsPlayJsonEnums {
+    override def kebsEnumNaming: EnumNaming     = elsewhere
+    override def kebsJsonEnumNaming: EnumNaming = naming
+  })
+  override protected def uppercase: Wire                               = wire(new KebsPlayJsonEnumsUppercase {})
+  override protected def uppercasePresetIn: Option[EnumNaming => Wire] =
+    Some(general => wire(new KebsPlayJsonEnumsUppercase { override def kebsEnumNaming: EnumNaming = general }))
+  override protected def lowercase: Wire      = wire(new KebsPlayJsonEnumsLowercase {})
+  protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsPlayJsonEnums {
       override def kebsEnumNaming: EnumNaming = elsewhere
       implicit val shadeWrites: Writes[Shade] = namedEnumWrites(Shade.enumLike, naming)

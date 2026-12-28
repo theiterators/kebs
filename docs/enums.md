@@ -7,7 +7,7 @@ title: Enums
 
 ```scala mdoc:invisible
 import io.circe.{Decoder, Encoder}
-import pl.iterators.kebs.baklava.params.enums.{KebsBaklavaEnumsParams, KebsBaklavaEnumsPathParams, KebsBaklavaEnumsQueryParams}
+import pl.iterators.kebs.baklava.params.enums.KebsBaklavaEnumsParams
 import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.circe.enums.KebsCirceEnums
@@ -135,7 +135,7 @@ object ReversedNames extends KebsCirce with KebsEnum with KebsCirceEnums {
 
 Reading is case-insensitive unless `caseInsensitive = false`; an exact match always wins.
 
-An object has one naming, for every enum and every module mixed into it. There is no implicit `EnumNaming` to bring into scope.
+`kebsEnumNaming` is for every enum and every module mixed into the object; each usage also has a [member of its own](#different-names-in-different-places). There is no implicit `EnumNaming` to bring into scope.
 
 ### The same names in every module
 
@@ -155,33 +155,36 @@ object ApiDocs   extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema with
 
 ### Different names in different places
 
-An object has one naming, so a place where enums are named differently gets an object of its own. Each place has its trait:
+Each usage has a member of its own, with the same name in every module. It is `kebsEnumNaming` until you override it:
 
-| The name is in | Trait |
-|---|---|
-| JSON | `KebsCirceEnums`, `KebsSprayJsonEnums`, `KebsPlayJsonEnums`, `KebsJsoniterEnums` |
-| a path segment | `KebsPekkoHttpMatchers`, `KebsHttp4sStirMatchers`, `KebsHttp4sPathVars`, `KebsBaklavaEnumsPathParams` |
-| a query parameter or a form field | `KebsPekkoHttpEnumUnmarshallers`, `KebsHttp4sStirEnumUnmarshallers`, `KebsHttp4sEnumQueryParamDecoders`, `KebsBaklavaEnumsQueryParams` |
-| a header | `KebsBaklavaEnumsHeaders` |
-| a schema | `KebsBaklavaEnumsSchema` |
-| a database column | `KebsDoobieEnums`, `KebsEnumImplicits` of slick |
-| configuration | `KebsPureConfigEnums` |
+| The name is in | Member | Read by |
+|---|---|---|
+| JSON | `kebsJsonEnumNaming` | `KebsCirceEnums`, `KebsSprayJsonEnums`, `KebsPlayJsonEnums`, `KebsJsoniterEnums` |
+| a path segment | `kebsPathEnumNaming` | `KebsPekkoHttpMatchers`, `KebsHttp4sStirMatchers`, `KebsHttp4sPathVars`, `KebsBaklavaEnumsPathParams` |
+| a query parameter or a form field | `kebsQueryEnumNaming` | `KebsPekkoHttpEnumUnmarshallers`, `KebsHttp4sStirEnumUnmarshallers`, `KebsHttp4sEnumQueryParamDecoders`, `KebsBaklavaEnumsQueryParams` |
+| a header | `kebsHeaderEnumNaming` | `KebsBaklavaEnumsHeaders` |
+| a schema | `kebsSchemaEnumNaming` | `KebsBaklavaEnumsSchema` |
+| a database column | `kebsDatabaseEnumNaming` | `KebsDoobieEnums`, `KebsEnumImplicits` of slick |
+| configuration | `kebsConfigEnumNaming` | `KebsPureConfigEnums` |
 
-`KebsBaklavaEnumsParams` is the three of baklava's parameters. Where the paths of an API are in kebab case and its parameters are not:
+One object can therefore name each of them. Where an API is in snake case and its paths in kebab case:
 
 ```scala mdoc:silent
-object Parameters extends KebsPekkoHttpEnumUnmarshallers with KebsBaklavaEnumsQueryParams with KebsEnum {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase // ?shade=DARK_BLUE
-}
-
-object Paths extends KebsPekkoHttpMatchers with KebsBaklavaEnumsPathParams {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.kebabCase // /shades/dark-blue
+object Api extends KebsCirce with KebsCirceEnums
+    with KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpMatchers
+    with KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema with KebsEnum {
+  override def kebsEnumNaming: EnumNaming     = EnumNaming.snakeCase // JSON, ?shade=dark_blue, headers, the schema
+  override def kebsPathEnumNaming: EnumNaming = EnumNaming.kebabCase // /shades/dark-blue
 }
 ```
 
-The routes and their documentation take a name from the same object, so they agree. No trait is in both objects: they are imported together.
+The routes and their documentation read the same member, so they agree: `kebsPathEnumNaming` is that of `KebsPekkoHttpMatchers` and of `KebsBaklavaEnumsPathParams`. `KebsBaklavaEnumsParams` is the three of baklava's parameters.
 
-What is stored in a database need not follow the API either: the object with `KebsDoobieEnums`, or the `API` trait of a slick profile, has a `kebsEnumNaming` of its own.
+A type has one schema, for a body and for a parameter: `kebsSchemaEnumNaming` names what it lists.
+
+What is stored in a database need not follow the API either: override `kebsDatabaseEnumNaming` where `KebsDoobieEnums` is mixed in, or in the `API` trait of a slick profile.
+
+The members are declared in kebs-core, one trait each: `KebsJsonEnumNaming`, `KebsPathEnumNaming`, `KebsQueryEnumNaming`, `KebsHeaderEnumNaming`, `KebsSchemaEnumNaming`, `KebsDatabaseEnumNaming` and `KebsConfigEnumNaming`.
 
 ### One enum that is named differently
 
@@ -197,7 +200,7 @@ Give it an instance of its own in the object. Every place has a method that take
 | a database column | `namedEnumMeta`, `namedEnumArrayMeta`, `namedEnumOptionArrayMeta` (doobie), `namedEnumColumn`, `namedEnumListColumn`, `namedEnumSeqColumn`, `namedEnumToFromStringForHstore` (slick) |
 | configuration | `namedEnumReader`, `namedEnumWriter` (pureconfig) |
 
-They are public members of the [trait of the place](#different-names-in-different-places). With circe:
+They are public members of the [trait that reads the name](#different-names-in-different-places). With circe:
 
 ```scala mdoc:silent
 object MixedNames extends KebsCirce with KebsEnum with KebsCirceEnums {
@@ -219,11 +222,13 @@ object MixedNames extends KebsCirce with KebsEnum with KebsCirceEnums {
   assert(written(ApiJson) == Json.fromString("dark_blue"))
   assert({ import ApiJson.*; import ApiDocs.*; summon[Schema[Shade]].`enum` } == Some(Set("dark_blue")))
   assert({ import ApiJson.*; import ApiDocs.*; summon[ToPathParam[Shade]].apply(Shade.DarkBlue) } == "dark_blue")
-  assert({ import Parameters.*; import Paths.*; summon[ToQueryParam[Shade]].apply(Shade.DarkBlue) } == Seq("DARK_BLUE"))
-  assert({ import Parameters.*; import Paths.*; summon[ToPathParam[Shade]].apply(Shade.DarkBlue) } == "dark-blue")
-  assert(Parameters.kebsEnumNaming eq EnumNaming.screamingSnakeCase)
-  assert(Paths.kebsEnumNaming eq EnumNaming.kebabCase)
-  assert(ApiRoutes.kebsEnumNaming eq EnumNaming.snakeCase)
+  assert({ import Api.*; summon[ToQueryParam[Shade]].apply(Shade.DarkBlue) } == Seq("dark_blue"))
+  assert({ import Api.*; summon[ToPathParam[Shade]].apply(Shade.DarkBlue) } == "dark-blue")
+  assert({ import Api.*; summon[Schema[Shade]].`enum` } == Some(Set("dark_blue")))
+  assert({ import Api.*; summon[Encoder[Shade]].apply(Shade.DarkBlue) } == Json.fromString("dark_blue"))
+  assert(Api.kebsPathEnumNaming eq EnumNaming.kebabCase)
+  assert(Api.kebsQueryEnumNaming eq EnumNaming.snakeCase)
+  assert(ApiRoutes.kebsPathEnumNaming eq EnumNaming.snakeCase)
   assert({ import MixedNames.*; summon[Encoder[Shade]].apply(Shade.DarkBlue) } == Json.fromString("dark-blue"))
   assert({ import MixedNames.*; summon[Decoder[Shade]].decodeJson(Json.fromString("dark-blue")) } == Right(Shade.DarkBlue))
 }

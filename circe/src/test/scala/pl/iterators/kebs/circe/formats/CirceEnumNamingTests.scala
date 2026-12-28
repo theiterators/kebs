@@ -27,9 +27,15 @@ class CirceEnumNamingTests extends EnumNamingSpec {
 
   protected def default: Wire                        = wire(new KebsCirceEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsCirceEnums { override def kebsEnumNaming: EnumNaming = naming })
-  override protected def uppercase: Wire             = wire(new KebsCirceEnumsUppercase {})
-  override protected def lowercase: Wire             = wire(new KebsCirceEnumsLowercase {})
-  protected def own(naming: EnumNaming): Wire        = {
+  protected def usage(naming: EnumNaming): Wire      = wire(new KebsCirceEnums {
+    override def kebsEnumNaming: EnumNaming     = elsewhere
+    override def kebsJsonEnumNaming: EnumNaming = naming
+  })
+  override protected def uppercase: Wire                               = wire(new KebsCirceEnumsUppercase {})
+  override protected def uppercasePresetIn: Option[EnumNaming => Wire] =
+    Some(general => wire(new KebsCirceEnumsUppercase { override def kebsEnumNaming: EnumNaming = general }))
+  override protected def lowercase: Wire      = wire(new KebsCirceEnumsLowercase {})
+  protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsCirceEnums {
       override def kebsEnumNaming: EnumNaming   = elsewhere
       implicit val shadeEncoder: Encoder[Shade] = namedEnumEncoder(Shade.enumLike, naming)
@@ -54,7 +60,7 @@ class CirceEnumNamingTests extends EnumNamingSpec {
   test("of a preset and the base trait in one object, the one mixed in last counts") {
     wire(new KebsCirceEnums with KebsCirceEnumsUppercase {}).write(Shade.DarkBlue) shouldBe "DARKBLUE"
     wire(new KebsCirceEnumsUppercase with KebsCirceEnumsLowercase {}).write(Shade.DarkBlue) shouldBe "darkblue"
-    wire(new KebsCirceEnumsUppercase { override def kebsEnumNaming: EnumNaming = EnumNaming.kebabCase })
+    wire(new KebsCirceEnumsUppercase { override def kebsJsonEnumNaming: EnumNaming = EnumNaming.kebabCase })
       .write(Shade.DarkBlue) shouldBe "dark-blue"
   }
 }

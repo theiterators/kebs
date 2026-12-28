@@ -57,7 +57,7 @@ Via Doobie's own machinery, this also enables `List[A]`, `Vector[A]`, etc.
 
 ### Enum names
 
-`KebsDoobieEnums` stores an enum by the name of its entry. For another [naming style](enums.md#naming-styles), override `kebsEnumNaming`:
+`KebsDoobieEnums` stores an enum by the name of its entry. For another [naming style](enums.md#naming-styles), override `kebsEnumNaming`, or `kebsDatabaseEnumNaming` where the object names [other usages](enums.md#different-names-in-different-places) too:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.core.enums.EnumNaming
