@@ -130,6 +130,8 @@ Value classes, instance types, enums, and value enums can all be used as hstore 
 
 ## Enum support
 
+Two traits switch enums on in the `API` trait, as in [every other module](enums.md#enums-in-a-module): `KebsSlickEnums` stores enums by name, and `KebsSlickValueEnums` stores value enums by value.
+
 For Enumeratum (Scala 2 & 3):
 
 ```scala mdoc:compile-only
@@ -137,7 +139,8 @@ import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 
 trait MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
   override val api: API = new API {}
-  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits with KebsEnumeratum with KebsValueEnumeratum
+  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsSlickEnums with KebsSlickValueEnums
+      with KebsEnumeratum with KebsValueEnumeratum
 }
 object MyPostgresProfile extends MyPostgresProfile
 ```
@@ -149,7 +152,8 @@ import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
 
 trait MyPostgresProfile extends ExPostgresProfile with KebsSlickSupport {
   override val api: API = new API {}
-  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits with KebsEnum with KebsValueEnum
+  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsSlickEnums with KebsSlickValueEnums
+      with KebsEnum with KebsValueEnum
 }
 object MyPostgresProfile extends MyPostgresProfile
 ```
@@ -164,7 +168,7 @@ import pl.iterators.kebs.enums.KebsEnum
 
 trait SnakeCaseProfile extends ExPostgresProfile with KebsSlickSupport {
   override val api: API = new API {}
-  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits with KebsEnum {
+  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsSlickEnums with KebsEnum {
     override def kebsEnumNaming: EnumNaming = EnumNaming.snakeCase // DarkBlue <-> "dark_blue"
   }
 }
@@ -176,14 +180,16 @@ trait SnakeCaseProfile extends ExPostgresProfile with KebsSlickSupport {
 
 Value enums (entries with a typed `.value`) are stored by their value, so the naming does not affect them.
 
-A Scala 3 enum with a value is also a plain enum where both `KebsEnum` and `KebsValueEnum` are in scope. Its value is then stored in ordinary and hstore columns, and its name in `List` and `Seq` columns. Without `KebsEnum`, it is stored by value everywhere, and without `KebsValueEnum` by name. The deprecated `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits` [store its name everywhere](migration-3.0.md#the-presets-are-deprecated).
+A Scala 3 enum with a value is also a plain enum where both `KebsEnum` and `KebsValueEnum` are in scope. With both traits of slick, its value is stored in every column: ordinary, `List`, `Seq` and hstore. With `KebsSlickEnums` alone, or without `KebsValueEnum`, its name is stored.
+
+`KebsEnumImplicits`, the one trait of kebs 2, still works and is [deprecated](migration-3.0.md#slick-two-enum-traits): it stores the value of such an enum in ordinary and hstore columns, and its name in `List` and `Seq` columns. The deprecated `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits` [store its name everywhere](migration-3.0.md#the-presets-are-deprecated).
 
 Enums and value enums also work as Postgres array column types (`List[MyEnum]`, `Seq[MyEnum]`) and as hstore map keys/values. With `ArrayImplicits`, slick-pg's array operators work on these columns:
 
 ```scala mdoc:invisible
 trait EnumArrayProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
   override val api: API = new API {}
-  trait API extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsEnumImplicits
+  trait API extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsSlickEnums with KebsSlickValueEnums
       with pl.iterators.kebs.enums.KebsEnum with pl.iterators.kebs.enums.KebsValueEnum
 }
 object EnumArrayProfile extends EnumArrayProfile

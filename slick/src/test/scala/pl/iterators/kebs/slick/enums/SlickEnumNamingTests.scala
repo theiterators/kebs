@@ -13,7 +13,7 @@ object SlickEnumNamingTests {
   trait Renamed extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
     def naming: EnumNaming
     override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsEnumImplicits {
+    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsSlickEnums {
       override def kebsEnumNaming: EnumNaming = naming
     }
   }
@@ -24,7 +24,7 @@ object SlickEnumNamingTests {
     def naming: EnumNaming
     def ofShade: EnumNaming
     override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsEnumImplicits {
+    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsSlickEnums {
       override def kebsEnumNaming: EnumNaming              = naming
       implicit lazy val shadeColumn: BaseColumnType[Shade] = namedEnumColumn(Shade.enumLike, ofShade)
     }
@@ -35,7 +35,7 @@ object SlickEnumNamingTests {
     def naming: EnumNaming
     def general: EnumNaming
     override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsEnumImplicits {
+    trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsSlickEnums {
       override def kebsEnumNaming: EnumNaming         = general
       override def kebsDatabaseEnumNaming: EnumNaming = naming
     }

@@ -19,6 +19,18 @@ class SlickEnumMixingTests extends AnyFunSuite with Matchers {
     ).map(_.message).mkString should include("enumEntryColumn")
   }
 
+  test("KebsEnumImplicits and KebsSlickEnums do not mix") {
+    typeCheckErrors(
+      "trait P extends ExPostgresProfile with KebsSlickSupport { trait API extends KebsEnumImplicits with KebsSlickEnums }"
+    ).map(_.message).mkString should include("enumEntryColumn")
+  }
+
+  test("KebsSlickEnums and KebsSlickValueEnums mix in either order") {
+    typeCheckErrors(
+      "trait P extends ExPostgresProfile with KebsSlickSupport { trait API extends KebsSlickValueEnums with KebsSlickEnums }"
+    ) shouldBe empty
+  }
+
   test("of two casing presets the one mixed in last counts") {
     typeCheckErrors(
       "trait P extends ExPostgresProfile with KebsSlickSupport { trait API extends KebsUppercaseEnumImplicits with KebsLowercaseEnumImplicits }"

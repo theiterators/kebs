@@ -267,11 +267,37 @@ trait KebsSlickSupport { this: JdbcProfile =>
       namedEnumToFromStringForHstore(ev, kebsDatabaseEnumNaming)
   }
 
-  // The presets do not mix with KebsEnumImplicits: they differ in how a Scala 3 enum with a value is stored, not only in the naming.
+  // as with the value enums: the `List` implicits are defined in a subclass of the `Seq` ones
+  protected trait SlickEnumNameSeqImplicits extends SlickEnum {
+    implicit def enumSeqColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[Seq[E]] =
+      namedEnumSeqColumn(ev, kebsDatabaseEnumNaming)
+  }
+
+  /** Enums by name, as `kebsDatabaseEnumNaming` names them: columns, `List` and `Seq` columns, hstore keys and values. */
+  trait KebsSlickEnums extends SlickEnumNameSeqImplicits {
+    implicit def enumEntryColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
+      namedEnumColumn(ev, kebsDatabaseEnumNaming)
+
+    implicit def enumListColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[List[E]] =
+      namedEnumListColumn(ev, kebsDatabaseEnumNaming)
+
+    implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] =
+      namedEnumToFromStringForHstore(ev, kebsDatabaseEnumNaming)
+  }
+
+  /** Value enums by value. Next to `KebsSlickEnums`, an entry that has a name and a value is stored by its value everywhere. */
+  trait KebsSlickValueEnums extends SlickValueEnumImplicits with SlickValueEnumListImplicits
+
+  // Neither the presets nor KebsSlickEnums mix with KebsEnumImplicits: they differ in how a Scala 3 enum with a value is
+  // stored, not only in the naming.
+  @deprecated(
+    "mix in KebsSlickEnums and KebsSlickValueEnums. They store a Scala 3 enum with a value by its value in List and Seq columns too, see the migration guide: KebsEnumImplicits is removed in kebs 4",
+    "3.0.0"
+  )
   trait KebsEnumImplicits extends SlickEnumImplicits with SlickValueEnumImplicits
 
   @deprecated(
-    "mix in KebsEnumImplicits and override kebsDatabaseEnumNaming with EnumNaming.lowercase. That stores a Scala 3 enum with a value by its value, see the migration guide: the preset traits are removed in kebs 4",
+    "mix in KebsSlickEnums and override kebsDatabaseEnumNaming with EnumNaming.lowercase; KebsSlickValueEnums adds the value enums, and with it a Scala 3 enum with a value is stored by its value, see the migration guide: the preset traits are removed in kebs 4",
     "3.0.0"
   )
   trait KebsLowercaseEnumImplicits extends SlickCasedEnumImplicits {
@@ -279,7 +305,7 @@ trait KebsSlickSupport { this: JdbcProfile =>
   }
 
   @deprecated(
-    "mix in KebsEnumImplicits and override kebsDatabaseEnumNaming with EnumNaming.uppercase. That stores a Scala 3 enum with a value by its value, see the migration guide: the preset traits are removed in kebs 4",
+    "mix in KebsSlickEnums and override kebsDatabaseEnumNaming with EnumNaming.uppercase; KebsSlickValueEnums adds the value enums, and with it a Scala 3 enum with a value is stored by its value, see the migration guide: the preset traits are removed in kebs 4",
     "3.0.0"
   )
   trait KebsUppercaseEnumImplicits extends SlickCasedEnumImplicits {

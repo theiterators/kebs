@@ -60,6 +60,24 @@ class SlickEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumeratum
     read(grade, "B") shouldBe None
   }
 
+  test("KebsEnumImplicits, the trait of kebs 2, stores both as it did") {
+    import LegacyDriver.api._
+    val color    = mapped[Color, String](LegacyDriver)(implicitly[BaseColumnType[Color]])
+    val shipping = mapped[Shipping, String](LegacyDriver)(implicitly[BaseColumnType[Shipping]])
+    val colors   = mapped[List[Color], List[String]](LegacyDriver)(implicitly[BaseColumnType[List[Color]]])
+    val level    = mapped[Level, Int](LegacyDriver)(implicitly[BaseColumnType[Level]])
+    val grades   = mapped[List[Grade], List[String]](LegacyDriver)(implicitly[BaseColumnType[List[Grade]]])
+    color.map(Color.DarkBlue) shouldBe "DarkBlue"
+    shipping.map(Shipping.Express) shouldBe "express-delivery"
+    colors.map(List(Color.DarkBlue)) shouldBe List("DarkBlue")
+    level.map(Level.High) shouldBe 2
+    grades.map(List(Grade.B)) shouldBe List("b")
+    read(color, "Purple") shouldBe None
+    read(level, 3) shouldBe None
+    implicitly[LegacyDriver.ToFromStringForHstore[Color]].to(Color.DarkBlue) shouldBe "DarkBlue"
+    implicitly[LegacyDriver.ToFromStringForHstore[Grade]].to(Grade.B) shouldBe "b"
+  }
+
   test("names are read in any case (kebs 3, see the migration guide)") {
     {
       import DefaultDriver.api._

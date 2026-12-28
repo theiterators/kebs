@@ -56,7 +56,8 @@ object SlickEnumArrayTests extends KebsEnumeratum with KebsValueEnumeratum {
         with KebsBasicImplicits
         with KebsValueClassLikeImplicits
         with KebsInstanceConverterImplicits
-        with KebsEnumImplicits
+        with KebsSlickEnums
+        with KebsSlickValueEnums
         with CaseClass1ToValueClass
         with YearMonthString
   }

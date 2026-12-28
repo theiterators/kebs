@@ -11,7 +11,7 @@ class SlickEnumTableTests extends AnyFunSuite with Matchers with KebsEnumeratum 
   // without slick-pg
   object MyPostgresProfile extends PostgresProfile with KebsSlickSupport {
     override val api: EnumAPI = new EnumAPI {}
-    trait EnumAPI extends JdbcAPI with KebsEnumImplicits
+    trait EnumAPI extends JdbcAPI with KebsSlickEnums with KebsSlickValueEnums
   }
 
   import MyPostgresProfile.api._
