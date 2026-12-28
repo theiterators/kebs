@@ -13,11 +13,9 @@ private[kebs] trait EnumSupportMacrosImpl extends EnumCasesMacrosImpl { this: he
   def entriesOf[E: Type](fallback: Option[Expr[List[E]]], neither: => String): Expr[List[E]] =
     (companionValues[E], fallback) match {
       case (Some(values), Some(caseObjects)) =>
-        Expr.quote {
-          val fromCompanion = Expr.splice(values)
-          // enumeratum's Scala 3 findValues finds nothing for an enum declared inside a class
-          if (fromCompanion.nonEmpty) fromCompanion else Expr.splice(caseObjects)
-        }
+        // No val in here: a macro that is given the instance may move it into code of its own, as Json.format of play-json
+        // does, and Scala 2 then fails on a val declared in it.
+        Expr.quote(EnumSupportRuntime.nonEmptyOr[E](Expr.splice(values), Expr.splice(caseObjects)))
       case (Some(values), None)      => values
       case (None, Some(caseObjects)) => caseObjects
       case (None, None)              => Environment.reportErrorAndAbort(neither)
