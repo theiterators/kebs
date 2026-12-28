@@ -8,7 +8,7 @@ import pl.iterators.kebs.testkit.enums.LongGreeting
 import pl.iterators.kebs.testkit.enums.LongGreeting._
 import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
 
-class CirceValueEnumDecoderEncoderTests extends AnyFunSuite with Matchers with KebsValueEnumForTests {
+class CirceValueEnumDecoderEncoderTests extends AnyFunSuite with Matchers {
 
   object KebsProtocol extends KebsCirceValueEnums
 

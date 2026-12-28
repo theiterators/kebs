@@ -261,6 +261,6 @@ On Scala 3, Enumeratum's `findValues` for value enums needs `scalacOptions += "-
 
 In kebs 2 the entries of an enum came from a trait: `KebsEnum` and `KebsValueEnum` of kebs-enum, `KebsEnumeratum` and `KebsValueEnumeratum` of kebs-enumeratum. Kebs 3 does not need them, nor these two modules.
 
-They still work, and code that has them finds the enums it found in kebs 2: **while one of them is in scope, the enums are those that the traits in scope cover, and no others.** With `KebsEnumeratum` alone, a Scala 3 `enum` is no enum; with `KebsEnum` and without `KebsValueEnum`, a Scala 3 `enum` with a value is an enum only. That is so for an object that mixes them in, for `import pl.iterators.kebs.enums._` and `import pl.iterators.kebs.enumeratum._`, and for the enums declared inside an object that mixes them in.
+They still work and are deprecated: kebs 4 will not have them. Code that has them finds the enums it found in kebs 2: **while one of them is in scope, the enums are those that the traits in scope cover, and no others.** With `KebsEnumeratum` alone, a Scala 3 `enum` is no enum; with `KebsEnum` and without `KebsValueEnum`, a Scala 3 `enum` with a value is an enum only. That is so for an object that mixes them in, for `import pl.iterators.kebs.enums._` and `import pl.iterators.kebs.enumeratum._`, and for the enums declared inside an object that mixes them in.
 
 Take all of them out of an object to let kebs find every kind there. The [migration guide](migration-3.0.md#enums-are-found-without-a-support-trait) says what to look at first.

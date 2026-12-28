@@ -7,14 +7,12 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.circe.enums.{KebsCirceEnumsLowercase, KebsCirceEnumsUppercase, KebsCirceValueEnums}
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model._
 
 class CirceEnumVariantTests extends AnyFunSuite with Matchers {
-  object Enums     extends KebsEnumeratum with KebsValueEnumeratum
-  object Uppercase extends KebsCirce with KebsEnumeratum with KebsValueEnumeratum with KebsCirceEnumsUppercase with KebsCirceValueEnums
-  object Lowercase extends KebsCirce with KebsEnumeratum with KebsValueEnumeratum with KebsCirceEnumsLowercase with KebsCirceValueEnums
-  object Renaming  extends KebsEnumeratum with KebsCirceEnumsUppercase {
+  object Uppercase extends KebsCirce with KebsCirceEnumsUppercase with KebsCirceValueEnums
+  object Lowercase extends KebsCirce with KebsCirceEnumsLowercase with KebsCirceValueEnums
+  object Renaming  extends KebsCirceEnumsUppercase {
     override def namedEnumDecoder[E](`enum`: EnumLike[E], naming: EnumNaming): Decoder[E] =
       super.namedEnumDecoder(`enum`, EnumNaming.screamingSnakeCase)
     override def namedEnumEncoder[E](`enum`: EnumLike[E], naming: EnumNaming): Encoder[E] =
@@ -39,7 +37,6 @@ class CirceEnumVariantTests extends AnyFunSuite with Matchers {
   }
 
   test("a variant imported from its package") {
-    import Enums._
     locally {
       import pl.iterators.kebs.circe.enums.uppercase._
       (Color.DarkBlue: Color).asJson shouldBe Json.fromString("DARKBLUE")

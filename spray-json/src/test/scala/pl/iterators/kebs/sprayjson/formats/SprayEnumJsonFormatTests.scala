@@ -5,10 +5,9 @@ import pl.iterators.kebs.sprayjson.KebsSprayJson
 import spray.json._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonEnumsLowercase, KebsSprayJsonEnumsUppercase}
 
-class SprayEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsEnumeratum {
+class SprayEnumJsonFormatTests extends AnyFunSuite with Matchers {
   sealed trait Greeting extends EnumEntry
 
   object Greeting extends Enum[Greeting] {

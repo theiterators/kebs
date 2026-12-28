@@ -1,7 +1,6 @@
 package pl.iterators.kebs.sprayjson.formats
 
 import pl.iterators.kebs.core.enums.EnumNaming
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.sprayjson.enums.{
   KebsSprayJsonEnums,
@@ -49,13 +48,7 @@ class SprayEnumNamingTests extends EnumNamingSpec {
     wireOf(implicitly[JsonFormat[Shade]])
   }
 
-  object Protocol
-      extends DefaultJsonProtocol
-      with KebsSprayJson
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsSprayJsonEnums
-      with KebsSprayJsonValueEnums {
+  object Protocol extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnums with KebsSprayJsonValueEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
   }
 

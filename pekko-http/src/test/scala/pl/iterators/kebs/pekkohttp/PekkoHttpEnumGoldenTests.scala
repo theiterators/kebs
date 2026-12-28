@@ -7,7 +7,6 @@ import org.apache.pekko.http.scaladsl.unmarshalling.FromStringUnmarshaller
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers
 import pl.iterators.kebs.pekkohttp.unmarshallers.{
   KebsPekkoHttpEnumUnmarshallers,
@@ -19,13 +18,7 @@ import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Shipping}
 import scala.util.Try
 
 // kebs 2.x enum strings (verified against v2.3.0); a deliberate change goes to the migration guide, not into these expectations
-class PekkoHttpEnumGoldenTests
-    extends AnyFunSuite
-    with Matchers
-    with ScalatestRouteTest
-    with ScalaFutures
-    with KebsEnumeratum
-    with KebsValueEnumeratum {
+class PekkoHttpEnumGoldenTests extends AnyFunSuite with Matchers with ScalatestRouteTest with ScalaFutures {
   object Unmarshallers extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers
   object Paths         extends PathMatchers with KebsPekkoHttpMatchers
 

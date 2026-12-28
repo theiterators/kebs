@@ -3,26 +3,14 @@ package pl.iterators.kebs.playjson
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.playjson.enums.{KebsPlayJsonEnumsLowercase, KebsPlayJsonEnumsUppercase, KebsPlayJsonValueEnums}
 import pl.iterators.kebs.testkit.model._
 import play.api.libs.json._
 
 class PlayJsonEnumVariantTests extends AnyFunSuite with Matchers {
-  object Enums extends KebsEnumeratum with KebsValueEnumeratum
-  object Uppercase
-      extends KebsPlayJson
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsPlayJsonEnumsUppercase
-      with KebsPlayJsonValueEnums
-  object Lowercase
-      extends KebsPlayJson
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsPlayJsonEnumsLowercase
-      with KebsPlayJsonValueEnums
-  object Renaming extends KebsEnumeratum with KebsPlayJsonEnumsUppercase {
+  object Uppercase extends KebsPlayJson with KebsPlayJsonEnumsUppercase with KebsPlayJsonValueEnums
+  object Lowercase extends KebsPlayJson with KebsPlayJsonEnumsLowercase with KebsPlayJsonValueEnums
+  object Renaming  extends KebsPlayJsonEnumsUppercase {
     override def namedEnumReads[E](`enum`: EnumLike[E], naming: EnumNaming): Reads[E] =
       super.namedEnumReads(`enum`, EnumNaming.screamingSnakeCase)
     override def namedEnumWrites[E](`enum`: EnumLike[E], naming: EnumNaming): Writes[E] =
@@ -45,7 +33,6 @@ class PlayJsonEnumVariantTests extends AnyFunSuite with Matchers {
   }
 
   test("a variant imported from its package") {
-    import Enums._
     locally {
       import pl.iterators.kebs.playjson.enums.uppercase._
       Json.toJson[Color](Color.DarkBlue) shouldBe JsString("DARKBLUE")

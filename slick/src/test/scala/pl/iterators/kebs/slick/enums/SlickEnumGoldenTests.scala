@@ -3,13 +3,12 @@ package pl.iterators.kebs.slick.enums
 import com.github.tminglei.slickpg.ExPostgresProfile
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Shipping}
 
 import scala.util.Try
 
 // kebs 2.x enum strings (verified against v2.3.0); a deliberate change goes to the migration guide, not into these expectations
-class SlickEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class SlickEnumGoldenTests extends AnyFunSuite with Matchers {
   import EnumProfiles._
 
   private def read[T, U](column: ExPostgresProfile#MappedJdbcType[T, U], raw: U): Option[T] = Try(column.comap(raw)).toOption

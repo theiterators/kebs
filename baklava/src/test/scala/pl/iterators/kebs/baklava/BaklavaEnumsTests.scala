@@ -8,7 +8,6 @@ import pl.iterators.baklava._
 import pl.iterators.kebs.baklava.params.enums.KebsBaklavaEnumsParams
 import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
 import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 
 object BaklavaEnumsTests {
   sealed trait Status extends EnumEntry
@@ -31,7 +30,7 @@ object BaklavaEnumsTests {
   object ParamsAndSchemas extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema
 }
 
-class BaklavaEnumsTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class BaklavaEnumsTests extends AnyFunSuite with Matchers {
   import BaklavaEnumsTests._
   import BaklavaFixtures.Primitives._
 

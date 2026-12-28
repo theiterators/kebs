@@ -3,7 +3,6 @@ package pl.iterators.kebs.slick.enums
 import enumeratum.{Enum, EnumEntry}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
 
 object SlickEnumEntryNameTests {
   sealed trait Status extends EnumEntry
@@ -14,7 +13,7 @@ object SlickEnumEntryNameTests {
   }
 }
 
-class SlickEnumEntryNameTests extends AnyFunSuite with Matchers with KebsEnumeratum {
+class SlickEnumEntryNameTests extends AnyFunSuite with Matchers {
   import EnumProfiles._
   import SlickEnumEntryNameTests._
 

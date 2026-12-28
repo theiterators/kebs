@@ -2,7 +2,6 @@ package pl.iterators.kebs.jsoniter.formats
 
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.enums.EnumNaming
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.{
   KebsJsoniterEnums,
@@ -47,7 +46,7 @@ class JsoniterEnumNamingTests extends EnumNamingSpec {
     wireOf(implicitly[JsonValueCodec[Shade]])
   }
 
-  object Protocol extends KebsJsoniter with KebsEnumeratum with KebsValueEnumeratum with KebsJsoniterEnums with KebsJsoniterValueEnums {
+  object Protocol extends KebsJsoniter with KebsJsoniterEnums with KebsJsoniterValueEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
   }
 

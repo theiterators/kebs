@@ -4,14 +4,13 @@ import com.github.tminglei.slickpg._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.time.YearMonthString
 import pl.iterators.kebs.slick.KebsSlickSupport
 import pl.iterators.kebs.testkit.model.{Color, Level}
 
 import java.time.YearMonth
 
-object SlickEnumArrayTests extends KebsEnumeratum with KebsValueEnumeratum {
+object SlickEnumArrayTests {
   import EnumProfiles._
 
   object Default {

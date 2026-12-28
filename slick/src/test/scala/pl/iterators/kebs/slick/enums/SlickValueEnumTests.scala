@@ -2,10 +2,9 @@ package pl.iterators.kebs.slick.enums
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Grade, Level}
 
-class SlickValueEnumTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class SlickValueEnumTests extends AnyFunSuite with Matchers {
   import EnumProfiles._
 
   test("value enums are stored by value") {

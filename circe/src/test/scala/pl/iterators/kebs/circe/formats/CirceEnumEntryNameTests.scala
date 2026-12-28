@@ -5,7 +5,6 @@ import io.circe._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.enums.{KebsCirceEnums, KebsCirceEnumsLowercase, KebsCirceEnumsUppercase}
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
 
 object CirceEnumEntryNameTests {
   sealed trait Status extends EnumEntry
@@ -16,7 +15,7 @@ object CirceEnumEntryNameTests {
   }
 }
 
-class CirceEnumEntryNameTests extends AnyFunSuite with Matchers with KebsEnumeratum {
+class CirceEnumEntryNameTests extends AnyFunSuite with Matchers {
   import CirceEnumEntryNameTests._
 
   object KebsProtocol          extends KebsCirceEnums

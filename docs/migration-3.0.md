@@ -62,7 +62,7 @@ object MigrationChecks {
     case object LeftOut extends Partial
     val values = IndexedSeq(Listed)
   }
-  object Enums extends pl.iterators.kebs.enumeratum.KebsEnumeratum with pl.iterators.kebs.circe.enums.KebsCirceEnums
+  object Enums extends pl.iterators.kebs.circe.enums.KebsCirceEnums
 }
 ```
 
@@ -143,6 +143,8 @@ object JsonProtocol extends KebsCirce with KebsCirceEnums with KebsCirceValueEnu
 import JsonProtocol._
 ```
 
+`KebsEnumeratum` and `KebsValueEnumeratum` stand for `import pl.iterators.kebs.enumeratum._`, so that the enums are those of kebs 2. They are deprecated as well: [taking them out](#enums-are-found-without-a-support-trait) is a step of its own.
+
 One object for a service is the simplest. Where you import several into one scope, give each trait to [one of them only](core-concepts.md#objects-of-your-own).
 
 The objects that kebs offered for import still work. They are deprecated, and kebs 4 will not have them:
@@ -216,7 +218,7 @@ On Scala 2, give it a name that none of your columns or parameters has: one of t
 
 ### Enums are found without a support trait
 
-Kebs 3 finds the entries of an enum by itself: Scala 3 enums, `scala.Enumeration`, Enumeratum enums and value enums (see [what an enum is](enums.md#what-an-enum-is)). `KebsEnum`, `KebsValueEnum`, `KebsEnumeratum` and `KebsValueEnumeratum`, which gave them in kebs 2, are not needed any more, and neither are kebs-enum and kebs-enumeratum.
+Kebs 3 finds the entries of an enum by itself: Scala 3 enums, `scala.Enumeration`, Enumeratum enums and value enums (see [what an enum is](enums.md#what-an-enum-is)). `KebsEnum`, `KebsValueEnum`, `KebsEnumeratum` and `KebsValueEnumeratum`, which gave them in kebs 2, are not needed any more, and neither are kebs-enum and kebs-enumeratum. The four traits still work and are deprecated, and kebs 4 will not have them. Both compilers report every object, class or trait that mixes one in; the imports `pl.iterators.kebs.enums._` and `pl.iterators.kebs.enumeratum._` are [not reported](#the-objects-to-import-from-are-deprecated).
 
 **Code that has them is not affected.** While one of the four is in scope, the enums are those that the traits in scope cover, and no others, as in kebs 2. That holds for an object that mixes them in, for `import pl.iterators.kebs.enums._` and `import pl.iterators.kebs.enumeratum._`, and for the enums declared inside an object that mixes them in.
 

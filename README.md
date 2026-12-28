@@ -98,8 +98,8 @@ An integration module, such as `kebs-circe`, brings `kebs-core` but no other keb
 | `kebs-tagged` | Tagged types (`String @@ Tag`), with circe support and, on the JVM, Slick support | JVM, JS, Native |
 | `kebs-tagged-meta` | `@tagged` code generation (Scala 2 only, deprecated) | JVM, JS, Native |
 | `kebs-opaque` | Opaque types with validation (Scala 3 only) | JVM, JS, Native |
-| `kebs-enum` | `KebsEnum` and `KebsValueEnum` of kebs 2; kebs 3 finds enums without them | JVM, JS, Native |
-| `kebs-enumeratum` | `KebsEnumeratum` and `KebsValueEnumeratum` of kebs 2; kebs 3 finds enums without them | JVM, JS, Native |
+| `kebs-enum` | `KebsEnum` and `KebsValueEnum` of kebs 2, deprecated: kebs 3 finds enums without them | JVM, JS, Native |
+| `kebs-enumeratum` | `KebsEnumeratum` and `KebsValueEnumeratum` of kebs 2, deprecated: kebs 3 finds enums without them | JVM, JS, Native |
 | `kebs-instances` | Converters for `java.time` types, `UUID`, `URI`, `Currency` and `Locale` | JVM, JS, Native |
 
 Unless the table says otherwise, a module is published for Scala 2.13 and 3.

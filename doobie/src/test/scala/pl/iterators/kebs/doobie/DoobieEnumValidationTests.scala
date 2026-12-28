@@ -10,12 +10,11 @@ import org.typelevel.doobie.util.invariant.InvalidValue
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
 import pl.iterators.kebs.doobie.H2.read
 import pl.iterators.kebs.doobie.enums.KebsDoobieEnums
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level}
 
 import scala.reflect.ClassTag
 
-class DoobieEnumValidationTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class DoobieEnumValidationTests extends AnyFunSuite with Matchers {
   // H2 reads every array as an Object[]
   private def arrayMeta[A: ClassTag](element: AnyRef => A)(implicit name: TypeName[Array[A]]): Meta[Array[A]] =
     Meta.Advanced.one[Array[A]](

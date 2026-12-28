@@ -2,7 +2,6 @@ package pl.iterators.kebs.sprayjson.formats
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model._
 import spray.json._
 
@@ -11,7 +10,7 @@ import scala.annotation.nowarn
 // kebs 2 had the enum traits in pl.iterators.kebs.sprayjson
 @nowarn("cat=deprecation")
 object SprayEnumImportTests {
-  trait Support extends DefaultJsonProtocol with KebsEnumeratum with KebsValueEnumeratum
+  trait Support extends DefaultJsonProtocol
 
   object Kebs2 {
     import pl.iterators.kebs.sprayjson.{KebsSprayJson, KebsSprayJsonEnums, KebsSprayJsonValueEnums}

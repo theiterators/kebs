@@ -3,11 +3,10 @@ package pl.iterators.kebs.baklava
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.baklava._
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Shipping}
 
 // kebs 2.x enum strings (verified against v2.3.0); a deliberate change goes to the migration guide, not into these expectations
-class BaklavaEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class BaklavaEnumGoldenTests extends AnyFunSuite with Matchers {
   test("params, headers and schemas have the enum names as they are") {
     import pl.iterators.kebs.baklava.params.enums._
     import pl.iterators.kebs.baklava.schema.enums._

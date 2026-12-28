@@ -14,13 +14,7 @@ import pl.iterators.kebs.testkit.enums.LibraryItem
 
 import java.util.Currency
 
-class ComplexTypesTests
-    extends AnyFunSuite
-    with Matchers
-    with KebsEnumsForTests
-    with CaseClass1ToValueClass
-    with KebsDoobieEnums
-    with KebsDoobieValueEnums {
+class ComplexTypesTests extends AnyFunSuite with Matchers with CaseClass1ToValueClass with KebsDoobieEnums with KebsDoobieValueEnums {
 
   test("value classes, converted types, enums and value enums have Get and Put, alone and in collections") {
     "implicitly[Get[Name]]" should compile

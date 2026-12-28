@@ -3,14 +3,13 @@ package pl.iterators.kebs.playjson
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.playjson.enums.{KebsPlayJsonEnums, KebsPlayJsonValueEnums}
 import pl.iterators.kebs.testkit.model._
 import play.api.libs.json._
 
 import scala.annotation.nowarn
 
-object PlayJsonEnumMethodsTests extends KebsEnumeratum with KebsValueEnumeratum {
+object PlayJsonEnumMethodsTests {
   val colors: EnumLike[Color]           = implicitly
   val levels: ValueEnumLike[Int, Level] = implicitly
 

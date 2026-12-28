@@ -6,10 +6,9 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import play.api.libs.json._
 
-class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToValueClass with KebsEnumeratum with KebsValueEnumeratum {
+class PlayJsonFormatTests extends AnyFunSuite with Matchers with CaseClass1ToValueClass {
 
   case class C(i: Int)
   case class D(s: String)

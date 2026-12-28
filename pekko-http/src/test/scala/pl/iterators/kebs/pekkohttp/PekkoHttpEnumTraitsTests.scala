@@ -5,7 +5,6 @@ import org.apache.pekko.http.scaladsl.unmarshalling.FromStringUnmarshaller
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.pekkohttp.unmarshallers.{
   KebsPekkoHttpEnumUnmarshallers,
   KebsPekkoHttpUnmarshallers,
@@ -15,13 +14,7 @@ import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Rank, Size}
 
 import scala.util.Try
 
-class PekkoHttpEnumTraitsTests
-    extends AnyFunSuite
-    with Matchers
-    with ScalatestRouteTest
-    with ScalaFutures
-    with KebsEnumeratum
-    with KebsValueEnumeratum {
+class PekkoHttpEnumTraitsTests extends AnyFunSuite with Matchers with ScalatestRouteTest with ScalaFutures {
   object ValueClasses extends KebsPekkoHttpUnmarshallers
   object Names        extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers
   object Values       extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers

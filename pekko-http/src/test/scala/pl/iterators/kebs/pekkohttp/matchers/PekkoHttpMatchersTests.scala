@@ -6,7 +6,6 @@ import org.apache.pekko.http.scaladsl.testkit.{RouteTestTimeout, ScalatestRouteT
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.circe.{KebsEnumForTests, KebsValueEnumForTests}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.http.HttpTags._
 import pl.iterators.kebs.instances.net.URIString
@@ -30,9 +29,7 @@ class PekkoHttpMatchersTests
     with DayOfWeekInt
     with InstantEpochMilliLong
     with URIString
-    with CaseClass1ToValueClass
-    with KebsEnumForTests
-    with KebsValueEnumForTests {
+    with CaseClass1ToValueClass {
   // the first request of a suite can take over the 1s default on a cold CI JVM
   implicit val routeTestTimeout: RouteTestTimeout = RouteTestTimeout(5.seconds)
 

@@ -5,12 +5,11 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.slick.KebsSlickSupport
 import pl.iterators.kebs.testkit.compileErrors
 import pl.iterators.kebs.testkit.model.{Color, Level, Size}
 
-object SlickEnumTraitsTests extends KebsEnumeratum with KebsValueEnumeratum {
+object SlickEnumTraitsTests {
   trait NamesDriver extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
     override val api: EnumAPI = new EnumAPI {}
     trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsSlickEnums
@@ -106,7 +105,7 @@ object SlickEnumTraitsTests extends KebsEnumeratum with KebsValueEnumeratum {
 }
 
 // one trait for enums by name and one for value enums by value, as in every other module
-class SlickEnumTraitsTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class SlickEnumTraitsTests extends AnyFunSuite with Matchers {
   import EnumProfiles._
   import SlickEnumTraitsTests._
 
