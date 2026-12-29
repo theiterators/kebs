@@ -88,6 +88,30 @@ private[kebs] trait JsonDerivationMacrosScala3 extends JsonDerivationMacrosImpl 
     }
   }
 
+  override protected def isEnum[A: Type]: Boolean = {
+    import quotes.reflect.*
+    val enumLike = Symbol.requiredClass("pl.iterators.kebs.core.enums.EnumLike")
+    hasInstance(enumLike.typeRef.appliedTo(TypeRepr.of(using summon[Type[A]])))
+  }
+
+  override protected def isValueEnum[A: Type]: Boolean = {
+    import quotes.reflect.*
+    val tpe = TypeRepr.of(using summon[Type[A]])
+    tpe.baseType(Symbol.requiredClass("pl.iterators.kebs.core.enums.ValueEnumLikeEntry")) match {
+      case AppliedType(_, List(value)) =>
+        hasInstance(Symbol.requiredClass("pl.iterators.kebs.core.enums.ValueEnumLike").typeRef.appliedTo(List(value, tpe)))
+      case _ => false
+    }
+  }
+
+  private def hasInstance(wanted: quotes.reflect.TypeRepr): Boolean = {
+    import quotes.reflect.*
+    JsonDerivationState.searching(expansionOwner)(Implicits.search(wanted)) match {
+      case _: ImplicitSearchSuccess => true
+      case _                        => false
+    }
+  }
+
   override protected def placeholderKeys[A](expr: Expr[A]): Set[String] = {
     import quotes.reflect.*
     val placeholder = Symbol.requiredMethod("pl.iterators.kebs.core.macros.internal.JsonPlaceholder.apply")

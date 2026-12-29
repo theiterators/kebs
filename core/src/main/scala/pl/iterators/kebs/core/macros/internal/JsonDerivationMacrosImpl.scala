@@ -64,6 +64,33 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
   protected def valueClassOf[A: Type]: Option[Wrapping]
   protected def converterOf[A: Type]: Option[Wrapping]
 
+  // whether there is an EnumLike of a type, and a ValueEnumLike of it
+  protected def isEnum[A: Type]: Boolean
+  protected def isValueEnum[A: Type]: Boolean
+
+  // a warning about the code an expansion makes
+  protected def warned[A: Type](message: String)(expr: Expr[A]): Expr[A] = {
+    Environment.reportWarn(message)
+    expr
+  }
+
+  // the module's traits with the instances of enums and of value enums. With them named, an enum that is derived is reported.
+  protected def enumTraits: Option[(String, String)] = None
+
+  // mixIn: the traits and what each makes of the enum; traits: only their names
+  final protected class EnumOf(val kind: String, val mixIn: String, val traits: String)
+
+  // what a type is, where the module has a trait for it that is not mixed in: its instance would have been found
+  protected def asEnum[F: Type]: Option[EnumOf] = enumTraits.flatMap { case (enums, valueEnums) =>
+    (isEnum[F], isValueEnum[F]) match {
+      case (true, true) =>
+        Some(new EnumOf("an enum", s"$enums to have its name or $valueEnums to have its value", s"$enums or $valueEnums"))
+      case (true, false)  => Some(new EnumOf("an enum", s"$enums to have its name", enums))
+      case (false, true)  => Some(new EnumOf("a value enum", s"$valueEnums to have its value", valueEnums))
+      case (false, false) => None
+    }
+  }
+
   // the types of the instances that the methods made in an expression
   protected def madeBy[A](methods: Ignored, expr: Expr[A]): List[??] = Nil
 
@@ -131,7 +158,10 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
   private def reasonNotToDerive[T: Type]: String = {
     val name     = Type[T].plainPrint
     val isObject = Type.isCaseObject[T] || Type.isCaseVal[T]
-    if (!isObject && !Type.isCaseClass[T] && !Type.isSealed[T]) s"$name is not a case class or a sealed hierarchy"
+    if (!isObject && !Type.isCaseClass[T] && !Type.isSealed[T])
+      asEnum[T].fold(s"$name is not a case class or a sealed hierarchy") { enumOf =>
+        s"$name is ${enumOf.kind}, and its instance comes from ${enumOf.traits}"
+      }
     else if (isStandardLibrary[T]) s"$name belongs to the standard library"
     else if (isPekkoHierarchy[T]) s"$name belongs to ${if (fullName[T].startsWith("akka.")) "akka" else "pekko"}"
     else if (isObject) s"$name is an object, which is derived only as a case of a sealed hierarchy"
@@ -365,9 +395,12 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       val instance  = codecOf[F].plainPrint
       val needed    = neededBy.fold("")(user => s", and $user needs it")
       val libraries = if (isPekkoHierarchy[F]) "the standard library, pekko and akka" else "the standard library"
-      Environment.reportErrorAndAbort(
-        s"No $instance in scope$needed. Kebs derives one only for case classes and sealed hierarchies outside $libraries: define or import an implicit $instance${orInside[F]}"
-      )
+      Environment.reportErrorAndAbort(asEnum[F] match {
+        case Some(enumOf) =>
+          s"No $instance in scope$needed. ${Type[F].plainPrint} is ${enumOf.kind}: mix in ${enumOf.mixIn}, or define or import an implicit $instance"
+        case None =>
+          s"No $instance in scope$needed. Kebs derives one only for case classes and sealed hierarchies outside $libraries: define or import an implicit $instance${orInside[F]}"
+      })
     }
 
     // of the keys of a map
@@ -532,7 +565,13 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
           })
           .orElse(leavesOf[F].map { leaves => () =>
             def caseAt(index: Int): String = s"the case ${leaves(index)._1} of ${Type[F].plainPrint}"
-            withCodecs[F](leaves.map(_._2), caseAt, areCases = true)(sumCodec[F](leaves))
+            val codec                      = withCodecs[F](leaves.map(_._2), caseAt, areCases = true)(sumCodec[F](leaves))
+            asEnum[F].fold(codec) { enumOf =>
+              val instance = codecOf[F].plainPrint
+              warned[Codec[F]](
+                s"${Type[F].plainPrint} is ${enumOf.kind}, but $instance is derived as for a sealed hierarchy, with a JSON object for every case. Mix in ${enumOf.mixIn} instead, or import from an object that does."
+              )(codec)(using codecOf[F])
+            }
           })
 
     private def objectCodec[F: Type]: Option[() => Expr[Codec[F]]] =

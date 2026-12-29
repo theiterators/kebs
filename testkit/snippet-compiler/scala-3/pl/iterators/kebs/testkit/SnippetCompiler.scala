@@ -1,4 +1,4 @@
-package pl.iterators.kebs.scalacheck
+package pl.iterators.kebs.testkit
 
 import dotty.tools.dotc.core.Contexts.Context
 import dotty.tools.dotc.interfaces
@@ -20,7 +20,7 @@ object SnippetCompiler {
   }
 
   private def compile(code: String): (List[String], List[String]) = {
-    val dir       = Files.createTempDirectory("kebs-scalacheck")
+    val dir       = Files.createTempDirectory("kebs-snippet")
     val file      = Files.writeString(dir.resolve("Snippet.scala"), code)
     val errors    = ListBuffer.empty[String]
     val warnings  = ListBuffer.empty[String]

@@ -14,6 +14,8 @@ import pl.iterators.kebs.testkit.model._
 import pl.iterators.kebs.testkit.nested._
 import pl.iterators.kebs.testkit.{model, nested}
 
+import scala.annotation.nowarn
+
 object JsoniterCirceAgreementTestDomain {
   final case class Numbers(a: Byte, b: Short, c: Int, d: Long, e: Float, f: Double, g: BigInt, h: BigDecimal, i: Boolean, j: Char)
   final case class WithDefaults(a: Int, b: String = "b", c: Option[Int] = Some(1))
@@ -61,7 +63,8 @@ class JsoniterCirceAgreementTests extends JsoniterCirceTestBase {
     agree(numbers)
     agree(Wide.sample)
     agree(model.Naming(1, "a", 2, "u"))
-    agree(Paint(Color.DarkBlue, Level.High))
+    // no enum traits here: both write an object for each case
+    (agree(Paint(Color.DarkBlue, Level.High)): @nowarn("msg=derived as for a sealed hierarchy"))
     agree(HasList(List(item), 1))
     agree(HasOption(None, 1))
     agree(HasMap(Map("k" -> item), 1))

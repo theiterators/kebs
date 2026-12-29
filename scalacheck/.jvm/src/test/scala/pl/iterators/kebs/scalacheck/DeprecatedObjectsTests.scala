@@ -2,6 +2,7 @@ package pl.iterators.kebs.scalacheck
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
+import pl.iterators.kebs.testkit.SnippetCompiler
 
 // in this module, because its tests have a compiler for snippets
 class DeprecatedObjectsTests extends AnyFunSuite with Matchers {

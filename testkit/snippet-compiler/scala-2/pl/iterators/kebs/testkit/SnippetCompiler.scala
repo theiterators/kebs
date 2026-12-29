@@ -1,4 +1,4 @@
-package pl.iterators.kebs.scalacheck
+package pl.iterators.kebs.testkit
 
 import scala.io.Source
 import scala.reflect.internal.util.BatchSourceFile
@@ -19,7 +19,7 @@ object SnippetCompiler {
     val settings = new Settings()
     settings.classpath.value = Source.fromResource("kebs-test-classpath.txt").mkString
     settings.deprecation.value = true
-    settings.outputDirs.setSingleOutput(java.nio.file.Files.createTempDirectory("kebs-scalacheck").toString)
+    settings.outputDirs.setSingleOutput(java.nio.file.Files.createTempDirectory("kebs-snippet").toString)
     val reporter = new StoreReporter(settings)
     val global   = new Global(settings, reporter)
     new global.Run().compileSources(List(new BatchSourceFile("Snippet.scala", code)))

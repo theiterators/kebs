@@ -15,6 +15,8 @@ private[circe] object CirceTypeClass {
 
 private[circe] trait CirceMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
+  override protected def enumTraits: Option[(String, String)] = Some("KebsCirceEnums" -> "KebsCirceValueEnums")
+
   // how circe takes the entry points' Exported instances up
   private lazy val encoderEntryPoints = methodsNamed(Set("importedEncoder"))(using Type.of[Encoder.type])
   private lazy val decoderEntryPoints = methodsNamed(Set("importedDecoder"))(using Type.of[Decoder.type])

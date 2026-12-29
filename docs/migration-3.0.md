@@ -29,7 +29,7 @@ To keep the old shape, define an instance that writes it.
 
 **circe, Scala 2: recursive types in containers.** For a recursive type in a generic type with a codec of its own (`List[Page[Rec]]`, `NonEmptyList[Rec]` and so on), kebs 2 used that codec outside and a derived object inside, in one document. Kebs 3 uses the codec at every level. JSON stored in the mixed shape is not read by kebs 3: convert it, or read it with a decoder of your own that accepts both.
 
-**spray-json and play-json, and circe on Scala 3: an enum that is no enum for the protocol** is written as `{"Red":{}}`. It did not compile before. To write its name or value, the protocol needs the module's enum traits (`KebsCirceEnums`, `KebsCirceValueEnums`). Where it also has a support trait of kebs 2, such as `KebsEnumeratum`, the enum must be of a kind that [those in scope cover](#enums-are-found-without-a-support-trait).
+**spray-json and play-json, and circe on Scala 3: an enum that is no enum for the protocol** is written as `{"Red":{}}`. It did not compile before. To write its name or value, the protocol needs the module's enum traits (`KebsCirceEnums`, `KebsCirceValueEnums`); the compiler [warns](enums.md#enums-in-a-module) where an enum is derived without them. Where it also has a support trait of kebs 2, such as `KebsEnumeratum`, the enum must be of a kind that [those in scope cover](#enums-are-found-without-a-support-trait).
 
 **circe, Scala 3, snakified:** a dash in a field name becomes an underscore (`foo-bar` is `foo_bar`), as on Scala 2. To keep the dash, name the field: `@fieldName("foo-bar")`.
 
@@ -335,6 +335,6 @@ Import one protocol per scope. Two of them cancel each other's implicits, and th
 - [value classes per type](core-concepts.md#valueclasslikevc-f1): `derives ValueClass` (Scala 3) or an implicit `ValueClass.derived` in the companion, instead of `CaseClass1ToValueClass` for a whole scope
 - enums [without a support trait](enums.md#what-an-enum-is): kebs finds Scala 3 enums, `scala.Enumeration`, Enumeratum enums and value enums by itself. `scala.Enumeration` on Scala 3, and value enums of case objects on Scala 2
 - value enums in http4s, enums in scalacheck, and in pureconfig converters and enums (`KebsPureConfigEnums`, `KebsPureConfigValueEnums`)
-- enums are [switched on the same way in every module](enums.md#enums-in-a-module): a trait for enums and a trait for value enums
+- enums are [switched on the same way in every module](enums.md#enums-in-a-module): a trait for enums and a trait for value enums. In JSON, a compile warning names the trait where an enum is derived as a sealed hierarchy without it
 - slick columns for value enums also in `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, and for a `List` or `Seq` of them
 - kebs-tagged: circe encoders and decoders for a tagged value of any type that has them (`Long`, `Instant`, …). Kebs 2 had them for `String`, `UUID`, `BigDecimal`, `Int` and `Json` only. An instance of your own wins over the new ones.

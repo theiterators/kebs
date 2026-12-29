@@ -16,6 +16,8 @@ private[playjson] object PlayTypeClass {
 
 private[playjson] trait PlayJsonMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
+  override protected def enumTraits: Option[(String, String)] = Some("KebsPlayJsonEnums" -> "KebsPlayJsonValueEnums")
+
   private lazy val readsEntryPoints  = methodsNamed(Set("kebsAutoReads", "kebsAutoReadsSealed"))(using Type.of[KebsPlayJson])
   private lazy val writesEntryPoints = methodsNamed(Set("kebsAutoWrites", "kebsAutoWritesSealed"))(using Type.of[KebsPlayJson])
 
