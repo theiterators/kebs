@@ -24,9 +24,10 @@ private[kebs] trait EnumSupportMacrosImpl extends EnumCasesMacrosImpl { this: he
   private def noEntries[E: Type]: String =
     s"${Type[E].plainPrint} has neither a companion object with values nor cases that are all objects"
 
-  // the shapes that need no support trait
-  def entriesOfObjects[E: Type](fallback: => Option[Expr[List[E]]]): Expr[List[E]] =
-    if (hasOnlyObjects[E]) entriesOf[E](fallback, noEntries[E])
+  // The shapes that need no support trait: a sealed type whose cases are all objects. An enum of Enumeratum is one whatever
+  // its cases are, as it was with the support traits of kebs 2: its entries are the values of its companion.
+  def entriesFound[E: Type](ofEnumeratum: Boolean)(fallback: => Option[Expr[List[E]]]): Expr[List[E]] =
+    if (ofEnumeratum || hasOnlyObjects[E]) entriesOf[E](fallback, noEntries[E])
     else Environment.reportErrorAndAbort(s"${Type[E].plainPrint} must be a sealed type whose cases are all objects")
 
   // names are toString, as in kebs 2. Of Any: on Scala 3 the one of E may be declared without parentheses, and a call of the

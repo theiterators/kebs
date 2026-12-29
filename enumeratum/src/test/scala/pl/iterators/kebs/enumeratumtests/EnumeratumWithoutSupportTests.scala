@@ -55,6 +55,13 @@ object EnumeratumWithoutSupportTestDomain {
     val values: IndexedSeq[Reply] = IndexedSeq(Yes)
   }
 
+  sealed abstract class Tip(val value: Int) extends IntEnumEntry with ValueEnumLikeEntry[Int]
+  object Tip                                extends IntEnum[Tip] {
+    case object Zero                      extends Tip(0)
+    final case class Custom(percent: Int) extends Tip(percent)
+    val values: IndexedSeq[Tip] = IndexedSeq(Zero)
+  }
+
   // what a protocol object of kebs 2 has
   object Protocol extends KebsEnumeratum with KebsValueEnumeratum
 
@@ -114,13 +121,17 @@ class EnumeratumWithBothTraitsTests extends AnyFunSuite with Matchers with KebsE
 class EnumeratumWithACaseClassTests extends AnyFunSuite with Matchers {
   import EnumeratumWithoutSupportTestDomain._
 
-  test("an Enumeratum enum with a case class among its entries is an enum with the support trait only") {
-    implicitly[PickEnum[Reply]].chosen shouldBe "fallback"
-    locally {
-      import Protocol._
-      implicitly[PickEnum[Reply]].chosen shouldBe "enum"
-      implicitly[EnumLike[Reply]].names shouldBe List("Yes")
-    }
+  // as with the support traits of kebs 2, which took whatever extends EnumEntry
+  test("an Enumeratum enum with a case class among its entries is an enum: its entries are its values") {
+    implicitly[PickEnum[Reply]].chosen shouldBe "enum"
+    implicitly[EnumLike[Reply]].names shouldBe List("Yes")
+    implicitly[ValueEnumLike[Int, Tip]].values shouldBe List(Tip.Zero)
+  }
+
+  test("so it is with the support traits") {
+    import Protocol._
+    implicitly[EnumLike[Reply]].names shouldBe List("Yes")
+    implicitly[ValueEnumLike[Int, Tip]].values shouldBe List(Tip.Zero)
   }
 }
 

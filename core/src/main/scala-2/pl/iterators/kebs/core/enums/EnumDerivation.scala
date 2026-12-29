@@ -38,15 +38,19 @@ final private[kebs] class EnumSupportMacros(val c: blackbox.Context) extends hea
   // The name is a call on the type itself: nothing is looked up at run time.
   def ofEntryNameImpl[E: c.WeakTypeTag]: c.Expr[EnumLike[E]] = {
     withoutSupportTraits[E]()
-    enumLikeOf[E](entriesOfObjects[E](None), c.Expr[E => String](q"(e: ${weakTypeOf[E]}) => e.entryName"))
+    val entries = entriesFound[E](extendsClass[E]("enumeratum.EnumEntry"))(None)
+    enumLikeOf[E](entries, c.Expr[E => String](q"(e: ${weakTypeOf[E]}) => e.entryName"))
   }
 
   def ofValueEnumImpl[V: c.WeakTypeTag, E <: ValueEnumLikeEntry[V]: c.WeakTypeTag](
       ev: c.Expr[E <:< ValueEnumLikeEntry[V]]
   ): c.Expr[ValueEnumLike[V, E]] = {
     withoutSupportTraits[E]()
-    valueEnumLikeOf[V, E](entriesOfObjects[E](caseObjectsOf[E]))
+    valueEnumLikeOf[V, E](entriesFound[E](extendsClass[E]("enumeratum.values.ValueEnumEntry"))(caseObjectsOf[E]))
   }
+
+  // Enumeratum, which kebs-core does not depend on, is told by the name of a class
+  private def extendsClass[E: c.WeakTypeTag](fullName: String): Boolean = weakTypeOf[E].baseClasses.exists(_.fullName == fullName)
 
   private def withoutSupportTraits[E: c.WeakTypeTag](): Unit = {
     val inScope = List(

@@ -38,8 +38,9 @@ private[kebs] object EnumSupportMacros {
 
   def ofEntryName[E: Type](using q: Quotes): Expr[EnumLike[E]] = {
     withoutSupportTraits[E]
-    val macros = new EnumSupportMacros(q)
-    macros.enumLikeOf[E](macros.entriesOfObjects[E](macros.caseObjectsOf[E]), '{ (e: E) => ${ entryNameOf[E]('e) } })
+    val macros  = new EnumSupportMacros(q)
+    val entries = macros.entriesFound[E](extendsClass[E]("enumeratum.EnumEntry"))(macros.caseObjectsOf[E])
+    macros.enumLikeOf[E](entries, '{ (e: E) => ${ entryNameOf[E]('e) } })
   }
 
   def ofEnumeration[E: Type](using q: Quotes): Expr[EnumLike[E]] = {
@@ -49,8 +50,15 @@ private[kebs] object EnumSupportMacros {
 
   def ofValueEnum[V: Type, E <: ValueEnumLikeEntry[V]: Type](using q: Quotes): Expr[ValueEnumLike[V, E]] = {
     withoutSupportTraits[E]
-    val macros = new EnumSupportMacros(q)
-    macros.valueEnumLikeOf[V, E](macros.entriesOfObjects[E](macros.caseObjectsOf[E]))
+    val macros  = new EnumSupportMacros(q)
+    val entries = macros.entriesFound[E](extendsClass[E]("enumeratum.values.ValueEnumEntry"))(macros.caseObjectsOf[E])
+    macros.valueEnumLikeOf[V, E](entries)
+  }
+
+  // Enumeratum, which kebs-core does not depend on, is told by the name of a class
+  private def extendsClass[E: Type](fullName: String)(using q: Quotes): Boolean = {
+    import q.reflect.*
+    TypeRepr.of[E].baseClasses.exists(_.fullName == fullName)
   }
 
   // Asked for the enum, so that an object the enum is declared in counts. Found twice (two imported objects with the same

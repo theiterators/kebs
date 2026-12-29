@@ -17,8 +17,8 @@ class UnsealedEnumeratumTests extends AnyFunSuite with Matchers {
   import EnumeratumWithoutSupportTestDomain.Protocol
   import UnsealedEnumeratumTestDomain._
 
-  test("an Enumeratum enum that is not sealed is an enum with the support trait only") {
-    implicitly[PickEnum[Plugin]].chosen shouldBe "fallback"
+  test("an Enumeratum enum that is not sealed is an enum, as with the support trait") {
+    implicitly[PickEnum[Plugin]].chosen shouldBe "enum"
     locally {
       import Protocol._
       implicitly[PickEnum[Plugin]].chosen shouldBe "enum"

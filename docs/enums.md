@@ -26,7 +26,7 @@ kebs writes and reads enums by name and value enums by value, on JVM, [Scala.js 
 |---|---|---|
 | a Scala 3 `enum` whose cases have no parameters | its cases, in the order they are declared | `toString`, or `entryName` where the entries have one |
 | `scala.Enumeration` (`Weekday.Value`) | `Weekday.values`, in the order of the ids | `toString` |
-| an Enumeratum enum: a sealed type whose entries are all objects with an `entryName`, and whose companion has `values` | the companion's `values` | `entryName` |
+| an Enumeratum enum, or a type shaped like one: a sealed type whose entries are all objects with an `entryName`, and whose companion has `values` | the companion's `values` | `entryName` |
 | a [value enum](#value-enums): a sealed type whose entries are all objects and extend `ValueEnumLikeEntry[V]`. That is a Scala 3 `enum` with a value, case objects with one, or a value enum of Enumeratum | the companion's `values` where it has them, its cases otherwise | none: it is written by `value` |
 
 kebs does not bring Enumeratum: add `"com.beachape" %% "enumeratum"` in the version you use.
@@ -34,6 +34,8 @@ kebs does not bring Enumeratum: add `"com.beachape" %% "enumeratum"` in the vers
 A type with an `entryName` whose companion has no usable `values` (none, or none that is a sequence of the type) has its case objects as entries on Scala 3, and is no enum on Scala 2. With `values`, a type that is declared inside a class, or that has an overloaded `entryName`, is an enum on Scala 2 only.
 
 A sealed type or a Scala 3 `enum` with a case that has parameters is no enum for kebs: it is a sealed hierarchy like any other. Neither is a type that is not sealed, such as a case class with an `entryName` and a companion with `values`.
+
+A type of Enumeratum itself (it extends `EnumEntry`, or `ValueEnumEntry` for a value enum) is the exception, as it was with the support traits of kebs 2: it is an enum whatever its cases are, and its entries are the `values` of its companion. An entry that is a case class, and so not one of them, is written by its `entryName` or `value`, and reading that back fails.
 
 For another type, or other entries, define an `EnumLike` or a `ValueEnumLike` in the companion of the type or in your object: yours is used.
 
