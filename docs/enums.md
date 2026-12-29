@@ -116,7 +116,7 @@ If the objects are what you want, silence the warning where the instance is deri
 
 The warning has limits that come from the compilers:
 
-- Scala 3 shows one warning at a place. A class with two enums is reported for the first; the second shows once the first has its trait.
+- One warning is shown at a place, by the compiler of Scala 3 and by sbt for Scala 2. A class with two enums is reported for the first; the next shows once the first is dealt with.
 - Scala 2 reports no deprecation inside a definition that is itself `@deprecated`, so automatic derivation there is not reported.
 - On Scala 2, a macro of another library that takes the instance kebs derived and types it again loses the warning: `deriveEncoder` of circe-generic and `Lazy` of shapeless do.
 - On Scala 3, a `@nowarn` on a long definition can silence the warning for other definitions of its file as well. The `-Wconf` option has no such effect.
