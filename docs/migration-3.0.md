@@ -244,7 +244,7 @@ The same goes for an object that has a module's enum trait and never had a suppo
 
 ### Core
 
-- `ValueClassLike`, `ValueClass` and `CaseClass1ToValueClass` moved from `pl.iterators.kebs.core.macros` to `pl.iterators.kebs.core.valueclasses`. The old paths are deprecated aliases: change the import.
+- `ValueClassLike` and `CaseClass1ToValueClass` moved from `pl.iterators.kebs.core.macros` to `pl.iterators.kebs.core.valueclasses`. The old paths are deprecated aliases: change the import. `ValueClass`, which is new, is there only: a 3.0 snapshot had it in `core.macros` too.
 - `SnakifyVariant` and `CapitalizeVariant` are deprecated: use `Naming.snakeCase` and `Naming.capitalized`.
 - Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros. If your macros use it, copy it from kebs 2.
 - `InstanceConverter.DecodeErrorException` is final.

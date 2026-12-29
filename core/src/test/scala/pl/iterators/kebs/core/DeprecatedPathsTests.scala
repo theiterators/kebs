@@ -7,11 +7,6 @@ import scala.annotation.nowarn
 
 object DeprecatedPathsDomain {
   final case class Id(value: Int)
-  final case class Marked(value: String)
-  object Marked {
-    @nowarn("cat=deprecation")
-    implicit val valueClass: macros.ValueClass[Marked] = macros.ValueClass.derived[Marked]
-  }
   final case class Written(value: Long)
   object Written {
     @nowarn("cat=deprecation")
@@ -22,7 +17,7 @@ object DeprecatedPathsDomain {
   object Protocol extends macros.CaseClass1ToValueClass
 }
 
-// kebs 2 and the 3.0 snapshots had these three in core.macros
+// kebs 2 had these two in core.macros
 @nowarn("cat=deprecation")
 class DeprecatedPathsTests extends AnyFunSuite with Matchers {
   import DeprecatedPathsDomain._
@@ -36,8 +31,7 @@ class DeprecatedPathsTests extends AnyFunSuite with Matchers {
     }
   }
 
-  test("ValueClass.derived and a hand-written ValueClassLike through core.macros") {
-    implicitly[valueclasses.ValueClassLike[Marked, String]].apply("a") shouldBe Marked("a")
+  test("a hand-written ValueClassLike through core.macros") {
     implicitly[valueclasses.ValueClassLike[Written, Long]].from(3L) shouldBe Right(Written(3L))
   }
 
