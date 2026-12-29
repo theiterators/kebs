@@ -79,6 +79,12 @@ class CirceDerivedEnumWarningTests extends AnyFunSuite with Matchers {
     found.head should include("Color is an enum, but io.circe.Decoder[")
   }
 
+  test("an enum that is itself derived by name is reported with the trait as well, and told so") {
+    val found = warnings("KebsCirceSemiauto with KebsCirceEnums", "val encoder = P.deriveEncoder[Color]")
+    found should have size 1
+    found.head should include("Derived by name, pl.iterators.kebs.testkit.model.Color itself stays a sealed hierarchy.")
+  }
+
   // the instances of the parts are looked for where the method is called
   test("it is reported where a protocol with the enum trait derives by name and is not imported") {
     val found = warnings("KebsCirceSemiauto with KebsCirceEnums", "val encoder = P.deriveEncoder[Card]", imported = false)
@@ -132,7 +138,9 @@ class CirceDerivedEnumWarningTests extends AnyFunSuite with Matchers {
   test("a scala.Enumeration has no instance without the enum trait, and the error names the trait") {
     val error = errors("val encoder = P.deriveEncoder[Task]")
     error should include("the field priority of")
-    error should include("Priority.Value is an enum: mix in KebsCirceEnums to have its name, or define or import an implicit")
+    error should include(
+      "Priority.Value is an enum: mix in KebsCirceEnums to have its name or import from an object that does, or define or import an implicit"
+    )
   }
 
   test("so does the error of asking for the instance of a scala.Enumeration by name") {
