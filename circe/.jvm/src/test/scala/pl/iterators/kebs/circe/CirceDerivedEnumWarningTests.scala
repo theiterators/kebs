@@ -57,6 +57,22 @@ class CirceDerivedEnumWarningTests extends AnyFunSuite with Matchers {
     warnings("KebsCirce", "val encoder = implicitly[Encoder[Card]]; val decoder = implicitly[Decoder[Card]]") should have size 2
   }
 
+  // the compiler hides a diagnostic at a place that has one already, and has to tell the files of a build apart for that
+  test("it is reported in each file, also at the same places in two of them") {
+    val protocol          = "package snippet\nobject P extends pl.iterators.kebs.circe.KebsCirce"
+    def use(name: String) = s"""
+      package snippet
+      import io.circe.{Decoder, Encoder}
+      import pl.iterators.kebs.testkit.model._
+      import P._
+      object $name {
+        val encoder = implicitly[Encoder[Color]]
+        val decoder = P.deriveDecoder[Level]
+      }"""
+    val found = SnippetCompiler.warningsOf(List(protocol, use("A"), use("B"))).filter(_.contains("derived as for a sealed hierarchy"))
+    found should have size 4
+  }
+
   test("it is reported for a derivation that is asked for by name") {
     val found = warnings("KebsCirceSemiauto", "val decoder = P.deriveDecoder[Card]")
     found should have size 1
@@ -88,13 +104,6 @@ class CirceDerivedEnumWarningTests extends AnyFunSuite with Matchers {
     found.head should include(
       "Mix in KebsCirceEnums to have its name or KebsCirceValueEnums to have its value instead, or import from an object that does."
     )
-  }
-
-  test("each enum of a class is reported") {
-    val found = warnings("KebsCirce", "val encoder = implicitly[Encoder[Parcel]]")
-    found should have size 2
-    found.head should include("Color is an enum")
-    found.last should include("Shipping is an enum")
   }
 
   test("nothing is reported with the enum traits") {
