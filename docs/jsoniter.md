@@ -59,7 +59,7 @@ object BasicChecks {
   val thing = Thing(ThingId("x"), List("a"), None)
   def protocol = { import ThingProtocol._; (writeToString(thing), readFromString[Thing](writeToString(thing))) }
   def things = { import ThingProtocol._; readFromString[List[Thing]](writeToString(List(thing))) }
-  def color = writeToString[Color](Color.Red)(ThingProtocol.deriveCodec[Color])
+  def color = { implicit val codec: JsonValueCodec[Color] = ThingProtocol.deriveCodec[Color]; writeToString[Color](Color.Red) }
 }
 assert(BasicChecks.protocol == ("""{"id":"x","tags":["a"],"size":null}""", BasicChecks.thing))
 assert(BasicChecks.things == List(BasicChecks.thing))
