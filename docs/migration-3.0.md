@@ -170,14 +170,14 @@ A class or a trait imported from one of these packages (`import pl.iterators.keb
 
 A trait adds instances; how they are written is a member of your object. A trait that only set such a member still works and is deprecated, and kebs 4 will not have it. The same goes for the methods that built an instance for one of two casings. Both compilers report every use.
 
-kebs-jsoniter is new and has no presets, and play-json has those of its enums only, as in kebs 2. If you used a 3.0 snapshot: `KebsJsoniterSnakified`, `KebsJsoniterCapitalized`, `KebsJsoniterEnumsUppercase`, `KebsJsoniterEnumsLowercase`, `KebsPlayJsonSnakified` and `KebsPlayJsonCapitalized` are gone, with the objects made of them. Override the member, as below.
+kebs-jsoniter is new and has no presets, and play-json has those of its enums only, as in kebs 2. If you used a 3.0 snapshot: `KebsJsoniterSnakified`, `KebsJsoniterCapitalized`, `KebsJsoniterEnumsUppercase`, `KebsJsoniterEnumsLowercase`, `KebsPlayJsonSnakified` and `KebsPlayJsonCapitalized` are gone, with the objects made of them: override the member, as below. So are `uppercaseEnumCodec` and `lowercaseEnumCodec` of kebs-jsoniter, `uppercaseEnumReads`, `uppercaseEnumWrites` and their `lowercase` counterparts of play-json, for which there are `namedEnumCodec`, `namedEnumReads` and `namedEnumWrites`, and `KebsJsoniterEnumsBase`, which is `KebsJsoniterEnums` now.
 
 | Deprecated | Instead |
 |---|---|
 | `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`; their counterparts in spray-json, play-json, doobie and baklava (`KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` and so on) | the trait without the casing (`KebsCirceEnums`), with the member of its usage overridden: `kebsJsonEnumNaming`, `kebsDatabaseEnumNaming`, `kebsSchemaEnumNaming`, and the three of baklava's parameters. In an object with that usage only, `kebsEnumNaming` does the same |
 | slick: `KebsUppercaseEnumImplicits` and `KebsLowercaseEnumImplicits` | `KebsSlickEnums`, with `kebsDatabaseEnumNaming` or `kebsEnumNaming` overridden, and `KebsSlickValueEnums` for value enums |
 | `KebsCirceSnakified` and `KebsCirceCapitalized`; `KebsSprayJsonSnakified` and `KebsSprayJsonCapitalized` | the protocol trait (`KebsCirce`), with `kebsJsonConfig` overridden |
-| the methods for one enum: `lowercaseEnumDecoder`, `uppercaseEnumEncoder` (circe), `lowercaseJsonFormat` (spray-json), `lowercaseEnumReads` (play-json), `lowercaseEnumCodec` (jsoniter), `lowercaseEnumColumn` (slick) and their `uppercase` counterparts | the method that takes a naming: `namedEnumDecoder(enum, EnumNaming.lowercase)`, `namedJsonFormat`, `namedEnumReads`, `namedEnumCodec`, `namedEnumColumn` |
+| the methods for one enum: `lowercaseEnumDecoder`, `uppercaseEnumEncoder` (circe, play-json), `lowercaseJsonFormat` (spray-json), `lowercaseEnumColumn` (slick) and their `uppercase` counterparts | the method that takes a naming: `namedEnumDecoder(enum, EnumNaming.lowercase)`, `namedJsonFormat`, `namedEnumReads` (play-json), `namedEnumColumn` |
 
 ```scala
 // before
@@ -267,7 +267,7 @@ The same goes for an object that has a module's enum trait and never had a suppo
 ### play-json
 
 - The existing import now derives `Reads` and `OWrites`. Formats you have still win, so nothing has to change. `Json.format` of a case class with several fields can go, unless it uses a `JsonConfiguration` of its own.
-- The methods that make `Reads` and `Writes` from an enum are named after them: `enumDecoder` is `enumReads`, `enumEncoder` is `enumWrites`, and likewise the `valueEnum…` ones. The old names are deprecated and final: override the new ones. The `lowercase…` and `uppercase…` ones are deprecated under both names, as [presets](#the-presets-are-deprecated).
+- The methods that make `Reads` and `Writes` from an enum are named after them: `enumDecoder` is `enumReads`, `enumEncoder` is `enumWrites`, and likewise the `valueEnum…` ones. The old names are deprecated and final: override the new ones. The `lowercase…` and `uppercase…` ones are deprecated as [presets](#the-presets-are-deprecated) and have no new name: `namedEnumReads` and `namedEnumWrites` take the naming.
 
 ### scalacheck
 

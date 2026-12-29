@@ -2,7 +2,7 @@ package pl.iterators.kebs.playjson
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike}
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike}
 import pl.iterators.kebs.playjson.enums.{KebsPlayJsonEnums, KebsPlayJsonValueEnums}
 import pl.iterators.kebs.testkit.model._
 import play.api.libs.json._
@@ -37,8 +37,14 @@ class PlayJsonEnumMethodsTests extends AnyFunSuite with Matchers {
   test("Reads and Writes made from an enum") {
     import pl.iterators.kebs.playjson.enums._
     check(Format(enumReads(colors), enumWrites(colors)))(Color.DarkBlue, JsString("DarkBlue"))
-    check(Format(uppercaseEnumReads(colors), uppercaseEnumWrites(colors)))(Color.DarkBlue, JsString("DARKBLUE"))
-    check(Format(lowercaseEnumReads(colors), lowercaseEnumWrites(colors)))(Color.DarkBlue, JsString("darkblue"))
+    check(Format(namedEnumReads(colors, EnumNaming.uppercase), namedEnumWrites(colors, EnumNaming.uppercase)))(
+      Color.DarkBlue,
+      JsString("DARKBLUE")
+    )
+    check(Format(namedEnumReads(colors, EnumNaming.lowercase), namedEnumWrites(colors, EnumNaming.lowercase)))(
+      Color.DarkBlue,
+      JsString("darkblue")
+    )
     check(Format(valueEnumReads(levels), valueEnumWrites(levels)))(Level.High, JsNumber(2))
   }
 

@@ -26,14 +26,6 @@ trait KebsPlayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJson
 
   def enumReads[E](`enum`: EnumLike[E]): Reads[E]   = namedEnumReads(`enum`, EnumNaming.default)
   def enumWrites[E](`enum`: EnumLike[E]): Writes[E] = namedEnumWrites(`enum`, EnumNaming.default)
-  @deprecated("use namedEnumReads with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
-  def lowercaseEnumReads[E](`enum`: EnumLike[E]): Reads[E] = namedEnumReads(`enum`, EnumNaming.lowercase)
-  @deprecated("use namedEnumWrites with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
-  def lowercaseEnumWrites[E](`enum`: EnumLike[E]): Writes[E] = namedEnumWrites(`enum`, EnumNaming.lowercase)
-  @deprecated("use namedEnumReads with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
-  def uppercaseEnumReads[E](`enum`: EnumLike[E]): Reads[E] = namedEnumReads(`enum`, EnumNaming.uppercase)
-  @deprecated("use namedEnumWrites with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
-  def uppercaseEnumWrites[E](`enum`: EnumLike[E]): Writes[E] = namedEnumWrites(`enum`, EnumNaming.uppercase)
 
   implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Reads[E]  = namedEnumReads(ev, kebsJsonEnumNaming)
   implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Writes[E] = namedEnumWrites(ev, kebsJsonEnumNaming)

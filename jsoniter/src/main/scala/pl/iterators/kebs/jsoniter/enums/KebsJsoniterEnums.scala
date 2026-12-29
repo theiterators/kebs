@@ -3,7 +3,7 @@ package pl.iterators.kebs.jsoniter.enums
 import com.github.plokhotnyuk.jsoniter_scala.core.{JsonReader, JsonValueCodec, JsonWriter}
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
-trait KebsJsoniterEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJsonEnumNaming {
+trait KebsJsoniterEnums extends _root_.pl.iterators.kebs.core.enums.KebsJsonEnumNaming {
   def namedEnumCodec[E](`enum`: EnumLike[E], naming: EnumNaming): JsonValueCodec[E] = {
     val named = naming.applyTo(`enum`)
     new JsonValueCodec[E] {
@@ -18,15 +18,9 @@ trait KebsJsoniterEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJson
   }
 
   def enumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(`enum`, EnumNaming.default)
-  @deprecated("use namedEnumCodec with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
-  def uppercaseEnumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(`enum`, EnumNaming.uppercase)
-  @deprecated("use namedEnumCodec with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
-  def lowercaseEnumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(`enum`, EnumNaming.lowercase)
 
   implicit def enumCodecImpl[E](implicit ev: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(ev, kebsJsonEnumNaming)
 }
-
-trait KebsJsoniterEnums extends KebsJsoniterEnumsBase
 
 trait KebsJsoniterValueEnums {
   def valueEnumCodec[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit value: EnumValueCodec[V]): JsonValueCodec[E] =
