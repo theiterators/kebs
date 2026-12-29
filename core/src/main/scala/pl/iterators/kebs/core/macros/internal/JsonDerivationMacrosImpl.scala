@@ -68,14 +68,11 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
   protected def isEnum[A: Type]: Boolean
   protected def isValueEnum[A: Type]: Boolean
 
-  // a warning about the code an expansion makes
-  protected def warned[A: Type](message: String)(expr: Expr[A]): Expr[A] = {
-    Environment.reportWarn(message)
-    expr
-  }
-
-  // the module's traits with the instances of enums and of value enums. With them named, an enum that is derived is reported.
+  // the module's traits with the instances of enums and of value enums. With them named, an enum is left to them.
   protected def enumTraits: Option[(String, String)] = None
+
+  // an enum without an instance: an error that says what to do about it
+  protected def rejectEnum(message: String): Nothing = Environment.reportErrorAndAbort(message)
 
   // mixIn: the traits and what each makes of the enum; traits: only their names
   final protected class EnumOf(val kind: String, val mixIn: String, val traits: String)
@@ -341,9 +338,10 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       def apply[F: Type]: Expr[Codec[F]] = codecAt[Codec[F]](local, indexOf[F])(using codecOf[F])
     }
 
+    // of a type that the discovery chose, which chooses an enum only where it is asked for by name
     final def oneLevel[T: Type]: Expr[Codec[T]] = JsonDerivationState.asRoot {
       loadExtensions()
-      derivation[T].orElse(composite[T].map(made(_, Type[T].plainPrint))).getOrElse(rejectMissing[T]).apply()
+      derivation[T](byName = true).orElse(composite[T].map(made(_, Type[T].plainPrint))).getOrElse(rejectMissing[T]).apply()
     }
 
     private def made[F: Type](composite: Composite[F], user: => String): () => Expr[Codec[F]] =
@@ -395,13 +393,40 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       val instance  = codecOf[F].plainPrint
       val needed    = neededBy.fold("")(user => s", and $user needs it")
       val libraries = if (isPekkoHierarchy[F]) "the standard library, pekko and akka" else "the standard library"
-      Environment.reportErrorAndAbort(asEnum[F] match {
-        case Some(enumOf) =>
-          s"No $instance in scope$needed. ${Type[F].plainPrint} is ${enumOf.kind}: mix in ${enumOf.mixIn} or import from an object that does, or define or import an implicit $instance"
+      enumWithin[F] match {
+        case Some(tpe) =>
+          import tpe.Underlying as E
+          val enumOf = asEnum[E].get
+          val name   = Type[E].plainPrint
+          val byName =
+            if (isDerivableByName[E])
+              s". Derived by name, $name is a sealed hierarchy, with a JSON object for every case."
+            else ""
+          rejectEnum(
+            s"No $instance in scope$needed. $name is ${enumOf.kind}: mix in ${enumOf.mixIn} or import from an object that does, or define or import an implicit ${codecOf[E].plainPrint}$byName"
+          )
         case None =>
-          s"No $instance in scope$needed. Kebs derives one only for case classes and sealed hierarchies outside $libraries: define or import an implicit $instance${orInside[F]}"
-      })
+          Environment.reportErrorAndAbort(
+            s"No $instance in scope$needed. Kebs derives one only for case classes and sealed hierarchies outside $libraries: define or import an implicit $instance${orInside[F]}"
+          )
+      }
     }
+
+    // the type itself, or the first of its type arguments that is one and has no instance
+    private def enumWithin[F: Type]: Option[??] =
+      if (asEnum[F].isDefined) Some(Type[F].as_??)
+      else
+        Type
+          .typeArguments[F]
+          .view
+          .flatMap { argument =>
+            import argument.Underlying as X
+            instanceAtLevelOf[X] match {
+              case SummoningResult.NotFound(_) => enumWithin[X]
+              case _                           => None
+            }
+          }
+          .headOption
 
     // of the keys of a map
     protected def keyTypeClass: Option[String] = None
@@ -425,10 +450,12 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
     }
 
     // the instance of a collection is not one of an object, which a root is
-    final def requireDerivable[T: Type](isExplicit: Boolean): Unit =
-      if (isCollection[T] || !isDerivable[T] && !isInline[T]) {
+    final def requireDerivable[T: Type](isExplicit: Boolean): Unit = {
+      val derivable = if (isExplicit) isDerivableByName[T] else isDerivable[T]
+      if (isCollection[T] || !derivable && !isInline[T]) {
         if (isExplicit) rejectExplicit(codecOf[T].plainPrint, whyUnderivable[T]) else rejectMissing[T]
       }
+    }
 
     // the instances a root needs as local ones, its own first
     final def needed[T: Type](root: RootKind): Needed = JsonDerivationState.inOneScope {
@@ -542,18 +569,24 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       }
     }
 
-    final def isDerivable[A: Type]: Boolean = derivable.getOrElseUpdate(keyOf[A], derivation[A].isDefined)
+    // whether a type without an instance gets a derived one, where it is not the type that is asked for by name
+    final def isDerivable[A: Type]: Boolean = derivable.getOrElseUpdate(keyOf[A], derivation[A](byName = false).isDefined)
+
+    // also an enum that is left to its trait: an entry point that could step aside takes it on, so that the error says why
+    final def isDerivableByName[A: Type]: Boolean = derivation[A](byName = true).isDefined
 
     // standard library sums and tuples have the library's own codecs; deriving them would silently change their shape
-    private def derivation[F: Type]: Option[() => Expr[Codec[F]]] =
+    private def derivation[F: Type](byName: Boolean): Option[() => Expr[Codec[F]]] =
       elementOf[F] match {
         case Some(element) =>
           import element.Underlying as X
           Some(() => withCodecs[F](List(element), _ => Type[F].plainPrint)(codecs => collectionCodec[F, X](codecs)))
-        case None => (if (isInline[F]) None else composite[F].map(made(_, Type[F].plainPrint))).orElse(ownDerivation[F])
+        case None => (if (isInline[F]) None else composite[F].map(made(_, Type[F].plainPrint))).orElse(ownDerivation[F](byName))
       }
 
-    private def ownDerivation[F: Type]: Option[() => Expr[Codec[F]]] =
+    // An enum is a sealed hierarchy too, and derived as one it is an object for every case. A protocol without the enum
+    // trait would write that without a word, so there it has no instance, unless it is the type that is asked for by name.
+    private def ownDerivation[F: Type](byName: Boolean): Option[() => Expr[Codec[F]]] =
       if (isLeftToItsLibrary[F] && !derivesFromStandardLibrary(fullName[F])) None
       else if (!derivesObjects && Expr.singletonOf[F].isDefined) None
       else
@@ -563,15 +596,9 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
             def fieldAt(index: Int): String = s"the field ${fieldsOf(product)(index).name} of ${Type[F].plainPrint}"
             withCodecs[F](partsOf(product), fieldAt)(productCodec[F](product))
           })
-          .orElse(leavesOf[F].map { leaves => () =>
+          .orElse(leavesOf[F].filter(_ => byName || asEnum[F].isEmpty).map { leaves => () =>
             def caseAt(index: Int): String = s"the case ${leaves(index)._1} of ${Type[F].plainPrint}"
-            val codec                      = withCodecs[F](leaves.map(_._2), caseAt, areCases = true)(sumCodec[F](leaves))
-            asEnum[F].fold(codec) { enumOf =>
-              val instance = codecOf[F].plainPrint
-              warned[Codec[F]](
-                s"${Type[F].plainPrint} is ${enumOf.kind}, but $instance is derived as for a sealed hierarchy, with a JSON object for every case. Mix in ${enumOf.mixIn} instead, or import from an object that does. Derived by name, ${Type[F].plainPrint} itself stays a sealed hierarchy."
-              )(codec)(using codecOf[F])
-            }
+            withCodecs[F](leaves.map(_._2), caseAt, areCases = true)(sumCodec[F](leaves))
           })
 
     private def objectCodec[F: Type]: Option[() => Expr[Codec[F]]] =

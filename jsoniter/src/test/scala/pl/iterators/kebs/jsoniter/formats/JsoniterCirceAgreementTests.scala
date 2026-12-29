@@ -14,8 +14,6 @@ import pl.iterators.kebs.testkit.model._
 import pl.iterators.kebs.testkit.nested._
 import pl.iterators.kebs.testkit.{model, nested}
 
-import scala.annotation.nowarn
-
 object JsoniterCirceAgreementTestDomain {
   final case class Numbers(a: Byte, b: Short, c: Int, d: Long, e: Float, f: Double, g: BigInt, h: BigDecimal, i: Boolean, j: Char)
   final case class WithDefaults(a: Int, b: String = "b", c: Option[Int] = Some(1))
@@ -52,6 +50,16 @@ class JsoniterCirceAgreementTests extends JsoniterCirceTestBase {
     readFromString[T](encoder(value).noSpaces) shouldBe value
   }
 
+  // no enum traits: derived by name, both write an object for each case
+  private def agreeOnEnumsByName(): Assertion = {
+    import Default.Jsoniter._, Default.Circe._
+    implicit val colorCodec: JsonValueCodec[Color] = Default.Jsoniter.deriveCodec[Color]
+    implicit val colors: io.circe.Codec[Color]     = Default.Circe.deriveCodec[Color]
+    implicit val levelCodec: JsonValueCodec[Level] = Default.Jsoniter.deriveCodec[Level]
+    implicit val levels: io.circe.Codec[Level]     = Default.Circe.deriveCodec[Level]
+    agree(Paint(Color.DarkBlue, Level.High))
+  }
+
   private val person  = Person(Id("x"), "Ann", 30, None)
   private val numbers = Numbers(-1, 2, 3, Long.MaxValue, 1.25f, -0.1, BigInt(2).pow(70), BigDecimal("12.30"), i = true, 'ż')
   private val shapes  = List[Shape](Circle(1.5, "c"), model.Empty)
@@ -63,8 +71,7 @@ class JsoniterCirceAgreementTests extends JsoniterCirceTestBase {
     agree(numbers)
     agree(Wide.sample)
     agree(model.Naming(1, "a", 2, "u"))
-    // no enum traits here: both write an object for each case
-    (agree(Paint(Color.DarkBlue, Level.High)): @nowarn("msg=derived as for a sealed hierarchy"))
+    agreeOnEnumsByName()
     agree(HasList(List(item), 1))
     agree(HasOption(None, 1))
     agree(HasMap(Map("k" -> item), 1))

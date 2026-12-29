@@ -26,7 +26,7 @@ private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { th
     if (isBottom[T] || isOfPekko[T]) EntryPointRole.StepAside
     else {
       val derivation = new JsoniterDerivation(config)
-      def isMade     = derivation.isDerivable[T] || derivation.isInline[T]
+      def isMade     = derivation.isDerivableByName[T] || derivation.isInline[T]
       // an existing instance first: another search may be ambiguous
       entryPointRole[T](JsoniterTypeClass, stepsAsideForExisting = false)(existing[T].isDefined) match {
         case EntryPointRole.Record if isMade                                => EntryPointRole.Record

@@ -12,11 +12,13 @@ import scala.io.Source
 // typeCheckErrors does not see the errors of a non-transparent inline expansion that an implicit search selected, and
 // strips colour codes, as Diagnostic.message does
 object SnippetCompiler {
-  def errors(code: String): List[String] = compile(List(code), Nil)._1
+  def errors(code: String): List[String] = errorsOf(List(code))
+
+  // of the files of one build
+  def errorsOf(files: List[String], options: List[String] = Nil): List[String] = compile(files, options)._1
 
   def warnings(code: String): List[String] = warningsOf(List(code))
 
-  // of the files of one build
   def warningsOf(files: List[String], options: List[String] = Nil): List[String] = {
     val (errors, warnings) = compile(files, options)
     require(errors.isEmpty, s"The snippet does not compile: $errors")

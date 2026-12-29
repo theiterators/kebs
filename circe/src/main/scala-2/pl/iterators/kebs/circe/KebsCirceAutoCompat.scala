@@ -47,10 +47,10 @@ final private[circe] class KebsCirceMacros(val c: whitebox.Context)
 
   private def exported(codec: Tree): Tree = q"_root_.io.circe.`export`.Exported($codec)"
 
-  def autoEncoder[A: c.WeakTypeTag]: Tree       = implicitEntry { requireProduct[A](); encoder[A] }
-  def autoDecoder[A: c.WeakTypeTag]: Tree       = implicitEntry { requireProduct[A](); decoder[A] }
-  def autoSealedEncoder[A: c.WeakTypeTag]: Tree = implicitEntry { requireSealed[A](); encoder[A] }
-  def autoSealedDecoder[A: c.WeakTypeTag]: Tree = implicitEntry { requireSealed[A](); decoder[A] }
+  def autoEncoder[A: c.WeakTypeTag]: Tree       = implicitTree { requireProduct[A](); encoder[A] }
+  def autoDecoder[A: c.WeakTypeTag]: Tree       = implicitTree { requireProduct[A](); decoder[A] }
+  def autoSealedEncoder[A: c.WeakTypeTag]: Tree = implicitTree { requireSealed[A](); encoder[A] }
+  def autoSealedDecoder[A: c.WeakTypeTag]: Tree = implicitTree { requireSealed[A](); decoder[A] }
 
   private def encoder[A: c.WeakTypeTag]: Tree = encoderRole[A](config) match {
     case EntryPointRole.Record => exported(recordedEncoder[A](config).tree)

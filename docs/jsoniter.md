@@ -59,8 +59,7 @@ object BasicChecks {
   val thing = Thing(ThingId("x"), List("a"), None)
   def protocol = { import ThingProtocol._; (writeToString(thing), readFromString[Thing](writeToString(thing))) }
   def things = { import ThingProtocol._; readFromString[List[Thing]](writeToString(List(thing))) }
-  @annotation.nowarn("msg=derived as for a sealed hierarchy")
-  def color = { import ThingProtocol._; writeToString[Color](Color.Red) }
+  def color = writeToString[Color](Color.Red)(ThingProtocol.deriveCodec[Color])
 }
 assert(BasicChecks.protocol == ("""{"id":"x","tags":["a"],"size":null}""", BasicChecks.thing))
 assert(BasicChecks.things == List(BasicChecks.thing))
@@ -76,7 +75,7 @@ The JSON is that of [kebs-circe](circe.md), but for the [differences](json.md#di
 Reading is stricter than with jsoniter-scala's own macro: a missing collection, a `null` that is not an `Option`'s, and a duplicate key are
 errors. Unknown keys are skipped. Maps may have any number of entries.
 
-Case objects and enum values are derived only as cases of their sealed hierarchy, so `writeToString(Color.Red)` needs a type:
+A case object is derived only as a case of its sealed hierarchy, and an enum value is written only as its enum, so `writeToString(Color.Red)` needs a type:
 `writeToString[Color](Color.Red)`.
 
 `Either` and `BitSet` are not supported.

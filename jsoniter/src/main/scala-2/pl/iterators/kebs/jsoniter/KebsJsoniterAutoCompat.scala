@@ -23,7 +23,7 @@ final private[jsoniter] class KebsJsoniterMacros(val c: whitebox.Context)
     with JsoniterMacrosImpl {
   import c.universe.{Type => UType, _}
 
-  def auto[T: c.WeakTypeTag]: c.Expr[JsonValueCodec[T]] = implicitEntry {
+  def auto[T: c.WeakTypeTag]: c.Expr[JsonValueCodec[T]] = implicitExpr {
     entryRole[T](config) match {
       case EntryPointRole.Record                            => recordedCodec[T](config)
       case EntryPointRole.Derive if !isInsideJsonCodecMaker =>

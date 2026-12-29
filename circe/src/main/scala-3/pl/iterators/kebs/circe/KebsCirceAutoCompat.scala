@@ -12,10 +12,10 @@ import scala.quoted.*
 // Exported: circe's low-priority hook, so instances in a type's companion win over derivation
 private[circe] trait KebsCirceAutoCompat { this: KebsCirceSemiauto =>
   inline implicit def kebsAutoEncoder[A](using m: Mirror.ProductOf[A]): Exported[Encoder.AsObject[A]] =
-    Exported(KebsCirceMacros.autoEncoder[A](kebsJsonConfig))
+    KebsCirceMacros.exportedEncoder[A](kebsJsonConfig)
 
   inline implicit def kebsAutoDecoder[A](using m: Mirror.ProductOf[A]): Exported[Decoder[A]] =
-    Exported(KebsCirceMacros.autoDecoder[A](kebsJsonConfig))
+    KebsCirceMacros.exportedDecoder[A](kebsJsonConfig)
 
   // transparent: where nothing is derived, the search goes on
   transparent inline implicit def kebsAutoEncoderSealed[A](using m: Mirror.SumOf[A]): Exported[Encoder.AsObject[A]] =
@@ -51,11 +51,27 @@ private[circe] object KebsCirceMacros {
   inline def explicitDecoder[A](inline config: JsonConfig): Decoder[A]          = ${ explicitDecoderImpl[A]('config) }
   inline def oneDecoder[A](inline config: JsonConfig): Decoder[A]               = ${ oneDecoderImpl[A]('config) }
 
+  inline def exportedEncoder[A](inline config: JsonConfig): Exported[Encoder.AsObject[A]] = ${ exportedEncoderImpl[A]('config) }
+  inline def exportedDecoder[A](inline config: JsonConfig): Exported[Decoder[A]]          = ${ exportedDecoderImpl[A]('config) }
+
   transparent inline def autoSealedEncoder[A](inline config: JsonConfig): Exported[Encoder.AsObject[A]] =
     ${ autoSealedEncoderImpl[A]('config) }
   transparent inline def autoSealedDecoder[A](inline config: JsonConfig): Exported[Decoder[A]] = ${ autoSealedDecoderImpl[A]('config) }
 
   private def macros(using q: Quotes): KebsCirceMacros = new KebsCirceMacros(FreshQuotes(q))
+
+  def exportedEncoderImpl[A: Type](config: Expr[JsonConfig])(using Quotes): Expr[Exported[Encoder.AsObject[A]]] =
+    exported(autoEncoderImpl[A](config))
+
+  def exportedDecoderImpl[A: Type](config: Expr[JsonConfig])(using Quotes): Expr[Exported[Decoder[A]]] =
+    exported(autoDecoderImpl[A](config))
+
+  // An application written around the expansion, in the entry point, would have this file as its source: by the source the
+  // compiler tells the files of a build apart when it hides a diagnostic at a place that has one.
+  private def exported[C: Type](codec: Expr[C])(using q: Quotes): Expr[Exported[C]] = {
+    import q.reflect.*
+    Select.overloaded('{ Exported }.asTerm, "apply", List(TypeRepr.of[C]), List(codec.asTerm)).asExprOf[Exported[C]]
+  }
 
   def autoSealedEncoderImpl[A: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[Exported[Encoder.AsObject[A]]] =
     if (macros.isDerived[A]) '{ Exported(KebsCirceMacros.autoEncoder[A]($config)) } else abort(EntryPointRole.leftToLibrary(Type.show[A]))
