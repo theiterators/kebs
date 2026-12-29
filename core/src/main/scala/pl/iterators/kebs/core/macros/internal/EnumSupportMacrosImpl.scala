@@ -21,11 +21,17 @@ private[kebs] trait EnumSupportMacrosImpl extends EnumCasesMacrosImpl { this: he
       case (None, None)              => Environment.reportErrorAndAbort(neither)
     }
 
-  def noEntries[E: Type]: String =
+  private def noEntries[E: Type]: String =
     s"${Type[E].plainPrint} has neither a companion object with values nor cases that are all objects"
 
-  // names are toString, as in kebs 2
-  def byToString[E: Type]: Expr[E => String] = Expr.quote((e: E) => e.toString)
+  // the shapes that need no support trait
+  def entriesOfObjects[E: Type](fallback: => Option[Expr[List[E]]]): Expr[List[E]] =
+    if (hasOnlyObjects[E]) entriesOf[E](fallback, noEntries[E])
+    else Environment.reportErrorAndAbort(s"${Type[E].plainPrint} must be a sealed type whose cases are all objects")
+
+  // names are toString, as in kebs 2. Of Any: on Scala 3 the one of E may be declared without parentheses, and a call of the
+  // other kind does not compile.
+  def byToString[E: Type]: Expr[E => String] = Expr.quote((e: E) => (e: Any).toString)
 
   def enumLikeOf[E: Type](entries: Expr[List[E]], name: Expr[E => String]): Expr[EnumLike[E]] =
     Expr.quote(EnumLike[E](Expr.splice(entries), Expr.splice(name)))

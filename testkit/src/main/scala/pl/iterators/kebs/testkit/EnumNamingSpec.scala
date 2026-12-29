@@ -111,6 +111,13 @@ abstract class EnumNamingSpec extends AnyFunSuite with Matchers {
       default.read("MB") shouldBe Right(Shade.Megabyte)
     }
 
+    test("where a naming gives two entries one name, the first is read, in any case, and the message lists the name once") {
+      val lower = configured(EnumNaming.lowercase)
+      lower.read("mb") shouldBe Right(Shade.Megabit)
+      lower.read("MB") shouldBe Right(Shade.Megabit)
+      if (explains) lower.read("Purple").left.getOrElse("") should (include("red, darkblue, mb") and not include "mb, mb")
+    }
+
     test("the presets read their case and any other") {
       uppercase.read("DARKBLUE") shouldBe Right(Shade.DarkBlue)
       uppercase.read("DarkBlue") shouldBe Right(Shade.DarkBlue)

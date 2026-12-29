@@ -31,6 +31,23 @@ To keep the old shape, define an instance that writes it.
 
 **An enum that is no enum for the protocol** does not compile, in every JSON module: the [error](enums.md#enums-in-a-module) names the enum trait to mix in (`KebsCirceEnums`, `KebsCirceValueEnums`). In spray-json and play-json, and in circe on Scala 3, it did not compile before either. In circe on Scala 2, kebs 2 wrote it as `{"Red":{}}`: mixing in the trait changes that to `"Red"`. To keep the objects, derive the enum by name in the protocol: `implicit val color: Codec[Color] = deriveCodec[Color]`. Where the protocol also has a support trait of kebs 2, such as `KebsEnumeratum`, the enums are those that [the traits in scope cover](#enums-are-found-without-a-support-trait); any other is a sealed hierarchy, as it was.
 
+**An enum that kebs 2 did not take for one**, because no support trait (`KebsEnum`, `KebsEnumeratum` and so on) was in scope. Kebs 3 [finds enums by itself](#enums-are-found-without-a-support-trait), so an object with a module's enum traits writes it by its name, or its value. Nothing shows at compile time, and what kebs 2 wrote is not read. It is so where kebs 2 derived the enum as a sealed hierarchy, and where the enum has an instance in its companion: a codec, a `Meta`, a column. For example:
+
+```scala
+// circe, Scala 2: Drink.Tea was {"Tea":{}} and is "Tea"
+object Protocol extends KebsCirce with KebsCirceEnums
+
+// slick, with KebsEnumImplicits in the API of the profile: Drink.Tea was stored as "T" and is stored as "Tea"
+sealed abstract class Drink(val code: String) extends EnumEntry
+object Drink extends Enum[Drink] {
+  case object Tea extends Drink("T")
+  val values = findValues
+  implicit val column: BaseColumnType[Drink] = MappedColumnType.base[Drink, String](_.code, c => values.find(_.code == c).get)
+}
+```
+
+To keep what was written, define the instance in the protocol object or in the API of the profile, where it wins over that of kebs. Or mix a support trait of kebs 2 into that object: kebs then finds only the enums that this trait covers.
+
 **circe, Scala 3, snakified:** a dash in a field name becomes an underscore (`foo-bar` is `foo_bar`), as on Scala 2. To keep the dash, name the field: `@fieldName("foo-bar")`.
 
 **spray-json, Scala 2, more than 22 fields:** kebs 2 left out every field written as `null`, kebs 3 only `None`s. If a reader does not accept the `null`, make the field an `Option`: `None` is left out.
@@ -63,6 +80,31 @@ object MigrationChecks {
     val values = IndexedSeq(Listed)
   }
   object Enums extends pl.iterators.kebs.circe.enums.KebsCirceEnums
+
+  sealed abstract class Drink(val code: String) extends enumeratum.EnumEntry
+  object Drink extends enumeratum.Enum[Drink] {
+    case object Tea extends Drink("T")
+    val values = findValues
+    implicit val encoder: io.circe.Encoder[Drink] = io.circe.Encoder.encodeString.contramap(_.code)
+  }
+  object OwnDrink extends pl.iterators.kebs.circe.enums.KebsCirceEnums {
+    implicit val drinkEncoder: io.circe.Encoder[Drink] = Drink.encoder
+  }
+  @scala.annotation.nowarn("cat=deprecation")
+  object SupportTrait extends pl.iterators.kebs.circe.enums.KebsCirceEnums with pl.iterators.kebs.enums.KebsEnum
+
+  enum Mode {
+    case Fast
+    def entryName: String = "f"
+  }
+  enum NamedMode {
+    case Fast
+    def entryName: String = "f"
+  }
+  object NamedMode {
+    import pl.iterators.kebs.core.enums.EnumLike
+    implicit val names: EnumLike[NamedMode] = EnumLike(NamedMode.values.toList, _.toString)
+  }
 }
 ```
 
@@ -77,6 +119,12 @@ object MigrationChecks {
   { import FlatTyped._; assert(scala.util.Try(write[Shape](Dot(2))).isFailure) }
   { import Enums._; assert(write[Partial](Partial.LeftOut) == "\"LeftOut\"") }
   { import Enums._; assert(io.circe.parser.decode[Partial]("\"LeftOut\"").isLeft) }
+  { import Enums._; assert(write[Drink](Drink.Tea) == "\"Tea\"") }
+  { import OwnDrink._; assert(write[Drink](Drink.Tea) == "\"T\"") }
+  { import SupportTrait._; assert(write[Drink](Drink.Tea) == "\"T\"") }
+  { import Enums._; assert(write[Mode](Mode.Fast) == "\"f\"") }
+  { import SupportTrait._; assert(write[Mode](Mode.Fast) == "\"Fast\"") }
+  { import Enums._; assert(write[NamedMode](NamedMode.Fast) == "\"Fast\"") }
 }
 ```
 
@@ -113,7 +161,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **An unknown enum name or value is reported in the same words by every module but pureconfig** (which says "expected one of: A, B" in its own `CannotConvert`): "X should be one of A, B" for a name and "X is not a member of 1, 2" for a value, with the choices in the order they are declared. Clients can see these texts in 400 responses and in decoding errors. They were "Invalid value 'X'. Expected one of: A, B" in pekko-http and http4s-stir, "enum case not found: X" in http4s, and "3 should be one of 1, 2" for a value in doobie. In circe an unknown name was "\"X\" should be a string of value A, B", which is now only for JSON that is not a string, and an unknown string value had quotes. The exception of `ValueEnumLike.withValue` has the same text; it was "X is not a member of ValueEnum (1, 2)". If your code, tests or clients compare the old texts, update them.
 - **baklava:** `ToHeader.unapply` returns `None` for a header that a value class or a converter rejects, and a schema leaves out a default that they reject. Both threw the exception.
 - **baklava:** the schema of a value class, a converted type or a value enum whose underlying type is an `Option` is `nullable`, as that of the `Option` is. Nothing to change in your code; if you publish the generated schema or generate clients from it, do that again.
-- **Enums are read case-insensitively** by doobie, slick, baklava's `ToHeader` and the `uppercase` / `lowercase` presets too. An exact match wins. To turn this off, override `kebsEnumNaming` with an `EnumNaming` that has `caseInsensitive = false` (see [naming styles](enums.md#naming-styles)).
+- **Enums are read case-insensitively** by doobie, slick, baklava's `ToHeader` and the `uppercase` / `lowercase` presets too. An exact match wins, now also in the modules that already read them so: with entries `Mb` and `MB`, `"MB"` was read as the first of them, `Mb`, and is read as `MB`. Of two entries with the very same name the first is read; doobie, slick and `ToHeader` read the last. To turn the case-insensitive reading off, override `kebsEnumNaming` with an `EnumNaming` that has `caseInsensitive = false` (see [naming styles](enums.md#naming-styles)).
 - **`snakified`, `uppercase` and `lowercase` names** do not depend on the JVM's default locale. Under a Turkish one, `userId` could become `user_ıd`.
 - **Enumeratum, Scala 3:** the entries are those of `values`, also when it leaves some out; kebs 2 took every case object. An entry that is not in `values` is still written but no longer read, so add it there (`val values = findValues` lists all) if it is stored or sent.
 - **spray-json, Scala 3:** a missing field that is not an `Option` fails as "missing required member" (it was read as `null`). If the field can be missing, make it an `Option`, or give it a default value and turn on [`withDefaults`](json.md#configuration).
@@ -224,7 +272,7 @@ On Scala 2, give it a name that none of your columns or parameters has: one of t
 
 Kebs 3 finds the entries of an enum by itself: Scala 3 enums, `scala.Enumeration`, Enumeratum enums and value enums (see [what an enum is](enums.md#what-an-enum-is)). `KebsEnum`, `KebsValueEnum`, `KebsEnumeratum` and `KebsValueEnumeratum`, which gave them in kebs 2, are not needed any more, and neither are kebs-enum and kebs-enumeratum. The four traits still work and are deprecated, and kebs 4 will not have them. Both compilers report every object, class or trait that mixes one in; the imports `pl.iterators.kebs.enums._` and `pl.iterators.kebs.enumeratum._` are [not reported](#the-objects-to-import-from-are-deprecated).
 
-**Code that has them is not affected.** While one of the four is in scope, the enums are those that the traits in scope cover, and no others, as in kebs 2. That holds for an object that mixes them in, for `import pl.iterators.kebs.enums._` and `import pl.iterators.kebs.enumeratum._`, and for the enums declared inside an object that mixes them in.
+**Code that has them is not affected.** While one of the four is in scope, the enums are those that the traits in scope cover, and no others, as in kebs 2. That holds for an object that mixes them in, for `import pl.iterators.kebs.enums._` and `import pl.iterators.kebs.enumeratum._`, and for the enums declared inside an object that mixes them in. On Scala 2, it also holds where a trait comes into one scope through two imports: there they hide each other's implicits, and its enums are no enums, as in kebs 2.
 
 ```scala
 // kebs 2, and unchanged in kebs 3: Enumeratum enums by name, nothing else is an enum here
@@ -238,7 +286,9 @@ Taking the support traits out of an object is therefore a change to check, not a
 
 - **An enum that had no support** was no enum for kebs. In JSON it was an object for each case (`{"Red":{}}`) or had a codec in its companion; elsewhere it had an instance of its own or did not compile. With the module's enum trait it is now written by its name, and that instance wins over one in the companion, as for every enum. To keep what was written, define the instance in the object.
 - **A Scala 3 enum with a value** (`extends ValueEnumLikeEntry[V]`) that had `KebsEnum` and no `KebsValueEnum` was written by its name. It is a value enum too: with the module's trait for value enums it is written by its value. To keep the name, leave that trait out, or give the enum an instance of its own with the module's [`namedEnum…` method](enums.md#one-enum-that-is-named-differently).
-- **Any sealed type whose entries have an `entryName: String`** and whose companion has `values` is an enum, as those of Enumeratum are.
+- **A Scala 3 enum whose entries have an `entryName: String`** was written by its `toString` with `KebsEnum`. It is now written by its `entryName`. To keep the name, define an `EnumLike` in its companion: `implicit val names: EnumLike[Mode] = EnumLike(Mode.values.toList, _.toString)`.
+- **Any sealed type whose entries are all objects with an `entryName: String`** and whose companion has `values` is an enum, as those of Enumeratum are. On Scala 3, so is one whose companion has no usable `values`: its entries are its case objects.
+- **An Enumeratum enum that has a case class among its entries,** or on Scala 2 is not sealed, is an enum only with `KebsEnumeratum`. Without it, define an `EnumLike` in its companion, or it is written as any other type.
 
 The same goes for an object that has a module's enum trait and never had a support trait, because its enums had an `EnumLike` of their own: kebs now finds every other enum there as well.
 

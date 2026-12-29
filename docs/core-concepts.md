@@ -123,7 +123,7 @@ def enumLikeMembers[T](e: EnumLike[T], t: T): Unit = {
 
 kebs finds the instances of Scala 3 `enum` types, `scala.Enumeration` and Enumeratum enums by itself (see [enums](enums.md#what-an-enum-is)).
 
-An entry's name comes from `getName`: `entryName` for Enumeratum enums (including custom `entryName` overrides and casing mixins such as `EnumEntry.Uppercase`), and `toString` for Scala 3 `enum`s and `scala.Enumeration`. All integration modules serialize and look up enums by this name, changed by an implicit `EnumNaming` if there is one (see [naming styles](enums.md#naming-styles)). `values` keeps the order of declaration, of the ids for `scala.Enumeration`, and of the companion's `values` for Enumeratum.
+An entry's name comes from `getName`: `entryName` for Enumeratum enums (including custom `entryName` overrides and casing mixins such as `EnumEntry.Uppercase`), and `toString` for Scala 3 `enum`s and `scala.Enumeration`. All integration modules serialize and look up enums by this name, in the style of the `kebsEnumNaming` of the object that the enum traits are mixed into (see [naming styles](enums.md#naming-styles)). `values` keeps the order of declaration, of the ids for `scala.Enumeration`, and of the companion's `values` for Enumeratum.
 
 ## ValueEnumLikeEntry[V] / ValueEnumLike[V, E]
 

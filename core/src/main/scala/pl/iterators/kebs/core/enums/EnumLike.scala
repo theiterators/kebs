@@ -10,7 +10,7 @@ trait EnumLike[T] {
 
   private lazy val allNames: immutable.Seq[String]       = values.map(getName)
   private lazy val namesByValue: Map[T, String]          = values.map(v => v -> getName(v)).toMap
-  private lazy val valuesByName: Map[String, T]          = values.map(v => getName(v) -> v).toMap
+  private lazy val valuesByName: Map[String, T]          = firstByKey(identity)
   private lazy val valuesByFoldedName: Map[String, T]    = firstByKey(EnumLike.foldCase)
   private lazy val valuesByLowercaseName: Map[String, T] = firstByKey(PlatformCase.lower)
   private lazy val valuesByUppercaseName: Map[String, T] = firstByKey(PlatformCase.upper)
@@ -40,7 +40,7 @@ trait EnumLike[T] {
   def indexOf(member: T): Int      = indices.getOrElse(member, -1)
 
   /** The wording of every integration for a name that no entry has. */
-  def unknownNameMessage(name: String): String = s"$name should be one of ${names.mkString(", ")}"
+  def unknownNameMessage(name: String): String = s"$name should be one of ${names.distinct.mkString(", ")}"
 
   // declaration order, the first entry wins when two names map to the same key
   private def firstByKey(key: String => String): Map[String, T] =

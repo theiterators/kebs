@@ -8,7 +8,7 @@ trait KebsSprayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJso
     spray.json.deserializationError(`enum`.unknownNameMessage(name))
 
   @inline protected final def enumValueDeserializationError[E](`enum`: EnumLike[E], value: JsValue): Nothing = {
-    val enumNames = `enum`.names.mkString(", ")
+    val enumNames = `enum`.names.distinct.mkString(", ")
     spray.json.deserializationError(s"$value should be a string of value $enumNames")
   }
 

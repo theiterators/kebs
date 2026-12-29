@@ -38,39 +38,45 @@ final private[kebs] class EnumSupportMacros(val c: blackbox.Context) extends hea
   // The name is a call on the type itself: nothing is looked up at run time.
   def ofEntryNameImpl[E: c.WeakTypeTag]: c.Expr[EnumLike[E]] = {
     withoutSupportTraits[E]()
-    enumLikeOf[E](entriesOf[E](None, noEntries[E]), c.Expr[E => String](q"(e: ${weakTypeOf[E]}) => e.entryName"))
+    enumLikeOf[E](entriesOfObjects[E](None), c.Expr[E => String](q"(e: ${weakTypeOf[E]}) => e.entryName"))
   }
 
   def ofValueEnumImpl[V: c.WeakTypeTag, E <: ValueEnumLikeEntry[V]: c.WeakTypeTag](
       ev: c.Expr[E <:< ValueEnumLikeEntry[V]]
   ): c.Expr[ValueEnumLike[V, E]] = {
     withoutSupportTraits[E]()
-    valueEnumLikeOf[V, E](entriesOf[E](caseObjectsOf[E], noEntries[E]))
+    valueEnumLikeOf[V, E](entriesOfObjects[E](caseObjectsOf[E]))
   }
 
   private def withoutSupportTraits[E: c.WeakTypeTag](): Unit = {
-    // asked for the enum, so that an object the enum is declared in counts. Found twice is in scope, too.
     val inScope = List(
-      typeOf[EnumSupportTrait.KebsEnum[_]],
-      typeOf[EnumSupportTrait.KebsValueEnum[_]],
-      typeOf[EnumSupportTrait.KebsEnumeratum[_]],
-      typeOf[EnumSupportTrait.KebsValueEnumeratum[_]]
-    ).exists { supportTrait =>
-      // typecheck and not inferImplicitValue, which reports an ambiguity to the user even when it is silent
+      typeOf[EnumSupportTrait.KebsEnum[_]]            -> "kebsEnumInScope",
+      typeOf[EnumSupportTrait.KebsValueEnum[_]]       -> "kebsValueEnumInScope",
+      typeOf[EnumSupportTrait.KebsEnumeratum[_]]      -> "kebsEnumeratumInScope",
+      typeOf[EnumSupportTrait.KebsValueEnumeratum[_]] -> "kebsValueEnumeratumInScope"
+    ).exists { case (supportTrait, name) =>
+      // asked for the enum, so that an object the enum is declared in counts. Found twice is in scope, too.
       val marker = appliedType(supportTrait.typeConstructor, weakTypeOf[E])
-      try { c.typecheck(q"_root_.scala.Predef.implicitly[$marker]", silent = false); true }
-      catch { case failed: scala.reflect.macros.TypecheckException => failed.msg.contains("ambiguous implicit values") }
+      failureOf(q"_root_.scala.Predef.implicitly[$marker]").forall(_.contains("ambiguous implicit values")) ||
+      // an implicit search does not see a name that two wildcard imports bring in. The enums of kebs 2 were gone there as well.
+      failureOf(Ident(TermName(name))).exists(_.contains("is ambiguous"))
     }
     if (inScope) c.abort(c.enclosingPosition, EnumSupportTrait.inScope(weakTypeOf[E].toString))
   }
 
-  // Obj.values, as in kebs 2: id order, inherited values, alias vals listed once
+  // typecheck and not inferImplicitValue, which reports an ambiguity to the user even when it is silent
+  private def failureOf(tree: Tree): Option[String] =
+    try { c.typecheck(tree, silent = false); None }
+    catch { case failed: scala.reflect.macros.TypecheckException => Some(failed.msg) }
+
+  // Obj.values, as in kebs 2: id order, inherited values, alias vals listed once. E may be a class of only some of them.
   private def enumerationValues[E: c.WeakTypeTag]: c.Expr[List[E]] = {
     @tailrec def dealiased(tpe: c.universe.Type): c.universe.Type = { val d = tpe.dealias; if (d eq tpe) tpe else dealiased(d) }
     dealiased(weakTypeOf[E]) match {
       case TypeRef(prefix, _, _) if prefix.typeSymbol.isModuleClass =>
         val enumeration = c.universe.internal.gen.mkAttributedQualifier(prefix)
-        c.Expr[List[E]](q"$enumeration.values.toList.asInstanceOf[_root_.scala.List[${weakTypeOf[E]}]]")
+        val entry       = weakTypeOf[E]
+        c.Expr[List[E]](q"$enumeration.values.toList.filter(_.isInstanceOf[$entry]).asInstanceOf[_root_.scala.List[$entry]]")
       case _ => c.abort(c.enclosingPosition, s"${weakTypeOf[E]} is not a value of a scala.Enumeration object")
     }
   }

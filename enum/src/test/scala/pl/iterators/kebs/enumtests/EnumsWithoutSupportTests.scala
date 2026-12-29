@@ -68,7 +68,6 @@ class EnumsWithThePackageImportedTests extends AnyFunSuite with Matchers {
 
   test("with pl.iterators.kebs.enums._ imported, its enums are found, and no enum of another kind") {
     implicitly[PickEnumLike[Star.Value]].chosen shouldBe "enum"
-    implicitly[PickValueEnumLike[Moon]].chosen shouldBe "value enum"
     implicitly[PickEnumLike[Comet]].chosen shouldBe "fallback"
   }
 }

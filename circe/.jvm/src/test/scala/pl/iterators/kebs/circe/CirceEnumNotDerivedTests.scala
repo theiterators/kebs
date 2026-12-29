@@ -29,6 +29,12 @@ class CirceEnumNotDerivedTests extends AnyFunSuite with Matchers {
         implicit val encoder: Encoder[Mood] = Encoder.encodeString.contramap(_.entryName)
       }
       final case class Diary(mood: Mood)
+      sealed trait Label extends enumeratum.EnumEntry
+      object Label extends enumeratum.Enum[Label] {
+        case object Plain                      extends Label
+        final case class Custom(text: String) extends Label
+        val values: IndexedSeq[Label] = IndexedSeq(Plain)
+      }
       object P extends $protocol
       ${if (imported) "import P._" else ""}
       $body
@@ -137,6 +143,13 @@ class CirceEnumNotDerivedTests extends AnyFunSuite with Matchers {
 
   test("a sealed hierarchy of objects that is no enum is derived") {
     warnings("KebsCirce", "val encoder = implicitly[Encoder[Order]]") shouldBe empty
+  }
+
+  // found without a support trait, an enum is a sealed type of objects; KebsEnumeratum takes what Enumeratum does
+  test("an Enumeratum enum with a case class among its entries is a sealed hierarchy, and an enum with KebsEnumeratum") {
+    warnings("KebsCirce", "val encoder = implicitly[Encoder[Label]]") shouldBe empty
+    val found = errors("KebsCirce with pl.iterators.kebs.enumeratum.KebsEnumeratum", "val encoder = implicitly[Encoder[Label]]")
+    found.map(_.contains("Label is an enum: mix in KebsCirceEnums")) shouldBe List(true)
   }
 
   test("with a support trait of kebs 2 in scope, an enum that it covers has no instance") {

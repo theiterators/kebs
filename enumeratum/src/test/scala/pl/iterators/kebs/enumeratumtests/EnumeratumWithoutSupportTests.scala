@@ -48,6 +48,16 @@ object EnumeratumWithoutSupportTestDomain {
     val Monday, Tuesday = Value
   }
 
+  sealed trait Reply extends EnumEntry
+  object Reply       extends Enum[Reply] {
+    case object Yes                      extends Reply
+    final case class Other(text: String) extends Reply
+    val values: IndexedSeq[Reply] = IndexedSeq(Yes)
+  }
+
+  // what a protocol object of kebs 2 has
+  object Protocol extends KebsEnumeratum with KebsValueEnumeratum
+
   final class PickValueEnum[A](val chosen: String)
   trait LowPriorityPickValueEnum {
     implicit def fallback[A]: PickValueEnum[A] = new PickValueEnum[A]("fallback")
@@ -97,6 +107,29 @@ class EnumeratumWithBothTraitsTests extends AnyFunSuite with Matchers with KebsE
   test("with KebsEnumeratum and KebsValueEnumeratum, their enums are found, and no enum of another kind") {
     implicitly[PickEnum[Drink]].chosen shouldBe "enum"
     implicitly[PickValueEnum[Cup]].chosen shouldBe "value enum"
+    implicitly[PickEnum[Weekday.Value]].chosen shouldBe "fallback"
+  }
+}
+
+class EnumeratumWithACaseClassTests extends AnyFunSuite with Matchers {
+  import EnumeratumWithoutSupportTestDomain._
+
+  test("an Enumeratum enum with a case class among its entries is an enum with the support trait only") {
+    implicitly[PickEnum[Reply]].chosen shouldBe "fallback"
+    locally {
+      import Protocol._
+      implicitly[PickEnum[Reply]].chosen shouldBe "enum"
+      implicitly[EnumLike[Reply]].names shouldBe List("Yes")
+    }
+  }
+}
+
+class EnumeratumWithTwoImportsTests extends AnyFunSuite with Matchers {
+  import EnumeratumWithoutSupportTestDomain._
+  import EnumeratumWithoutSupportTestDomain.Protocol._
+  import pl.iterators.kebs.enumeratum._
+
+  test("with the support traits in scope through two imports, no enum of another kind is found") {
     implicitly[PickEnum[Weekday.Value]].chosen shouldBe "fallback"
   }
 }

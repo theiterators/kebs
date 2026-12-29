@@ -5,7 +5,7 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 
 trait KebsCirceEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJsonEnumNaming {
   @inline protected final def enumValueDeserializationError[E](`enum`: EnumLike[E], value: Json): String = {
-    val enumNames = `enum`.names.mkString(", ")
+    val enumNames = `enum`.names.distinct.mkString(", ")
     s"$value should be a string of value $enumNames"
   }
 
