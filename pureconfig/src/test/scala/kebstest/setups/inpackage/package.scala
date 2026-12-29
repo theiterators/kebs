@@ -1,3 +1,3 @@
-package kebstest.pureconfig
+package kebstest.setups
 
 package object inpackage extends Conventions

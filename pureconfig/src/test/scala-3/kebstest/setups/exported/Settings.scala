@@ -1,6 +1,6 @@
-package kebstest.pureconfig.exported
+package kebstest.setups.exported
 
-import kebstest.pureconfig.Conventions
+import kebstest.setups.Conventions
 import pl.iterators.kebs.testkit.model.Color
 import pureconfig.ConfigReader
 

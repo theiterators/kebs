@@ -1,4 +1,4 @@
-package kebstest.pureconfig.inpackage
+package kebstest.setups.inpackage
 
 import pl.iterators.kebs.testkit.model.Color
 import pureconfig.ConfigReader
