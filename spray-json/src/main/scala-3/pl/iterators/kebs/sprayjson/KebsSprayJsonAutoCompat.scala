@@ -25,8 +25,6 @@ private[sprayjson] trait KebsSprayJsonDeriveCompat { self: KebsSprayJsonSemiauto
 
   @deprecated("use deriveFormat", "3.0.0")
   inline def jsonFormatN[T]: RootJsonFormat[T] = KebsSprayJsonMacros.explicitProduct[T](kebsJsonConfig)
-  @deprecated("use deriveFormat", "3.0.0")
-  inline def jsonFormatSealed[T]: RootJsonFormat[T] = KebsSprayJsonMacros.explicitSealed[T](kebsJsonConfig)
   @deprecated("use deriveFormat, which handles recursive types", "3.0.0")
   inline final def jsonFormatRec[T]: RootJsonFormat[T] = KebsSprayJsonMacros.explicitProduct[T](kebsJsonConfig)
 }
@@ -41,7 +39,6 @@ final private[sprayjson] class KebsSprayJsonMacros(q: Quotes)
 
   // case objects and values of an enum too, as on Scala 2
   def isCaseClass[T: Type]: Boolean = Type.isCaseClass[T] || Type.isCaseObject[T] || Type.isCaseVal[T]
-  def isSealed[T: Type]: Boolean    = Type.isSealed[T] && !isCaseClass[T]
 }
 
 private[sprayjson] object KebsSprayJsonMacros {
@@ -49,7 +46,6 @@ private[sprayjson] object KebsSprayJsonMacros {
   transparent inline def autoSealed[T](inline config: JsonConfig): RootJsonFormat[T] = ${ autoSealedImpl[T]('config) }
   inline def explicitly[T](inline config: JsonConfig): RootJsonFormat[T]             = ${ explicitlyImpl[T]('config) }
   inline def explicitProduct[T](inline config: JsonConfig): RootJsonFormat[T]        = ${ explicitProductImpl[T]('config) }
-  inline def explicitSealed[T](inline config: JsonConfig): RootJsonFormat[T]         = ${ explicitSealedImpl[T]('config) }
   inline def derived[T](inline config: JsonConfig): RootJsonFormat[T]                = ${ derivedImpl[T]('config) }
   inline def level[T](inline config: JsonConfig): RootJsonFormat[T]                  = ${ levelImpl[T]('config) }
   inline def existing[T]: RootJsonFormat[T]                                          = ${ existingImpl[T] }
@@ -99,10 +95,6 @@ private[sprayjson] object KebsSprayJsonMacros {
   def explicitProductImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[RootJsonFormat[T]] =
     if (macros.isCaseClass[T]) explicitlyImpl[T](config)
     else abort(s"${Type.show[T]} is not a case class")
-
-  def explicitSealedImpl[T: Type](config: Expr[JsonConfig])(using q: Quotes): Expr[RootJsonFormat[T]] =
-    if (macros.isSealed[T]) explicitlyImpl[T](config)
-    else abort(s"${Type.show[T]} is not a sealed hierarchy")
 
   private def block[T: Type](m: KebsSprayJsonMacros, config: Expr[JsonConfig], needed: LocalInstances.Needed)(
       result: Option[Expr[RootJsonFormat[T]]]

@@ -260,7 +260,7 @@ The same goes for an object that has a module's enum trait and never had a suppo
 ### spray-json
 
 - **`jsonFormatN` is not implicit any more.** A selective import of it must import `kebsAutoJsonFormat` (and `kebsAutoJsonFormatSealed` for sealed hierarchies).
-- `jsonFormatN`, `jsonFormatSealed` and `jsonFormatRec` are deprecated: use `deriveFormat`, or nothing. On both Scala versions `jsonFormatN` and `jsonFormatRec` accept only case classes, and `jsonFormatSealed` only sealed hierarchies.
+- `jsonFormatN` and `jsonFormatRec` are deprecated: use `deriveFormat`, or nothing. On both Scala versions they accept only case classes. If you used a 3.0 snapshot: `jsonFormatSealed` is gone, and `deriveFormat` derives a sealed hierarchy.
 - Removed: `FieldNamingStrategy`, `namingStrategy`, `nullOptions` (Scala 3), `snakifiedJsonFormatN`, `capitalizedJsonFormatN`, `_kebs_getField` (Scala 2). Override [`kebsJsonConfig`](json.md#configuration), or mix in `NullOptions`.
 - To hide derivation, hide `kebsAutoJsonFormat` and `kebsAutoJsonFormatSealed`. Hiding `jsonFormatN` has no effect any more.
 - `KebsSprayJsonEnums` and `KebsSprayJsonValueEnums` are in `pl.iterators.kebs.sprayjson.enums`, like their variants. The old imports still compile and are deprecated.

@@ -93,7 +93,7 @@ object ExplicitChecks {
 assert(ExplicitChecks.format.write(BasicChecks.thing).compactPrint == """{"id":"x","tags":["a"]}""")
 ```
 
-`jsonFormatN`, `jsonFormatRec` and `jsonFormatSealed` are deprecated. They are `deriveFormat` restricted to one kind of type: the first two compile only for a case class, `jsonFormatSealed` only for a sealed hierarchy. Recursive types need nothing extra.
+`jsonFormatN` and `jsonFormatRec` are deprecated. They are `deriveFormat` restricted to case classes. Recursive types need nothing extra.
 
 ## Field names
 
