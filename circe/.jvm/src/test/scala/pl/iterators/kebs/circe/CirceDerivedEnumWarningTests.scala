@@ -22,6 +22,13 @@ class CirceDerivedEnumWarningTests extends AnyFunSuite with Matchers {
       final case class Gauge(level: Level)
       final case class Order(command: Command)
       final case class Task(priority: Priority.Value)
+      sealed trait Mood extends enumeratum.EnumEntry
+      object Mood extends enumeratum.Enum[Mood] {
+        case object Calm extends Mood
+        val values = findValues
+        implicit val encoder: Encoder[Mood] = Encoder.encodeString.contramap(_.entryName)
+      }
+      final case class Diary(mood: Mood)
       object P extends $protocol
       ${if (imported) "import P._" else ""}
       $body
@@ -93,6 +100,10 @@ class CirceDerivedEnumWarningTests extends AnyFunSuite with Matchers {
   test("nothing is reported with the enum traits") {
     val body = "val a = implicitly[Encoder[Card]]; val b = implicitly[Encoder[Gauge]]; val c = implicitly[Decoder[Size]]"
     warnings("KebsCirce with KebsCirceEnums with KebsCirceValueEnums", body) shouldBe empty
+  }
+
+  test("nothing is reported for an enum with an instance of its own") {
+    warnings("KebsCirce", "val encoder = implicitly[Encoder[Diary]]") shouldBe empty
   }
 
   test("nothing is reported for a sealed hierarchy of objects that is no enum") {

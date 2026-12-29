@@ -15,6 +15,13 @@ class PlayJsonDerivedEnumWarningTests extends AnyFunSuite with Matchers {
       object Snippet {
         final case class Card(color: Color)
         final case class Gauge(level: Level)
+        sealed trait Mood extends enumeratum.EnumEntry
+        object Mood extends enumeratum.Enum[Mood] {
+          case object Calm extends Mood
+          val values = findValues
+          implicit val writes: Writes[Mood] = Writes(mood => JsString(mood.entryName))
+        }
+        final case class Diary(mood: Mood)
         object P extends $protocol
         import P._
         $body
@@ -38,6 +45,10 @@ class PlayJsonDerivedEnumWarningTests extends AnyFunSuite with Matchers {
   test("nothing is reported with the enum traits") {
     val body = "val a = implicitly[Writes[Card]]; val b = implicitly[Reads[Gauge]]"
     warnings("KebsPlayJson with KebsPlayJsonEnums with KebsPlayJsonValueEnums", body) shouldBe empty
+  }
+
+  test("nothing is reported for an enum with an instance of its own") {
+    warnings("KebsPlayJson", "val writes = implicitly[Writes[Diary]]") shouldBe empty
   }
 
   // Json.format is a macro that moves the instances it was given into code of its own
