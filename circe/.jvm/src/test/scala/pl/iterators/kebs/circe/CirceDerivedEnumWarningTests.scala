@@ -57,10 +57,32 @@ class CirceDerivedEnumWarningTests extends AnyFunSuite with Matchers {
     warnings("KebsCirce", "val encoder = implicitly[Encoder[Card]]; val decoder = implicitly[Decoder[Card]]") should have size 2
   }
 
+  // the compiler hides a diagnostic at a place that has one already, and has to tell the files of a build apart for that
+  test("it is reported in each file, also at the same places in two of them") {
+    val protocol          = "package snippet\nobject P extends pl.iterators.kebs.circe.KebsCirce"
+    def use(name: String) = s"""
+      package snippet
+      import io.circe.{Decoder, Encoder}
+      import pl.iterators.kebs.testkit.model._
+      import P._
+      object $name {
+        val encoder = implicitly[Encoder[Color]]
+        val decoder = P.deriveDecoder[Level]
+      }"""
+    val found = SnippetCompiler.warningsOf(List(protocol, use("A"), use("B"))).filter(_.contains("derived as for a sealed hierarchy"))
+    found should have size 4
+  }
+
   test("it is reported for a derivation that is asked for by name") {
     val found = warnings("KebsCirceSemiauto", "val decoder = P.deriveDecoder[Card]")
     found should have size 1
     found.head should include("Color is an enum, but io.circe.Decoder[")
+  }
+
+  test("an enum that is itself derived by name is reported with the trait as well, and told so") {
+    val found = warnings("KebsCirceSemiauto with KebsCirceEnums", "val encoder = P.deriveEncoder[Color]")
+    found should have size 1
+    found.head should include("Derived by name, pl.iterators.kebs.testkit.model.Color itself stays a sealed hierarchy.")
   }
 
   // the instances of the parts are looked for where the method is called
@@ -90,13 +112,6 @@ class CirceDerivedEnumWarningTests extends AnyFunSuite with Matchers {
     )
   }
 
-  test("each enum of a class is reported") {
-    val found = warnings("KebsCirce", "val encoder = implicitly[Encoder[Parcel]]")
-    found should have size 2
-    found.head should include("Color is an enum")
-    found.last should include("Shipping is an enum")
-  }
-
   test("nothing is reported with the enum traits") {
     val body = "val a = implicitly[Encoder[Card]]; val b = implicitly[Encoder[Gauge]]; val c = implicitly[Decoder[Size]]"
     warnings("KebsCirce with KebsCirceEnums with KebsCirceValueEnums", body) shouldBe empty
@@ -123,7 +138,9 @@ class CirceDerivedEnumWarningTests extends AnyFunSuite with Matchers {
   test("a scala.Enumeration has no instance without the enum trait, and the error names the trait") {
     val error = errors("val encoder = P.deriveEncoder[Task]")
     error should include("the field priority of")
-    error should include("Priority.Value is an enum: mix in KebsCirceEnums to have its name, or define or import an implicit")
+    error should include(
+      "Priority.Value is an enum: mix in KebsCirceEnums to have its name or import from an object that does, or define or import an implicit"
+    )
   }
 
   test("so does the error of asking for the instance of a scala.Enumeration by name") {

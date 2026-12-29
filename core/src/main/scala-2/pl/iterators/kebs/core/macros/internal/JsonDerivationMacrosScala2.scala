@@ -88,8 +88,8 @@ private[kebs] trait JsonDerivationMacrosScala2 extends JsonDerivationMacrosImpl 
     if (openSearches == 0) super.warned[A](message)(expr)
     else {
       val elsewhere = c.enclosingPosition.focus.withPoint(0)
-      val marker    = atPos(elsewhere)(q"""@_root_.scala.deprecated($message, "") def kebsWarning: _root_.scala.Unit = ()""")
-      c.Expr[Any](q"{ $marker; kebsWarning; ${expr.tree} }").asInstanceOf[Expr[A]]
+      val marker    = atPos(elsewhere)(q"""@_root_.scala.deprecated($message, "") def kebsWarning(): _root_.scala.Unit = ()""")
+      c.Expr[Any](q"{ $marker; kebsWarning(); ${expr.tree} }").asInstanceOf[Expr[A]]
     }
 
   override protected def isEnum[A: Type]: Boolean =

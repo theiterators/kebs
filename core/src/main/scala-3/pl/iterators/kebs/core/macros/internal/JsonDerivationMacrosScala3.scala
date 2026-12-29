@@ -225,8 +225,12 @@ private[kebs] object LocalInstances {
     val instances = definitions.zipWithIndex.map { (definition, index) =>
       instanceAt(owner, definition, index, isImplicit = index > 0 || needed.rootIsImplicit, Ref(codecsSymbol).asExprOf[LocalCodecs])
     }
-    val creators    = Expr.ofList(definitions.map(_.creator))
-    val codecsValue = ValDef(codecsSymbol, Some('{ LocalCodecs($creators) }.asTerm.changeOwner(codecsSymbol)))
+    val creators = Expr.ofList(definitions.map(_.creator))
+    // Typing an application, the compiler collects what the levels inside it report, and reports it with the source of the
+    // application: by that source it tells the files of a build apart when it hides a diagnostic at a place that has one.
+    // Made by a quote, the application would have this file as its source for every file of the build.
+    val codecs      = Apply(Select.unique('{ LocalCodecs }.asTerm, "apply"), List(creators.asTerm))
+    val codecsValue = ValDef(codecsSymbol, Some(codecs.changeOwner(codecsSymbol)))
     Block(configValue :: codecsValue :: instances, result.fold[Term](Ref(instances.head.symbol))(_.asTerm)).asExprOf[R]
   }
 

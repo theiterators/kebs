@@ -397,7 +397,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
       val libraries = if (isPekkoHierarchy[F]) "the standard library, pekko and akka" else "the standard library"
       Environment.reportErrorAndAbort(asEnum[F] match {
         case Some(enumOf) =>
-          s"No $instance in scope$needed. ${Type[F].plainPrint} is ${enumOf.kind}: mix in ${enumOf.mixIn}, or define or import an implicit $instance"
+          s"No $instance in scope$needed. ${Type[F].plainPrint} is ${enumOf.kind}: mix in ${enumOf.mixIn} or import from an object that does, or define or import an implicit $instance"
         case None =>
           s"No $instance in scope$needed. Kebs derives one only for case classes and sealed hierarchies outside $libraries: define or import an implicit $instance${orInside[F]}"
       })
@@ -569,7 +569,7 @@ private[kebs] trait JsonDerivationMacrosImpl extends CaseClassConstruction { thi
             asEnum[F].fold(codec) { enumOf =>
               val instance = codecOf[F].plainPrint
               warned[Codec[F]](
-                s"${Type[F].plainPrint} is ${enumOf.kind}, but $instance is derived as for a sealed hierarchy, with a JSON object for every case. Mix in ${enumOf.mixIn} instead, or import from an object that does."
+                s"${Type[F].plainPrint} is ${enumOf.kind}, but $instance is derived as for a sealed hierarchy, with a JSON object for every case. Mix in ${enumOf.mixIn} instead, or import from an object that does. Derived by name, ${Type[F].plainPrint} itself stays a sealed hierarchy."
               )(codec)(using codecOf[F])
             }
           })
