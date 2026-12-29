@@ -123,6 +123,8 @@ On Scala 2 the compiler drops the error of an implicit it tries, so automatic de
 
 A `scala.Enumeration` is no sealed hierarchy, so it cannot be derived by name either: that error says its instance comes from the trait. As a part of a class it is reported like any other enum. Asked for by itself, without the trait, it fails with the compiler's own "No given instance" or "could not find implicit value".
 
+A parameter in [pekko-http](pekko-http.md#unmarshallers) and [http4s-stir](http4s.md#unmarshallers) is the same: an enum without its trait does not compile, and the error names the trait. In http4s, doobie and slick the compiler reports the missing instance itself.
+
 Two things are different:
 
 - What you call by name needs no trait: the path matchers `.asEnum` and `.asValueEnum` of pekko-http and http4s-stir, and the path variables `EnumString` and `ValueEnumInt` of http4s.

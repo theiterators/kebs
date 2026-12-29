@@ -68,6 +68,10 @@ val formRoute = post {
 }
 ```
 
+Without the trait of its kind, an enum parameter does not compile: `KebsPekkoHttpUnmarshallers` reports it, and the error names the trait to mix in. It would be read by whatever else fits otherwise, and pekko-http makes an unmarshaller of a `String` from one of bytes, which a JSON support supplies: the parameter would be parsed as JSON.
+
+An unmarshaller of your own takes the place of the trait where it is in scope, defined there or imported. One in the companion of the enum has to be imported: the compiler looks at companions last, so the error comes before it, as the unmarshaller of kebs did in kebs 2.
+
 ## Path matchers
 
 `KebsPekkoHttpMatchers`, of the `matchers` package, provides typed path segment extraction via extension methods on `PathMatcher1`. Mix it into your routes, or into an object that you import there:

@@ -12,37 +12,28 @@ import pl.iterators.kebs.http4sstir.unmarshallers.{
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Rank, Size}
 import pl.iterators.stir.unmarshalling.FromStringUnmarshaller
 
+// what each trait leaves out is in Http4sStirEnumRequiredTests
 class Http4sStirEnumTraitsTests extends AnyFunSuite with Matchers {
   implicit val colors: EnumLike[Color]              = EnumLike(Color.values, _.entryName)
   implicit val levels: ValueEnumLike[Int, Level]    = ValueEnumLike[Int, Level](Level.values)
   implicit val grades: ValueEnumLike[String, Grade] = ValueEnumLike[String, Grade](Grade.values)
 
-  object ValueClasses extends KebsHttp4sStirUnmarshallers
-  object Names        extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers
-  object Values       extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirValueEnumUnmarshallers
-  object Both         extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsHttp4sStirValueEnumUnmarshallers
+  object Names  extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers
+  object Values extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirValueEnumUnmarshallers
+  object Both   extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsHttp4sStirValueEnumUnmarshallers
 
   private def unmarshalled[A](raw: String)(implicit unmarshaller: FromStringUnmarshaller[A]): Option[A] =
     unmarshaller(raw).attempt.unsafeRunSync().toOption
 
-  test("KebsHttp4sStirUnmarshallers alone has no unmarshallers of enums") {
-    import ValueClasses._
-    "implicitly[FromStringUnmarshaller[Color]]" shouldNot typeCheck
-    "implicitly[FromStringUnmarshaller[Level]]" shouldNot typeCheck
-    "implicitly[FromStringUnmarshaller[Grade]]" shouldNot typeCheck
-  }
-
   test("KebsHttp4sStirEnumUnmarshallers adds those of enums") {
     import Names._
     unmarshalled[Color]("darkblue") shouldBe Some(Color.DarkBlue)
-    "implicitly[FromStringUnmarshaller[Level]]" shouldNot typeCheck
   }
 
   test("KebsHttp4sStirValueEnumUnmarshallers adds those of value enums") {
     import Values._
     unmarshalled[Level]("2") shouldBe Some(Level.High)
     unmarshalled[Grade]("b") shouldBe Some(Grade.B)
-    "implicitly[FromStringUnmarshaller[Color]]" shouldNot typeCheck
   }
 
   test("entries with a name and a value are read by value where both traits are mixed in") {
