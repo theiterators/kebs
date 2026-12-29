@@ -17,7 +17,7 @@ object JsoniterAaCompanion {
   }
 
   final case class Named(someField: Int, otherField: Int)
-  object Named { implicit val codec = pl.iterators.kebs.jsoniter.snakified.deriveCodec[Named] }
+  object Named { implicit val codec = SnakeCase.deriveCodec[Named] }
   final case class NamedHolder(named: JsoniterZzCompanion.Named, n: Int)
   def writtenNamed: String = writeToString(NamedHolder(JsoniterZzCompanion.Named(1, 2), 3))
 

@@ -85,7 +85,7 @@ class JsoniterImplicitTests extends JsoniterTestBase {
 
   test("an explicit derivation uses its protocol's config, and is the instance that is found") {
     import Protocol._
-    implicit val codec: JsonValueCodec[Naming] = pl.iterators.kebs.jsoniter.snakified.deriveCodec[Naming]
+    implicit val codec: JsonValueCodec[Naming] = SnakeCase.deriveCodec[Naming]
     writeToString(List(Naming(1, "a", 2, "u"))) shouldBe """[{"some_field":1,"another_field_name":"a","field1_name":2,"http_url":"u"}]"""
   }
 

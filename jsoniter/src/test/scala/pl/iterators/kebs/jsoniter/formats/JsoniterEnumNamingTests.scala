@@ -3,13 +3,7 @@ package pl.iterators.kebs.jsoniter.formats
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.enums.EnumNaming
 import pl.iterators.kebs.jsoniter.KebsJsoniter
-import pl.iterators.kebs.jsoniter.enums.{
-  KebsJsoniterEnums,
-  KebsJsoniterEnumsBase,
-  KebsJsoniterEnumsLowercase,
-  KebsJsoniterEnumsUppercase,
-  KebsJsoniterValueEnums
-}
+import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterValueEnums}
 import pl.iterators.kebs.testkit.EnumNamingSpec
 import pl.iterators.kebs.testkit.EnumNamingSpec.Shade
 import pl.iterators.kebs.testkit.model._
@@ -22,7 +16,7 @@ class JsoniterEnumNamingTests extends EnumNamingSpec {
     override def read(name: String): Either[String, Shade] =
       Try(readFromString[Shade]("\"" + name + "\"")(codec)).toEither.left.map(_.getMessage)
   }
-  private def wire(protocol: KebsJsoniterEnumsBase): Wire = {
+  private def wire(protocol: KebsJsoniterEnums): Wire = {
     import protocol._
     wireOf(implicitly[JsonValueCodec[Shade]])
   }
@@ -33,10 +27,6 @@ class JsoniterEnumNamingTests extends EnumNamingSpec {
     override def kebsEnumNaming: EnumNaming     = elsewhere
     override def kebsJsonEnumNaming: EnumNaming = naming
   })
-  override protected def uppercase: Wire                               = wire(new KebsJsoniterEnumsUppercase {})
-  override protected def uppercasePresetIn: Option[EnumNaming => Wire] =
-    Some(general => wire(new KebsJsoniterEnumsUppercase { override def kebsEnumNaming: EnumNaming = general }))
-  override protected def lowercase: Wire      = wire(new KebsJsoniterEnumsLowercase {})
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsJsoniterEnums {
       override def kebsEnumNaming: EnumNaming        = elsewhere

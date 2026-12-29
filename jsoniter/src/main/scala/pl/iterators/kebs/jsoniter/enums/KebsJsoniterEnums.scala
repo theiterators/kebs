@@ -28,22 +28,6 @@ trait KebsJsoniterEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJson
 
 trait KebsJsoniterEnums extends KebsJsoniterEnumsBase
 
-@deprecated(
-  "extend KebsJsoniterEnums and override kebsJsonEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
-  "3.0.0"
-)
-trait KebsJsoniterEnumsUppercase extends KebsJsoniterEnumsBase {
-  override def kebsJsonEnumNaming: EnumNaming = EnumNaming.uppercase
-}
-
-@deprecated(
-  "extend KebsJsoniterEnums and override kebsJsonEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
-  "3.0.0"
-)
-trait KebsJsoniterEnumsLowercase extends KebsJsoniterEnumsBase {
-  override def kebsJsonEnumNaming: EnumNaming = EnumNaming.lowercase
-}
-
 trait KebsJsoniterValueEnums {
   def valueEnumCodec[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E])(implicit value: EnumValueCodec[V]): JsonValueCodec[E] =
     new JsonValueCodec[E] {
