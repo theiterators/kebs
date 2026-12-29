@@ -153,7 +153,7 @@ The objects that kebs offered for import still work. They are deprecated, and ke
 - their presets: `snakified` and `capitalized` of circe and spray-json, `enums.uppercase` and `enums.lowercase`
 - the objects `KebsInstances`, `TimeInstances`, `UtilInstances`, `NetInstances`, `KebsArbitrarySupport` and `CaseClass1ToValueClass`. The traits of the same names are what to mix in.
 
-The warning names the traits to extend. **The compilers do not report every use**, so search your code for these imports as well:
+The warning names the traits to extend. If you imported single instances of a JSON package (`import pl.iterators.kebs.circe.{flatEncoder, flatDecoder}`) so that nothing is derived implicitly, extend the semi-automatic trait (`KebsCirceSemiauto`, `KebsSprayJsonSemiauto`, `KebsPlayJsonSemiauto`): it has those instances and the `derive*` methods, and derives only where you ask. **The compilers do not report every use**, so search your code for these imports as well:
 
 | Import | Scala 2.13 | Scala 3 |
 |---|---|---|
