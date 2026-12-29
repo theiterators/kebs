@@ -22,6 +22,7 @@ class CirceDerivedEnumWarningScala2Tests extends AnyFunSuite with Matchers {
     found.head should include("Color is an enum")
   }
 
+  // by the compiler: sbt shows one warning at a place
   test("each enum of a class is reported") {
     val found = SnippetCompiler.warnings(snippet("Parcel"))
     found should have size 2
