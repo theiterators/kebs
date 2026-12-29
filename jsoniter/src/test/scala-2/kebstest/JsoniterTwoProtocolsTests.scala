@@ -11,6 +11,7 @@ import pl.iterators.kebs.testkit.compileErrors
 object JsoniterTwoProtocolsTestDomain {
   case class Thing(name: String, size: Int)
 
+  object Plain       extends KebsJsoniter
   object Capitalized extends KebsJsoniter {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
   }
@@ -28,7 +29,7 @@ class JsoniterTwoProtocolsTests extends AnyFunSuite with Matchers {
 
   test("two protocols in one scope cancel each other's implicits") {
     compileErrors("""
-      import pl.iterators.kebs.jsoniter._
+      import Plain._
       import Capitalized._
       implicitly[com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec[Thing]]
     """).mkString should include("could not find implicit value")

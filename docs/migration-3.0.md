@@ -149,15 +149,15 @@ One object for a service is the simplest. Where you import several into one scop
 
 The objects that kebs offered for import still work. They are deprecated, and kebs 4 will not have them:
 
-- the package objects of the modules: `pl.iterators.kebs.circe._`, `sprayjson._`, `playjson._`, `jsoniter._`, `doobie._`, `baklava.params._` and `baklava.schema._`, each with its `enums._`; `enums._` and `enumeratum._`; `http4s._`, `pureconfig._`, `tagged.circe._`, `core.support._`; `matchers._` and `unmarshallers._` of `pekkohttp` and `http4sstir`
-- their presets: `semiauto`; `snakified` and `capitalized` of circe and spray-json; `enums.uppercase` and `enums.lowercase`, which kebs-jsoniter does not have
+- the package objects of the modules: `pl.iterators.kebs.circe._`, `sprayjson._`, `playjson._` and `doobie._`, each with its `enums._`; `baklava.params.enums._` and `baklava.schema.enums._`; `enums._` and `enumeratum._`; `http4s._`, `pureconfig._`, `tagged.circe._`, `core.support._`; `matchers._` and `unmarshallers._` of `pekkohttp` and `http4sstir`
+- their presets: `snakified` and `capitalized` of circe and spray-json, `enums.uppercase` and `enums.lowercase`
 - the objects `KebsInstances`, `TimeInstances`, `UtilInstances`, `NetInstances`, `KebsArbitrarySupport` and `CaseClass1ToValueClass`. The traits of the same names are what to mix in.
 
 The warning names the traits to extend. **The compilers do not report every use**, so search your code for these imports as well:
 
 | Import | Scala 2.13 | Scala 3 |
 |---|---|---|
-| `circe._`, `sprayjson._`, `playjson._`, `jsoniter._`, where an instance of a case class is derived | reported | reported |
+| `circe._`, `sprayjson._`, `playjson._`, where an instance of a case class is derived | reported | reported |
 | a preset or one of the named objects (`circe.snakified._`, `enums.uppercase._`, `KebsInstances._`) | reported where its implicits are used, except `CaseClass1ToValueClass._` and some types of `KebsArbitrarySupport._` | reported at the import |
 | the other packages: `circe.enums._`, `doobie._`, `pureconfig._`, `core.support._`, `matchers._` and so on | reported where its implicits are used | not reported |
 | `pl.iterators.kebs.enums._`, `pl.iterators.kebs.enumeratum._` | not reported | not reported |
@@ -165,6 +165,8 @@ The warning names the traits to extend. **The compilers do not report every use*
 Scala 2 reports a use only if the compiled code still refers to the object, and an instance that a macro builds often does not. Scala 3 reports an import from a deprecated object, but a wildcard import of a package is not one.
 
 A class or a trait imported from one of these packages (`import pl.iterators.kebs.circe.KebsCirce`) is not deprecated.
+
+These are the objects that kebs 2 had. kebs-jsoniter is new and has none. If you used a 3.0 snapshot: `jsoniter._` and `jsoniter.enums._`, the `semiauto` objects of the four JSON modules, `baklava.params._` and `baklava.schema._` are gone. Extend the trait of the same purpose (`KebsJsoniter`, `KebsCirceSemiauto`, `KebsBaklavaParams`) in an object of your own.
 
 ### The presets are deprecated
 

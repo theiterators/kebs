@@ -88,9 +88,4 @@ class JsoniterImplicitTests extends JsoniterTestBase {
     implicit val codec: JsonValueCodec[Naming] = SnakeCase.deriveCodec[Naming]
     writeToString(List(Naming(1, "a", 2, "u"))) shouldBe """[{"some_field":1,"another_field_name":"a","field1_name":2,"http_url":"u"}]"""
   }
-
-  test("through the package object") {
-    import pl.iterators.kebs.jsoniter._
-    roundTrip(item, """{"name":"i","n":1}""")
-  }
 }

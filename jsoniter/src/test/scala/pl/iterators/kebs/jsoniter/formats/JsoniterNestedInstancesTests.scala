@@ -104,7 +104,8 @@ object JsoniterNestedInstancesTestDomain {
   final case class Located(name: String, at: Point, others: List[Point])
 
   final case class RecOwn(v: Int, kids: List[Box[RecOwn]])
-  object RecOwn { implicit val codec: JsonValueCodec[RecOwn] = pl.iterators.kebs.jsoniter.deriveCodec[RecOwn] }
+  object Deriving extends KebsJsoniter
+  object RecOwn { implicit val codec: JsonValueCodec[RecOwn] = Deriving.deriveCodec[RecOwn] }
 }
 
 class JsoniterNestedInstancesTests extends JsoniterTestBase {
