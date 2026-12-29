@@ -107,12 +107,21 @@ An entry that has a name and a value, such as a Scala 3 `enum` with a value, is 
 Without the trait for enums, an enum is no enum for that module. In JSON it is then a sealed hierarchy, an object for each case: `{"Red":{}}`. The compiler warns where that happens, and names the trait to mix in:
 
 ```
-Color is an enum, but io.circe.Encoder[Color] is derived as for a sealed hierarchy, with a JSON object for every case. Mix in KebsCirceEnums to have its name instead, or import from an object that does.
+Color is an enum, but io.circe.Encoder[Color] is derived as for a sealed hierarchy, with a JSON object for every case. Mix in KebsCirceEnums to have its name instead, or import from an object that does. Derived by name, Color itself stays a sealed hierarchy.
 ```
 
-The second half is for a protocol that derives [by name](json.md#explicit-derivation) where it is not imported: the instances of a type's parts are looked for where the method is called.
+The import is for a protocol that derives [by name](json.md#explicit-derivation) where it is not imported: the instances of a type's parts are looked for where the method is called. The last sentence is for `deriveEncoder[Color]`: a derivation of the enum itself by name derives the sealed hierarchy with the trait in scope as well, so take the instance of the trait instead of deriving one.
 
-If the objects are what you want, silence the warning where the instance is derived with `@nowarn("msg=derived as for a sealed hierarchy")`, or for the whole build with `-Wconf:msg=derived as for a sealed hierarchy:s`. On Scala 2, automatic derivation reports it as a deprecation of `kebsWarning`, because the compiler drops any other warning of an implicit it finds: `-deprecation` shows it in full. A `scala.Enumeration` is no sealed hierarchy, so without the trait it has no instance, and the error names the trait.
+If the objects are what you want, silence the warning where the instance is derived with `@nowarn("msg=derived as for a sealed hierarchy")`, or for the whole build with `-Wconf:msg=derived as for a sealed hierarchy:s`. On Scala 2, automatic derivation reports it as a deprecation of `kebsWarning`, because the compiler drops any other warning of an implicit it finds: `-deprecation` shows it in full.
+
+The warning has limits that come from the compilers:
+
+- Scala 3 shows one warning at a place. A class with two enums is reported for the first; the second shows once the first has its trait.
+- Scala 2 reports no deprecation inside a definition that is itself `@deprecated`, so automatic derivation there is not reported.
+- On Scala 2, a macro of another library that takes the instance kebs derived and types it again loses the warning: `deriveEncoder` of circe-generic and `Lazy` of shapeless do.
+- On Scala 3, a `@nowarn` on a long definition can silence the warning for other definitions of its file as well. The `-Wconf` option has no such effect.
+
+A `scala.Enumeration` is no sealed hierarchy, so without the trait it has no instance. The error of a derivation by name, and on Scala 3 that of automatic derivation too, names the trait; on Scala 2 automatic derivation fails with the compiler's own "could not find implicit value".
 
 Two things are different:
 
