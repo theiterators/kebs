@@ -4,7 +4,7 @@ import org.http4s.{QueryParamDecoder, QueryParameterValue}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike}
-import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sEnumQueryParamDecoders, KebsHttp4sValueEnumQueryParamDecoders}
+import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sEnums, KebsHttp4sValueEnums}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Rank, Size}
 
 class Http4sEnumTraitsTests extends AnyFunSuite with Matchers {
@@ -13,9 +13,9 @@ class Http4sEnumTraitsTests extends AnyFunSuite with Matchers {
   implicit val grades: ValueEnumLike[String, Grade] = ValueEnumLike[String, Grade](Grade.values)
 
   object ValueClasses extends KebsHttp4s
-  object Names        extends KebsHttp4s with KebsHttp4sEnumQueryParamDecoders
-  object Values       extends KebsHttp4s with KebsHttp4sValueEnumQueryParamDecoders
-  object Both         extends KebsHttp4s with KebsHttp4sEnumQueryParamDecoders with KebsHttp4sValueEnumQueryParamDecoders
+  object Names        extends KebsHttp4s with KebsHttp4sEnums
+  object Values       extends KebsHttp4s with KebsHttp4sValueEnums
+  object Both         extends KebsHttp4s with KebsHttp4sEnums with KebsHttp4sValueEnums
 
   private def decoded[A](raw: String)(implicit decoder: QueryParamDecoder[A]): Option[A] =
     decoder.decode(QueryParameterValue(raw)).toOption
@@ -32,13 +32,13 @@ class Http4sEnumTraitsTests extends AnyFunSuite with Matchers {
     ValueClasses.ValueEnumInt[Level].unapply("2") shouldBe Some(Level.High)
   }
 
-  test("KebsHttp4sEnumQueryParamDecoders adds those of enums") {
+  test("KebsHttp4sEnums adds those of enums") {
     import Names._
     decoded[Color]("darkblue") shouldBe Some(Color.DarkBlue)
     "implicitly[QueryParamDecoder[Level]]" shouldNot typeCheck
   }
 
-  test("KebsHttp4sValueEnumQueryParamDecoders adds those of value enums") {
+  test("KebsHttp4sValueEnums adds those of value enums") {
     import Values._
     decoded[Level]("2") shouldBe Some(Level.High)
     decoded[Grade]("b") shouldBe Some(Grade.B)
@@ -53,7 +53,7 @@ class Http4sEnumTraitsTests extends AnyFunSuite with Matchers {
     decoded[Rank]("Second") shouldBe None
   }
 
-  test("entries with a name and a value are read by name with KebsHttp4sEnumQueryParamDecoders only") {
+  test("entries with a name and a value are read by name with KebsHttp4sEnums only") {
     import Names._
     decoded[Size]("Small") shouldBe Some(Size.Small)
     decoded[Rank]("second") shouldBe Some(Rank.Second)
