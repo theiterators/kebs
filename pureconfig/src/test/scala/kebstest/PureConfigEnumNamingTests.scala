@@ -27,8 +27,8 @@ class PureConfigEnumNamingTests extends EnumNamingSpec {
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsPureConfigEnums {
       override def kebsEnumNaming: EnumNaming       = elsewhere
-      implicit val shadeReader: ConfigReader[Shade] = namedEnumReader(Shade.enumLike, naming)
-      implicit val shadeWriter: ConfigWriter[Shade] = namedEnumWriter(Shade.enumLike, naming)
+      implicit val shadeReader: ConfigReader[Shade] = namedEnumReader[Shade](naming)
+      implicit val shadeWriter: ConfigWriter[Shade] = namedEnumWriter[Shade](naming)
     }
     import Own._
     wireOf(implicitly[ConfigReader[Shade]], implicitly[ConfigWriter[Shade]])

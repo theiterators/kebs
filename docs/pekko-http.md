@@ -18,6 +18,15 @@ libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 
 It is built on pekko 2.1 and pekko-http 2.0.
 
+`KebsPekkoHttp` is the whole module: the unmarshallers and the path matchers below. `KebsPekkoHttpEnums` and `KebsPekkoHttpValueEnums` add enums and value enums in parameters.
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.pekkohttp.KebsPekkoHttp
+import pl.iterators.kebs.pekkohttp.enums.{KebsPekkoHttpEnums, KebsPekkoHttpValueEnums}
+
+object Http extends KebsPekkoHttp with KebsPekkoHttpEnums with KebsPekkoHttpValueEnums
+```
+
 ## Unmarshallers
 
 ```scala mdoc:invisible
@@ -39,17 +48,16 @@ object SortOrder extends Enum[SortOrder] {
 }
 ```
 
-`KebsPekkoHttpUnmarshallers` provides automatic `FromStringUnmarshaller` for value classes and instance types in `parameters`, `formFields`, and `entity` directives. `KebsPekkoHttpEnumUnmarshallers` adds those for enums, read by name, and `KebsPekkoHttpValueEnumUnmarshallers` those for value enums, read by value, [as in every module](enums.md#enums-in-a-module):
+`KebsPekkoHttpUnmarshallers`, of the `unmarshallers` package, provides automatic `FromStringUnmarshaller` for value classes and instance types in `parameters`, `formFields`, and `entity` directives. `KebsPekkoHttpEnums` adds those for enums, read by name, and `KebsPekkoHttpValueEnums` those for value enums, read by value, [as in every module](enums.md#enums-in-a-module):
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.pekkohttp.unmarshallers.{
-  KebsPekkoHttpEnumUnmarshallers, KebsPekkoHttpUnmarshallers, KebsPekkoHttpValueEnumUnmarshallers
-}
+import pl.iterators.kebs.pekkohttp.unmarshallers.KebsPekkoHttpUnmarshallers
+import pl.iterators.kebs.pekkohttp.enums.{KebsPekkoHttpEnums, KebsPekkoHttpValueEnums}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.time.YearMonthString
 
 object Unmarshallers extends KebsPekkoHttpUnmarshallers
-    with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers
+    with KebsPekkoHttpEnums with KebsPekkoHttpValueEnums
     with CaseClass1ToValueClass with YearMonthString
 import Unmarshallers._
 
@@ -144,7 +152,7 @@ Converts a string segment via `EnumLike` (case-insensitive):
 path("greeting" / Segment.asEnum[Greeting])    // "hello" → Greeting.Hello
 ```
 
-The names are those of [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPekkoHttpMatchers`, and enum parameters take those of the object with `KebsPekkoHttpEnumUnmarshallers`: in one object they are the same. To name them differently, override [`kebsPathEnumNaming` or `kebsQueryEnumNaming`](enums.md#different-names-in-different-places).
+The names are those of [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPekkoHttpMatchers`, and enum parameters take those of the object with `KebsPekkoHttpEnums`: in one object they are the same. To name them differently, override [`kebsPathEnumNaming` or `kebsQueryEnumNaming`](enums.md#different-names-in-different-places).
 
 A segment that is named differently takes its naming:
 

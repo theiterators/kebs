@@ -42,7 +42,7 @@ class SprayEnumNamingTests extends EnumNamingSpec {
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsSprayJsonEnums {
       override def kebsEnumNaming: EnumNaming     = elsewhere
-      implicit val shadeFormat: JsonFormat[Shade] = namedJsonFormat(Shade.enumLike, naming)
+      implicit val shadeFormat: JsonFormat[Shade] = namedEnumJsonFormat[Shade](naming)
     }
     import Own._
     wireOf(implicitly[JsonFormat[Shade]])
@@ -53,7 +53,7 @@ class SprayEnumNamingTests extends EnumNamingSpec {
   }
 
   test("the message for a JSON value that is not a string lists a name of two entries once") {
-    val format = (new KebsSprayJsonEnums {}).namedJsonFormat(Shade.enumLike, EnumNaming.lowercase)
+    val format = (new KebsSprayJsonEnums {}).namedEnumJsonFormat[Shade](EnumNaming.lowercase)
     the[DeserializationException] thrownBy format.read(JsNumber(1)) should have message "1 should be a string of value red, darkblue, mb"
   }
 

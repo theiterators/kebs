@@ -4,6 +4,7 @@ import pl.iterators.baklava._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.testkit.model.{Rank, Size}
+import pl.iterators.kebs.baklava.enums.{KebsBaklavaEnums, KebsBaklavaValueEnums}
 import pl.iterators.kebs.baklava.params.enums.{KebsBaklavaEnumsParams, KebsBaklavaValueEnumsParams}
 import pl.iterators.kebs.baklava.schema.enums.{KebsBaklavaEnumsSchema, KebsBaklavaValueEnumsSchema}
 
@@ -25,5 +26,16 @@ class BaklavaEnumTraitsTests extends AnyFunSuite with Matchers with BaklavaPathP
     import Names._
     implicitly[ToPathParam[Size]].apply(Size.Small) shouldBe "Small"
     implicitly[Schema[Rank]].`enum` shouldBe Some(Set("First", "Second"))
+  }
+
+  test("KebsBaklava, KebsBaklavaEnums and KebsBaklavaValueEnums are the parameters and the schemas at once") {
+    object All extends KebsBaklava with KebsBaklavaEnums with KebsBaklavaValueEnums
+    import All._
+    implicitly[ToPathParam[Size]].apply(Size.Small) shouldBe "s"
+    implicitly[Schema[Rank]].`enum` shouldBe Some(Set("1", "2"))
+
+    object Named extends KebsBaklava with KebsBaklavaEnums
+    implicitly[ToQueryParam[Rank]](Named.toQueryParamEnum[Rank]).apply(Rank.Second) shouldBe Seq("Second")
+    Named.enumLikeSchema[Size].`enum` shouldBe Some(Set("Small", "Large"))
   }
 }

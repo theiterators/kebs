@@ -26,7 +26,7 @@ object SlickEnumNamingTests {
     override val api: EnumAPI = new EnumAPI {}
     trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsSlickEnums {
       override def kebsEnumNaming: EnumNaming              = naming
-      implicit lazy val shadeColumn: BaseColumnType[Shade] = namedEnumColumn(Shade.enumLike, ofShade)
+      implicit lazy val shadeColumn: BaseColumnType[Shade] = namedEnumColumn[Shade](ofShade)
     }
   }
 
@@ -106,12 +106,12 @@ class SlickEnumNamingTests extends EnumNamingSpec {
   test("a list, a Seq and an hstore value of one enum are named on their own too") {
     val driver = renamed(elsewhere)
     import driver.api._
-    val list = mapped[List[Shade], List[String]](driver)(namedEnumListColumn(Shade.enumLike, EnumNaming.kebabCase))
+    val list = mapped[List[Shade], List[String]](driver)(namedEnumListColumn[Shade](EnumNaming.kebabCase))
     list.map(List(Shade.DarkBlue)) shouldBe List("dark-blue")
     list.comap(List("dark-blue")) shouldBe List(Shade.DarkBlue)
-    val seq = mapped[Seq[Shade], List[String]](driver)(namedEnumSeqColumn(Shade.enumLike, EnumNaming.kebabCase))
+    val seq = mapped[Seq[Shade], List[String]](driver)(namedEnumSeqColumn[Shade](EnumNaming.kebabCase))
     seq.map(Seq(Shade.DarkBlue)) shouldBe List("dark-blue")
-    val hstore = namedEnumToFromStringForHstore(Shade.enumLike, EnumNaming.kebabCase)
+    val hstore = namedEnumToFromStringForHstore[Shade](EnumNaming.kebabCase)
     hstore.to(Shade.DarkBlue) shouldBe "dark-blue"
     hstore.from("dark-blue") shouldBe Shade.DarkBlue
   }

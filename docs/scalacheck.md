@@ -15,16 +15,16 @@ libraryDependencies += "pl.iterators" %% "kebs-scalacheck" % "@VERSION@"
 
 ## Usage
 
-Mix `KebsArbitrarySupport` into your suite, or into an object that you import there:
+Mix `KebsScalacheck` into your suite, or into an object that you import there:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.scalacheck.KebsArbitrarySupport
+import pl.iterators.kebs.scalacheck.KebsScalacheck
 
-object Generators extends KebsArbitrarySupport
+object Generators extends KebsScalacheck
 import Generators._
 ```
 
-`import pl.iterators.kebs.scalacheck._` brings `generate` (see below) and no instances. `KebsArbitrarySupport` gives `Arbitrary` instances for:
+`import pl.iterators.kebs.scalacheck._` brings `generate` (see below) and no instances. `KebsScalacheck` gives `Arbitrary` instances for:
 - case classes and sealed hierarchies (Scala 3 enums too), derived by kebs
 - value classes, from the wrapped value; a value that `ValueClassLike.from` rejects is not generated
 - opaque types (Scala 3)
@@ -41,7 +41,7 @@ An `Arbitrary` that is already in scope (in the type's companion, imported, or o
 - Recursive types are finite. A field that leads back to its own type is generated at half the size, or at a third if its type is generic (a `List` of it, say: each element of a collection is generated at the collection's size). An `Option` of it is `None` at size 0, and at size 0 a recursive sealed hierarchy is one of its cases that does not lead back to it. A `Rose(label: Int, children: List[Rose])` has about 300 nodes at size 100 and 40 at size 50. For larger or smaller values, set the size (`Gen.resize`, or `minSize` / `maxSize` of the test parameters).
 
 ```scala mdoc:invisible
-object RoseCheck extends pl.iterators.kebs.scalacheck.KebsArbitrarySupport {
+object RoseCheck extends pl.iterators.kebs.scalacheck.KebsScalacheck {
   import org.scalacheck.{Arbitrary, Gen}
   import org.scalacheck.rng.Seed
 
@@ -71,9 +71,9 @@ final case class User(name: String, age: Int)
 A convenience function to produce a single value without `.sample.get`. Where a generator rejects a value (one that fails validation, say), it tries again, up to 100 times, and then throws `Gen.RetrievalError`:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.scalacheck._ // generate and KebsArbitrarySupport
+import pl.iterators.kebs.scalacheck._ // generate and KebsScalacheck
 
-object Generators extends KebsArbitrarySupport
+object Generators extends KebsScalacheck
 import Generators._
 
 val user = generate[User]()

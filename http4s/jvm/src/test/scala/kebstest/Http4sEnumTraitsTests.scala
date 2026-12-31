@@ -4,7 +4,8 @@ import org.http4s.{QueryParamDecoder, QueryParameterValue}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike}
-import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sEnums, KebsHttp4sValueEnums}
+import pl.iterators.kebs.http4s.KebsHttp4s
+import pl.iterators.kebs.http4s.enums.{KebsHttp4sEnums, KebsHttp4sValueEnums}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Rank, Size}
 
 class Http4sEnumTraitsTests extends AnyFunSuite with Matchers {

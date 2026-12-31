@@ -37,7 +37,7 @@ import pl.iterators.kebs.slick.KebsSlickSupport
 trait MyPostgresProfile extends ExPostgresProfile with PgArraySupport with KebsSlickSupport {
   override val api: API = new API {}
   trait API extends ExtPostgresAPI with ArrayImplicits
-      with KebsBasicImplicits with KebsValueClassLikeImplicits with CaseClass1ToValueClass
+      with KebsSlick with CaseClass1ToValueClass
 }
 object MyPostgresProfile extends MyPostgresProfile
 ```
@@ -47,6 +47,8 @@ assert(MyPostgresProfile.api ne null)
 ```
 
 The profile is a trait, and its object extends it: an object that overrides `api` itself fails when it is initialized, on Scala 2 and 3.
+
+`KebsSlick` is three traits: `KebsBasicImplicits`, `KebsValueClassLikeImplicits` and `KebsInstanceConverterImplicits`, for [types with a converter](#instance-support-javatime-uuid-etc). Enums come with [two more](#enum-support).
 
 `KebsValueClassLikeImplicits` derives `BaseColumnType[CC]` for every type with a `ValueClassLike`: value classes (here all single-field case classes, through `CaseClass1ToValueClass`) and opaque types. With `ArrayImplicits`, there are `List[CC]` column types for Postgres arrays too. Tagged types have their [own support](tagged.md#slick-support).
 

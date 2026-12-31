@@ -40,8 +40,8 @@ class PlayJsonEnumNamingTests extends EnumNamingSpec {
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsPlayJsonEnums {
       override def kebsEnumNaming: EnumNaming = elsewhere
-      implicit val shadeWrites: Writes[Shade] = namedEnumWrites(Shade.enumLike, naming)
-      implicit val shadeReads: Reads[Shade]   = namedEnumReads(Shade.enumLike, naming)
+      implicit val shadeWrites: Writes[Shade] = namedEnumWrites(naming)
+      implicit val shadeReads: Reads[Shade]   = namedEnumReads(naming)
     }
     import Own._
     wireOf(implicitly[Writes[Shade]], implicitly[Reads[Shade]])
@@ -63,7 +63,7 @@ class PlayJsonEnumNamingTests extends EnumNamingSpec {
     import Protocol._
     val letters = valueEnumReads(ValueEnumLike[String, Letter](List("f", "e", "d", "c", "b", "a").map(Letter(_))))
     letters.reads(JsString("x")) shouldBe JsError("x is not a member of f, e, d, c, b, a")
-    namedEnumReads(implicitly[EnumLike[Color]], EnumNaming.uppercase).reads(JsString("x")) shouldBe JsError(
+    namedEnumReads[Color](EnumNaming.uppercase).reads(JsString("x")) shouldBe JsError(
       "x should be one of RED, DARKBLUE"
     )
   }

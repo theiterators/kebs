@@ -15,8 +15,8 @@ class JsoniterEnumTests extends JsoniterTestBase {
     override def kebsJsonEnumNaming: EnumNaming = EnumNaming.lowercase
   }
   object Renaming extends KebsJsoniterEnums {
-    override def namedEnumCodec[E](`enum`: EnumLike[E], naming: EnumNaming): JsonValueCodec[E] =
-      super.namedEnumCodec(`enum`, EnumNaming.screamingSnakeCase)
+    override def namedEnumCodec[E](naming: EnumNaming)(implicit `enum`: EnumLike[E]): JsonValueCodec[E] =
+      super.namedEnumCodec(EnumNaming.screamingSnakeCase)(`enum`)
   }
 
   test("an enum is written by name and read whatever the case, and nothing else is read") {

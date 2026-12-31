@@ -11,11 +11,8 @@ class PekkoHttpEnumRequiredTests extends AnyFunSuite with Matchers {
     import org.apache.pekko.http.scaladsl.unmarshalling.{FromStringUnmarshaller, Unmarshaller}
     import org.apache.pekko.util.ByteString
     import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
-    import pl.iterators.kebs.pekkohttp.unmarshallers.{
-      KebsPekkoHttpEnumUnmarshallers,
-      KebsPekkoHttpUnmarshallers,
-      KebsPekkoHttpValueEnumUnmarshallers
-    }
+    import pl.iterators.kebs.pekkohttp.unmarshallers.KebsPekkoHttpUnmarshallers
+    import pl.iterators.kebs.pekkohttp.enums.{KebsPekkoHttpEnums, KebsPekkoHttpValueEnums}
     import pl.iterators.kebs.testkit.model._
     object Snippet {
       sealed abstract class Ratio(val value: Double) extends ValueEnumLikeEntry[Double]
@@ -35,14 +32,14 @@ class PekkoHttpEnumRequiredTests extends AnyFunSuite with Matchers {
     }""")
 
   private val Main   = "KebsPekkoHttpUnmarshallers"
-  private val Names  = s"$Main with KebsPekkoHttpEnumUnmarshallers"
-  private val Values = s"$Main with KebsPekkoHttpValueEnumUnmarshallers"
-  private val Both   = s"$Names with KebsPekkoHttpValueEnumUnmarshallers"
+  private val Names  = s"$Main with KebsPekkoHttpEnums"
+  private val Values = s"$Main with KebsPekkoHttpValueEnums"
+  private val Both   = s"$Names with KebsPekkoHttpValueEnums"
 
   private val NoEnum =
-    "No FromStringUnmarshaller of this enum in scope: mix in KebsPekkoHttpEnumUnmarshallers to read it by its name, or KebsPekkoHttpValueEnumUnmarshallers if it is a value enum, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
+    "No FromStringUnmarshaller of this enum in scope: mix in KebsPekkoHttpEnums to read it by its name, or KebsPekkoHttpValueEnums if it is a value enum, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
   private val NoValueEnum =
-    "No FromStringUnmarshaller of this value enum in scope: mix in KebsPekkoHttpValueEnumUnmarshallers to read it by its value, which has to be a String, Int, Long, Short or Byte, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
+    "No FromStringUnmarshaller of this value enum in scope: mix in KebsPekkoHttpValueEnums to read it by its value, which has to be a String, Int, Long, Short or Byte, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
 
   test("an enum has no unmarshaller without the trait for enums, and the error names the trait") {
     val found = errors(Main, "val unmarshaller = implicitly[FromStringUnmarshaller[Color]]")

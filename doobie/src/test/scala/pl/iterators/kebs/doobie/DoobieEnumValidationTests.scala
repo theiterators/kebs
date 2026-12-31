@@ -79,9 +79,9 @@ class DoobieEnumValidationTests extends AnyFunSuite with Matchers {
 
   test("the array metas of one enum are made with a naming of its own") {
     val protocol                           = new KebsDoobieEnums { override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase }
-    implicit val colors: Get[Array[Color]] = protocol.namedEnumArrayMeta(implicitly[EnumLike[Color]], EnumNaming.kebabCase).get
+    implicit val colors: Get[Array[Color]] = protocol.namedEnumArrayMeta[Color](EnumNaming.kebabCase).get
     implicit val options: Get[Array[Option[Color]]] =
-      protocol.namedEnumOptionArrayMeta(implicitly[EnumLike[Color]], EnumNaming.kebabCase).get
+      protocol.namedEnumOptionArrayMeta[Color](EnumNaming.kebabCase).get
     read[Array[Color]]("array['red', 'dark-blue']", "varchar(16) array").toList shouldBe List(Color.Red, Color.DarkBlue)
     read[Array[Option[Color]]]("array['dark-blue', null]", "varchar(16) array").toList shouldBe List(Some(Color.DarkBlue), None)
     rejected[Array[Color]]("array['DARKBLUE']", "varchar(16) array") shouldBe "DARKBLUE should be one of red, dark-blue"

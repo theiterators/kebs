@@ -6,31 +6,31 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 import scala.annotation.unused
 
 trait KebsBaklavaEnumsQueryParams extends _root_.pl.iterators.kebs.core.enums.KebsQueryEnumNaming {
-  def namedEnumQueryParam[T](`enum`: EnumLike[T], naming: EnumNaming): ToQueryParam[T] = new ToQueryParam[T] {
+  def namedEnumQueryParam[T](naming: EnumNaming)(implicit `enum`: EnumLike[T]): ToQueryParam[T] = new ToQueryParam[T] {
     private val named                     = naming.applyTo(`enum`)
     override def apply(t: T): Seq[String] = Seq(named.getName(t))
   }
 
-  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] = namedEnumQueryParam(_enum, kebsQueryEnumNaming)
+  implicit def toQueryParamEnum[T](implicit _enum: EnumLike[T]): ToQueryParam[T] = namedEnumQueryParam[T](kebsQueryEnumNaming)
 }
 
 trait KebsBaklavaEnumsPathParams extends _root_.pl.iterators.kebs.core.enums.KebsPathEnumNaming {
-  def namedEnumPathParam[T](`enum`: EnumLike[T], naming: EnumNaming): ToPathParam[T] = new ToPathParam[T] {
+  def namedEnumPathParam[T](naming: EnumNaming)(implicit `enum`: EnumLike[T]): ToPathParam[T] = new ToPathParam[T] {
     private val named                = naming.applyTo(`enum`)
     override def apply(t: T): String = named.getName(t)
   }
 
-  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T] = namedEnumPathParam(_enum, kebsPathEnumNaming)
+  implicit def toPathParamEnum[T](implicit _enum: EnumLike[T]): ToPathParam[T] = namedEnumPathParam[T](kebsPathEnumNaming)
 }
 
 trait KebsBaklavaEnumsHeaders extends _root_.pl.iterators.kebs.core.enums.KebsHeaderEnumNaming {
-  def namedEnumHeader[T](`enum`: EnumLike[T], naming: EnumNaming): ToHeader[T] = new ToHeader[T] {
+  def namedEnumHeader[T](naming: EnumNaming)(implicit `enum`: EnumLike[T]): ToHeader[T] = new ToHeader[T] {
     private val named                              = naming.applyTo(`enum`)
     override def apply(value: T): Option[String]   = Some(named.getName(value))
     override def unapply(value: String): Option[T] = naming.lookup(named, value)
   }
 
-  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T] = namedEnumHeader(_enum, kebsHeaderEnumNaming)
+  implicit def toHeaderEnum[T](implicit _enum: EnumLike[T]): ToHeader[T] = namedEnumHeader[T](kebsHeaderEnumNaming)
 }
 
 // a trait for each place: each reads the naming of its own usage

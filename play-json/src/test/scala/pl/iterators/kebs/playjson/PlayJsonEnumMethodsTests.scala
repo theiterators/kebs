@@ -37,11 +37,11 @@ class PlayJsonEnumMethodsTests extends AnyFunSuite with Matchers {
   test("Reads and Writes made from an enum") {
     import pl.iterators.kebs.playjson.enums._
     check(Format(enumReads(colors), enumWrites(colors)))(Color.DarkBlue, JsString("DarkBlue"))
-    check(Format(namedEnumReads(colors, EnumNaming.uppercase), namedEnumWrites(colors, EnumNaming.uppercase)))(
+    check(Format(namedEnumReads(EnumNaming.uppercase)(colors), namedEnumWrites(EnumNaming.uppercase)(colors)))(
       Color.DarkBlue,
       JsString("DARKBLUE")
     )
-    check(Format(namedEnumReads(colors, EnumNaming.lowercase), namedEnumWrites(colors, EnumNaming.lowercase)))(
+    check(Format(namedEnumReads(EnumNaming.lowercase)(colors), namedEnumWrites(EnumNaming.lowercase)(colors)))(
       Color.DarkBlue,
       JsString("darkblue")
     )

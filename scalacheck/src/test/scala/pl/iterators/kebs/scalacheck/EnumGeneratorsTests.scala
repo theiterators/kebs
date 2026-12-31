@@ -20,7 +20,7 @@ object EnumGeneratorsTestDomain {
 class EnumGeneratorsTests extends AnyFunSuite with Matchers {
   import EnumGeneratorsTestDomain._
 
-  object Protocol extends KebsArbitrarySupport
+  object Protocol extends KebsScalacheck
   import Protocol._
 
   private def generated[T](implicit arbitrary: Arbitrary[T]): Set[T] =

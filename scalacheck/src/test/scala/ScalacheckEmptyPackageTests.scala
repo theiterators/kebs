@@ -1,7 +1,7 @@
 import org.scalacheck.Arbitrary
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.scalacheck.KebsArbitrarySupport
+import pl.iterators.kebs.scalacheck.KebsScalacheck
 
 // in the empty package, a type was known by two names, and derived twice
 object ScalacheckEmptyPackageDomain {
@@ -12,7 +12,7 @@ object ScalacheckEmptyPackageDomain {
 }
 
 class ScalacheckEmptyPackageTests extends AnyFunSuite with Matchers {
-  object Protocol extends KebsArbitrarySupport
+  object Protocol extends KebsScalacheck
   import Protocol._
   import ScalacheckEmptyPackageDomain._
 

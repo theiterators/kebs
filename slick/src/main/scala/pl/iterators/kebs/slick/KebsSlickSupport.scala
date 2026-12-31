@@ -142,6 +142,9 @@ trait KebsSlickSupport { this: JdbcProfile =>
       toFromString(cc => toFromStringForHstore.to(ico.encode(cc)), value => ico.decode(toFromStringForHstore.from(value)))
   }
 
+  // value classes and types with a converter; enums come with KebsSlickEnums and KebsSlickValueEnums
+  trait KebsSlick extends KebsBasicImplicits with KebsValueClassLikeImplicits with KebsInstanceConverterImplicits
+
   /** Opt-in, as in Scala 3 these break inference of slick-pg array extension methods (e.g. `@>`) on List columns. */
   trait KebsSeqImplicits {
     implicit def seqValueClassLikeColumnType[CC, B](implicit
@@ -158,40 +161,39 @@ trait KebsSlickSupport { this: JdbcProfile =>
   }
 
   protected trait SlickEnum extends KebsDatabaseEnumNaming {
-    def namedEnumColumn[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
-        bct: BaseColumnType[String],
-        cls: ClassTag[E]
-    ): BaseColumnType[E] = {
+    def namedEnumColumn[E](
+        naming: EnumNaming
+    )(implicit `enum`: EnumLike[E], bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] = {
       val named = naming.applyTo(`enum`)
       MappedColumnType.base[E, String](named.getName, naming.lookupOrThrow(named, _))
     }
 
     def enumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
-      namedEnumColumn(`enum`, EnumNaming.default)
+      namedEnumColumn(EnumNaming.default)(`enum`, bct, cls)
 
     @deprecated("use namedEnumColumn with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
     def uppercaseEnumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
-      namedEnumColumn(`enum`, EnumNaming.uppercase)
+      namedEnumColumn(EnumNaming.uppercase)(`enum`, bct, cls)
 
     @deprecated("use namedEnumColumn with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
     def lowercaseEnumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
-      namedEnumColumn(`enum`, EnumNaming.lowercase)
+      namedEnumColumn(EnumNaming.lowercase)(`enum`, bct, cls)
 
-    def namedEnumListColumn[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
-        bct: BaseColumnType[List[String]]
-    ): BaseColumnType[List[E]] = {
+    def namedEnumListColumn[E](
+        naming: EnumNaming
+    )(implicit `enum`: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[List[E]] = {
       val named = naming.applyTo(`enum`)
       MappedColumnType.base[List[E], List[String]](_.map(named.getName), _.map(naming.lookupOrThrow(named, _)))
     }
 
-    def namedEnumSeqColumn[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
-        bct: BaseColumnType[List[String]]
-    ): BaseColumnType[Seq[E]] = {
+    def namedEnumSeqColumn[E](
+        naming: EnumNaming
+    )(implicit `enum`: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[Seq[E]] = {
       val named = naming.applyTo(`enum`)
       MappedColumnType.base[Seq[E], List[String]](_.map(named.getName).toList, _.map(naming.lookupOrThrow(named, _)))
     }
 
-    def namedEnumToFromStringForHstore[E](`enum`: EnumLike[E], naming: EnumNaming): ToFromStringForHstore[E] = {
+    def namedEnumToFromStringForHstore[E](naming: EnumNaming)(implicit `enum`: EnumLike[E]): ToFromStringForHstore[E] = {
       val named = naming.applyTo(`enum`)
       toFromString(named.getName, naming.lookupOrThrow(named, _))
     }
@@ -241,48 +243,48 @@ trait KebsSlickSupport { this: JdbcProfile =>
 
   protected trait SlickEnumSeqImplicits extends SlickEnum with SlickValueEnumSeqImplicits {
     implicit def enumSeqColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[Seq[E]] =
-      namedEnumSeqColumn(ev, kebsDatabaseEnumNaming)
+      namedEnumSeqColumn[E](kebsDatabaseEnumNaming)
   }
 
   protected trait SlickEnumImplicits extends SlickEnumSeqImplicits with SlickValueEnumListImplicits {
     implicit def enumEntryColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
-      namedEnumColumn(ev, kebsDatabaseEnumNaming)
+      namedEnumColumn[E](kebsDatabaseEnumNaming)
 
     implicit def enumListColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[List[E]] =
-      namedEnumListColumn(ev, kebsDatabaseEnumNaming)
+      namedEnumListColumn[E](kebsDatabaseEnumNaming)
 
     implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] =
-      namedEnumToFromStringForHstore(ev, kebsDatabaseEnumNaming)
+      namedEnumToFromStringForHstore[E](kebsDatabaseEnumNaming)
   }
 
   // the same implicits as SlickEnumImplicits, above the value ones for single columns too: a preset stores every enum by name
   protected trait SlickCasedEnumImplicits extends SlickEnumSeqImplicits with SlickValueEnumImplicits with SlickValueEnumListImplicits {
     implicit def enumEntryColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
-      namedEnumColumn(ev, kebsDatabaseEnumNaming)
+      namedEnumColumn[E](kebsDatabaseEnumNaming)
 
     implicit def enumListColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[List[E]] =
-      namedEnumListColumn(ev, kebsDatabaseEnumNaming)
+      namedEnumListColumn[E](kebsDatabaseEnumNaming)
 
     implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] =
-      namedEnumToFromStringForHstore(ev, kebsDatabaseEnumNaming)
+      namedEnumToFromStringForHstore[E](kebsDatabaseEnumNaming)
   }
 
   // as with the value enums: the `List` implicits are defined in a subclass of the `Seq` ones
   protected trait SlickEnumNameSeqImplicits extends SlickEnum {
     implicit def enumSeqColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[Seq[E]] =
-      namedEnumSeqColumn(ev, kebsDatabaseEnumNaming)
+      namedEnumSeqColumn[E](kebsDatabaseEnumNaming)
   }
 
   /** Enums by name, as `kebsDatabaseEnumNaming` names them: columns, `List` and `Seq` columns, hstore keys and values. */
   trait KebsSlickEnums extends SlickEnumNameSeqImplicits {
     implicit def enumEntryColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
-      namedEnumColumn(ev, kebsDatabaseEnumNaming)
+      namedEnumColumn[E](kebsDatabaseEnumNaming)
 
     implicit def enumListColumn[E](implicit ev: EnumLike[E], bct: BaseColumnType[List[String]]): BaseColumnType[List[E]] =
-      namedEnumListColumn(ev, kebsDatabaseEnumNaming)
+      namedEnumListColumn[E](kebsDatabaseEnumNaming)
 
     implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] =
-      namedEnumToFromStringForHstore(ev, kebsDatabaseEnumNaming)
+      namedEnumToFromStringForHstore[E](kebsDatabaseEnumNaming)
   }
 
   /** Value enums by value. Next to `KebsSlickEnums`, an entry that has a name and a value is stored by its value everywhere. */

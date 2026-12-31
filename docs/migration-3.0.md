@@ -205,7 +205,7 @@ The objects that kebs offered for import still work. They are deprecated, and ke
 
 - the package objects of the modules: `pl.iterators.kebs.circe._`, `sprayjson._`, `playjson._` and `doobie._`, each with its `enums._`; `baklava.params.enums._` and `baklava.schema.enums._`; `enums._` and `enumeratum._`; `http4s._`, `pureconfig._`, `tagged.circe._`, `core.support._`; `matchers._` and `unmarshallers._` of `pekkohttp` and `http4sstir`
 - their presets: `snakified` and `capitalized` of circe and spray-json, `enums.uppercase` and `enums.lowercase`
-- the objects `KebsInstances`, `TimeInstances`, `UtilInstances`, `NetInstances`, `KebsArbitrarySupport` and `CaseClass1ToValueClass`. The traits of the same names are what to mix in.
+- the objects `KebsInstances`, `TimeInstances`, `UtilInstances`, `NetInstances`, `KebsArbitrarySupport` and `CaseClass1ToValueClass`. The traits of the same names are what to mix in; that of `KebsArbitrarySupport` is `KebsScalacheck` now.
 
 The warning names the traits to extend. If you imported single instances of a JSON package (`import pl.iterators.kebs.circe.{flatEncoder, flatDecoder}`) so that nothing is derived implicitly, extend the semi-automatic trait (`KebsCirceSemiauto`, `KebsSprayJsonSemiauto`, `KebsPlayJsonSemiauto`): it has those instances and the `derive*` methods, and derives only where you ask. **The compilers do not report every use**, so search your code for these imports as well:
 
@@ -233,7 +233,7 @@ kebs-jsoniter is new and has no presets, and play-json has those of its enums on
 | `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`; their counterparts in spray-json, play-json, doobie and baklava (`KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` and so on) | the trait without the casing (`KebsCirceEnums`), with the member of its usage overridden: `kebsJsonEnumNaming`, `kebsDatabaseEnumNaming`, `kebsSchemaEnumNaming`, and the three of baklava's parameters. In an object with that usage only, `kebsEnumNaming` does the same |
 | slick: `KebsUppercaseEnumImplicits` and `KebsLowercaseEnumImplicits` | `KebsSlickEnums`, with `kebsDatabaseEnumNaming` or `kebsEnumNaming` overridden, and `KebsSlickValueEnums` for value enums |
 | `KebsCirceSnakified` and `KebsCirceCapitalized`; `KebsSprayJsonSnakified` and `KebsSprayJsonCapitalized` | the protocol trait (`KebsCirce`), with `kebsJsonConfig` overridden |
-| the methods for one enum: `lowercaseEnumDecoder`, `uppercaseEnumEncoder` (circe, play-json), `lowercaseJsonFormat` (spray-json), `lowercaseEnumColumn` (slick) and their `uppercase` counterparts | the method that takes a naming: `namedEnumDecoder(enum, EnumNaming.lowercase)`, `namedJsonFormat`, `namedEnumReads` (play-json), `namedEnumColumn` |
+| the methods for one enum: `lowercaseEnumDecoder`, `uppercaseEnumEncoder` (circe, play-json), `lowercaseJsonFormat` (spray-json), `lowercaseEnumColumn` (slick) and their `uppercase` counterparts | the method that takes a naming: `namedEnumDecoder[Color](EnumNaming.lowercase)`, `namedEnumJsonFormat`, `namedEnumReads` (play-json), `namedEnumColumn` |
 
 ```scala
 // before
@@ -267,7 +267,7 @@ The two traits store what `KebsEnumImplicits` stores, with one exception: an ent
 
 ```scala
 implicit lazy val sizeListColumn: BaseColumnType[List[Size]] =
-  namedEnumListColumn(implicitly[EnumLike[Size]], kebsDatabaseEnumNaming)
+  namedEnumListColumn[Size](kebsDatabaseEnumNaming)
 ```
 
 On Scala 2, give it a name that none of your columns or parameters has: one of the same name hides the implicit.
@@ -297,6 +297,22 @@ Taking the support traits out of an object is therefore a change to check, not a
 - **An Enumeratum enum that has a case class among its entries,** or on Scala 2 is not sealed, stays an enum without `KebsEnumeratum`: kebs tells a type of Enumeratum by `EnumEntry` (and `ValueEnumEntry`), and its entries are the `values` of its companion, as they were. A type that only has the shape (an `entryName`, a companion with `values`) is no enum with a case class among its cases, or when it is not sealed.
 
 The same goes for an object that has a module's enum trait and never had a support trait, because its enums had an `EnumLike` of their own: kebs now finds every other enum there as well.
+
+### Traits with a new name
+
+Every module names its traits the same way: `Kebs<Module>` for the module, and `Kebs<Module>Enums` and `Kebs<Module>ValueEnums`, in its `enums` package, for enums and value enums. Five traits of kebs 2 were named differently. The old names still work, are deprecated, and go in kebs 4:
+
+| kebs 2 | kebs 3 |
+|---|---|
+| `pekkohttp.unmarshallers.KebsPekkoHttpEnumUnmarshallers` | `pekkohttp.enums.KebsPekkoHttpEnums` |
+| `pekkohttp.unmarshallers.KebsPekkoHttpValueEnumUnmarshallers` | `pekkohttp.enums.KebsPekkoHttpValueEnums` |
+| `http4sstir.unmarshallers.KebsHttp4sStirEnumUnmarshallers` | `http4sstir.enums.KebsHttp4sStirEnums` |
+| `http4sstir.unmarshallers.KebsHttp4sStirValueEnumUnmarshallers` | `http4sstir.enums.KebsHttp4sStirValueEnums` |
+| `scalacheck.KebsArbitrarySupport` | `scalacheck.KebsScalacheck` |
+
+The other traits keep their names. New next to them are the traits that are several of them at once: `KebsPekkoHttp` and `KebsHttp4sStir` (the unmarshallers and the matchers), `KebsBaklava`, `KebsBaklavaEnums` and `KebsBaklavaValueEnums` (the parameters and the schemas), and `KebsSlick` in `KebsSlickSupport` (`KebsBasicImplicits`, `KebsValueClassLikeImplicits` and `KebsInstanceConverterImplicits`).
+
+If you used a 3.0 snapshot: `KebsHttp4sEnums` and `KebsHttp4sValueEnums` are in `pl.iterators.kebs.http4s.enums`, `namedJsonFormat` of spray-json is `namedEnumJsonFormat`, and the `namedEnum…` methods take the naming first and the enum as a type argument: `namedEnumDecoder[Color](EnumNaming.lowercase)`, where it was `namedEnumDecoder(enum, EnumNaming.lowercase)`.
 
 ### Core
 
@@ -334,7 +350,7 @@ The same goes for an object that has a module's enum trait and never had a suppo
 
 ### pekko-http, http4s, http4s-stir
 
-- **Enums are switched on by traits of their own**, as in the JSON modules and doobie. `KebsPekkoHttpUnmarshallers`, `KebsHttp4sStirUnmarshallers` and `KebsHttp4s` have the instances for value classes and types with a converter only. For enums in parameters, add `KebsPekkoHttpEnumUnmarshallers` and `KebsPekkoHttpValueEnumUnmarshallers`, `KebsHttp4sStirEnumUnmarshallers` and `KebsHttp4sStirValueEnumUnmarshallers`, or `KebsHttp4sEnums` and `KebsHttp4sValueEnums`. Without them an enum parameter does not compile, so nothing is read differently: in pekko-http and http4s-stir the error is one of kebs and names the trait, in http4s the compiler reports the missing decoder. An unmarshaller of your own in the companion of an enum has to be imported, as before: that of kebs came before it in kebs 2, and the error does now. The path matchers and path variables (`.asEnum`, `EnumString`) are as they were, and so are the deprecated objects to import from.
+- **Enums are switched on by traits of their own**, as in the JSON modules and doobie. `KebsPekkoHttpUnmarshallers`, `KebsHttp4sStirUnmarshallers` and `KebsHttp4s` have the instances for value classes and types with a converter only. For enums in parameters, add `KebsPekkoHttpEnums` and `KebsPekkoHttpValueEnums`, `KebsHttp4sStirEnums` and `KebsHttp4sStirValueEnums`, or `KebsHttp4sEnums` and `KebsHttp4sValueEnums`. Without them an enum parameter does not compile, so nothing is read differently: in pekko-http and http4s-stir the error is one of kebs and names the trait, in http4s the compiler reports the missing decoder. An unmarshaller of your own in the companion of an enum has to be imported, as before: that of kebs came before it in kebs 2, and the error does now. The path matchers and path variables (`.asEnum`, `EnumString`) are as they were, and so are the deprecated objects to import from.
 - **pekko-http, http4s-stir:** `KebsPekkoHttpMatchers`, `KebsHttp4sStirMatchers` and the `matchers` packages do not bring `Segment`, `IntNumber` and the other matchers of the library any more. Take them from its `Directives` or `PathMatchers`. With both `import Directives._` and `import matchers._`, they were ambiguous.
 - **pekko-http, http4s-stir:** the implicit class `SegmentEnumIsomorphism` has no type parameter. Remove the type argument if you wrote one.
 - **http4s-stir:** `enumUnmarshaller` is public, as in pekko-http. A method of that name in your own `KebsHttp4sStirUnmarshallers` object clashes with it. It is final, so rename yours.
@@ -389,7 +405,7 @@ Import one protocol per scope. Two of them cancel each other's implicits, and th
 
 - [JSON derivation](json.md) on both Scala versions in all four modules: sealed hierarchies, recursive types, naming, discriminators, default values, `@fieldName`, `@transientField`
 - [naming styles](enums.md#naming-styles) for enums, set in one place for every module: `kebsEnumNaming`. Each usage has a member of its own, the same in every module, so one object can [name it differently](enums.md#different-names-in-different-places): `kebsPathEnumNaming` for path segments, `kebsDatabaseEnumNaming` for what is stored, and so on
-- [one enum that is named differently](enums.md#one-enum-that-is-named-differently): every module has a method that takes the enum and its naming, for every place it puts a name in (`namedEnumDecoder`, `namedEnumMeta`, `.asNamedEnum`, `NamedEnumString` and so on)
+- [one enum that is named differently](enums.md#one-enum-that-is-named-differently): every module has a method that takes the naming, with the enum as its type argument, for every place it puts a name in (`namedEnumDecoder`, `namedEnumMeta`, `.asNamedEnum`, `NamedEnumString` and so on)
 - `AnyVal` case classes on Scala 3 (kebs 2 did not compile them), written as the wrapped value with `CaseClass1ToValueClass`
 - [explicit derivation](json.md#explicit-derivation) with the same names in all JSON modules (`derive*`), and semi-automatic protocols (`KebsCirceSemiauto` and so on) that derive nothing implicitly
 - [value classes per type](core-concepts.md#valueclasslikevc-f1): `derives ValueClass` (Scala 3) or an implicit `ValueClass.derived` in the companion, instead of `CaseClass1ToValueClass` for a whole scope

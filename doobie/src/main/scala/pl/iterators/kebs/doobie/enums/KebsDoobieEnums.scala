@@ -9,22 +9,21 @@ import pl.iterators.kebs.doobie.KebsDoobie
 import scala.reflect.ClassTag
 
 trait KebsDoobieEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsDatabaseEnumNaming {
-  def namedEnumMeta[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit m: Meta[String], name: TypeName[E]): Meta[E] = {
+  def namedEnumMeta[E](naming: EnumNaming)(implicit `enum`: EnumLike[E], m: Meta[String], name: TypeName[E]): Meta[E] = {
     val named = naming.applyTo(`enum`)
     m.tiemap(entry(named, naming))(named.getName)
   }
 
-  def namedEnumArrayMeta[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
-      m: Meta[Array[String]],
-      cte: ClassTag[E],
-      name: TypeName[Array[E]]
-  ): Meta[Array[E]] = {
+  def namedEnumArrayMeta[E](
+      naming: EnumNaming
+  )(implicit `enum`: EnumLike[E], m: Meta[Array[String]], cte: ClassTag[E], name: TypeName[Array[E]]): Meta[Array[E]] = {
     implicit val show: Show[Array[String]] = KebsDoobie.showArray
     val named                              = naming.applyTo(`enum`)
     m.tiemap(KebsDoobie.each(entry(named, naming)))(_.map(named.getName))
   }
 
-  def namedEnumOptionArrayMeta[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
+  def namedEnumOptionArrayMeta[E](naming: EnumNaming)(implicit
+      `enum`: EnumLike[E],
       m: Meta[Array[Option[String]]],
       cte: ClassTag[Option[E]],
       name: TypeName[Array[Option[E]]]
@@ -38,21 +37,21 @@ trait KebsDoobieEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsDataba
     name => naming.lookup(named, name).toRight(named.unknownNameMessage(name))
 
   implicit def enumMeta[E](implicit e: EnumLike[E], m: Meta[String], name: TypeName[E]): Meta[E] =
-    namedEnumMeta(e, kebsDatabaseEnumNaming)
+    namedEnumMeta[E](kebsDatabaseEnumNaming)
   implicit def enumArrayMeta[E](implicit
       e: EnumLike[E],
       m: Meta[Array[String]],
       cte: ClassTag[E],
       name: TypeName[Array[E]]
   ): Meta[Array[E]] =
-    namedEnumArrayMeta(e, kebsDatabaseEnumNaming)
+    namedEnumArrayMeta[E](kebsDatabaseEnumNaming)
   implicit def enumOptionArrayMeta[E](implicit
       e: EnumLike[E],
       m: Meta[Array[Option[String]]],
       cte: ClassTag[Option[E]],
       name: TypeName[Array[Option[E]]]
   ): Meta[Array[Option[E]]] =
-    namedEnumOptionArrayMeta(e, kebsDatabaseEnumNaming)
+    namedEnumOptionArrayMeta[E](kebsDatabaseEnumNaming)
 }
 
 trait KebsDoobieEnums extends KebsDoobieEnumsBase

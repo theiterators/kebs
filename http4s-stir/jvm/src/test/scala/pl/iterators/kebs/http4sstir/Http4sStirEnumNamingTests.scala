@@ -5,7 +5,8 @@ import pl.iterators.stir.unmarshalling.FromStringUnmarshaller
 import pl.iterators.stir.testkit.{RouteTestTimeout, ScalatestRouteTest}
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
 import pl.iterators.kebs.http4sstir.matchers.KebsHttp4sStirMatchers
-import pl.iterators.kebs.http4sstir.unmarshallers.{KebsHttp4sStirEnumUnmarshallers, KebsHttp4sStirUnmarshallers}
+import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+import pl.iterators.kebs.http4sstir.enums.KebsHttp4sStirEnums
 import pl.iterators.kebs.testkit.EnumNamingSpec
 import pl.iterators.kebs.testkit.EnumNamingSpec.Shade
 
@@ -16,7 +17,7 @@ class Http4sStirEnumNamingTests extends EnumNamingSpec with Directives with Scal
   implicit val routeTestTimeout: RouteTestTimeout    = RouteTestTimeout(5.seconds)
   implicit def runtime: cats.effect.unsafe.IORuntime = cats.effect.unsafe.IORuntime.global
 
-  private def wire(protocol: KebsHttp4sStirEnumUnmarshallers): Wire = {
+  private def wire(protocol: KebsHttp4sStirEnums): Wire = {
     import protocol._
     wireOf(parameter("shade".as[Shade])(shade => complete(shade.name)))
   }
@@ -32,26 +33,26 @@ class Http4sStirEnumNamingTests extends EnumNamingSpec with Directives with Scal
   }
 
   override protected def writes: Boolean             = false
-  protected def default: Wire                        = wire(new KebsHttp4sStirEnumUnmarshallers {})
-  protected def configured(naming: EnumNaming): Wire = wire(new KebsHttp4sStirEnumUnmarshallers {
+  protected def default: Wire                        = wire(new KebsHttp4sStirEnums {})
+  protected def configured(naming: EnumNaming): Wire = wire(new KebsHttp4sStirEnums {
     override def kebsEnumNaming: EnumNaming = naming
   })
-  protected def usage(naming: EnumNaming): Wire = wire(new KebsHttp4sStirEnumUnmarshallers {
+  protected def usage(naming: EnumNaming): Wire = wire(new KebsHttp4sStirEnums {
     override def kebsEnumNaming: EnumNaming      = elsewhere
     override def kebsQueryEnumNaming: EnumNaming = naming
   })
 
   protected def own(naming: EnumNaming): Wire = {
-    object Own extends KebsHttp4sStirEnumUnmarshallers {
+    object Own extends KebsHttp4sStirEnums {
       override def kebsEnumNaming: EnumNaming                       = elsewhere
-      implicit val shadeUnmarshaller: FromStringUnmarshaller[Shade] = namedEnumUnmarshaller(Shade.enumLike, naming)
+      implicit val shadeUnmarshaller: FromStringUnmarshaller[Shade] = namedEnumUnmarshaller[Shade](naming)
     }
     import Own._
     wireOf(parameter("shade".as[Shade])(shade => complete(shade.name)))
   }
 
   test("one object names path segments and parameters differently") {
-    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsHttp4sStirMatchers {
+    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnums with KebsHttp4sStirMatchers {
       override def kebsPathEnumNaming: EnumNaming  = EnumNaming.kebabCase
       override def kebsQueryEnumNaming: EnumNaming = EnumNaming.snakeCase
     }
@@ -64,7 +65,7 @@ class Http4sStirEnumNamingTests extends EnumNamingSpec with Directives with Scal
   }
 
   test("parameters and path segments of one object share its kebsEnumNaming") {
-    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsHttp4sStirMatchers {
+    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnums with KebsHttp4sStirMatchers {
       override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
     }
     import Api._
@@ -74,7 +75,7 @@ class Http4sStirEnumNamingTests extends EnumNamingSpec with Directives with Scal
   }
 
   test("enumUnmarshaller does not use the object's kebsEnumNaming") {
-    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers {
+    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnums {
       override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
     }
     import Api._

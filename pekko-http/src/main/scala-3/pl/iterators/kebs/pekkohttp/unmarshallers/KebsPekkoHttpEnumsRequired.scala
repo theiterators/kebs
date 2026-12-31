@@ -6,7 +6,7 @@ import pl.iterators.kebs.core.enums.{EnumLike, IsValueEnum}
 private[pekkohttp] trait KebsPekkoHttpValueEnumsRequired {
   inline implicit def kebsValueEnumUnmarshallerRequired[E: IsValueEnum]: FromStringUnmarshaller[E] =
     scala.compiletime.error(
-      "No FromStringUnmarshaller of this value enum in scope: mix in KebsPekkoHttpValueEnumUnmarshallers to read it by its value, which has to be a String, Int, Long, Short or Byte, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
+      "No FromStringUnmarshaller of this value enum in scope: mix in KebsPekkoHttpValueEnums to read it by its value, which has to be a String, Int, Long, Short or Byte, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
     )
 }
 
@@ -16,6 +16,6 @@ private[pekkohttp] trait KebsPekkoHttpValueEnumsRequired {
 private[pekkohttp] trait KebsPekkoHttpEnumsRequired extends KebsPekkoHttpValueEnumsRequired {
   inline implicit def kebsEnumUnmarshallerRequired[E: EnumLike]: FromStringUnmarshaller[E] =
     scala.compiletime.error(
-      "No FromStringUnmarshaller of this enum in scope: mix in KebsPekkoHttpEnumUnmarshallers to read it by its name, or KebsPekkoHttpValueEnumUnmarshallers if it is a value enum, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
+      "No FromStringUnmarshaller of this enum in scope: mix in KebsPekkoHttpEnums to read it by its name, or KebsPekkoHttpValueEnums if it is a value enum, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
     )
 }

@@ -13,10 +13,10 @@ class CirceEnumVariantTests extends AnyFunSuite with Matchers {
   object Uppercase extends KebsCirce with KebsCirceEnumsUppercase with KebsCirceValueEnums
   object Lowercase extends KebsCirce with KebsCirceEnumsLowercase with KebsCirceValueEnums
   object Renaming  extends KebsCirceEnumsUppercase {
-    override def namedEnumDecoder[E](`enum`: EnumLike[E], naming: EnumNaming): Decoder[E] =
-      super.namedEnumDecoder(`enum`, EnumNaming.screamingSnakeCase)
-    override def namedEnumEncoder[E](`enum`: EnumLike[E], naming: EnumNaming): Encoder[E] =
-      super.namedEnumEncoder(`enum`, EnumNaming.screamingSnakeCase)
+    override def namedEnumDecoder[E](naming: EnumNaming)(implicit `enum`: EnumLike[E]): Decoder[E] =
+      super.namedEnumDecoder(EnumNaming.screamingSnakeCase)(`enum`)
+    override def namedEnumEncoder[E](naming: EnumNaming)(implicit `enum`: EnumLike[E]): Encoder[E] =
+      super.namedEnumEncoder(EnumNaming.screamingSnakeCase)(`enum`)
   }
 
   private val paint = Paint(Color.DarkBlue, Level.High)
