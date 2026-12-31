@@ -177,14 +177,14 @@ val slick       = "com.typesafe.slick"  %% "slick"           % "3.6.1"
 val playJson    = Def.setting("org.playframework" %%% "play-json" % "3.0.6")
 val slickPg     = "com.github.tminglei" %% "slick-pg"        % "0.23.1"
 val doobie      = "org.typelevel"       %% "doobie-core"     % "1.0.0-RC14"
-val h2          = "com.h2database"       % "h2"              % "2.5.252"
+val h2          = "com.h2database"       % "h2"              % "2.6.260"
 val doobiePg    = "org.typelevel"       %% "doobie-postgres" % "1.0.0-RC14"
 val sprayJson   = "io.spray"            %% "spray-json"      % "1.3.6"
 val circeV      = "0.14.17"
 val circe       = Def.setting("io.circe" %%% "circe-core" % circeV)
 val circeParser = Def.setting("io.circe" %%% "circe-parser" % circeV)
 
-val jsoniterV      = "2.43.0"
+val jsoniterV      = "2.45.0"
 val jsoniter       = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %%% "jsoniter-scala-core" % jsoniterV)
 val jsoniterMacros = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %%% "jsoniter-scala-macros" % jsoniterV)
 
@@ -192,9 +192,9 @@ val jsonschema = "com.github.andyglow" %% "scala-jsonschema" % "0.7.11"
 
 val enumeratum = Def.setting("com.beachape" %%% "enumeratum" % "1.9.9")
 
-val pekkoVersion       = "2.0.0"
+val pekkoVersion       = "2.1.0"
 val pekkoHttpVersion   = "2.0.1"
-val pekkoHttpJsonV     = "2.0.0"
+val pekkoHttpJsonV     = "4.1.0"
 val pekkoStream        = "org.apache.pekko"     %% "pekko-stream"              % pekkoVersion
 val pekkoStreamTestkit = "org.apache.pekko"     %% "pekko-stream-testkit"      % pekkoVersion
 val pekkoHttp          = "org.apache.pekko"     %% "pekko-http"                % pekkoHttpVersion
@@ -206,7 +206,7 @@ val pekkoHttpJsoniter  = "com.github.pjfanning" %% "pekko-http-jsoniter-scala" %
 val http4sVersion = "0.23.39"
 val http4s        = Def.setting("org.http4s" %%% "http4s-dsl" % http4sVersion)
 
-val http4sStirVersion = "0.7.1"
+val http4sStirVersion = "0.7.2"
 val http4sStir        = Def.setting("pl.iterators" %%% "http4s-stir" % http4sStirVersion)
 val http4sStirTestkit = Def.setting("pl.iterators" %%% "http4s-stir-testkit" % http4sStirVersion)
 
