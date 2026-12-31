@@ -143,6 +143,8 @@ object JsonProtocol extends KebsCirce with KebsCirceEnums with KebsCirceValueEnu
 import JsonProtocol._
 ```
 
+One object for a service is the simplest. Where you import several into one scope, give each trait to [one of them only](core-concepts.md#objects-of-your-own).
+
 The objects that kebs offered for import still work. They are deprecated, and kebs 4 will not have them:
 
 - the package objects of the modules: `pl.iterators.kebs.circe._`, `sprayjson._`, `playjson._`, `jsoniter._`, `doobie._`, `baklava.params._` and `baklava.schema._`, each with its `enums._`; `enums._` and `enumeratum._`; `http4s._`, `pureconfig._`, `tagged.circe._`, `core.support._`; `matchers._` and `unmarshallers._` of `pekkohttp` and `http4sstir`
@@ -251,7 +253,7 @@ Import one protocol per scope. Two of them cancel each other's implicits, and th
 ## New in kebs 3
 
 - [JSON derivation](json.md) on both Scala versions in all four modules: sealed hierarchies, recursive types, naming, discriminators, default values, `@fieldName`, `@transientField`
-- [naming styles](enums.md#naming-styles) for enums, set in one place for every module: `kebsEnumNaming`
+- [naming styles](enums.md#naming-styles) for enums, set in one place for every module: `kebsEnumNaming`. Each place has a trait, so an object of its own can [name it differently](enums.md#different-names-in-different-places): `KebsHttp4sPathVars`, `KebsBaklavaEnumsPathParams` and so on
 - `AnyVal` case classes on Scala 3 (kebs 2 did not compile them), written as the wrapped value with `CaseClass1ToValueClass`
 - [explicit derivation](json.md#explicit-derivation) with the same names in all JSON modules (`derive*`), and semi-automatic protocols (`KebsCirceSemiauto` and so on) that derive nothing implicitly
 - [value classes per type](core-concepts.md#valueclasslikevc-f1): `derives ValueClass` (Scala 3) or an implicit `ValueClass.derived` in the companion, instead of `CaseClass1ToValueClass` for a whole scope

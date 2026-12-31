@@ -2,9 +2,12 @@ package pl.iterators.kebs.baklava
 
 import pl.iterators.baklava._
 import pl.iterators.kebs.baklava.params.enums.{
+  KebsBaklavaEnumsHeaders,
   KebsBaklavaEnumsLowercaseParams,
   KebsBaklavaEnumsParams,
   KebsBaklavaEnumsParamsBase,
+  KebsBaklavaEnumsPathParams,
+  KebsBaklavaEnumsQueryParams,
   KebsBaklavaEnumsUppercaseParams
 }
 import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
@@ -36,5 +39,19 @@ class BaklavaEnumNamingTests extends EnumNamingSpec {
     implicitly[Schema[Shade]].`enum` shouldBe Some(Set("RED", "DARK_BLUE", "MB"))
     implicitly[ToQueryParam[Shade]].apply(Shade.DarkBlue) shouldBe Seq("DARK_BLUE")
     implicitly[ToHeader[Shade]].apply(Shade.DarkBlue) shouldBe Some("DARK_BLUE")
+  }
+
+  test("path parameters, query parameters and headers of different objects are named differently") {
+    object Paths   extends KebsBaklavaEnumsPathParams  { override def kebsEnumNaming: EnumNaming = EnumNaming.kebabCase          }
+    object Queries extends KebsBaklavaEnumsQueryParams { override def kebsEnumNaming: EnumNaming = EnumNaming.snakeCase          }
+    object Headers extends KebsBaklavaEnumsHeaders     { override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase }
+    import Paths._
+    import Queries._
+    import Headers._
+    implicitly[ToPathParam[Shade]].apply(Shade.DarkBlue) shouldBe "dark-blue"
+    implicitly[ToQueryParam[Shade]].apply(Shade.DarkBlue) shouldBe Seq("dark_blue")
+    implicitly[ToHeader[Shade]].apply(Shade.DarkBlue) shouldBe Some("DARK_BLUE")
+    implicitly[ToHeader[Shade]].unapply("DARK_BLUE") shouldBe Some(Shade.DarkBlue)
+    implicitly[ToHeader[Shade]].unapply("dark-blue") shouldBe None
   }
 }

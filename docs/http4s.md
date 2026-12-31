@@ -94,6 +94,8 @@ The same object also provides automatic `QueryParamDecoder` instances for:
 
 Enums are read by name, here and in `EnumString`, as [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsHttp4s` says.
 
+`KebsHttp4s` is two traits: `KebsHttp4sPathVars`, the path segment matchers, and `KebsHttp4sQueryParamDecoders`. Mix them into objects of their own where the two are [named differently](enums.md#different-names-in-different-places).
+
 ```scala mdoc:compile-only
 object AgeQueryParamMatcher extends QueryParamDecoderMatcher[Age]("age")
 object ColorQueryParamMatcher extends ValidatingQueryParamDecoderMatcher[Color]("color")
