@@ -528,6 +528,7 @@ lazy val pekkoHttpSupport = project
     moduleName  := "kebs-pekko-http"
   )
   .settings(deprecatedModulesTestSettings *)
+  .settings(snippetCompilerSettings *)
 
 lazy val http4sSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .withoutSuffixFor(JVMPlatform)
@@ -568,6 +569,7 @@ lazy val http4sStirSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
   .jvmSettings(
     libraryDependencies += http4sStirTestkit.value % "test"
   )
+  .jvmSettings(snippetCompilerSettings *)
   .settings(publishSettings *)
   .settings(
     description := "Automatic generation of http4s-stir deserializers for 1-element case classes, opaque and tagged types",

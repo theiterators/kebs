@@ -139,7 +139,9 @@ object Unmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnum
 import Unmarshallers._
 ```
 
-They provide `FromStringUnmarshaller` for value classes and instance types, for enums, and for value enums. Works with `parameters`, `formFields`, and `entity` directives:
+They provide `FromStringUnmarshaller` for value classes and instance types, for enums, and for value enums. Works with `parameters`, `formFields`, and `entity` directives.
+
+Without the trait of its kind, an enum parameter does not compile: `KebsHttp4sStirUnmarshallers` reports it, and the error names the trait to mix in, so that the parameter is not read by whatever else fits. An unmarshaller of your own takes the place of the trait where it is in scope, defined there or imported. One in the companion of the enum has to be imported: the compiler looks at companions last, so the error comes before it, as the unmarshaller of kebs did in kebs 2.
 
 ```scala mdoc:invisible
 import java.time.YearMonth

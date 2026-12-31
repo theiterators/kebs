@@ -14,33 +14,24 @@ import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Rank, Size}
 
 import scala.util.Try
 
+// what each trait leaves out is in PekkoHttpEnumRequiredTests
 class PekkoHttpEnumTraitsTests extends AnyFunSuite with Matchers with ScalatestRouteTest with ScalaFutures {
-  object ValueClasses extends KebsPekkoHttpUnmarshallers
-  object Names        extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers
-  object Values       extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers
-  object Both         extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers
+  object Names  extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers
+  object Values extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers
+  object Both   extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers
 
   private def unmarshalled[A](raw: String)(implicit unmarshaller: FromStringUnmarshaller[A]): Option[A] =
     Try(unmarshaller(raw).futureValue).toOption
 
-  test("KebsPekkoHttpUnmarshallers alone has no unmarshallers of enums") {
-    import ValueClasses._
-    "implicitly[FromStringUnmarshaller[Color]]" shouldNot typeCheck
-    "implicitly[FromStringUnmarshaller[Level]]" shouldNot typeCheck
-    "implicitly[FromStringUnmarshaller[Grade]]" shouldNot typeCheck
-  }
-
   test("KebsPekkoHttpEnumUnmarshallers adds those of enums") {
     import Names._
     unmarshalled[Color]("darkblue") shouldBe Some(Color.DarkBlue)
-    "implicitly[FromStringUnmarshaller[Level]]" shouldNot typeCheck
   }
 
   test("KebsPekkoHttpValueEnumUnmarshallers adds those of value enums") {
     import Values._
     unmarshalled[Level]("2") shouldBe Some(Level.High)
     unmarshalled[Grade]("b") shouldBe Some(Grade.B)
-    "implicitly[FromStringUnmarshaller[Color]]" shouldNot typeCheck
   }
 
   test("entries with a name and a value are read by value where both traits are mixed in") {

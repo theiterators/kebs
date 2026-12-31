@@ -7,7 +7,7 @@ import pl.iterators.stir.unmarshalling.PredefinedFromStringUnmarshallers._
 import cats.effect.IO
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
-trait KebsHttp4sStirEnumUnmarshallers extends _root_.pl.iterators.kebs.core.enums.KebsQueryEnumNaming {
+trait KebsHttp4sStirEnumUnmarshallers extends _root_.pl.iterators.kebs.core.enums.KebsQueryEnumNaming with KebsHttp4sStirEnumsRequired {
   final def enumUnmarshaller[E](`enum`: EnumLike[E]): FromStringUnmarshaller[E] = namedEnumUnmarshaller(`enum`, EnumNaming.default)
 
   final def namedEnumUnmarshaller[E](`enum`: EnumLike[E], naming: EnumNaming): FromStringUnmarshaller[E] = {
@@ -24,7 +24,7 @@ trait KebsHttp4sStirEnumUnmarshallers extends _root_.pl.iterators.kebs.core.enum
     namedEnumUnmarshaller(ev, kebsQueryEnumNaming)
 }
 
-private[http4sstir] trait LowerPriorityKebsHttp4sStirValueEnumUnmarshallers {
+private[http4sstir] trait LowerPriorityKebsHttp4sStirValueEnumUnmarshallers extends KebsHttp4sStirEnumsRequired {
   final def valueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E]): Unmarshaller[V, E] = Unmarshaller { v =>
     `enum`.values.find(e => e.value == v) match {
       case Some(enumEntry) => IO.pure(enumEntry)
@@ -76,7 +76,7 @@ trait KebsHttp4sStirUnmarshallers extends LowPriorityKebsHttp4sStirUnmarshallers
     fsu andThen kebsInstancesUnmarshaller(ico)
 }
 
-private[http4sstir] trait LowPriorityKebsHttp4sStirUnmarshallers {
+private[http4sstir] trait LowPriorityKebsHttp4sStirUnmarshallers extends KebsHttp4sStirEnumsRequired {
   implicit def kebsInstancesUnmarshaller[A, B](implicit ico: InstanceConverter[B, A]): Unmarshaller[A, B] =
     eitherUnmarshaller(InstanceConverter.reading(ico))
 

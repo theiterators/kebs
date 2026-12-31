@@ -7,7 +7,7 @@ import org.apache.pekko.http.scaladsl.unmarshalling.PredefinedFromStringUnmarsha
 import org.apache.pekko.http.scaladsl.util.FastFuture
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
-trait KebsPekkoHttpEnumUnmarshallers extends _root_.pl.iterators.kebs.core.enums.KebsQueryEnumNaming {
+trait KebsPekkoHttpEnumUnmarshallers extends _root_.pl.iterators.kebs.core.enums.KebsQueryEnumNaming with KebsPekkoHttpEnumsRequired {
   final def enumUnmarshaller[E](`enum`: EnumLike[E]): FromStringUnmarshaller[E] = namedEnumUnmarshaller(`enum`, EnumNaming.default)
 
   final def namedEnumUnmarshaller[E](`enum`: EnumLike[E], naming: EnumNaming): FromStringUnmarshaller[E] = {
@@ -24,7 +24,7 @@ trait KebsPekkoHttpEnumUnmarshallers extends _root_.pl.iterators.kebs.core.enums
     namedEnumUnmarshaller(ev, kebsQueryEnumNaming)
 }
 
-private[pekkohttp] trait LowerPriorityKebsPekkoHttpValueEnumUnmarshallers {
+private[pekkohttp] trait LowerPriorityKebsPekkoHttpValueEnumUnmarshallers extends KebsPekkoHttpEnumsRequired {
   final def valueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](`enum`: ValueEnumLike[V, E]): Unmarshaller[V, E] = Unmarshaller {
     _ => v =>
       `enum`.values.find(e => e.value == v) match {
@@ -62,7 +62,8 @@ trait KebsPekkoHttpValueEnumUnmarshallers extends LowerPriorityKebsPekkoHttpValu
     byteFromStringUnmarshaller andThen valueEnumUnmarshaller(ev)
 }
 
-// value classes and types with a converter; enums come with KebsPekkoHttpEnumUnmarshallers and KebsPekkoHttpValueEnumUnmarshallers
+// value classes and types with a converter; enums come with KebsPekkoHttpEnumUnmarshallers and KebsPekkoHttpValueEnumUnmarshallers,
+// and without them an enum does not compile
 trait KebsPekkoHttpUnmarshallers extends LowPriorityKebsPekkoHttpUnmarshallers {
   implicit def kebsFromStringUnmarshaller[A, B](implicit
       rep: ValueClassLike[B, A],
@@ -77,7 +78,7 @@ trait KebsPekkoHttpUnmarshallers extends LowPriorityKebsPekkoHttpUnmarshallers {
     fsu andThen kebsInstancesUnmarshaller(ico)
 }
 
-private[pekkohttp] trait LowPriorityKebsPekkoHttpUnmarshallers {
+private[pekkohttp] trait LowPriorityKebsPekkoHttpUnmarshallers extends KebsPekkoHttpEnumsRequired {
   implicit def kebsInstancesUnmarshaller[A, B](implicit ico: InstanceConverter[B, A]): Unmarshaller[A, B] =
     eitherUnmarshaller(InstanceConverter.reading(ico))
 
