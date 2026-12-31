@@ -166,4 +166,4 @@ assert(ConfigSource.string("mode = fast").load[NoEnumTraitChecks.Settings].isLef
 assert(ConfigSource.string("mode { type = fast }").load[NoEnumTraitChecks.Settings] == Right(NoEnumTraitChecks.Settings(Mode.Fast)))
 ```
 
-The compiler reports nothing, and kebs cannot: the derivation is PureConfig's. In JSON, where the derivation is kebs', the same mistake is a [warning](enums.md#enums-in-a-module).
+The compiler reports nothing: the derivation is PureConfig's. On Scala 2 it is so with `pureconfig.generic.auto._`. In JSON, where the derivation is kebs', the same mistake is a compile [error](enums.md#enums-in-a-module).

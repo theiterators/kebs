@@ -140,7 +140,7 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 ## Modules
 
 - **kebs-akka-http is gone.** Use [kebs-pekko-http](pekko-http.md), or stay on kebs 2.
-- **kebs-pekko-http** is built on pekko 2.0 and pekko-http 2.0. For pekko 1, stay on kebs 2.
+- **kebs-pekko-http** is built on pekko 2.1 and pekko-http 2.0. For pekko 1, stay on kebs 2.
 - **kebs-baklava** is built on baklava 2.4, as kebs 2.3 was. Move all baklava modules and the baklava sbt plugin to 2.4 or newer: kebs-baklava brings baklava-core 2.4, which would otherwise be mixed with the older versions of the others.
 - **kebs-doobie** needs doobie 1.0.0-RC14, whose organization is `org.typelevel` and package `org.typelevel.doobie`.
 - **The integration modules bring only kebs-core.** If you import from `pl.iterators.kebs.enums`, `.enumeratum` or `.instances`, add `kebs-enum`, `kebs-enumeratum` or `kebs-instances` to your build. Enums need neither of the first two once the [support traits are taken out](#enums-are-found-without-a-support-trait). In kebs 2, slick, baklava and spray-json brought kebs-enumeratum; circe, play-json and scalacheck kebs-enum; pekko-http both; doobie all three; http4s and http4s-stir kebs-instances.
@@ -173,6 +173,12 @@ Kebs 2 remains for older versions, on the `series/2.x` branch.
 - **pureconfig:** a type with an `InstanceConverter`, and enums and value enums where `KebsPureConfigEnums` and `KebsPureConfigValueEnums` are mixed in, are read and written by kebs, also if PureConfig or the companion has an instance. To keep another instance, define it as an implicit `ConfigReader` and `ConfigWriter` in the object that extends `KebsPureConfig`.
 
 ## Source changes
+
+Most of what follows is deprecation, and the steps can be taken one at a time, each of them compiling:
+
+1. **Upgrade and compile.** Code of kebs 2 compiles with deprecation warnings, apart from what [Modules](#modules) and the sections of the modules below list. Keep the support traits (`KebsEnum`, `KebsEnumeratum` and so on) for now: with them the enums are those of kebs 2.
+2. **Clear the deprecations of objects and presets:** [an object of your own](#the-objects-to-import-from-are-deprecated) instead of the imports, [its members](#the-presets-are-deprecated) instead of the presets, [the two enum traits](#slick-two-enum-traits) in slick.
+3. **Take the support traits out** last, and on its own: it is [a change to check](#enums-are-found-without-a-support-trait), not a rename.
 
 ### The objects to import from are deprecated
 
