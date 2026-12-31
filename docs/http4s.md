@@ -37,7 +37,7 @@ import pl.iterators.kebs.core.valueclasses.ValueClass
 ```
 
 ```scala mdoc:silent
-import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sEnumQueryParamDecoders}
+import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sEnums}
 import pl.iterators.kebs.instances.KebsInstances
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
 import pl.iterators.kebs.opaque.Opaque
@@ -52,7 +52,7 @@ object Domain {
 }
 import Domain._
 
-object Http extends KebsHttp4s with KebsHttp4sEnumQueryParamDecoders
+object Http extends KebsHttp4s with KebsHttp4sEnums
     with KebsInstances with InstantEpochMilliLong // Instant as epoch millis
 import Http.{given, *}
 
@@ -90,11 +90,11 @@ Each of these gives a `PathVar[T]`:
 - Any type with a `ValueClassLike` (value classes, opaque types, tagged types declared with [`@tagged`](tagged.md#code-generation-with-tagged))
 - Any type with an `InstanceConverter` (java.time types, UUID, etc.)
 
-Two more traits add those for enums, [as in every module](enums.md#enums-in-a-module): `KebsHttp4sEnumQueryParamDecoders` for a type with an `EnumLike`, read by name, and `KebsHttp4sValueEnumQueryParamDecoders` for a type with a `ValueEnumLike`, read by value. The path variables need neither.
+Two more traits add those for enums, [as in every module](enums.md#enums-in-a-module): `KebsHttp4sEnums` for a type with an `EnumLike`, read by name, and `KebsHttp4sValueEnums` for a type with a `ValueEnumLike`, read by value. The path variables need neither.
 
-Enums are read by name as [`kebsEnumNaming`](enums.md#naming-styles) says: that of the object with `KebsHttp4sEnumQueryParamDecoders` in a query, and that of the object with `KebsHttp4s` in `EnumString`. In one object they are the same, unless you override [`kebsPathEnumNaming` or `kebsQueryEnumNaming`](enums.md#different-names-in-different-places). [One enum that is named differently](enums.md#one-enum-that-is-named-differently) gets a decoder of its own, made with `namedEnumQueryParamDecoder`, and `NamedEnumString` in a path.
+Enums are read by name as [`kebsEnumNaming`](enums.md#naming-styles) says: that of the object with `KebsHttp4sEnums` in a query, and that of the object with `KebsHttp4s` in `EnumString`. In one object they are the same, unless you override [`kebsPathEnumNaming` or `kebsQueryEnumNaming`](enums.md#different-names-in-different-places). [One enum that is named differently](enums.md#one-enum-that-is-named-differently) gets a decoder of its own, made with `namedEnumQueryParamDecoder`, and `NamedEnumString` in a path.
 
-The path variables alone are `KebsHttp4sPathVars`. Mix it and `KebsHttp4sEnumQueryParamDecoders` into objects of their own where the two are [named differently](enums.md#different-names-in-different-places).
+The path variables alone are `KebsHttp4sPathVars`. Mix it and `KebsHttp4sEnums` into objects of their own where the two are [named differently](enums.md#different-names-in-different-places).
 
 ```scala mdoc:compile-only
 object AgeQueryParamMatcher extends QueryParamDecoderMatcher[Age]("age")
