@@ -2,7 +2,8 @@ package kebstest
 
 import org.http4s.{QueryParamDecoder, QueryParameterValue}
 import pl.iterators.kebs.core.enums.EnumNaming
-import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sEnums, KebsHttp4sPathVars, PathVar}
+import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sPathVars, PathVar}
+import pl.iterators.kebs.http4s.enums.KebsHttp4sEnums
 import pl.iterators.kebs.testkit.EnumNamingSpec
 import pl.iterators.kebs.testkit.EnumNamingSpec.Shade
 
@@ -30,7 +31,7 @@ class Http4sEnumNamingTests extends EnumNamingSpec {
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsHttp4sEnums {
       override def kebsEnumNaming: EnumNaming             = elsewhere
-      implicit val shadeDecoder: QueryParamDecoder[Shade] = namedEnumQueryParamDecoder(Shade.enumLike, naming)
+      implicit val shadeDecoder: QueryParamDecoder[Shade] = namedEnumQueryParamDecoder[Shade](naming)
     }
     import Own._
     wireOf(implicitly[QueryParamDecoder[Shade]])

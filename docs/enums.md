@@ -7,13 +7,12 @@ title: Enums
 
 ```scala mdoc:invisible
 import io.circe.{Decoder, Encoder}
-import pl.iterators.kebs.baklava.params.enums.KebsBaklavaEnumsParams
-import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
+import pl.iterators.kebs.baklava.enums.KebsBaklavaEnums
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.circe.enums.KebsCirceEnums
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, KebsEnumNaming}
-import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers
-import pl.iterators.kebs.pekkohttp.unmarshallers.{KebsPekkoHttpEnumUnmarshallers, KebsPekkoHttpUnmarshallers}
+import pl.iterators.kebs.pekkohttp.KebsPekkoHttp
+import pl.iterators.kebs.pekkohttp.enums.KebsPekkoHttpEnums
 
 enum Shade { case DarkBlue }
 ```
@@ -57,7 +56,7 @@ Two kinds of packages are called `enums`:
 | Package | What it has | Artifact |
 |---|---|---|
 | `pl.iterators.kebs.core.enums` | the type classes the modules read, and the instances kebs finds: `EnumLike`, `ValueEnumLike` (with `ValueEnumLikeEntry`), and the [naming](#naming-styles): `EnumNaming`, `KebsEnumNaming` | `kebs-core`, comes with every module |
-| `pl.iterators.kebs.<module>.enums` | what the module makes of them (JSON codecs, `Meta`s, schemas, readers): `circe.enums`, `sprayjson.enums`, `playjson.enums`, `jsoniter.enums`, `doobie.enums`, `pureconfig.enums`, `baklava.params.enums`, `baklava.schema.enums` | the module's own, such as `kebs-circe` |
+| `pl.iterators.kebs.<module>.enums` | what the module makes of them (JSON codecs, `Meta`s, schemas, readers): `circe.enums`, `sprayjson.enums`, `playjson.enums`, `jsoniter.enums`, `doobie.enums`, `pureconfig.enums`, `pekkohttp.enums`, `http4sstir.enums`, `http4s.enums`, `baklava.enums` | the module's own, such as `kebs-circe` |
 
 ```scala mdoc:invisible
 object EnumPackages {
@@ -70,18 +69,19 @@ object EnumPackages {
     classOf[jsoniter.enums.KebsJsoniterEnums], classOf[jsoniter.enums.KebsJsoniterValueEnums],
     classOf[doobie.enums.KebsDoobieEnums], classOf[doobie.enums.KebsDoobieValueEnums],
     classOf[pureconfig.enums.KebsPureConfigEnums], classOf[pureconfig.enums.KebsPureConfigValueEnums],
+    classOf[baklava.enums.KebsBaklavaEnums], classOf[baklava.enums.KebsBaklavaValueEnums],
     classOf[baklava.params.enums.KebsBaklavaEnumsParams], classOf[baklava.params.enums.KebsBaklavaValueEnumsParams],
     classOf[baklava.schema.enums.KebsBaklavaEnumsSchema], classOf[baklava.schema.enums.KebsBaklavaValueEnumsSchema],
-    classOf[pekkohttp.unmarshallers.KebsPekkoHttpEnumUnmarshallers], classOf[pekkohttp.unmarshallers.KebsPekkoHttpValueEnumUnmarshallers],
-    classOf[http4sstir.unmarshallers.KebsHttp4sStirEnumUnmarshallers], classOf[http4sstir.unmarshallers.KebsHttp4sStirValueEnumUnmarshallers],
-    classOf[http4s.KebsHttp4sEnums], classOf[http4s.KebsHttp4sValueEnums]
+    classOf[pekkohttp.enums.KebsPekkoHttpEnums], classOf[pekkohttp.enums.KebsPekkoHttpValueEnums],
+    classOf[http4sstir.enums.KebsHttp4sStirEnums], classOf[http4sstir.enums.KebsHttp4sStirValueEnums],
+    classOf[http4s.enums.KebsHttp4sEnums], classOf[http4s.enums.KebsHttp4sValueEnums]
   )
 }
 ```
 
 ## Enums in a module
 
-The trait of a module (`KebsCirce`, `KebsDoobie`, `KebsPekkoHttpUnmarshallers`, `KebsHttp4s`, `KebsPureConfig`) has the instances for value classes and for types with a converter. Enums are switched on by two more traits, the same way in every module: one for enums, written by name, and one for value enums, written by value.
+The trait of a module (`KebsCirce`, `KebsDoobie`, `KebsPekkoHttp`, `KebsHttp4s`, `KebsPureConfig`) has the instances for value classes and for types with a converter. Enums are switched on by two more traits, the same way in every module: one for enums, written by name, and one for value enums, written by value.
 
 | Module | Enums | Value enums |
 |---|---|---|
@@ -92,12 +92,12 @@ The trait of a module (`KebsCirce`, `KebsDoobie`, `KebsPekkoHttpUnmarshallers`, 
 | doobie | `doobie.enums.KebsDoobieEnums` | `doobie.enums.KebsDoobieValueEnums` |
 | slick | `KebsSlickEnums` | `KebsSlickValueEnums` |
 | pureconfig | `pureconfig.enums.KebsPureConfigEnums` | `pureconfig.enums.KebsPureConfigValueEnums` |
-| baklava | `baklava.params.enums.KebsBaklavaEnumsParams`, `baklava.schema.enums.KebsBaklavaEnumsSchema` | `baklava.params.enums.KebsBaklavaValueEnumsParams`, `baklava.schema.enums.KebsBaklavaValueEnumsSchema` |
-| pekko-http | `pekkohttp.unmarshallers.KebsPekkoHttpEnumUnmarshallers` | `pekkohttp.unmarshallers.KebsPekkoHttpValueEnumUnmarshallers` |
-| http4s-stir | `http4sstir.unmarshallers.KebsHttp4sStirEnumUnmarshallers` | `http4sstir.unmarshallers.KebsHttp4sStirValueEnumUnmarshallers` |
-| http4s | `http4s.KebsHttp4sEnums` | `http4s.KebsHttp4sValueEnums` |
+| baklava | `baklava.enums.KebsBaklavaEnums` | `baklava.enums.KebsBaklavaValueEnums` |
+| pekko-http | `pekkohttp.enums.KebsPekkoHttpEnums` | `pekkohttp.enums.KebsPekkoHttpValueEnums` |
+| http4s-stir | `http4sstir.enums.KebsHttp4sStirEnums` | `http4sstir.enums.KebsHttp4sStirValueEnums` |
+| http4s | `http4s.enums.KebsHttp4sEnums` | `http4s.enums.KebsHttp4sValueEnums` |
 
-All are in `pl.iterators.kebs`, except those of slick: they are members of `KebsSlickSupport`, for the `API` trait of the [profile](slick.md#enum-support).
+All are in `pl.iterators.kebs`, in the `enums` package of their module, and are named `Kebs<Module>Enums` and `Kebs<Module>ValueEnums`. Those of slick are members of `KebsSlickSupport`, for the `API` trait of the [profile](slick.md#enum-support). Those of baklava are two traits each, one for [parameters and one for schemas](baklava.md).
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.doobie.KebsDoobie
@@ -132,7 +132,7 @@ A parameter in [pekko-http](pekko-http.md#unmarshallers) and [http4s-stir](http4
 Two things are different:
 
 - What you call by name needs no trait: the path matchers `.asEnum` and `.asValueEnum` of pekko-http and http4s-stir, and the path variables `EnumString` and `ValueEnumInt` of http4s.
-- **kebs-scalacheck** generates enums from their entries with `KebsArbitrarySupport` alone.
+- **kebs-scalacheck** generates enums from their entries with `KebsScalacheck` alone.
 
 ## Naming styles
 
@@ -170,8 +170,8 @@ trait ApiEnumNaming extends KebsEnumNaming {
 }
 
 object ApiJson   extends KebsCirce with KebsCirceEnums with ApiEnumNaming
-object ApiRoutes extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpMatchers with ApiEnumNaming
-object ApiDocs   extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema with ApiEnumNaming
+object ApiRoutes extends KebsPekkoHttp with KebsPekkoHttpEnums with ApiEnumNaming
+object ApiDocs   extends KebsBaklavaEnums with ApiEnumNaming
 ```
 
 ### Different names in different places
@@ -182,7 +182,7 @@ Each usage has a member of its own, with the same name in every module. It is `k
 |---|---|---|
 | JSON | `kebsJsonEnumNaming` | `KebsCirceEnums`, `KebsSprayJsonEnums`, `KebsPlayJsonEnums`, `KebsJsoniterEnums` |
 | a path segment | `kebsPathEnumNaming` | `KebsPekkoHttpMatchers`, `KebsHttp4sStirMatchers`, `KebsHttp4sPathVars`, `KebsBaklavaEnumsPathParams` |
-| a query parameter or a form field | `kebsQueryEnumNaming` | `KebsPekkoHttpEnumUnmarshallers`, `KebsHttp4sStirEnumUnmarshallers`, `KebsHttp4sEnums`, `KebsBaklavaEnumsQueryParams` |
+| a query parameter or a form field | `kebsQueryEnumNaming` | `KebsPekkoHttpEnums`, `KebsHttp4sStirEnums`, `KebsHttp4sEnums`, `KebsBaklavaEnumsQueryParams` |
 | a header | `kebsHeaderEnumNaming` | `KebsBaklavaEnumsHeaders` |
 | a schema | `kebsSchemaEnumNaming` | `KebsBaklavaEnumsSchema` |
 | a database column | `kebsDatabaseEnumNaming` | `KebsDoobieEnums`, `KebsSlickEnums` |
@@ -192,14 +192,14 @@ One object can therefore name each of them. Where an API is in snake case and it
 
 ```scala mdoc:silent
 object Api extends KebsCirce with KebsCirceEnums
-    with KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpMatchers
-    with KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema {
+    with KebsPekkoHttp with KebsPekkoHttpEnums
+    with KebsBaklavaEnums {
   override def kebsEnumNaming: EnumNaming     = EnumNaming.snakeCase // JSON, ?shade=dark_blue, headers, the schema
   override def kebsPathEnumNaming: EnumNaming = EnumNaming.kebabCase // /shades/dark-blue
 }
 ```
 
-The value of a parameter is named by the same member in the routes and in their documentation: `kebsPathEnumNaming` is that of `KebsPekkoHttpMatchers` and of `KebsBaklavaEnumsPathParams`. `KebsBaklavaEnumsParams` is the three of baklava's parameters.
+The value of a parameter is named by the same member in the routes and in their documentation: `kebsPathEnumNaming` is that of `KebsPekkoHttpMatchers`, which `KebsPekkoHttp` has, and of `KebsBaklavaEnumsPathParams`, which `KebsBaklavaEnums` has.
 
 The schema is not: a type has one, for a body and for a parameter, and `kebsSchemaEnumNaming` names what it lists. In `Api` the schema of the path parameter therefore lists `dark_blue`, while the path has `dark-blue`. Give such a parameter a schema of its own:
 
@@ -210,7 +210,7 @@ object ShadeRoutes extends BaklavaPathParams {
   import Api._
 
   val shadeInPath: PathParam[Shade] = {
-    implicit val schema: Schema[Shade] = namedEnumSchema(implicitly[EnumLike[Shade]], kebsPathEnumNaming)
+    implicit val schema: Schema[Shade] = namedEnumSchema[Shade](kebsPathEnumNaming)
     p[Shade]("shade")
   }
 }
@@ -222,11 +222,11 @@ The members are declared in kebs-core, one trait each: `KebsJsonEnumNaming`, `Ke
 
 ### One enum that is named differently
 
-Give it an instance of its own in the object. Every place has a method that takes the enum and its naming:
+Give it an instance of its own in the object. Every place has a method that takes the naming, with the enum as its type argument:
 
 | The name is in | Method |
 |---|---|
-| JSON | `namedEnumEncoder`, `namedEnumDecoder` (circe), `namedJsonFormat` (spray-json), `namedEnumReads`, `namedEnumWrites` (play-json), `namedEnumCodec` (jsoniter) |
+| JSON | `namedEnumEncoder`, `namedEnumDecoder` (circe), `namedEnumJsonFormat` (spray-json), `namedEnumReads`, `namedEnumWrites` (play-json), `namedEnumCodec` (jsoniter) |
 | a path segment | `.asNamedEnum[T](naming)` (pekko-http, http4s-stir), `NamedEnumString[T](naming)` (http4s), `namedEnumPathParam` (baklava) |
 | a query parameter or a form field | `namedEnumUnmarshaller` (pekko-http, http4s-stir), `namedEnumQueryParamDecoder` (http4s), `namedEnumQueryParam` (baklava) |
 | a header | `namedEnumHeader` (baklava) |
@@ -238,8 +238,8 @@ They are public members of the [trait that reads the name](#different-names-in-d
 
 ```scala mdoc:silent
 object MixedNames extends KebsCirce with KebsCirceEnums {
-  implicit val shadeEncoder: Encoder[Shade] = namedEnumEncoder(implicitly[EnumLike[Shade]], EnumNaming.kebabCase)
-  implicit val shadeDecoder: Decoder[Shade] = namedEnumDecoder(implicitly[EnumLike[Shade]], EnumNaming.kebabCase)
+  implicit val shadeEncoder: Encoder[Shade] = namedEnumEncoder[Shade](EnumNaming.kebabCase)
+  implicit val shadeDecoder: Decoder[Shade] = namedEnumDecoder[Shade](EnumNaming.kebabCase)
 }
 ```
 

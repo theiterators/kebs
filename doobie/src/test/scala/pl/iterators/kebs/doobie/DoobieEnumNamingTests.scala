@@ -33,7 +33,7 @@ class DoobieEnumNamingTests extends EnumNamingSpec {
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsDoobieEnums {
       override def kebsEnumNaming: EnumNaming = elsewhere
-      implicit val shadeMeta: Meta[Shade]     = namedEnumMeta(Shade.enumLike, naming)
+      implicit val shadeMeta: Meta[Shade]     = namedEnumMeta[Shade](naming)
     }
     import Own._
     wireOf(implicitly[Meta[Shade]])
@@ -41,6 +41,6 @@ class DoobieEnumNamingTests extends EnumNamingSpec {
 
   test("the meta of one enum is made outside the object too") {
     val protocol = new KebsDoobieEnums { override def kebsEnumNaming: EnumNaming = elsewhere }
-    wireOf(protocol.namedEnumMeta(Shade.enumLike, EnumNaming.kebabCase)).write(Shade.DarkBlue) shouldBe "dark-blue"
+    wireOf(protocol.namedEnumMeta[Shade](EnumNaming.kebabCase)).write(Shade.DarkBlue) shouldBe "dark-blue"
   }
 }

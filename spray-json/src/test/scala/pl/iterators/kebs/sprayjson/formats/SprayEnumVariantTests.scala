@@ -12,8 +12,8 @@ class SprayEnumVariantTests extends AnyFunSuite with Matchers {
   object Uppercase extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnumsUppercase with KebsSprayJsonValueEnums
   object Lowercase extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnumsLowercase with KebsSprayJsonValueEnums
   object Renaming  extends KebsSprayJsonEnumsUppercase {
-    override def namedJsonFormat[E](`enum`: EnumLike[E], naming: EnumNaming): JsonFormat[E] =
-      super.namedJsonFormat(`enum`, EnumNaming.screamingSnakeCase)
+    override def namedEnumJsonFormat[E](naming: EnumNaming)(implicit `enum`: EnumLike[E]): JsonFormat[E] =
+      super.namedEnumJsonFormat(EnumNaming.screamingSnakeCase)(`enum`)
   }
 
   private val paint = Paint(Color.DarkBlue, Level.High)

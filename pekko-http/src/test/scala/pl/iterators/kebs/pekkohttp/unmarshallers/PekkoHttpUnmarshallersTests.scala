@@ -11,6 +11,7 @@ import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.http.HttpTags._
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DayOfWeekInt, YearMonthString}
+import pl.iterators.kebs.pekkohttp.enums.{KebsPekkoHttpEnums, KebsPekkoHttpValueEnums}
 import pl.iterators.kebs.testkit.enums._
 import pl.iterators.kebs.testkit.http._
 
@@ -24,8 +25,8 @@ class PekkoHttpUnmarshallersTests
     with ScalaFutures
     with Directives
     with KebsPekkoHttpUnmarshallers
-    with KebsPekkoHttpEnumUnmarshallers
-    with KebsPekkoHttpValueEnumUnmarshallers
+    with KebsPekkoHttpEnums
+    with KebsPekkoHttpValueEnums
     with URIString
     with YearMonthString
     with DayOfWeekInt

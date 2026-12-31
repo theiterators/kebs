@@ -9,7 +9,7 @@ import java.time.temporal.{ChronoUnit, TemporalAdjusters}
 import java.time._
 import java.util.concurrent.TimeUnit
 
-trait KebsArbitrarySupport extends ScalacheckInstancesSupport with PlatformArbitraries {
+trait KebsScalacheck extends ScalacheckInstancesSupport with PlatformArbitraries {
   implicit def valueClassLikeArbitrary[T, A](implicit
       rep: ValueClassLike[T, A],
       arbitrary: Arbitrary[A]
@@ -54,11 +54,14 @@ trait KebsArbitrarySupport extends ScalacheckInstancesSupport with PlatformArbit
   }
 }
 
+@deprecated("use KebsScalacheck: the old names are removed in kebs 4", "3.0.0")
+trait KebsArbitrarySupport extends KebsScalacheck
+
 @deprecated(
-  "extend the trait KebsArbitrarySupport in an object of your own and import that: the ready-made objects are removed in kebs 4",
+  "extend the trait KebsScalacheck in an object of your own and import that: the ready-made objects are removed in kebs 4",
   "3.0.0"
 )
-object KebsArbitrarySupport extends KebsArbitrarySupport
+object KebsArbitrarySupport extends KebsScalacheck
 
 // not in the companion: the traits' instances are made before the companion's own vals
 private[scalacheck] object UriGen {

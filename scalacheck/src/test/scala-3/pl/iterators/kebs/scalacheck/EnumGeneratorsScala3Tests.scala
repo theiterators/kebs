@@ -8,7 +8,7 @@ import pl.iterators.kebs.scalacheck.model.*
 import pl.iterators.kebs.testkit.enums.*
 
 class EnumGeneratorsScala3Tests extends AnyFunSuite with Matchers {
-  object Protocol extends KebsArbitrarySupport
+  object Protocol extends KebsScalacheck
   import Protocol.*
 
   private def generated[T](using arbitrary: Arbitrary[T]): Set[T] =

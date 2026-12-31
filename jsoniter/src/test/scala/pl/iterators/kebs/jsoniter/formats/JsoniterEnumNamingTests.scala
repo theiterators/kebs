@@ -30,7 +30,7 @@ class JsoniterEnumNamingTests extends EnumNamingSpec {
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsJsoniterEnums {
       override def kebsEnumNaming: EnumNaming        = elsewhere
-      implicit val shadeCodec: JsonValueCodec[Shade] = namedEnumCodec(Shade.enumLike, naming)
+      implicit val shadeCodec: JsonValueCodec[Shade] = namedEnumCodec[Shade](naming)
     }
     import Own._
     wireOf(implicitly[JsonValueCodec[Shade]])

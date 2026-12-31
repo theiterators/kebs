@@ -21,22 +21,22 @@ trait KebsSprayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJso
       }
     }
 
-  def namedJsonFormat[E](`enum`: EnumLike[E], naming: EnumNaming): JsonFormat[E] = {
+  def namedEnumJsonFormat[E](naming: EnumNaming)(implicit `enum`: EnumLike[E]): JsonFormat[E] = {
     val named = naming.applyTo(`enum`)
     enumJsonFormat[E](named, named.getName(_), naming.lookup(named, _))
   }
 
-  @deprecated("use namedJsonFormat with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
-  def lowercaseJsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.lowercase)
-  @deprecated("use namedJsonFormat with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
-  def uppercaseJsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.uppercase)
+  @deprecated("use namedEnumJsonFormat with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
+  def lowercaseJsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedEnumJsonFormat(EnumNaming.lowercase)(`enum`)
+  @deprecated("use namedEnumJsonFormat with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
+  def uppercaseJsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedEnumJsonFormat(EnumNaming.uppercase)(`enum`)
 
-  implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = namedJsonFormat(ev, kebsJsonEnumNaming)
+  implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = namedEnumJsonFormat[E](kebsJsonEnumNaming)
 }
 
 trait KebsSprayJsonEnums extends KebsSprayJsonEnumsBase {
   // not in the base: next to an imported preset, it would make a call of spray's jsonFormat ambiguous
-  def jsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.default)
+  def jsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedEnumJsonFormat(EnumNaming.default)(`enum`)
 }
 
 @deprecated(

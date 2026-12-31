@@ -4,7 +4,7 @@ import com.github.plokhotnyuk.jsoniter_scala.core.{JsonReader, JsonValueCodec, J
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
 trait KebsJsoniterEnums extends _root_.pl.iterators.kebs.core.enums.KebsJsonEnumNaming {
-  def namedEnumCodec[E](`enum`: EnumLike[E], naming: EnumNaming): JsonValueCodec[E] = {
+  def namedEnumCodec[E](naming: EnumNaming)(implicit `enum`: EnumLike[E]): JsonValueCodec[E] = {
     val named = naming.applyTo(`enum`)
     new JsonValueCodec[E] {
       def decodeValue(in: JsonReader, default: E): E = {
@@ -17,9 +17,9 @@ trait KebsJsoniterEnums extends _root_.pl.iterators.kebs.core.enums.KebsJsonEnum
     }
   }
 
-  def enumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(`enum`, EnumNaming.default)
+  def enumCodec[E](`enum`: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(EnumNaming.default)(`enum`)
 
-  implicit def enumCodecImpl[E](implicit ev: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec(ev, kebsJsonEnumNaming)
+  implicit def enumCodecImpl[E](implicit ev: EnumLike[E]): JsonValueCodec[E] = namedEnumCodec[E](kebsJsonEnumNaming)
 }
 
 trait KebsJsoniterValueEnums {

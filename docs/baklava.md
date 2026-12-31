@@ -21,20 +21,19 @@ libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 Mix the traits you need into an object, and import it where you describe your endpoints:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.baklava.params.KebsBaklavaParams
-import pl.iterators.kebs.baklava.params.enums.{KebsBaklavaEnumsParams, KebsBaklavaValueEnumsParams}
-import pl.iterators.kebs.baklava.schema.KebsBaklavaSchema
-import pl.iterators.kebs.baklava.schema.enums.{KebsBaklavaEnumsSchema, KebsBaklavaValueEnumsSchema}
+import pl.iterators.kebs.baklava.KebsBaklava
+import pl.iterators.kebs.baklava.enums.{KebsBaklavaEnums, KebsBaklavaValueEnums}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.KebsInstances
 
-object BaklavaInstances extends KebsBaklavaParams with KebsBaklavaSchema with CaseClass1ToValueClass with KebsInstances
-    with KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema
-    with KebsBaklavaValueEnumsParams with KebsBaklavaValueEnumsSchema
+object BaklavaInstances extends KebsBaklava with KebsBaklavaEnums with KebsBaklavaValueEnums
+    with CaseClass1ToValueClass with KebsInstances
 import BaklavaInstances._
 ```
 
-`KebsBaklavaParams` gives `ToQueryParam`, `ToPathParam` and `ToHeader`, and `KebsBaklavaSchema` gives `Schema`, for value classes and types with an `InstanceConverter`. The `Enums` and `ValueEnums` traits give the same for enums and value enums.
+`KebsBaklava` gives `ToQueryParam`, `ToPathParam`, `ToHeader` and `Schema` for value classes and types with an `InstanceConverter`. `KebsBaklavaEnums` and `KebsBaklavaValueEnums` give the same for enums and value enums, [as in every module](enums.md#enums-in-a-module).
+
+Each of the three is two traits, one for parameters and one for schemas, for where you want one without the other: `params.KebsBaklavaParams` and `schema.KebsBaklavaSchema`, `params.enums.KebsBaklavaEnumsParams` and `schema.enums.KebsBaklavaEnumsSchema`, `params.enums.KebsBaklavaValueEnumsParams` and `schema.enums.KebsBaklavaValueEnumsSchema`.
 
 A header value that the value class or the converter rejects, or that is not one of the enum's, is not read: `ToHeader.unapply` returns `None`.
 

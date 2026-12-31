@@ -100,22 +100,8 @@ trait KebsHttp4sQueryParamDecoders {
   ): QueryParamDecoder[T] = qpd.emap(InstanceConverter.reading(rep)(_).left.map(QueryParamFailure(_)))
 }
 
-trait KebsHttp4sEnums extends _root_.pl.iterators.kebs.core.enums.KebsQueryEnumNaming {
-  def namedEnumQueryParamDecoder[E](`enum`: EnumLike[E], naming: EnumNaming): QueryParamDecoder[E] = {
-    val named = naming.applyTo(`enum`)
-    QueryParamDecoder[String].emap(str => naming.lookup(named, str).toRight(QueryParamFailure(named.unknownNameMessage(str))))
-  }
-  implicit def enumQueryParamDecoder[E](implicit e: EnumLike[E]): QueryParamDecoder[E] = namedEnumQueryParamDecoder(e, kebsQueryEnumNaming)
-}
-
-trait KebsHttp4sValueEnums {
-  implicit def valueEnumQueryParamDecoder[V, E <: ValueEnumLikeEntry[V]](implicit
-      e: ValueEnumLike[V, E],
-      qpd: QueryParamDecoder[V]
-  ): QueryParamDecoder[E] = qpd.emap(value => e.withValueOption(value).toRight(QueryParamFailure(e.unknownValueMessage(value))))
-}
-
-// path variables, and query parameter decoders of value classes and types with a converter
+// path variables, and query parameter decoders of value classes and types with a converter; enums as query parameters
+// come with KebsHttp4sEnums and KebsHttp4sValueEnums
 trait KebsHttp4s extends KebsHttp4sPathVars with KebsHttp4sQueryParamDecoders
 
 private[http4s] object QueryParamFailure {

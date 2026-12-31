@@ -35,7 +35,7 @@ object SlickEnumTraitsTests {
     override val api: EnumAPI = new EnumAPI {}
     trait EnumAPI extends ExtPostgresAPI with ArrayImplicits with KebsBasicImplicits with KebsSlickEnums with KebsSlickValueEnums {
       implicit lazy val sizeListColumn: BaseColumnType[List[Size]] =
-        namedEnumListColumn(implicitly[EnumLike[Size]], kebsDatabaseEnumNaming)
+        namedEnumListColumn[Size](kebsDatabaseEnumNaming)
     }
   }
   object NamedListDriver extends NamedListDriver

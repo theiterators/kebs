@@ -43,8 +43,8 @@ class BaklavaEnumNamingTests extends EnumNamingSpec {
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsBaklavaEnumsParams {
       override def kebsEnumNaming: EnumNaming    = elsewhere
-      implicit val shadePath: ToPathParam[Shade] = namedEnumPathParam(Shade.enumLike, naming)
-      implicit val shadeHeader: ToHeader[Shade]  = namedEnumHeader(Shade.enumLike, naming)
+      implicit val shadePath: ToPathParam[Shade] = namedEnumPathParam[Shade](naming)
+      implicit val shadeHeader: ToHeader[Shade]  = namedEnumHeader[Shade](naming)
     }
     import Own._
     wireOf(implicitly[ToPathParam[Shade]], implicitly[ToHeader[Shade]])
@@ -52,10 +52,10 @@ class BaklavaEnumNamingTests extends EnumNamingSpec {
 
   test("the parameters and the schema of one enum are made outside the object too") {
     object Docs extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema { override def kebsEnumNaming: EnumNaming = elsewhere }
-    Docs.namedEnumQueryParam(Shade.enumLike, EnumNaming.kebabCase).apply(Shade.DarkBlue) shouldBe Seq("dark-blue")
-    Docs.namedEnumPathParam(Shade.enumLike, EnumNaming.kebabCase).apply(Shade.DarkBlue) shouldBe "dark-blue"
-    Docs.namedEnumHeader(Shade.enumLike, EnumNaming.kebabCase).apply(Shade.DarkBlue) shouldBe Some("dark-blue")
-    Docs.namedEnumSchema(Shade.enumLike, EnumNaming.kebabCase).`enum` shouldBe Some(Set("red", "dark-blue", "mb"))
+    Docs.namedEnumQueryParam[Shade](EnumNaming.kebabCase).apply(Shade.DarkBlue) shouldBe Seq("dark-blue")
+    Docs.namedEnumPathParam[Shade](EnumNaming.kebabCase).apply(Shade.DarkBlue) shouldBe "dark-blue"
+    Docs.namedEnumHeader[Shade](EnumNaming.kebabCase).apply(Shade.DarkBlue) shouldBe Some("dark-blue")
+    Docs.namedEnumSchema[Shade](EnumNaming.kebabCase).`enum` shouldBe Some(Set("red", "dark-blue", "mb"))
   }
 
   test("the schema and the parameters of one object share its kebsEnumNaming") {

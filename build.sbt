@@ -102,10 +102,11 @@ lazy val baseSettings = Seq(
     "-release",
     "17"
   ) ++ (if (tlIsScala3.value)
-          Seq("-Xmax-inlines", "64", "-Yretain-trees")
+          // sources shared with Scala 2 cannot say `using`
+          Seq("-Xmax-inlines", "64", "-Yretain-trees", "-Wconf:msg=Implicit parameters should be provided with a `using` clause:s")
         else Seq("-Xsource:3", "-Wconf:cat=scala3-migration:s")),
   // the tests use the ready-made objects, the presets, the enum support traits of kebs 2 and slick's KebsEnumImplicits too: these work until kebs 4
-  Test / scalacOptions += "-Wconf:msg=([Tt]he (ready-made objects|preset traits|preset methods|support traits of kebs 2) are|KebsEnumImplicits is) removed in kebs 4:s"
+  Test / scalacOptions += "-Wconf:msg=([Tt]he (ready-made objects|preset traits|preset methods|support traits of kebs 2|old names) are|KebsEnumImplicits is) removed in kebs 4:s"
 )
 
 lazy val commonMacroSettings = baseSettings ++ Seq(

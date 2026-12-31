@@ -37,8 +37,8 @@ class CirceEnumNamingTests extends EnumNamingSpec {
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsCirceEnums {
       override def kebsEnumNaming: EnumNaming   = elsewhere
-      implicit val shadeEncoder: Encoder[Shade] = namedEnumEncoder(Shade.enumLike, naming)
-      implicit val shadeDecoder: Decoder[Shade] = namedEnumDecoder(Shade.enumLike, naming)
+      implicit val shadeEncoder: Encoder[Shade] = namedEnumEncoder(naming)
+      implicit val shadeDecoder: Decoder[Shade] = namedEnumDecoder(naming)
     }
     import Own._
     wireOf(implicitly[Encoder[Shade]], implicitly[Decoder[Shade]])
@@ -57,7 +57,7 @@ class CirceEnumNamingTests extends EnumNamingSpec {
   }
 
   test("the message for a JSON value that is not a string lists a name of two entries once") {
-    val decoder = (new KebsCirceEnums {}).namedEnumDecoder(Shade.enumLike, EnumNaming.lowercase)
+    val decoder = (new KebsCirceEnums {}).namedEnumDecoder[Shade](EnumNaming.lowercase)
     decoder.decodeJson(Json.fromInt(1)).left.map(_.message) shouldBe Left("1 should be a string of value red, darkblue, mb")
   }
 

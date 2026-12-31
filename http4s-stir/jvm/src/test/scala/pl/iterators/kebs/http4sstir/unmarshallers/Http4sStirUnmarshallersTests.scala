@@ -12,6 +12,7 @@ import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.http.HttpTags._
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DayOfWeekInt, YearMonthString}
+import pl.iterators.kebs.http4sstir.enums.{KebsHttp4sStirEnums, KebsHttp4sStirValueEnums}
 import pl.iterators.kebs.testkit.enums._
 import pl.iterators.kebs.testkit.http._
 
@@ -25,8 +26,8 @@ class Http4sStirUnmarshallersTests
     with ScalaFutures
     with Directives
     with KebsHttp4sStirUnmarshallers
-    with KebsHttp4sStirEnumUnmarshallers
-    with KebsHttp4sStirValueEnumUnmarshallers
+    with KebsHttp4sStirEnums
+    with KebsHttp4sStirValueEnums
     with URIString
     with YearMonthString
     with DayOfWeekInt

@@ -37,7 +37,8 @@ import pl.iterators.kebs.core.valueclasses.ValueClass
 ```
 
 ```scala mdoc:silent
-import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sEnums}
+import pl.iterators.kebs.http4s.KebsHttp4s
+import pl.iterators.kebs.http4s.enums.KebsHttp4sEnums
 import pl.iterators.kebs.instances.KebsInstances
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
 import pl.iterators.kebs.opaque.Opaque
@@ -124,18 +125,17 @@ Scala 2 has no `derives` and no opaque types either: use [value classes](core-co
 
 ## kebs-http4s-stir
 
-http4s-stir provides Pekko HTTP-style directives for http4s. Kebs integrates via two packages:
+http4s-stir provides Pekko HTTP-style directives for http4s. `KebsHttp4sStir` is the whole module, the unmarshallers and the path matchers below: `object Http extends KebsHttp4sStir with KebsHttp4sStirEnums with KebsHttp4sStirValueEnums`. Each half is a trait of its own too:
 
 ### Unmarshallers
 
-Mix `KebsHttp4sStirUnmarshallers` into your routes, or into an object that you import there. `KebsHttp4sStirEnumUnmarshallers` and `KebsHttp4sStirValueEnumUnmarshallers` add enums and value enums, [as in every module](enums.md#enums-in-a-module):
+Mix `KebsHttp4sStirUnmarshallers` into your routes, or into an object that you import there. `KebsHttp4sStirEnums` and `KebsHttp4sStirValueEnums` add enums and value enums, [as in every module](enums.md#enums-in-a-module):
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.http4sstir.unmarshallers.{
-  KebsHttp4sStirEnumUnmarshallers, KebsHttp4sStirUnmarshallers, KebsHttp4sStirValueEnumUnmarshallers
-}
+import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+import pl.iterators.kebs.http4sstir.enums.{KebsHttp4sStirEnums, KebsHttp4sStirValueEnums}
 
-object Unmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsHttp4sStirValueEnumUnmarshallers
+object Unmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnums with KebsHttp4sStirValueEnums
 import Unmarshallers._
 ```
 
@@ -145,7 +145,8 @@ Without the trait of its kind, an enum parameter does not compile: `KebsHttp4sSt
 
 ```scala mdoc:invisible
 import java.time.YearMonth
-import pl.iterators.kebs.http4sstir.unmarshallers.{KebsHttp4sStirEnumUnmarshallers, KebsHttp4sStirUnmarshallers}
+import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+import pl.iterators.kebs.http4sstir.enums.KebsHttp4sStirEnums
 import pl.iterators.kebs.instances.time.YearMonthString
 import pl.iterators.stir.server.Directives._
 
@@ -153,7 +154,7 @@ enum Column { case Name, Date }
 enum SortOrder { case Asc, Desc }
 case class Offset(value: Int) derives ValueClass
 
-object StirUnmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with YearMonthString
+object StirUnmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnums with YearMonthString
 import StirUnmarshallers._
 ```
 

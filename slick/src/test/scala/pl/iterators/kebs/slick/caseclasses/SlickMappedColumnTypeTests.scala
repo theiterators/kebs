@@ -24,6 +24,19 @@ class SlickMappedColumnTypeTests extends AnyFunSuite with Matchers {
     "implicitly[BaseColumnType[Id]]" should compile
   }
 
+  // a trait and its object: an object that overrides api itself fails when it is initialized
+  trait ShortProfile extends PostgresProfile with KebsSlickSupport {
+    override val api: ShortAPI = new ShortAPI {}
+    trait ShortAPI extends JdbcAPI with KebsSlick with CaseClass1ToValueClass with pl.iterators.kebs.instances.time.YearMonthString
+  }
+  object ShortProfile extends ShortProfile
+
+  test("KebsSlick is the traits for value classes and types with a converter at once") {
+    import ShortProfile.api._
+    implicitly[BaseColumnType[Id]] should not be null
+    implicitly[BaseColumnType[java.time.YearMonth]] should not be null
+  }
+
   test("a table with a column of a value class") {
     """
       |class ATable(tag: Tag) extends Table[(Id, String, Long)](tag, "A_TABLE") {

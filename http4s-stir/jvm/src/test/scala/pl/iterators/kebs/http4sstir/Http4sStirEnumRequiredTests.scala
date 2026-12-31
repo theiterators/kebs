@@ -10,11 +10,8 @@ class Http4sStirEnumRequiredTests extends AnyFunSuite with Matchers {
     import pl.iterators.stir.server.Directives._
     import pl.iterators.stir.unmarshalling.{FromStringUnmarshaller, Unmarshaller}
     import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
-    import pl.iterators.kebs.http4sstir.unmarshallers.{
-      KebsHttp4sStirEnumUnmarshallers,
-      KebsHttp4sStirUnmarshallers,
-      KebsHttp4sStirValueEnumUnmarshallers
-    }
+    import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+    import pl.iterators.kebs.http4sstir.enums.{KebsHttp4sStirEnums, KebsHttp4sStirValueEnums}
     import pl.iterators.kebs.testkit.model._
     object Snippet {
       sealed abstract class Ratio(val value: Double) extends ValueEnumLikeEntry[Double]
@@ -34,14 +31,14 @@ class Http4sStirEnumRequiredTests extends AnyFunSuite with Matchers {
     }""")
 
   private val Main   = "KebsHttp4sStirUnmarshallers"
-  private val Names  = s"$Main with KebsHttp4sStirEnumUnmarshallers"
-  private val Values = s"$Main with KebsHttp4sStirValueEnumUnmarshallers"
-  private val Both   = s"$Names with KebsHttp4sStirValueEnumUnmarshallers"
+  private val Names  = s"$Main with KebsHttp4sStirEnums"
+  private val Values = s"$Main with KebsHttp4sStirValueEnums"
+  private val Both   = s"$Names with KebsHttp4sStirValueEnums"
 
   private val NoEnum =
-    "No FromStringUnmarshaller of this enum in scope: mix in KebsHttp4sStirEnumUnmarshallers to read it by its name, or KebsHttp4sStirValueEnumUnmarshallers if it is a value enum, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
+    "No FromStringUnmarshaller of this enum in scope: mix in KebsHttp4sStirEnums to read it by its name, or KebsHttp4sStirValueEnums if it is a value enum, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
   private val NoValueEnum =
-    "No FromStringUnmarshaller of this value enum in scope: mix in KebsHttp4sStirValueEnumUnmarshallers to read it by its value, which has to be a String, Int, Long, Short or Byte, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
+    "No FromStringUnmarshaller of this value enum in scope: mix in KebsHttp4sStirValueEnums to read it by its value, which has to be a String, Int, Long, Short or Byte, or import from an object that does, or define or import an implicit FromStringUnmarshaller of it. One in the companion of the enum has to be imported"
 
   test("an enum has no unmarshaller without the trait for enums, and the error names the trait") {
     val found = errors(Main, "val unmarshaller = implicitly[FromStringUnmarshaller[Color]]")
