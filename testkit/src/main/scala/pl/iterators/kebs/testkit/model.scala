@@ -2,7 +2,7 @@ package pl.iterators.kebs.testkit
 
 import enumeratum.values.{IntEnum, IntEnumEntry, StringEnum, StringEnumEntry}
 import enumeratum.{Enum, EnumEntry}
-import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
+import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
 
 import java.time.Instant
 
@@ -77,6 +77,25 @@ object model {
     case object A extends Grade("a")
     case object B extends Grade("b")
     val values = findValues
+  }
+
+  // entries with a name and a value, and both type classes for them
+  sealed abstract class Size(val value: String) extends ValueEnumLikeEntry[String]
+  object Size {
+    case object Small extends Size("s")
+    case object Large extends Size("l")
+    val all: List[Size]                              = List(Small, Large)
+    implicit val names: EnumLike[Size]               = EnumLike(all, _.toString)
+    implicit val values: ValueEnumLike[String, Size] = ValueEnumLike[String, Size](all)
+  }
+
+  sealed abstract class Rank(val value: Int) extends ValueEnumLikeEntry[Int]
+  object Rank {
+    case object First  extends Rank(1)
+    case object Second extends Rank(2)
+    val all: List[Rank]                           = List(First, Second)
+    implicit val names: EnumLike[Rank]            = EnumLike(all, _.toString)
+    implicit val values: ValueEnumLike[Int, Rank] = ValueEnumLike[Int, Rank](all)
   }
 
   object Priority extends Enumeration {

@@ -9,7 +9,11 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.pekkohttp.matchers.KebsPekkoHttpMatchers
-import pl.iterators.kebs.pekkohttp.unmarshallers.KebsPekkoHttpUnmarshallers
+import pl.iterators.kebs.pekkohttp.unmarshallers.{
+  KebsPekkoHttpEnumUnmarshallers,
+  KebsPekkoHttpUnmarshallers,
+  KebsPekkoHttpValueEnumUnmarshallers
+}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Shipping}
 
 import scala.util.Try
@@ -22,7 +26,7 @@ class PekkoHttpEnumGoldenTests
     with ScalaFutures
     with KebsEnumeratum
     with KebsValueEnumeratum {
-  object Unmarshallers extends KebsPekkoHttpUnmarshallers
+  object Unmarshallers extends KebsPekkoHttpUnmarshallers with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers
   object Paths         extends PathMatchers with KebsPekkoHttpMatchers
 
   private def unmarshalled[A](raw: String)(implicit unmarshaller: FromStringUnmarshaller[A]): Option[A] =

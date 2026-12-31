@@ -6,7 +6,11 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike}
 import pl.iterators.kebs.http4sstir.matchers.KebsHttp4sStirMatchers
-import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+import pl.iterators.kebs.http4sstir.unmarshallers.{
+  KebsHttp4sStirEnumUnmarshallers,
+  KebsHttp4sStirUnmarshallers,
+  KebsHttp4sStirValueEnumUnmarshallers
+}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Shipping}
 import pl.iterators.stir.server.{PathMatcher, PathMatcher1, PathMatchers}
 import pl.iterators.stir.unmarshalling.FromStringUnmarshaller
@@ -19,7 +23,7 @@ class Http4sStirEnumGoldenTests extends AnyFunSuite with Matchers {
   implicit val levels: ValueEnumLike[Int, Level]    = ValueEnumLike[Int, Level](Level.values)
   implicit val grades: ValueEnumLike[String, Grade] = ValueEnumLike[String, Grade](Grade.values)
 
-  object Unmarshallers extends KebsHttp4sStirUnmarshallers
+  object Unmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsHttp4sStirValueEnumUnmarshallers
   object Paths         extends PathMatchers with KebsHttp4sStirMatchers
 
   private def unmarshalled[A](raw: String)(implicit unmarshaller: FromStringUnmarshaller[A]): Option[A] =

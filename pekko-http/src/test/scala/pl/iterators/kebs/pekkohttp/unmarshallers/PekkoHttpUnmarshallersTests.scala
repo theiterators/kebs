@@ -25,6 +25,8 @@ class PekkoHttpUnmarshallersTests
     with ScalaFutures
     with Directives
     with KebsPekkoHttpUnmarshallers
+    with KebsPekkoHttpEnumUnmarshallers
+    with KebsPekkoHttpValueEnumUnmarshallers
     with URIString
     with YearMonthString
     with DayOfWeekInt

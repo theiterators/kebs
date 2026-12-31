@@ -40,7 +40,7 @@ import pl.iterators.kebs.core.valueclasses.ValueClass
 
 ```scala mdoc:silent
 import pl.iterators.kebs.enums.KebsEnum
-import pl.iterators.kebs.http4s.KebsHttp4s
+import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sEnumQueryParamDecoders}
 import pl.iterators.kebs.instances.KebsInstances
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
 import pl.iterators.kebs.opaque.Opaque
@@ -55,7 +55,8 @@ object Domain {
 }
 import Domain._
 
-object Http extends KebsHttp4s with KebsEnum with KebsInstances with InstantEpochMilliLong // Instant as epoch millis
+object Http extends KebsHttp4s with KebsHttp4sEnumQueryParamDecoders
+    with KebsEnum with KebsInstances with InstantEpochMilliLong // Instant as epoch millis
 import Http.{given, *}
 
 val routes = HttpRoutes.of[IO] {
@@ -88,14 +89,15 @@ Each of these gives a `PathVar[T]`:
 
 ### QueryParamDecoder derivation
 
-The same object also provides automatic `QueryParamDecoder` instances for:
+`KebsHttp4s` also provides automatic `QueryParamDecoder` instances for:
 - Any type with a `ValueClassLike` (value classes, opaque types, tagged types declared with [`@tagged`](tagged.md#code-generation-with-tagged))
 - Any type with an `InstanceConverter` (java.time types, UUID, etc.)
-- Any type with an `EnumLike` or a `ValueEnumLike`
 
-Enums are read by name, here and in `EnumString`, as [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsHttp4s` says. [One enum that is named differently](enums.md#one-enum-that-is-named-differently) gets a decoder of its own, made with `namedEnumQueryParamDecoder`, and `NamedEnumString` in a path.
+Two more traits add those for enums, [as in every module](enums.md#enums-in-a-module): `KebsHttp4sEnumQueryParamDecoders` for a type with an `EnumLike`, read by name, and `KebsHttp4sValueEnumQueryParamDecoders` for a type with a `ValueEnumLike`, read by value. The path variables need neither.
 
-`KebsHttp4s` is two traits: `KebsHttp4sPathVars`, the path segment matchers, and `KebsHttp4sQueryParamDecoders`. Mix them into objects of their own where the two are [named differently](enums.md#different-names-in-different-places).
+Enums are read by name as [`kebsEnumNaming`](enums.md#naming-styles) says: that of the object with `KebsHttp4sEnumQueryParamDecoders` in a query, and that of the object with `KebsHttp4s` in `EnumString`. In one object they are the same. [One enum that is named differently](enums.md#one-enum-that-is-named-differently) gets a decoder of its own, made with `namedEnumQueryParamDecoder`, and `NamedEnumString` in a path.
+
+The path variables alone are `KebsHttp4sPathVars`. Mix it and `KebsHttp4sEnumQueryParamDecoders` into objects of their own where the two are [named differently](enums.md#different-names-in-different-places).
 
 ```scala mdoc:compile-only
 object AgeQueryParamMatcher extends QueryParamDecoderMatcher[Age]("age")
@@ -129,20 +131,22 @@ http4s-stir provides Pekko HTTP-style directives for http4s. Kebs integrates via
 
 ### Unmarshallers
 
-Mix `KebsHttp4sStirUnmarshallers` into your routes, or into an object that you import there:
+Mix `KebsHttp4sStirUnmarshallers` into your routes, or into an object that you import there. `KebsHttp4sStirEnumUnmarshallers` and `KebsHttp4sStirValueEnumUnmarshallers` add enums and value enums, [as in every module](enums.md#enums-in-a-module):
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+import pl.iterators.kebs.http4sstir.unmarshallers.{
+  KebsHttp4sStirEnumUnmarshallers, KebsHttp4sStirUnmarshallers, KebsHttp4sStirValueEnumUnmarshallers
+}
 
-object Unmarshallers extends KebsHttp4sStirUnmarshallers
+object Unmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsHttp4sStirValueEnumUnmarshallers
 import Unmarshallers._
 ```
 
-It provides `FromStringUnmarshaller` for value classes, enums, value enums, and instance types. Works with `parameters`, `formFields`, and `entity` directives:
+They provide `FromStringUnmarshaller` for value classes and instance types, for enums, and for value enums. Works with `parameters`, `formFields`, and `entity` directives:
 
 ```scala mdoc:invisible
 import java.time.YearMonth
-import pl.iterators.kebs.http4sstir.unmarshallers.KebsHttp4sStirUnmarshallers
+import pl.iterators.kebs.http4sstir.unmarshallers.{KebsHttp4sStirEnumUnmarshallers, KebsHttp4sStirUnmarshallers}
 import pl.iterators.kebs.instances.time.YearMonthString
 import pl.iterators.stir.server.Directives._
 
@@ -150,7 +154,7 @@ enum Column { case Name, Date }
 enum SortOrder { case Asc, Desc }
 case class Offset(value: Int) derives ValueClass
 
-object StirUnmarshallers extends KebsHttp4sStirUnmarshallers with KebsEnum with YearMonthString
+object StirUnmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsEnum with YearMonthString
 import StirUnmarshallers._
 ```
 

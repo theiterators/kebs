@@ -33,6 +33,13 @@ private[pekkohttp] trait LowerPriorityKebsPekkoHttpValueEnumUnmarshallers {
       }
   }
 
+  implicit def kebsValueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](implicit ev: ValueEnumLike[V, E]): Unmarshaller[V, E] =
+    valueEnumUnmarshaller(ev)
+}
+
+// those from a String come first: they are more specific than the unmarshaller of an enum by name,
+// so an entry with a name and a value is read by its value
+trait KebsPekkoHttpValueEnumUnmarshallers extends LowerPriorityKebsPekkoHttpValueEnumUnmarshallers {
   implicit def kebsValueEnumFromStringUnmarshaller[E <: ValueEnumLikeEntry[String]](implicit
       ev: ValueEnumLike[String, E]
   ): FromStringUnmarshaller[E] = valueEnumUnmarshaller(ev)
@@ -55,15 +62,8 @@ private[pekkohttp] trait LowerPriorityKebsPekkoHttpValueEnumUnmarshallers {
     byteFromStringUnmarshaller andThen valueEnumUnmarshaller(ev)
 }
 
-trait KebsPekkoHttpValueEnumUnmarshallers extends LowerPriorityKebsPekkoHttpValueEnumUnmarshallers {
-  implicit def kebsValueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](implicit ev: ValueEnumLike[V, E]): Unmarshaller[V, E] =
-    valueEnumUnmarshaller(ev)
-}
-
-trait KebsPekkoHttpUnmarshallers
-    extends LowPriorityKebsPekkoHttpUnmarshallers
-    with KebsPekkoHttpEnumUnmarshallers
-    with KebsPekkoHttpValueEnumUnmarshallers {
+// value classes and types with a converter; enums come with KebsPekkoHttpEnumUnmarshallers and KebsPekkoHttpValueEnumUnmarshallers
+trait KebsPekkoHttpUnmarshallers extends LowPriorityKebsPekkoHttpUnmarshallers {
   implicit def kebsFromStringUnmarshaller[A, B](implicit
       rep: ValueClassLike[B, A],
       fsu: FromStringUnmarshaller[A]
@@ -75,10 +75,6 @@ trait KebsPekkoHttpUnmarshallers
       fsu: FromStringUnmarshaller[A]
   ): FromStringUnmarshaller[B] =
     fsu andThen kebsInstancesUnmarshaller(ico)
-
-  // this is to make both 2.13.x and 3.x compilers happy
-  override implicit def kebsValueEnumUnmarshaller[V, E <: ValueEnumLikeEntry[V]](implicit ev: ValueEnumLike[V, E]): Unmarshaller[V, E] =
-    valueEnumUnmarshaller(ev)
 }
 
 private[pekkohttp] trait LowPriorityKebsPekkoHttpUnmarshallers {
