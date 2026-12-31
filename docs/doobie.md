@@ -69,6 +69,8 @@ class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums {
 }
 ```
 
+[One enum that is named differently](enums.md#one-enum-that-is-named-differently) gets a `Meta` of its own, made with `namedEnumMeta`; `namedEnumArrayMeta` and `namedEnumOptionArrayMeta` make those of its arrays.
+
 ### Value enums
 
 With `KebsDoobieValueEnums`, a value enum (its entries have a typed `value`) is stored by that value.

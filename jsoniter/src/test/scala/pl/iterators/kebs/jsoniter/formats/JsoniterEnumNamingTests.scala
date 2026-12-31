@@ -18,18 +18,28 @@ import pl.iterators.kebs.testkit.model._
 import scala.util.Try
 
 class JsoniterEnumNamingTests extends EnumNamingSpec {
-  private def wire(protocol: KebsJsoniterEnumsBase): Wire = new Wire {
-    import protocol._
-    private val codec                                      = implicitly[JsonValueCodec[Shade]]
+  private def wireOf(codec: JsonValueCodec[Shade]): Wire = new Wire {
     override def write(shade: Shade): String               = writeToString(shade)(codec).stripPrefix("\"").stripSuffix("\"")
     override def read(name: String): Either[String, Shade] =
       Try(readFromString[Shade]("\"" + name + "\"")(codec)).toEither.left.map(_.getMessage)
+  }
+  private def wire(protocol: KebsJsoniterEnumsBase): Wire = {
+    import protocol._
+    wireOf(implicitly[JsonValueCodec[Shade]])
   }
 
   protected def default: Wire                        = wire(new KebsJsoniterEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsJsoniterEnums { override def kebsEnumNaming: EnumNaming = naming })
   override protected def uppercase: Wire             = wire(new KebsJsoniterEnumsUppercase {})
   override protected def lowercase: Wire             = wire(new KebsJsoniterEnumsLowercase {})
+  protected def own(naming: EnumNaming): Wire        = {
+    object Own extends KebsJsoniterEnums {
+      override def kebsEnumNaming: EnumNaming        = elsewhere
+      implicit val shadeCodec: JsonValueCodec[Shade] = namedEnumCodec(Shade.enumLike, naming)
+    }
+    import Own._
+    wireOf(implicitly[JsonValueCodec[Shade]])
+  }
 
   object Protocol extends KebsJsoniter with KebsEnumeratum with KebsValueEnumeratum with KebsJsoniterEnums with KebsJsoniterValueEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase

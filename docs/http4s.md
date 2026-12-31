@@ -83,6 +83,7 @@ Each of these gives a `PathVar[T]`:
 | `InstanceLong[T]` | `Long` path segment → `T` | `InstanceConverter[T, Long]` |
 | `InstanceUUID[T]` | `UUID` path segment → `T` | `InstanceConverter[T, UUID]` |
 | `EnumString[T]` | `String` path segment → `T` | `EnumLike[T]` |
+| `NamedEnumString[T](naming)` | `String` path segment → `T`, with a naming of its own | `EnumLike[T]` |
 | `ValueEnumString[T]`, `ValueEnumInt[T]`, `ValueEnumLong[T]`, `ValueEnumShort[T]`, `ValueEnumByte[T]` | path segment → `T` | `ValueEnumLike[_, T]` |
 
 ### QueryParamDecoder derivation
@@ -92,7 +93,7 @@ The same object also provides automatic `QueryParamDecoder` instances for:
 - Any type with an `InstanceConverter` (java.time types, UUID, etc.)
 - Any type with an `EnumLike` or a `ValueEnumLike`
 
-Enums are read by name, here and in `EnumString`, as [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsHttp4s` says.
+Enums are read by name, here and in `EnumString`, as [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsHttp4s` says. [One enum that is named differently](enums.md#one-enum-that-is-named-differently) gets a decoder of its own, made with `namedEnumQueryParamDecoder`, and `NamedEnumString` in a path.
 
 `KebsHttp4s` is two traits: `KebsHttp4sPathVars`, the path segment matchers, and `KebsHttp4sQueryParamDecoders`. Mix them into objects of their own where the two are [named differently](enums.md#different-names-in-different-places).
 
@@ -171,4 +172,4 @@ object Matchers extends KebsHttp4sStirMatchers
 import Matchers._
 ```
 
-Same extension methods as [Pekko HTTP matchers](pekko-http.md#path-matchers): `.as[T]`, `.to[T]`, `.asEnum[T]`, `.asValueEnum[T]`, and chaining (`.to[URI].as[Website]`). `Segment`, `IntNumber` and the others come from http4s-stir's `Directives`.
+Same extension methods as [Pekko HTTP matchers](pekko-http.md#path-matchers): `.as[T]`, `.to[T]`, `.asEnum[T]`, `.asNamedEnum[T]`, `.asValueEnum[T]`, and chaining (`.to[URI].as[Website]`). `Segment`, `IntNumber` and the others come from http4s-stir's `Directives`.

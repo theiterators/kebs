@@ -18,9 +18,10 @@ trait KebsHttp4sStirMatchers extends _root_.pl.iterators.kebs.core.enums.KebsEnu
   }
 
   implicit class SegmentEnumIsomorphism(segment: PathMatcher1[String]) {
-    def asEnum[T](implicit e: EnumLike[T]): PathMatcher1[T] = {
-      val naming = kebsEnumNaming
-      val named  = naming.applyTo(e)
+    def asEnum[T](implicit e: EnumLike[T]): PathMatcher1[T] = asNamedEnum[T](kebsEnumNaming)
+
+    def asNamedEnum[T](naming: EnumNaming)(implicit e: EnumLike[T]): PathMatcher1[T] = {
+      val named = naming.applyTo(e)
       segment.flatMap(naming.lookup(named, _))
     }
   }

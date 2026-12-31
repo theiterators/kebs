@@ -177,21 +177,21 @@ trait KebsSlickSupport { this: JdbcProfile =>
     def lowercaseEnumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
       namedEnumColumn(`enum`, EnumNaming.lowercase)
 
-    protected def namedEnumListColumn[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
+    def namedEnumListColumn[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
         bct: BaseColumnType[List[String]]
     ): BaseColumnType[List[E]] = {
       val named = naming.applyTo(`enum`)
       MappedColumnType.base[List[E], List[String]](_.map(named.getName), _.map(naming.lookupOrThrow(named, _)))
     }
 
-    protected def namedEnumSeqColumn[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
+    def namedEnumSeqColumn[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
         bct: BaseColumnType[List[String]]
     ): BaseColumnType[Seq[E]] = {
       val named = naming.applyTo(`enum`)
       MappedColumnType.base[Seq[E], List[String]](_.map(named.getName).toList, _.map(naming.lookupOrThrow(named, _)))
     }
 
-    protected def namedEnumToFromString[E](`enum`: EnumLike[E], naming: EnumNaming): ToFromStringForHstore[E] = {
+    def namedEnumToFromStringForHstore[E](`enum`: EnumLike[E], naming: EnumNaming): ToFromStringForHstore[E] = {
       val named = naming.applyTo(`enum`)
       toFromString(named.getName, naming.lookupOrThrow(named, _))
     }
@@ -252,7 +252,7 @@ trait KebsSlickSupport { this: JdbcProfile =>
       namedEnumListColumn(ev, kebsEnumNaming)
 
     implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] =
-      namedEnumToFromString(ev, kebsEnumNaming)
+      namedEnumToFromStringForHstore(ev, kebsEnumNaming)
   }
 
   // the same implicits as SlickEnumImplicits, above the value ones for single columns too: a preset stores every enum by name
@@ -264,7 +264,7 @@ trait KebsSlickSupport { this: JdbcProfile =>
       namedEnumListColumn(ev, kebsEnumNaming)
 
     implicit def enumToFromStringForHstore[E](implicit ev: EnumLike[E]): ToFromStringForHstore[E] =
-      namedEnumToFromString(ev, kebsEnumNaming)
+      namedEnumToFromStringForHstore(ev, kebsEnumNaming)
   }
 
   // The presets do not mix with KebsEnumImplicits: they differ in how a Scala 3 enum with a value is stored, not only in the naming.

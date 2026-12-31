@@ -7,7 +7,9 @@ import org.tpolecat.typename.TypeName
 import org.typelevel.doobie._
 import org.typelevel.doobie.enumerated.JdbcType
 import org.typelevel.doobie.util.invariant.InvalidValue
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
 import pl.iterators.kebs.doobie.H2.read
+import pl.iterators.kebs.doobie.enums.KebsDoobieEnums
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level}
 
@@ -74,6 +76,16 @@ class DoobieEnumValidationTests extends AnyFunSuite with Matchers with KebsEnume
     import pl.iterators.kebs.doobie.enums._
     read[Array[Option[Level]]]("array[1, null]", "int array").toList shouldBe List(Some(Level.Low), None)
     rejected[Array[Option[Level]]]("array[null, 3]", "int array") shouldBe "3 is not a member of 1, 2"
+  }
+
+  test("the array metas of one enum are made with a naming of its own") {
+    val protocol                           = new KebsDoobieEnums { override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase }
+    implicit val colors: Get[Array[Color]] = protocol.namedEnumArrayMeta(implicitly[EnumLike[Color]], EnumNaming.kebabCase).get
+    implicit val options: Get[Array[Option[Color]]] =
+      protocol.namedEnumOptionArrayMeta(implicitly[EnumLike[Color]], EnumNaming.kebabCase).get
+    read[Array[Color]]("array['red', 'dark-blue']", "varchar(16) array").toList shouldBe List(Color.Red, Color.DarkBlue)
+    read[Array[Option[Color]]]("array['dark-blue', null]", "varchar(16) array").toList shouldBe List(Some(Color.DarkBlue), None)
+    rejected[Array[Color]]("array['DARKBLUE']", "varchar(16) array") shouldBe "DARKBLUE should be one of red, dark-blue"
   }
 
   test("the message for an array shows its elements") {

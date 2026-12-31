@@ -34,6 +34,10 @@ abstract class EnumNamingSpec extends AnyFunSuite with Matchers {
 
   protected def default: Wire
   protected def configured(naming: EnumNaming): Wire
+
+  /** An instance of Shade made with the module's method that takes a naming, in an object whose kebsEnumNaming is `elsewhere`. */
+  protected def own(naming: EnumNaming): Wire
+  protected def elsewhere: EnumNaming = EnumNaming.uppercase
   // the module's presets, where it has them
   protected def uppercase: Wire = configured(EnumNaming.uppercase)
   protected def lowercase: Wire = configured(EnumNaming.lowercase)
@@ -42,6 +46,15 @@ abstract class EnumNamingSpec extends AnyFunSuite with Matchers {
   protected def reads: Boolean  = true
   // false where a name that is not read has no message, as in a path
   protected def explains: Boolean = true
+
+  test("an instance of one enum that is made with a naming does not use the object's kebsEnumNaming") {
+    val kebab = own(EnumNaming.kebabCase)
+    if (writes) kebab.write(Shade.DarkBlue) shouldBe "dark-blue"
+    if (reads) {
+      kebab.read("dark-blue") shouldBe Right(Shade.DarkBlue)
+      kebab.read("DARKBLUE").isLeft shouldBe true
+    }
+  }
 
   if (writes) {
     test("an entry is written by its name") {

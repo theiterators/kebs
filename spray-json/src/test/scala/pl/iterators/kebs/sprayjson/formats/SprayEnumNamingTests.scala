@@ -18,20 +18,30 @@ import spray.json._
 import scala.util.Try
 
 class SprayEnumNamingTests extends EnumNamingSpec {
-  private def wire(protocol: KebsSprayJsonEnumsBase): Wire = new Wire {
-    import protocol._
-    override def write(shade: Shade): String = implicitly[JsonFormat[Shade]].write(shade) match {
+  private def wireOf(format: JsonFormat[Shade]): Wire = new Wire {
+    override def write(shade: Shade): String = format.write(shade) match {
       case JsString(name) => name
       case other          => fail(other.toString)
     }
-    override def read(name: String): Either[String, Shade] =
-      Try(implicitly[JsonFormat[Shade]].read(JsString(name))).toEither.left.map(_.getMessage)
+    override def read(name: String): Either[String, Shade] = Try(format.read(JsString(name))).toEither.left.map(_.getMessage)
+  }
+  private def wire(protocol: KebsSprayJsonEnumsBase): Wire = {
+    import protocol._
+    wireOf(implicitly[JsonFormat[Shade]])
   }
 
   protected def default: Wire                        = wire(new KebsSprayJsonEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsSprayJsonEnums { override def kebsEnumNaming: EnumNaming = naming })
   override protected def uppercase: Wire             = wire(new KebsSprayJsonEnumsUppercase {})
   override protected def lowercase: Wire             = wire(new KebsSprayJsonEnumsLowercase {})
+  protected def own(naming: EnumNaming): Wire        = {
+    object Own extends KebsSprayJsonEnums {
+      override def kebsEnumNaming: EnumNaming     = elsewhere
+      implicit val shadeFormat: JsonFormat[Shade] = namedJsonFormat(Shade.enumLike, naming)
+    }
+    import Own._
+    wireOf(implicitly[JsonFormat[Shade]])
+  }
 
   object Protocol
       extends DefaultJsonProtocol

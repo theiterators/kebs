@@ -9,28 +9,28 @@ import pl.iterators.kebs.doobie.KebsDoobie
 import scala.reflect.ClassTag
 
 trait KebsDoobieEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
-  protected def namedEnumMeta[E](e: EnumLike[E], naming: EnumNaming)(implicit m: Meta[String], name: TypeName[E]): Meta[E] = {
-    val named = naming.applyTo(e)
+  def namedEnumMeta[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit m: Meta[String], name: TypeName[E]): Meta[E] = {
+    val named = naming.applyTo(`enum`)
     m.tiemap(entry(named, naming))(named.getName)
   }
 
-  protected def namedEnumArrayMeta[E](e: EnumLike[E], naming: EnumNaming)(implicit
+  def namedEnumArrayMeta[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
       m: Meta[Array[String]],
       cte: ClassTag[E],
       name: TypeName[Array[E]]
   ): Meta[Array[E]] = {
     implicit val show: Show[Array[String]] = KebsDoobie.showArray
-    val named                              = naming.applyTo(e)
+    val named                              = naming.applyTo(`enum`)
     m.tiemap(KebsDoobie.each(entry(named, naming)))(_.map(named.getName))
   }
 
-  protected def namedEnumOptionArrayMeta[E](e: EnumLike[E], naming: EnumNaming)(implicit
+  def namedEnumOptionArrayMeta[E](`enum`: EnumLike[E], naming: EnumNaming)(implicit
       m: Meta[Array[Option[String]]],
       cte: ClassTag[Option[E]],
       name: TypeName[Array[Option[E]]]
   ): Meta[Array[Option[E]]] = {
     implicit val show: Show[Array[Option[String]]] = KebsDoobie.showArray
-    val named                                      = naming.applyTo(e)
+    val named                                      = naming.applyTo(`enum`)
     m.tiemap(KebsDoobie.each(KebsDoobie.option(entry(named, naming))))(_.map(_.map(named.getName)))
   }
 

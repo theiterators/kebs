@@ -40,7 +40,7 @@ object MyConf extends KebsPureConfig with CaseClass1ToValueClass {
 Besides value classes, there are readers and writers of:
 
 - types with an `InstanceConverter` (see [instances](instances.md))
-- enums and value enums (see [enums](enums.md)); [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPureConfig` sets the names
+- enums and value enums (see [enums](enums.md)); [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsPureConfig` sets the names, and `namedEnumReader` and `namedEnumWriter` make those of [one enum that is named differently](enums.md#one-enum-that-is-named-differently)
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}

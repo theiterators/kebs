@@ -16,17 +16,28 @@ import pl.iterators.kebs.testkit.EnumNamingSpec.Shade
 import pl.iterators.kebs.testkit.model._
 
 class CirceEnumNamingTests extends EnumNamingSpec {
-  private def wire(protocol: KebsCirceEnumsBase): Wire = new Wire {
+  private def wireOf(encoder: Encoder[Shade], decoder: Decoder[Shade]): Wire = new Wire {
+    override def write(shade: Shade): String               = encoder(shade).asString.getOrElse(fail("not a string"))
+    override def read(name: String): Either[String, Shade] = decoder.decodeJson(Json.fromString(name)).left.map(_.message)
+  }
+  private def wire(protocol: KebsCirceEnumsBase): Wire = {
     import protocol._
-    override def write(shade: Shade): String = implicitly[Encoder[Shade]].apply(shade).asString.getOrElse(fail("not a string"))
-    override def read(name: String): Either[String, Shade] =
-      implicitly[Decoder[Shade]].decodeJson(Json.fromString(name)).left.map(_.message)
+    wireOf(implicitly[Encoder[Shade]], implicitly[Decoder[Shade]])
   }
 
   protected def default: Wire                        = wire(new KebsCirceEnums {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsCirceEnums { override def kebsEnumNaming: EnumNaming = naming })
   override protected def uppercase: Wire             = wire(new KebsCirceEnumsUppercase {})
   override protected def lowercase: Wire             = wire(new KebsCirceEnumsLowercase {})
+  protected def own(naming: EnumNaming): Wire        = {
+    object Own extends KebsCirceEnums {
+      override def kebsEnumNaming: EnumNaming   = elsewhere
+      implicit val shadeEncoder: Encoder[Shade] = namedEnumEncoder(Shade.enumLike, naming)
+      implicit val shadeDecoder: Decoder[Shade] = namedEnumDecoder(Shade.enumLike, naming)
+    }
+    import Own._
+    wireOf(implicitly[Encoder[Shade]], implicitly[Decoder[Shade]])
+  }
 
   private def json(s: String): Json = io.circe.parser.parse(s).fold(throw _, identity)
 
