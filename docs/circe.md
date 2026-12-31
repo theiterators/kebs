@@ -82,15 +82,21 @@ assert(ExplicitChecks.codec(BasicChecks.thing).noSpaces == """{"id":"x","tags":[
 
 `io.circe.generic.semiauto` has methods with the same names: see [below](#next-to-circe-generic).
 
-## Snakified / capitalized field names
+## Field names
+
+Fields are written as they are named. For snake case, set it in `kebsJsonConfig` of the protocol:
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.circe.KebsCirceSnakified // or KebsCirceCapitalized
+import pl.iterators.kebs.core.json.JsonConfig
+import pl.iterators.kebs.core.naming.Naming
+import pl.iterators.kebs.circe.KebsCirce
 
-object ThingProtocol extends KebsCirceSnakified // userId is written as "user_id", or as "UserId"
+object ThingProtocol extends KebsCirce {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase) // userId is written as "user_id"
+}
 ```
 
-Other styles are set in the [configuration](json.md#configuration).
+The other styles and settings are in the [configuration](json.md#configuration).
 
 ## Enum support
 
@@ -105,16 +111,19 @@ object ThingProtocol extends KebsCirce
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
-The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase` are `KebsCirceEnums` with upper and lower case set.
+The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles).
 
 ```scala mdoc:invisible
 enum Shade { case DarkBlue }
 object EnumChecks {
   import io.circe.syntax._
-  import pl.iterators.kebs.circe.enums.{KebsCirceEnums, KebsCirceEnumsUppercase}
+  import pl.iterators.kebs.core.enums.EnumNaming
+  import pl.iterators.kebs.circe.enums.KebsCirceEnums
   import pl.iterators.kebs.enums.KebsEnum
   object Names     extends KebsCirce with KebsEnum with KebsCirceEnums
-  object Uppercase extends KebsCirce with KebsEnum with KebsCirceEnumsUppercase
+  object Uppercase extends KebsCirce with KebsEnum with KebsCirceEnums {
+    override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  }
   def names     = { import Names._; (Shade.DarkBlue: Shade).asJson.noSpaces }
   def uppercase = { import Uppercase._; (Shade.DarkBlue: Shade).asJson.noSpaces }
 }

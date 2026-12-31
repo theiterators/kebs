@@ -57,10 +57,18 @@ trait KebsDoobieEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNa
 
 trait KebsDoobieEnums extends KebsDoobieEnumsBase
 
+@deprecated(
+  "extend KebsDoobieEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsDoobieEnumsUppercase extends KebsDoobieEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
+@deprecated(
+  "extend KebsDoobieEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsDoobieEnumsLowercase extends KebsDoobieEnumsBase {
   override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }

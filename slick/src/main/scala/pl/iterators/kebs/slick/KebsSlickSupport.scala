@@ -169,9 +169,11 @@ trait KebsSlickSupport { this: JdbcProfile =>
     def enumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
       namedEnumColumn(`enum`, EnumNaming.default)
 
+    @deprecated("use namedEnumColumn with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
     def uppercaseEnumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
       namedEnumColumn(`enum`, EnumNaming.uppercase)
 
+    @deprecated("use namedEnumColumn with EnumNaming.lowercase: the preset methods are removed in kebs 4", "3.0.0")
     def lowercaseEnumColumn[E](`enum`: EnumLike[E])(implicit bct: BaseColumnType[String], cls: ClassTag[E]): BaseColumnType[E] =
       namedEnumColumn(`enum`, EnumNaming.lowercase)
 
@@ -268,10 +270,18 @@ trait KebsSlickSupport { this: JdbcProfile =>
   // The presets do not mix with KebsEnumImplicits: they differ in how a Scala 3 enum with a value is stored, not only in the naming.
   trait KebsEnumImplicits extends SlickEnumImplicits with SlickValueEnumImplicits
 
+  @deprecated(
+    "mix in KebsEnumImplicits and override kebsEnumNaming with EnumNaming.lowercase. That stores a Scala 3 enum with a value by its value, see the migration guide: the preset traits are removed in kebs 4",
+    "3.0.0"
+  )
   trait KebsLowercaseEnumImplicits extends SlickCasedEnumImplicits {
     override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
   }
 
+  @deprecated(
+    "mix in KebsEnumImplicits and override kebsEnumNaming with EnumNaming.uppercase. That stores a Scala 3 enum with a value by its value, see the migration guide: the preset traits are removed in kebs 4",
+    "3.0.0"
+  )
   trait KebsUppercaseEnumImplicits extends SlickCasedEnumImplicits {
     override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
   }

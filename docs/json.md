@@ -39,10 +39,18 @@ object JsonChecks {
   object PlayDiscriminated  extends pl.iterators.kebs.playjson.KebsPlayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
   }
-  object CirceCapitalized    extends pl.iterators.kebs.circe.KebsCirceCapitalized
-  object SprayCapitalized    extends spray.json.DefaultJsonProtocol with pl.iterators.kebs.sprayjson.KebsSprayJsonCapitalized
-  object PlayCapitalized     extends pl.iterators.kebs.playjson.KebsPlayJsonCapitalized
-  object JsoniterCapitalized extends pl.iterators.kebs.jsoniter.KebsJsoniterCapitalized
+  object CirceCapitalized extends pl.iterators.kebs.circe.KebsCirce {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(pl.iterators.kebs.core.naming.Naming.capitalized)
+  }
+  object SprayCapitalized extends spray.json.DefaultJsonProtocol with pl.iterators.kebs.sprayjson.KebsSprayJson {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(pl.iterators.kebs.core.naming.Naming.capitalized)
+  }
+  object PlayCapitalized extends pl.iterators.kebs.playjson.KebsPlayJson {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(pl.iterators.kebs.core.naming.Naming.capitalized)
+  }
+  object JsoniterCapitalized extends pl.iterators.kebs.jsoniter.KebsJsoniter {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(pl.iterators.kebs.core.naming.Naming.capitalized)
+  }
   object Jsoniter              extends pl.iterators.kebs.jsoniter.KebsJsoniter
   object JsoniterFlat          extends pl.iterators.kebs.jsoniter.KebsJsoniter with CaseClass1ToValueClass
   object JsoniterDiscriminated extends pl.iterators.kebs.jsoniter.KebsJsoniter {
@@ -236,8 +244,6 @@ object ThingProtocol extends KebsCirce {
 Start from `super.kebsJsonConfig`: `JsonConfig.default` writes `null`s, in spray-json and play-json too. `withoutDiscriminator` and `withoutDefaults` take back what the protocol you extend has set.
 
 `Naming` has `identity`, `snakeCase`, `screamingSnakeCase`, `kebabCase`, `camelCase`, `pascalCase` (`httpURL` becomes `HttpUrl`), `capitalized` (only the first letter changes: `HttpURL`), `lowercase`, `uppercase` and `custom(f)`. None of the built-in ones depends on the JVM's default locale.
-
-Each module has a trait for snake case and one for capitalized field names (`KebsCirceSnakified`, `KebsCirceCapitalized` and so on). Mixed into a protocol of yours, they keep its other settings.
 
 How enum entries are named is not part of `JsonConfig`: it is `kebsEnumNaming` of the same object, which the HTTP, database and other modules read too (see [naming styles](enums.md#naming-styles)).
 

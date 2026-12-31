@@ -9,12 +9,12 @@ import spray.json.DefaultJsonProtocol
 )
 object `package` extends KebsSprayJson with DefaultJsonProtocol {
   @deprecated(
-    "extend KebsSprayJsonSnakified with DefaultJsonProtocol in an object of your own and import that: the ready-made objects are removed in kebs 4",
+    "extend KebsSprayJson with DefaultJsonProtocol in an object of your own, override kebsJsonConfig with super.kebsJsonConfig.withFieldNaming(Naming.snakeCase) and import that: the ready-made objects are removed in kebs 4",
     "3.0.0"
   )
   object snakified extends KebsSprayJsonSnakified with DefaultJsonProtocol
   @deprecated(
-    "extend KebsSprayJsonCapitalized with DefaultJsonProtocol in an object of your own and import that: the ready-made objects are removed in kebs 4",
+    "extend KebsSprayJson with DefaultJsonProtocol in an object of your own, override kebsJsonConfig with super.kebsJsonConfig.withFieldNaming(Naming.capitalized) and import that: the ready-made objects are removed in kebs 4",
     "3.0.0"
   )
   object capitalized extends KebsSprayJsonCapitalized with DefaultJsonProtocol

@@ -38,9 +38,17 @@ trait KebsPlayJson extends KebsPlayJsonSemiauto with KebsPlayJsonAutoCompat {
     super.instanceConverterWrites[T, B](rep, writes)
 }
 
+@deprecated(
+  "extend KebsPlayJson and override kebsJsonConfig with super.kebsJsonConfig.withFieldNaming(Naming.snakeCase): the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsPlayJsonSnakified extends KebsPlayJson {
   override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
 }
+@deprecated(
+  "extend KebsPlayJson and override kebsJsonConfig with super.kebsJsonConfig.withFieldNaming(Naming.capitalized): the preset traits are removed in kebs 4",
+  "3.0.0"
+)
 trait KebsPlayJsonCapitalized extends KebsPlayJson {
   override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.capitalized)
 }

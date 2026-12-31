@@ -142,10 +142,6 @@ The routes and their documentation take a name from the same object, so they agr
 
 What is stored in a database need not follow the API either: the object with `KebsDoobieEnums`, or the `API` trait of a slick profile, has a `kebsEnumNaming` of its own.
 
-### Presets
-
-`KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`, and their counterparts in spray-json, play-json, jsoniter, doobie and baklava, are the enum trait with `kebsEnumNaming` set to `EnumNaming.uppercase` or `EnumNaming.lowercase`. Where several are mixed into one object, the one mixed in last counts, and an `override` in the object counts before all of them. Those of slick also [store value enums differently](slick.md#value-enums) and do not mix with `KebsEnumImplicits`.
-
 ### One enum that is named differently
 
 Give it an instance of its own in the object. Most modules have methods that take a naming, such as `namedEnumEncoder` and `namedEnumDecoder` of circe:

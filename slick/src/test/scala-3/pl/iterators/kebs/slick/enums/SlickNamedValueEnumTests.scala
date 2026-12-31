@@ -3,7 +3,7 @@ package pl.iterators.kebs.slick.enums
 import com.github.tminglei.slickpg.ExPostgresProfile
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
 object SlickNamedValueEnumTests {
   import EnumProfiles.DefaultDriver.api._
@@ -16,6 +16,14 @@ object SlickNamedValueEnumTests {
   object Rank {
     implicit val names: EnumLike[Rank]             = EnumLike(Rank.values.toList, _.toString)
     implicit val entries: ValueEnumLike[Int, Rank] = ValueEnumLike(Rank.values.toList)
+  }
+
+  enum Grade(val value: Int) extends ValueEnumLikeEntry[Int] {
+    case Pass extends Grade(1)
+  }
+  // the names only, as with KebsEnum and without KebsValueEnum
+  object Grade {
+    implicit val names: EnumLike[Grade] = EnumLike(Grade.values.toList, _.toString)
   }
 
   class Rows(tag: Tag) extends Table[List[Rank]](tag, "rows") {
@@ -56,6 +64,17 @@ class SlickNamedValueEnumTests extends AnyFunSuite with Matchers {
     stored(LowercaseDriver)(implicitly[BaseColumnType[List[Rank]]], List(Rank.High)) shouldBe List("high")
     stored(LowercaseDriver)(implicitly[BaseColumnType[Seq[Rank]]], Seq(Rank.High)) shouldBe List("high")
     implicitly[LowercaseDriver.ToFromStringForHstore[Rank]].to(Rank.High) shouldBe "high"
+  }
+
+  // what the migration guide gives in place of the deprecated casing traits
+  test("KebsEnumImplicits with a naming stores an enum with a value by value, and by name where it is a plain enum only") {
+    val driver = SlickEnumNamingTests.renamed(EnumNaming.uppercase)
+    import driver.api._
+    stored(driver)(implicitly[BaseColumnType[Rank]], Rank.High) shouldBe 2
+    stored(driver)(implicitly[BaseColumnType[List[Rank]]], List(Rank.High)) shouldBe List("HIGH")
+    implicitly[driver.ToFromStringForHstore[Rank]].to(Rank.High) shouldBe "2"
+    stored(driver)(implicitly[BaseColumnType[Grade]], Grade.Pass) shouldBe "PASS"
+    implicitly[driver.ToFromStringForHstore[Grade]].to(Grade.Pass) shouldBe "PASS"
   }
 
   test("array operators on an enum with a value compare what the column stores") {
