@@ -39,6 +39,10 @@ object JsonChecks {
   object PlayDiscriminated  extends pl.iterators.kebs.playjson.KebsPlayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withDiscriminator("type")
   }
+  object CirceCapitalized    extends pl.iterators.kebs.circe.KebsCirceCapitalized
+  object SprayCapitalized    extends spray.json.DefaultJsonProtocol with pl.iterators.kebs.sprayjson.KebsSprayJsonCapitalized
+  object PlayCapitalized     extends pl.iterators.kebs.playjson.KebsPlayJsonCapitalized
+  object JsoniterCapitalized extends pl.iterators.kebs.jsoniter.KebsJsoniterCapitalized
   object Jsoniter              extends pl.iterators.kebs.jsoniter.KebsJsoniter
   object JsoniterFlat          extends pl.iterators.kebs.jsoniter.KebsJsoniter with CaseClass1ToValueClass
   object JsoniterDiscriminated extends pl.iterators.kebs.jsoniter.KebsJsoniter {
@@ -190,7 +194,7 @@ Import the protocol there, as above. `ThingProtocol.deriveCodec[Thing]` without 
 
 An implicit instance is made anew in each place that needs it. Keep the ones you use often as values, like `codec` above.
 
-To derive nothing implicitly, use the semi-automatic protocol of the module: `KebsCirceSemiauto`, `KebsSprayJsonSemiauto`, `KebsPlayJsonSemiauto`, `KebsJsoniterSemiauto` (or import `circe.semiauto._` and so on). It has everything of the full protocol (value classes, converters, configuration, the methods above) except the implicit derivation, so every instance is made once, where you define it:
+To derive nothing implicitly, use the semi-automatic protocol of the module: `KebsCirceSemiauto`, `KebsSprayJsonSemiauto`, `KebsPlayJsonSemiauto`, `KebsJsoniterSemiauto`. It has everything of the full protocol (value classes, converters, configuration, the methods above) except the implicit derivation, so every instance is made once, where you define it:
 
 ```scala mdoc:compile-only
 object Protocol extends KebsCirceSemiauto
@@ -233,7 +237,7 @@ Start from `super.kebsJsonConfig`: `JsonConfig.default` writes `null`s, in spray
 
 `Naming` has `identity`, `snakeCase`, `screamingSnakeCase`, `kebabCase`, `camelCase`, `pascalCase` (`httpURL` becomes `HttpUrl`), `capitalized` (only the first letter changes: `HttpURL`), `lowercase`, `uppercase` and `custom(f)`. None of the built-in ones depends on the JVM's default locale.
 
-The presets `snakified` and `capitalized` of each module set the field naming. Their traits (`KebsCirceSnakified` and so on), mixed into a protocol of yours, keep its other settings.
+Each module has a trait for snake case and one for capitalized field names (`KebsCirceSnakified`, `KebsCirceCapitalized` and so on). Mixed into a protocol of yours, they keep its other settings.
 
 How enum entries are named is not part of `JsonConfig`: it is `kebsEnumNaming` of the same object, which the HTTP, database and other modules read too (see [naming styles](enums.md#naming-styles)).
 
@@ -301,14 +305,14 @@ A `@transientField` is neither written nor read, and needs a default value.
   { import JsoniterDiscriminated._; assert(rects.forall(readFromString[Shape](_) == rect)) }
 
   // two protocols in one scope
-  { import CirceNotFlat._; import pl.iterators.kebs.circe.capitalized._; same(circe(Holder(2, Some(1))), """{"B":2,"A":1}""") }
-  { import pl.iterators.kebs.circe.capitalized._; import CirceNotFlat._; same(circe(Holder(2, Some(1))), """{"b":2,"a":1}""") }
-  { import Spray._; import pl.iterators.kebs.sprayjson.capitalized._; same(sprayJson(Holder(2, Some(1))), """{"A":1,"B":2}""") }
-  { import pl.iterators.kebs.sprayjson.capitalized._; import Spray._; same(sprayJson(Holder(2, Some(1))), """{"a":1,"b":2}""") }
-  { import Play._; import pl.iterators.kebs.playjson.capitalized._; same(playJson(Holder(2, Some(1))), """{"B":2,"A":1}""") }
-  { import pl.iterators.kebs.playjson.capitalized._; import Play._; same(playJson(Holder(2, Some(1))), """{"b":2,"a":1}""") }
-  { import Jsoniter._; import pl.iterators.kebs.jsoniter.capitalized._; same(jsoniter(Holder(2, Some(1))), """{"B":2,"A":1}""") }
-  { import pl.iterators.kebs.jsoniter.capitalized._; import Jsoniter._; same(jsoniter(Holder(2, Some(1))), """{"b":2,"a":1}""") }
+  { import CirceNotFlat._; import CirceCapitalized._; same(circe(Holder(2, Some(1))), """{"B":2,"A":1}""") }
+  { import CirceCapitalized._; import CirceNotFlat._; same(circe(Holder(2, Some(1))), """{"b":2,"a":1}""") }
+  { import Spray._; import SprayCapitalized._; same(sprayJson(Holder(2, Some(1))), """{"A":1,"B":2}""") }
+  { import SprayCapitalized._; import Spray._; same(sprayJson(Holder(2, Some(1))), """{"a":1,"b":2}""") }
+  { import Play._; import PlayCapitalized._; same(playJson(Holder(2, Some(1))), """{"B":2,"A":1}""") }
+  { import PlayCapitalized._; import Play._; same(playJson(Holder(2, Some(1))), """{"b":2,"a":1}""") }
+  { import Jsoniter._; import JsoniterCapitalized._; same(jsoniter(Holder(2, Some(1))), """{"B":2,"A":1}""") }
+  { import JsoniterCapitalized._; import Jsoniter._; same(jsoniter(Holder(2, Some(1))), """{"b":2,"a":1}""") }
 
   // Either, a case object at its own type
   { import CirceNotFlat._; same(circe(HasEither(Right(1), 2)), """{"e":{"Right":{"value":1}},"n":2}""") }

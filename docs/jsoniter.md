@@ -58,27 +58,14 @@ val json = writeToString(Thing(ThingId("x"), List("a"), None)) // {"id":"x","tag
 readFromString[Thing](json)
 ```
 
-Or, without a protocol of your own, import:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.jsoniter._
-import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
-```
-
 ```scala mdoc:invisible
 object BasicChecks {
   val thing = Thing(ThingId("x"), List("a"), None)
   def protocol = { import ThingProtocol._; (writeToString(thing), readFromString[Thing](writeToString(thing))) }
-  def packages = {
-    import pl.iterators.kebs.jsoniter._
-    import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
-    (writeToString(thing), readFromString[Thing](writeToString(thing)))
-  }
   def things = { import ThingProtocol._; readFromString[List[Thing]](writeToString(List(thing))) }
   def color = { import ThingProtocol._; writeToString[Color](Color.Red) }
 }
 assert(BasicChecks.protocol == ("""{"id":"x","tags":["a"],"size":null}""", BasicChecks.thing))
-assert(BasicChecks.packages == BasicChecks.protocol)
 assert(BasicChecks.things == List(BasicChecks.thing))
 assert(BasicChecks.color == """{"Red":{}}""")
 ```
@@ -161,12 +148,6 @@ import pl.iterators.kebs.jsoniter.KebsJsoniterSnakified // or KebsJsoniterCapita
 object ThingProtocol extends KebsJsoniterSnakified // userId is written as "user_id", or as "UserId"
 ```
 
-Or, without a protocol of your own, import:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.jsoniter.snakified._ // or: import pl.iterators.kebs.jsoniter.capitalized._
-```
-
 Other styles are set in the [configuration](json.md#configuration).
 
 ## Enum support
@@ -184,28 +165,14 @@ object ThingProtocol extends KebsJsoniter
 
 The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `KebsJsoniterEnumsUppercase` and `KebsJsoniterEnumsLowercase` are `KebsJsoniterEnums` with upper and lower case set.
 
-Or, without a protocol of your own, import:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.jsoniter._
-import pl.iterators.kebs.jsoniter.enums._ // or: enums.uppercase._ or enums.lowercase._
-import pl.iterators.kebs.enumeratum._     // or: pl.iterators.kebs.enums._
-```
-
 ```scala mdoc:invisible
 object EnumChecks {
-  def names = {
-    import pl.iterators.kebs.jsoniter._
-    import pl.iterators.kebs.jsoniter.enums._
-    import pl.iterators.kebs.enums._
-    writeToString[Color](Color.Red)
-  }
-  def uppercase = {
-    import pl.iterators.kebs.jsoniter._
-    import pl.iterators.kebs.jsoniter.enums.uppercase._
-    import pl.iterators.kebs.enums._
-    writeToString[Color](Color.Red)
-  }
+  import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterEnumsUppercase}
+  import pl.iterators.kebs.enums.KebsEnum
+  object Names     extends KebsJsoniter with KebsEnum with KebsJsoniterEnums
+  object Uppercase extends KebsJsoniter with KebsEnum with KebsJsoniterEnumsUppercase
+  def names     = { import Names._; writeToString[Color](Color.Red) }
+  def uppercase = { import Uppercase._; writeToString[Color](Color.Red) }
 }
 assert(EnumChecks.names == "\"Red\"")
 assert(EnumChecks.uppercase == "\"RED\"")

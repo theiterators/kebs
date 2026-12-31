@@ -24,13 +24,20 @@ libraryDependencies ++= Seq(
 
 ## Usage
 
+Mix the traits you need into the class that holds your queries, or into an object that you import there:
+
 ```scala mdoc:compile-only
-import pl.iterators.kebs.doobie._
-import pl.iterators.kebs.doobie.enums._
-import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
-import pl.iterators.kebs.enumeratum._ // or pl.iterators.kebs.enums._ for Scala 3 enums and scala.Enumeration
-import pl.iterators.kebs.instances.KebsInstances._
+import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
+import pl.iterators.kebs.doobie.KebsDoobie
+import pl.iterators.kebs.doobie.enums.{KebsDoobieEnums, KebsDoobieValueEnums}
+import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
+import pl.iterators.kebs.instances.KebsInstances
+
+class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums
+    with CaseClass1ToValueClass with KebsEnumeratum with KebsValueEnumeratum with KebsInstances
 ```
+
+`KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
 This provides Doobie `Meta` instances for:
 - Types with a `ValueClassLike` (value classes, opaque types, tagged types declared with [`@tagged`](tagged.md#code-generation-with-tagged))
@@ -48,33 +55,9 @@ In addition to scalar `Meta[A]`, kebs-doobie also derives:
 
 Via Doobie's own machinery, this also enables `List[A]`, `Vector[A]`, etc.
 
-### Enum casing strategies
+### Enum names
 
-The default `import pl.iterators.kebs.doobie.enums._` stores enums by their entry name. For case-normalized storage:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.doobie.enums.uppercase._  // stores as UPPERCASE
-import pl.iterators.kebs.doobie.enums.lowercase._  // stores as lowercase
-```
-
-For other naming styles, mix the traits in and override [`kebsEnumNaming`](enums.md#naming-styles), as below.
-
-### Value enums
-
-Value enums (entries with a typed `.value`) are supported via `KebsDoobieValueEnums`, which is included in the `enums` package object.
-
-### Mixin style
-
-Instead of wildcard imports, you can mix traits directly:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.doobie.KebsDoobie
-import pl.iterators.kebs.doobie.enums.{KebsDoobieEnums, KebsDoobieValueEnums}
-
-class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums
-```
-
-`KebsDoobieEnumsUppercase` and `KebsDoobieEnumsLowercase` are `KebsDoobieEnums` with upper and lower case set. For another naming style, override `kebsEnumNaming`:
+`KebsDoobieEnums` stores an enum by the name of its entry. `KebsDoobieEnumsUppercase` and `KebsDoobieEnumsLowercase` are `KebsDoobieEnums` with upper and lower case set. For another [naming style](enums.md#naming-styles), override `kebsEnumNaming`:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.core.enums.EnumNaming
@@ -85,3 +68,7 @@ class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums {
   override def kebsEnumNaming: EnumNaming = EnumNaming.snakeCase // DarkBlue <-> "dark_blue"
 }
 ```
+
+### Value enums
+
+With `KebsDoobieValueEnums`, a value enum (its entries have a typed `value`) is stored by that value.

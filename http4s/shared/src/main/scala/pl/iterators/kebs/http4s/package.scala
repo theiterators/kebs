@@ -1,3 +1,5 @@
 package pl.iterators.kebs
+package http4s
 
-package object http4s extends KebsHttp4s
+@deprecated("extend KebsHttp4s in an object of your own and import that: the ready-made objects are removed in kebs 4", "3.0.0")
+object `package` extends KebsHttp4s

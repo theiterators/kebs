@@ -142,7 +142,10 @@ object MyProfile extends MyProfile
 
 ```scala mdoc
 import io.circe.syntax._
-import pl.iterators.kebs.tagged.circe._ // or mix KebsTaggedCirce into your protocol
+import pl.iterators.kebs.tagged.circe.KebsTaggedCirce
+
+object TagProtocol extends KebsTaggedCirce
+import TagProtocol._
 
 trait OrderIdTag
 

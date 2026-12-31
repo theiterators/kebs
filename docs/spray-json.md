@@ -48,25 +48,12 @@ val json = Thing(ThingId("x"), List("a"), None).toJson // {"id":"x","tags":["a"]
 json.convertTo[Thing]
 ```
 
-Or, without a protocol of your own, import (this package object extends `DefaultJsonProtocol` too):
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.sprayjson._
-import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
-```
-
 ```scala mdoc:invisible
 object BasicChecks {
   val thing = Thing(ThingId("x"), List("a"), None)
   def protocol = { import ThingProtocol._; (thing.toJson.compactPrint, thing.toJson.convertTo[Thing]) }
-  def packages = {
-    import pl.iterators.kebs.sprayjson._
-    import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass._
-    (thing.toJson.compactPrint, thing.toJson.convertTo[Thing])
-  }
 }
 assert(BasicChecks.protocol == ("""{"id":"x","tags":["a"]}""", BasicChecks.thing))
-assert(BasicChecks.packages == BasicChecks.protocol)
 ```
 
 Case classes, sealed hierarchies and value classes have formats, and with the support below enums and `java.time` types too. What exactly is derived, the configuration and the annotations are the same in all JSON modules: see [JSON derivation](json.md).
@@ -121,12 +108,6 @@ import spray.json._
 object ThingProtocol extends DefaultJsonProtocol with KebsSprayJsonSnakified // userId is written as "user_id", or as "UserId"
 ```
 
-Or, without a protocol of your own, import:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.sprayjson.snakified._ // or: import pl.iterators.kebs.sprayjson.capitalized._
-```
-
 Other styles are set in the [configuration](json.md#configuration).
 
 ## Enum support
@@ -145,29 +126,15 @@ object ThingProtocol extends DefaultJsonProtocol with KebsSprayJson
 
 The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `KebsSprayJsonEnumsUppercase` and `KebsSprayJsonEnumsLowercase` are `KebsSprayJsonEnums` with upper and lower case set.
 
-Or, without a protocol of your own, import:
-
-```scala mdoc:compile-only
-import pl.iterators.kebs.sprayjson._
-import pl.iterators.kebs.sprayjson.enums._ // or: enums.uppercase._ or enums.lowercase._
-import pl.iterators.kebs.enumeratum._      // or: pl.iterators.kebs.enums._
-```
-
 ```scala mdoc:invisible
 enum Shade { case DarkBlue }
 object EnumChecks {
-  def names = {
-    import pl.iterators.kebs.sprayjson._
-    import pl.iterators.kebs.sprayjson.enums._
-    import pl.iterators.kebs.enums._
-    (Shade.DarkBlue: Shade).toJson.compactPrint
-  }
-  def uppercase = {
-    import pl.iterators.kebs.sprayjson._
-    import pl.iterators.kebs.sprayjson.enums.uppercase._
-    import pl.iterators.kebs.enums._
-    (Shade.DarkBlue: Shade).toJson.compactPrint
-  }
+  import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonEnumsUppercase}
+  import pl.iterators.kebs.enums.KebsEnum
+  object Names     extends DefaultJsonProtocol with KebsSprayJson with KebsEnum with KebsSprayJsonEnums
+  object Uppercase extends DefaultJsonProtocol with KebsSprayJson with KebsEnum with KebsSprayJsonEnumsUppercase
+  def names     = { import Names._; (Shade.DarkBlue: Shade).toJson.compactPrint }
+  def uppercase = { import Uppercase._; (Shade.DarkBlue: Shade).toJson.compactPrint }
 }
 assert(EnumChecks.names == "\"DarkBlue\"")
 assert(EnumChecks.uppercase == "\"DARKBLUE\"")

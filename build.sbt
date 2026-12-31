@@ -103,7 +103,9 @@ lazy val baseSettings = Seq(
     "17"
   ) ++ (if (tlIsScala3.value)
           Seq("-Xmax-inlines", "64", "-Yretain-trees")
-        else Seq("-Xsource:3", "-Wconf:cat=scala3-migration:s"))
+        else Seq("-Xsource:3", "-Wconf:cat=scala3-migration:s")),
+  // the tests use the ready-made objects too: these work until kebs 4
+  Test / scalacOptions += "-Wconf:msg=the ready-made objects are removed in kebs 4:s"
 )
 
 lazy val commonMacroSettings = baseSettings ++ Seq(

@@ -54,6 +54,10 @@ trait KebsArbitrarySupport extends ScalacheckInstancesSupport with PlatformArbit
   }
 }
 
+@deprecated(
+  "extend the trait KebsArbitrarySupport in an object of your own and import that: the ready-made objects are removed in kebs 4",
+  "3.0.0"
+)
 object KebsArbitrarySupport extends KebsArbitrarySupport
 
 // not in the companion: the traits' instances are made before the companion's own vals

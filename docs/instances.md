@@ -23,13 +23,9 @@ The converters do nothing on their own: a module such as kebs-circe uses them. T
 libraryDependencies += "pl.iterators" %% "kebs-circe" % "@VERSION@"
 ```
 
-## Import everything
+## Every type
 
-```scala mdoc:compile-only
-import pl.iterators.kebs.instances.KebsInstances._
-```
-
-Or use the aggregate trait as a mixin:
+Mix `KebsInstances` into your protocol:
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.instances.KebsInstances
@@ -37,20 +33,21 @@ import pl.iterators.kebs.instances.KebsInstances
 object MyProtocol extends KebsCirce with KebsInstances
 ```
 
-## Import by category
+## By category
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.instances.TimeInstances._ // all java.time types
-import pl.iterators.kebs.instances.UtilInstances._ // UUID, Currency, Locale
-import pl.iterators.kebs.instances.NetInstances._  // URI
+import pl.iterators.kebs.instances.{NetInstances, TimeInstances, UtilInstances}
+
+object MyProtocol extends KebsCirce
+    with TimeInstances // all java.time types
+    with UtilInstances // UUID, Currency, Locale
+    with NetInstances  // URI
 ```
 
 ```scala mdoc:invisible
-object CategoryChecks {
+object CategoryChecks
+    extends pl.iterators.kebs.instances.TimeInstances with pl.iterators.kebs.instances.UtilInstances with pl.iterators.kebs.instances.NetInstances {
   import pl.iterators.kebs.core.instances.InstanceConverter
-  import pl.iterators.kebs.instances.TimeInstances._
-  import pl.iterators.kebs.instances.UtilInstances._
-  import pl.iterators.kebs.instances.NetInstances._
   val instant  = implicitly[InstanceConverter[java.time.Instant, String]]
   val currency = implicitly[InstanceConverter[java.util.Currency, String]]
   val uri      = implicitly[InstanceConverter[java.net.URI, String]]
@@ -58,11 +55,9 @@ object CategoryChecks {
 assert(CategoryChecks.instant.encode(java.time.Instant.ofEpochMilli(0)) == "1970-01-01T00:00:00Z")
 ```
 
-`TimeInstances`, `UtilInstances` and `NetInstances` are traits as well, to be mixed in like `KebsInstances`.
-
 ## Individual types
 
-Each type has a trait of its own. Mix the ones you need into your protocol. Unlike the aggregates above they cannot be imported from: `import InstantString._` brings no instance.
+Each type has a trait of its own. Mix the ones you need into your protocol.
 
 ```scala mdoc:compile-only
 // java.time (default: String representation)
