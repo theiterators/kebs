@@ -16,7 +16,7 @@ libraryDependencies += "pl.iterators" %% "kebs-pekko-http" % "@VERSION@"
 libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 ```
 
-It is built on pekko 2.0 and pekko-http 2.0.
+It is built on pekko 2.1 and pekko-http 2.0.
 
 ## Unmarshallers
 
