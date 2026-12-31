@@ -52,6 +52,11 @@ class SprayEnumNamingTests extends EnumNamingSpec {
     override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
   }
 
+  test("the message for a JSON value that is not a string lists a name of two entries once") {
+    val format = (new KebsSprayJsonEnums {}).namedJsonFormat(Shade.enumLike, EnumNaming.lowercase)
+    the[DeserializationException] thrownBy format.read(JsNumber(1)) should have message "1 should be a string of value red, darkblue, mb"
+  }
+
   test("a derived format names enum fields with the protocol's kebsEnumNaming") {
     import Protocol._
     val format = implicitly[JsonFormat[Paint]]

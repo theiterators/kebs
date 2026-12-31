@@ -102,6 +102,15 @@ class EnumLikeTests extends AnyFunSuite with Matchers {
     have message "sun should be one of MON, TUE, WED, THU, FRI, SAT"
   }
 
+  test("of two entries with the same name, the first is found, whatever the lookup, and the message lists the name once") {
+    val twins = EnumLike[String](List("a1", "a2", "b"), _.take(1))
+    twins.withNameOption("a") shouldBe Some("a1")
+    twins.withNameInsensitiveOption("A") shouldBe Some("a1")
+    twins.getNamesToValuesMap shouldBe Map("a" -> "a1", "b" -> "b")
+    twins.unknownNameMessage("c") shouldBe "c should be one of a, b"
+    twins.names shouldBe List("a", "a", "b")
+  }
+
   test("the message for an unknown value lists the values in declaration order") {
     import HandWrittenEnumLikeTestDomain._
     grades.unknownValueMessage(4) shouldBe "4 is not a member of 3, 1, 2"

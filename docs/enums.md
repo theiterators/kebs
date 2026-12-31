@@ -24,14 +24,18 @@ kebs writes and reads enums by name and value enums by value, on JVM, [Scala.js 
 
 | Kind | Entries | Name |
 |---|---|---|
-| a Scala 3 `enum` whose cases have no parameters | its cases, in the order they are declared | `toString` |
+| a Scala 3 `enum` whose cases have no parameters | its cases, in the order they are declared | `toString`, or `entryName` where the entries have one |
 | `scala.Enumeration` (`Weekday.Value`) | `Weekday.values`, in the order of the ids | `toString` |
-| an Enumeratum enum: a sealed type whose entries have an `entryName`, and whose companion has `values` | the companion's `values` | `entryName` |
-| a [value enum](#value-enums): a sealed type whose entries extend `ValueEnumLikeEntry[V]`. That is a Scala 3 `enum` with a value, case objects with one, or a value enum of Enumeratum | the companion's `values` where it has them, its cases otherwise | none: it is written by `value` |
+| an Enumeratum enum, or a type shaped like one: a sealed type whose entries are all objects with an `entryName`, and whose companion has `values` | the companion's `values` | `entryName` |
+| a [value enum](#value-enums): a sealed type whose entries are all objects and extend `ValueEnumLikeEntry[V]`. That is a Scala 3 `enum` with a value, case objects with one, or a value enum of Enumeratum | the companion's `values` where it has them, its cases otherwise | none: it is written by `value` |
 
-kebs does not bring Enumeratum: add `"com.beachape" %% "enumeratum"` in the version you use. On Scala 3, an Enumeratum enum without `values` in its companion has its case objects as entries.
+kebs does not bring Enumeratum: add `"com.beachape" %% "enumeratum"` in the version you use.
 
-A Scala 3 `enum` with a case that has parameters is no enum for kebs: it is a sealed hierarchy like any other.
+A type with an `entryName` whose companion has no usable `values` (none, or none that is a sequence of the type) has its case objects as entries on Scala 3, and is no enum on Scala 2. With `values`, a type that is declared inside a class, or that has an overloaded `entryName`, is an enum on Scala 2 only.
+
+A sealed type or a Scala 3 `enum` with a case that has parameters is no enum for kebs: it is a sealed hierarchy like any other. Neither is a type that is not sealed, such as a case class with an `entryName` and a companion with `values`.
+
+A type of Enumeratum itself (it extends `EnumEntry`, or `ValueEnumEntry` for a value enum) is the exception, as it was with the support traits of kebs 2: it is an enum whatever its cases are, and its entries are the `values` of its companion. An entry that is a case class, and so not one of them, is written by its `entryName` or `value`, and reading that back fails.
 
 For another type, or other entries, define an `EnumLike` or a `ValueEnumLike` in the companion of the type or in your object: yours is used.
 
@@ -150,9 +154,11 @@ object ReversedNames extends KebsCirce with KebsCirceEnums {
 }
 ```
 
-Reading is case-insensitive unless `caseInsensitive = false`; an exact match always wins.
+Reading is case-insensitive unless `caseInsensitive = false`; an exact match always wins. Where a naming gives two entries the same name, the one declared first is read.
 
 `kebsEnumNaming` is for every enum and every module mixed into the object; each usage also has a [member of its own](#different-names-in-different-places). There is no implicit `EnumNaming` to bring into scope.
+
+Override these members with a `def` or a `lazy val`: a `val` is still `null` for what the object creates before it.
 
 ### The same names in every module
 
@@ -193,9 +199,22 @@ object Api extends KebsCirce with KebsCirceEnums
 }
 ```
 
-The routes and their documentation read the same member, so they agree: `kebsPathEnumNaming` is that of `KebsPekkoHttpMatchers` and of `KebsBaklavaEnumsPathParams`. `KebsBaklavaEnumsParams` is the three of baklava's parameters.
+The value of a parameter is named by the same member in the routes and in their documentation: `kebsPathEnumNaming` is that of `KebsPekkoHttpMatchers` and of `KebsBaklavaEnumsPathParams`. `KebsBaklavaEnumsParams` is the three of baklava's parameters.
 
-A type has one schema, for a body and for a parameter: `kebsSchemaEnumNaming` names what it lists.
+The schema is not: a type has one, for a body and for a parameter, and `kebsSchemaEnumNaming` names what it lists. In `Api` the schema of the path parameter therefore lists `dark_blue`, while the path has `dark-blue`. Give such a parameter a schema of its own:
+
+```scala mdoc:silent
+import pl.iterators.baklava.{BaklavaPathParams, PathParam, Schema}
+
+object ShadeRoutes extends BaklavaPathParams {
+  import Api._
+
+  val shadeInPath: PathParam[Shade] = {
+    implicit val schema: Schema[Shade] = namedEnumSchema(implicitly[EnumLike[Shade]], kebsPathEnumNaming)
+    p[Shade]("shade")
+  }
+}
+```
 
 What is stored in a database need not follow the API either: override `kebsDatabaseEnumNaming` where `KebsDoobieEnums` is mixed in, or in the `API` trait of a slick profile.
 
@@ -241,6 +260,9 @@ object MixedNames extends KebsCirce with KebsCirceEnums {
   assert({ import Api.*; summon[ToPathParam[Shade]].apply(Shade.DarkBlue) } == "dark-blue")
   assert({ import Api.*; summon[Schema[Shade]].`enum` } == Some(Set("dark_blue")))
   assert({ import Api.*; summon[Encoder[Shade]].apply(Shade.DarkBlue) } == Json.fromString("dark_blue"))
+  assert(ShadeRoutes.shadeInPath.schema.`enum` == Some(Set("dark-blue")))
+  assert(ShadeRoutes.shadeInPath.tsm(Shade.DarkBlue) == "dark-blue")
+  assert({ import Api.*; ShadeRoutes.p[Shade]("shade").schema.`enum` } == Some(Set("dark_blue")))
   assert(Api.kebsPathEnumNaming eq EnumNaming.kebabCase)
   assert(Api.kebsQueryEnumNaming eq EnumNaming.snakeCase)
   assert(ApiRoutes.kebsPathEnumNaming eq EnumNaming.snakeCase)
@@ -280,6 +302,6 @@ On Scala 3, Enumeratum's `findValues` for value enums needs `scalacOptions += "-
 
 In kebs 2 the entries of an enum came from a trait: `KebsEnum` and `KebsValueEnum` of kebs-enum, `KebsEnumeratum` and `KebsValueEnumeratum` of kebs-enumeratum. Kebs 3 does not need them, nor these two modules.
 
-They still work and are deprecated: kebs 4 will not have them. Code that has them finds the enums it found in kebs 2: **while one of them is in scope, the enums are those that the traits in scope cover, and no others.** With `KebsEnumeratum` alone, a Scala 3 `enum` is no enum; with `KebsEnum` and without `KebsValueEnum`, a Scala 3 `enum` with a value is an enum only. That is so for an object that mixes them in, for `import pl.iterators.kebs.enums._` and `import pl.iterators.kebs.enumeratum._`, and for the enums declared inside an object that mixes them in.
+They still work and are deprecated: kebs 4 will not have them. Code that has them finds the enums it found in kebs 2: **while one of them is in scope, the enums are those that the traits in scope cover, and no others.** With `KebsEnumeratum` alone, a Scala 3 `enum` is no enum; with `KebsEnum` and without `KebsValueEnum`, a Scala 3 `enum` with a value is an enum only. That is so for an object that mixes them in, for `import pl.iterators.kebs.enums._` and `import pl.iterators.kebs.enumeratum._`, and for the enums declared inside an object that mixes them in. As in kebs 2, the import of `pl.iterators.kebs.enums._` has `KebsValueEnum` on Scala 3 only.
 
 Take all of them out of an object to let kebs find every kind there. The [migration guide](migration-3.0.md#enums-are-found-without-a-support-trait) says what to look at first.

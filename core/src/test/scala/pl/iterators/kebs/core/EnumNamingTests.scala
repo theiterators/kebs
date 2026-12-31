@@ -60,6 +60,11 @@ class EnumNamingTests extends AnyFunSuite with Matchers {
     EnumNaming.default.lookup(units, "mB") shouldBe Some(Megabit)
   }
 
+  test("where a naming gives two entries one name, the first is found in any case") {
+    val named = EnumNaming.uppercase.applyTo(units)
+    List("MB", "mb", "Mb").map(EnumNaming.uppercase.lookup(named, _)) shouldBe List.fill(3)(Some(Megabit))
+  }
+
   test("an object's kebsEnumNaming is the default until it is overridden") {
     object Plain   extends KebsEnumNaming
     object Renamed extends KebsEnumNaming { override def kebsEnumNaming: EnumNaming = EnumNaming.kebabCase }

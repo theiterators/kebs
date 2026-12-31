@@ -56,6 +56,11 @@ class CirceEnumNamingTests extends EnumNamingSpec {
     implicitly[Decoder[Paint]].decodeJson(json("""{"color":"dark_blue","level":2}""")) shouldBe Right(Paint(Color.DarkBlue, Level.High))
   }
 
+  test("the message for a JSON value that is not a string lists a name of two entries once") {
+    val decoder = (new KebsCirceEnums {}).namedEnumDecoder(Shade.enumLike, EnumNaming.lowercase)
+    decoder.decodeJson(Json.fromInt(1)).left.map(_.message) shouldBe Left("1 should be a string of value red, darkblue, mb")
+  }
+
   test("of a preset and the base trait in one object, the one mixed in last counts") {
     wire(new KebsCirceEnums with KebsCirceEnumsUppercase {}).write(Shade.DarkBlue) shouldBe "DARKBLUE"
     wire(new KebsCirceEnumsUppercase with KebsCirceEnumsLowercase {}).write(Shade.DarkBlue) shouldBe "darkblue"

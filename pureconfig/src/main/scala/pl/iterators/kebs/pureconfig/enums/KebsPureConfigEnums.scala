@@ -7,7 +7,7 @@ import pureconfig.{ConfigReader, ConfigWriter}
 trait KebsPureConfigEnums extends _root_.pl.iterators.kebs.core.enums.KebsConfigEnumNaming {
   def namedEnumReader[E](`enum`: EnumLike[E], naming: EnumNaming): ConfigReader[E] = {
     val named = naming.applyTo(`enum`)
-    ConfigReader[String].emap(name => naming.lookup(named, name).toRight(KebsPureConfigEnums.notOneOf(name, named.names)))
+    ConfigReader[String].emap(name => naming.lookup(named, name).toRight(KebsPureConfigEnums.notOneOf(name, named.names.distinct)))
   }
   def namedEnumWriter[E](`enum`: EnumLike[E], naming: EnumNaming): ConfigWriter[E] = {
     val named = naming.applyTo(`enum`)

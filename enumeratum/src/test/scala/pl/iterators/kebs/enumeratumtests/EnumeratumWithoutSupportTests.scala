@@ -48,6 +48,23 @@ object EnumeratumWithoutSupportTestDomain {
     val Monday, Tuesday = Value
   }
 
+  sealed trait Reply extends EnumEntry
+  object Reply       extends Enum[Reply] {
+    case object Yes                      extends Reply
+    final case class Other(text: String) extends Reply
+    val values: IndexedSeq[Reply] = IndexedSeq(Yes)
+  }
+
+  sealed abstract class Tip(val value: Int) extends IntEnumEntry with ValueEnumLikeEntry[Int]
+  object Tip                                extends IntEnum[Tip] {
+    case object Zero                      extends Tip(0)
+    final case class Custom(percent: Int) extends Tip(percent)
+    val values: IndexedSeq[Tip] = IndexedSeq(Zero)
+  }
+
+  // what a protocol object of kebs 2 has
+  object Protocol extends KebsEnumeratum with KebsValueEnumeratum
+
   final class PickValueEnum[A](val chosen: String)
   trait LowPriorityPickValueEnum {
     implicit def fallback[A]: PickValueEnum[A] = new PickValueEnum[A]("fallback")
@@ -97,6 +114,33 @@ class EnumeratumWithBothTraitsTests extends AnyFunSuite with Matchers with KebsE
   test("with KebsEnumeratum and KebsValueEnumeratum, their enums are found, and no enum of another kind") {
     implicitly[PickEnum[Drink]].chosen shouldBe "enum"
     implicitly[PickValueEnum[Cup]].chosen shouldBe "value enum"
+    implicitly[PickEnum[Weekday.Value]].chosen shouldBe "fallback"
+  }
+}
+
+class EnumeratumWithACaseClassTests extends AnyFunSuite with Matchers {
+  import EnumeratumWithoutSupportTestDomain._
+
+  // as with the support traits of kebs 2, which took whatever extends EnumEntry
+  test("an Enumeratum enum with a case class among its entries is an enum: its entries are its values") {
+    implicitly[PickEnum[Reply]].chosen shouldBe "enum"
+    implicitly[EnumLike[Reply]].names shouldBe List("Yes")
+    implicitly[ValueEnumLike[Int, Tip]].values shouldBe List(Tip.Zero)
+  }
+
+  test("so it is with the support traits") {
+    import Protocol._
+    implicitly[EnumLike[Reply]].names shouldBe List("Yes")
+    implicitly[ValueEnumLike[Int, Tip]].values shouldBe List(Tip.Zero)
+  }
+}
+
+class EnumeratumWithTwoImportsTests extends AnyFunSuite with Matchers {
+  import EnumeratumWithoutSupportTestDomain._
+  import EnumeratumWithoutSupportTestDomain.Protocol._
+  import pl.iterators.kebs.enumeratum._
+
+  test("with the support traits in scope through two imports, no enum of another kind is found") {
     implicitly[PickEnum[Weekday.Value]].chosen shouldBe "fallback"
   }
 }

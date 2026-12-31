@@ -14,7 +14,7 @@ trait KebsEnum {
   implicit final def kebsEnumInScope: EnumSupportTrait.KebsEnum[Any]                                = EnumSupportTrait.KebsEnum
   inline implicit def kebsEnumScala[E <: scala.reflect.Enum](using m: Mirror.SumOf[E]): EnumLike[E] = ${ EnumMacros.enumLike[E] }
   // transparent: an abstract E (no Enumeration object to list) must skip the candidate instead of failing
-  transparent inline implicit def enumScala[E <: Enumeration#Value]: EnumLike[E] = ${ EnumSupportMacros.enumeration[E] }
+  transparent inline implicit def enumScala[E <: Enumeration#Value]: EnumLike[E] = ${ EnumMacros.enumeration[E] }
 }
 
 @deprecated(
@@ -35,6 +35,9 @@ private[enums] object EnumMacros {
     val macros = new EnumMacros(q)
     macros.deriveEnumLike[E](macros.enumCases[E])
   }
+
+  // spliced from here: for a macro of another package the trait gets an accessor that Java reflection fails on
+  def enumeration[E: Type](using q: Quotes): Expr[EnumLike[E]] = EnumSupportMacros.enumeration[E]
 
   def valueEnumLike[V: Type, E <: ValueEnumLikeEntry[V]: Type](using q: Quotes): Expr[ValueEnumLike[V, E]] = {
     val macros = new EnumMacros(q)

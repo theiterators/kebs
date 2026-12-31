@@ -38,8 +38,9 @@ private[kebs] object EnumSupportMacros {
 
   def ofEntryName[E: Type](using q: Quotes): Expr[EnumLike[E]] = {
     withoutSupportTraits[E]
-    val macros = new EnumSupportMacros(q)
-    macros.enumLikeOf[E](macros.entriesOf[E](macros.caseObjectsOf[E], macros.noEntries[E]), '{ (e: E) => ${ entryNameOf[E]('e) } })
+    val macros  = new EnumSupportMacros(q)
+    val entries = macros.entriesFound[E](extendsClass[E]("enumeratum.EnumEntry"))(macros.caseObjectsOf[E])
+    macros.enumLikeOf[E](entries, '{ (e: E) => ${ entryNameOf[E]('e) } })
   }
 
   def ofEnumeration[E: Type](using q: Quotes): Expr[EnumLike[E]] = {
@@ -49,8 +50,15 @@ private[kebs] object EnumSupportMacros {
 
   def ofValueEnum[V: Type, E <: ValueEnumLikeEntry[V]: Type](using q: Quotes): Expr[ValueEnumLike[V, E]] = {
     withoutSupportTraits[E]
-    val macros = new EnumSupportMacros(q)
-    macros.valueEnumLikeOf[V, E](macros.entriesOf[E](macros.caseObjectsOf[E], macros.noEntries[E]))
+    val macros  = new EnumSupportMacros(q)
+    val entries = macros.entriesFound[E](extendsClass[E]("enumeratum.values.ValueEnumEntry"))(macros.caseObjectsOf[E])
+    macros.valueEnumLikeOf[V, E](entries)
+  }
+
+  // Enumeratum, which kebs-core does not depend on, is told by the name of a class
+  private def extendsClass[E: Type](fullName: String)(using q: Quotes): Boolean = {
+    import q.reflect.*
+    TypeRepr.of[E].baseClasses.exists(_.fullName == fullName)
   }
 
   // Asked for the enum, so that an object the enum is declared in counts. Found twice (two imported objects with the same
@@ -78,16 +86,17 @@ private[kebs] object EnumSupportMacros {
     Select.unique(entry.asTerm, "entryName").asExprOf[String]
   }
 
-  // Obj.values, as in kebs 2: id order, inherited values, alias vals listed once
+  // Obj.values, as in kebs 2: id order, inherited values, alias vals listed once. E may be a class of only some of them.
   def enumeration[E: Type](using q: Quotes): Expr[EnumLike[E]] = {
     import q.reflect.*
-    val values = TypeRepr.of[E].dealias match {
+    val enumeration = TypeRepr.of[E].dealias match {
       case TypeRef(prefix: TermRef, _) if prefix.termSymbol.flags.is(Flags.Module) =>
-        '{ ${ Ref.term(prefix).asExprOf[Enumeration] }.values.toList.asInstanceOf[List[E]] }
+        Ref.term(prefix).asExprOf[Enumeration]
       case TypeRef(ThisType(module), _) if module.typeSymbol.flags.is(Flags.Module) =>
-        '{ ${ Ref(module.typeSymbol.companionModule).asExprOf[Enumeration] }.values.toList.asInstanceOf[List[E]] }
+        Ref(module.typeSymbol.companionModule).asExprOf[Enumeration]
       case _ => report.errorAndAbort(s"${Type.show[E]} is not a value of a scala.Enumeration object")
     }
+    val values = '{ $enumeration.values.toList.filter(_.isInstanceOf[E]).asInstanceOf[List[E]] }
     val macros = new EnumSupportMacros(q)
     macros.enumLikeOf[E](values, macros.byToString[E])
   }

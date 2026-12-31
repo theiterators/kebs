@@ -29,6 +29,18 @@ class CirceEnumNotDerivedTests extends AnyFunSuite with Matchers {
         implicit val encoder: Encoder[Mood] = Encoder.encodeString.contramap(_.entryName)
       }
       final case class Diary(mood: Mood)
+      sealed trait Label extends enumeratum.EnumEntry
+      object Label extends enumeratum.Enum[Label] {
+        case object Plain                      extends Label
+        final case class Custom(text: String) extends Label
+        val values: IndexedSeq[Label] = IndexedSeq(Plain)
+      }
+      sealed trait Figure { def entryName: String }
+      object Figure {
+        case object Dot                    extends Figure { def entryName: String = "dot" }
+        final case class Circle(r: Double) extends Figure { def entryName: String = "circle" }
+        val values: List[Figure] = List(Dot)
+      }
       object P extends $protocol
       ${if (imported) "import P._" else ""}
       $body
@@ -137,6 +149,19 @@ class CirceEnumNotDerivedTests extends AnyFunSuite with Matchers {
 
   test("a sealed hierarchy of objects that is no enum is derived") {
     warnings("KebsCirce", "val encoder = implicitly[Encoder[Order]]") shouldBe empty
+  }
+
+  test("an Enumeratum enum with a case class among its entries is an enum, with a support trait of kebs 2 or without") {
+    val found = errors("KebsCirce", "val encoder = implicitly[Encoder[Label]]")
+    found.map(_.contains("Label is an enum: mix in KebsCirceEnums")) shouldBe List(true)
+    val withSupport = errors("KebsCirce with pl.iterators.kebs.enumeratum.KebsEnumeratum", "val encoder = implicitly[Encoder[Label]]")
+    withSupport.map(_.contains("Label is an enum: mix in KebsCirceEnums")) shouldBe List(true)
+  }
+
+  // an entryName and values do not make an enum of a hierarchy with a case class in it, where it is not one of Enumeratum
+  test("a sealed type that only looks like an Enumeratum enum, with a case class among its cases, is a sealed hierarchy") {
+    warnings("KebsCirce", "val encoder = implicitly[Encoder[Figure]]") shouldBe empty
+    warnings("KebsCirce with KebsCirceEnums", "val encoder = implicitly[Encoder[Figure]]") shouldBe empty
   }
 
   test("with a support trait of kebs 2 in scope, an enum that it covers has no instance") {

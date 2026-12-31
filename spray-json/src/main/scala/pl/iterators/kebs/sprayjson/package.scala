@@ -2,7 +2,7 @@ package pl.iterators.kebs
 package sprayjson
 
 @deprecated(
-  "extend KebsSprayJson with DefaultJsonProtocol in an object of your own and import that: the ready-made objects are removed in kebs 4",
+  "extend KebsSprayJson with DefaultJsonProtocol in an object of your own and import that, or KebsSprayJsonSemiauto to have nothing derived implicitly: the ready-made objects are removed in kebs 4",
   "3.0.0"
 )
 object `package` extends KebsSprayJson with _root_.spray.json.DefaultJsonProtocol {
