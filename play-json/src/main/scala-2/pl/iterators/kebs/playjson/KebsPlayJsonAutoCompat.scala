@@ -46,10 +46,10 @@ final private[playjson] class KebsPlayJsonMacros(val c: whitebox.Context)
   // play formats the standard library itself
   private def requireOwn[T: c.WeakTypeTag](): Unit = if (isStandardLibrary[T]) abort(EntryPointRole.leftToLibrary(weakTypeOf[T].toString))
 
-  def autoReads[T: c.WeakTypeTag]: c.Expr[Reads[T]]          = implicitEntry { requireProduct[T](); reads[T] }
-  def autoReadsSealed[T: c.WeakTypeTag]: c.Expr[Reads[T]]    = implicitEntry { requireSealed[T](); reads[T] }
-  def autoWrites[T: c.WeakTypeTag]: c.Expr[OWrites[T]]       = implicitEntry { requireProduct[T](); writes[T] }
-  def autoWritesSealed[T: c.WeakTypeTag]: c.Expr[OWrites[T]] = implicitEntry { requireSealed[T](); writes[T] }
+  def autoReads[T: c.WeakTypeTag]: c.Expr[Reads[T]]          = implicitExpr { requireProduct[T](); reads[T] }
+  def autoReadsSealed[T: c.WeakTypeTag]: c.Expr[Reads[T]]    = implicitExpr { requireSealed[T](); reads[T] }
+  def autoWrites[T: c.WeakTypeTag]: c.Expr[OWrites[T]]       = implicitExpr { requireProduct[T](); writes[T] }
+  def autoWritesSealed[T: c.WeakTypeTag]: c.Expr[OWrites[T]] = implicitExpr { requireSealed[T](); writes[T] }
 
   // the implicit entries step aside when an instance exists: a user's Reads[X] is neither more nor less specific than
   // kebsAutoReads[X]

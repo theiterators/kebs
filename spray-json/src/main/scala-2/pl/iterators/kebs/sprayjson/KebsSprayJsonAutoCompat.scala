@@ -52,7 +52,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
 
   private def isImplicit(tpe: UType): Boolean = c.inferImplicitValue(tpe, silent = true) != EmptyTree
 
-  def autoProduct[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = implicitEntry {
+  def autoProduct[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = implicitExpr {
     val T = weakTypeOf[T]
     if (!isCaseClass(T)) abort(s"$T is not a case class")
     // spray formats the standard library itself
@@ -62,7 +62,7 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
   }
 
   // always steps aside when a format exists: kebs' value enum formats are neither more nor less specific than this one
-  def autoSealed[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = implicitEntry {
+  def autoSealed[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = implicitExpr {
     val T = weakTypeOf[T]
     if (!isSealed(T)) abort(s"$T is not a sealed hierarchy")
     if (!isDerived[T](config)) abort(EntryPointRole.leftToLibrary(T.toString))

@@ -81,16 +81,35 @@ private[kebs] trait JsonDerivationMacrosScala2 extends JsonDerivationMacrosImpl 
     case _                                               => 0
   }
 
-  // The compiler drops what an expansion warns about inside an implicit search. There the code refers to something
-  // deprecated, which is reported once the code is in the program. A deprecated definition silences the deprecations at its
-  // own position, and all of an expansion has one position, so the definition is given another: the start of the file.
-  override protected def warned[A: Type](message: String)(expr: Expr[A]): Expr[A] =
-    if (openSearches == 0) super.warned[A](message)(expr)
-    else {
-      val elsewhere = c.enclosingPosition.focus.withPoint(0)
-      val marker    = atPos(elsewhere)(q"""@_root_.scala.deprecated($message, "") def kebsWarning(): _root_.scala.Unit = ()""")
-      c.Expr[Any](q"{ $marker; kebsWarning(); ${expr.tree} }").asInstanceOf[Expr[A]]
-    }
+  // The compiler takes an expansion that fails inside an implicit search for the lack of an instance, and says no more than
+  // that. So there the expansion of an entry point or of a level is code that does not compile, for the reason an enum
+  // without an instance is rejected with. Inside a search of kebs' own the lack of an instance is the answer.
+  override protected def rejectEnum(message: String): Nothing =
+    if (carriesRejection && openSearches > 0 && !JsonDerivationState.isSearching) throw new EnumRejected(message)
+    else super.rejectEnum(message)
+
+  final private class EnumRejected(val reason: String) extends scala.util.control.ControlThrowable
+
+  // of this expansion: one that is thrown is caught in it
+  private var carriesRejection = false
+
+  // the definition is compile-time only for the reason, and what it refers to is so where the annotation is lost
+  private def carryingRejection(result: c.Type)(derived: => Tree): Tree = {
+    val before = carriesRejection
+    carriesRejection = true
+    try derived
+    catch {
+      case rejected: EnumRejected =>
+        q"""{
+          @_root_.scala.annotation.compileTimeOnly(${rejected.reason}) def kebsNoInstance: $result =
+            _root_.pl.iterators.kebs.core.macros.internal.JsonPlaceholder.noEnumInstance[$result]
+          kebsNoInstance
+        }"""
+    } finally carriesRejection = before
+  }
+
+  protected def implicitTree(body: => Tree): Tree              = carryingRejection(c.macroApplication.tpe)(implicitEntry(body))
+  protected def implicitExpr[A](body: => c.Expr[A]): c.Expr[A] = c.Expr[A](implicitTree(body.tree))
 
   override protected def isEnum[A: Type]: Boolean =
     hasInstance(appliedType(typeOf[EnumLike[Any]].typeConstructor, Type[A].tpe.asInstanceOf[c.Type]))
@@ -214,5 +233,6 @@ private[kebs] trait JsonDerivationMacrosScala2 extends JsonDerivationMacrosImpl 
   protected def ownLevel(instance: LocalInstance, config: Tree): Option[Tree] = None
 
   // re-typed, so that the owners of the local codecs are fixed before lambdalift sees the references between them
-  protected def retyped[A: c.WeakTypeTag](expr: Expr[A]): c.Expr[A] = c.Expr[A](c.untypecheck(expr.tree))
+  protected def retyped[A: c.WeakTypeTag](expr: => Expr[A]): c.Expr[A] =
+    c.Expr[A](carryingRejection(weakTypeOf[A])(c.untypecheck(expr.tree)))
 }
