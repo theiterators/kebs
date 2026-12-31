@@ -4,6 +4,13 @@ import com.github.plokhotnyuk.jsoniter_scala.core._
 import org.scalatest.Assertion
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
+import pl.iterators.kebs.core.json.JsonConfig
+import pl.iterators.kebs.core.naming.Naming
+import pl.iterators.kebs.jsoniter.KebsJsoniter
+
+object SnakeCase extends KebsJsoniter {
+  override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(Naming.snakeCase)
+}
 
 abstract class JsoniterTestBase extends AnyFunSuite with Matchers {
   protected def roundTrip[T](value: T, json: String)(implicit codec: JsonValueCodec[T]): Assertion = {

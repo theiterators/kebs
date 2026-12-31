@@ -4,7 +4,7 @@ import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
-import pl.iterators.kebs.jsoniter.{KebsJsoniter, KebsJsoniterCapitalized, KebsJsoniterSnakified}
+import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.annotations._
 import pl.iterators.kebs.testkit.model._
 import pl.iterators.kebs.testkit.nested.RecOption
@@ -41,9 +41,13 @@ class JsoniterJsonConfigTests extends JsoniterTestBase {
   trait OmittingNone extends KebsJsoniter {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withNoneHandling(NoneHandling.Omit)
   }
-  object Omitting            extends OmittingNone
-  object OmittingSnakified   extends OmittingNone with KebsJsoniterSnakified
-  object OmittingCapitalized extends OmittingNone with KebsJsoniterCapitalized
+  object Omitting          extends OmittingNone
+  object OmittingSnakeCase extends OmittingNone {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(NamingStyle.snakeCase)
+  }
+  object Capitalized extends KebsJsoniter {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(NamingStyle.capitalized)
+  }
 
   test("field naming") {
     roundTrip(Naming(1, "a", 2, "u"), """{"some-field":1,"another-field-name":"a","field1-name":2,"http-url":"u"}""")(
@@ -55,19 +59,17 @@ class JsoniterJsonConfigTests extends JsoniterTestBase {
     roundTrip(OuterPart(InnerPart(1), "o"), """{"inner-part":{"some-field":1},"other-field":"o"}""")(Kebab.deriveCodec[OuterPart])
   }
 
-  test("the snakified and capitalized presets") {
-    import pl.iterators.kebs.jsoniter.{capitalized, snakified}
+  test("snake case and capitalized field names") {
     roundTrip(Naming(1, "a", 2, "u"), """{"some_field":1,"another_field_name":"a","field1_name":2,"http_url":"u"}""")(
-      snakified.deriveCodec[Naming]
+      SnakeCase.deriveCodec[Naming]
     )
     roundTrip(Naming(1, "a", 2, "u"), """{"SomeField":1,"AnotherFieldName":"a","Field1Name":2,"HttpURL":"u"}""")(
-      capitalized.deriveCodec[Naming]
+      Capitalized.deriveCodec[Naming]
     )
   }
 
-  test("a preset keeps the config of the protocol it is mixed into") {
-    roundTrip(Page(1, None), """{"page_number":1}""")(OmittingSnakified.deriveCodec[Page])
-    roundTrip(Page(1, None), """{"PageNumber":1}""")(OmittingCapitalized.deriveCodec[Page])
+  test("a naming added to the config of a parent trait") {
+    roundTrip(Page(1, None), """{"page_number":1}""")(OmittingSnakeCase.deriveCodec[Page])
   }
 
   test("NoneHandling.Omit") {

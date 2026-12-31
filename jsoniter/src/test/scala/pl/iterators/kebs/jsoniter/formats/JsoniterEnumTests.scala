@@ -1,15 +1,23 @@
 package pl.iterators.kebs.jsoniter.formats
 
 import com.github.plokhotnyuk.jsoniter_scala.core._
-import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
-import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterEnumsLowercase, KebsJsoniterEnumsUppercase, KebsJsoniterValueEnums}
+import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterValueEnums}
 import pl.iterators.kebs.testkit.model._
 
 class JsoniterEnumTests extends JsoniterTestBase {
   object Protocol  extends KebsJsoniter with KebsJsoniterEnums with KebsJsoniterValueEnums
-  object Uppercase extends KebsJsoniter with KebsJsoniterEnumsUppercase with KebsJsoniterValueEnums
-  object Lowercase extends KebsJsoniter with KebsJsoniterEnumsLowercase
+  object Uppercase extends KebsJsoniter with KebsJsoniterEnums with KebsJsoniterValueEnums {
+    override def kebsJsonEnumNaming: EnumNaming = EnumNaming.uppercase
+  }
+  object Lowercase extends KebsJsoniter with KebsJsoniterEnums {
+    override def kebsJsonEnumNaming: EnumNaming = EnumNaming.lowercase
+  }
+  object Renaming extends KebsJsoniterEnums {
+    override def namedEnumCodec[E](`enum`: EnumLike[E], naming: EnumNaming): JsonValueCodec[E] =
+      super.namedEnumCodec(`enum`, EnumNaming.screamingSnakeCase)
+  }
 
   test("an enum is written by name and read whatever the case, and nothing else is read") {
     import Protocol._
@@ -39,7 +47,7 @@ class JsoniterEnumTests extends JsoniterTestBase {
     roundTrip[Map[String, Color]](Map("a" -> Color.Red), """{"a":"Red"}""")
   }
 
-  test("the uppercase and lowercase variants") {
+  test("upper and lower case, as the protocol's naming says") {
     {
       import Uppercase._
       roundTrip(Paint(Color.DarkBlue, Level.High), """{"color":"DARKBLUE","level":2}""")
@@ -50,5 +58,10 @@ class JsoniterEnumTests extends JsoniterTestBase {
       import Lowercase._
       roundTrip[Color](Color.DarkBlue, "\"darkblue\"")
     }
+  }
+
+  test("the implicit codec is made by namedEnumCodec of the protocol") {
+    import Renaming._
+    roundTrip[Color](Color.DarkBlue, "\"DARK_BLUE\"")
   }
 }

@@ -63,6 +63,8 @@ class PlayJsonEnumNamingTests extends EnumNamingSpec {
     import Protocol._
     val letters = valueEnumReads(ValueEnumLike[String, Letter](List("f", "e", "d", "c", "b", "a").map(Letter(_))))
     letters.reads(JsString("x")) shouldBe JsError("x is not a member of f, e, d, c, b, a")
-    uppercaseEnumReads(implicitly[EnumLike[Color]]).reads(JsString("x")) shouldBe JsError("x should be one of RED, DARKBLUE")
+    namedEnumReads(implicitly[EnumLike[Color]], EnumNaming.uppercase).reads(JsString("x")) shouldBe JsError(
+      "x should be one of RED, DARKBLUE"
+    )
   }
 }

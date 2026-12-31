@@ -4,7 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
-import pl.iterators.kebs.playjson.{KebsPlayJson, KebsPlayJsonCapitalized, KebsPlayJsonSnakified}
+import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.playjson.annotations._
 import pl.iterators.kebs.testkit.model._
 import pl.iterators.kebs.testkit.config._
@@ -46,9 +46,16 @@ class PlayJsonConfigTests extends AnyFunSuite with Matchers {
   trait WritingNulls extends KebsPlayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withNoneHandling(NoneHandling.WriteNull)
   }
-  object WriteNulls            extends WritingNulls
-  object WriteNullsSnakified   extends WritingNulls with KebsPlayJsonSnakified
-  object WriteNullsCapitalized extends WritingNulls with KebsPlayJsonCapitalized
+  object WriteNulls          extends WritingNulls
+  object WriteNullsSnakeCase extends WritingNulls {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(NamingStyle.snakeCase)
+  }
+  object SnakeCase extends KebsPlayJson {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(NamingStyle.snakeCase)
+  }
+  object Capitalized extends KebsPlayJson {
+    override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withFieldNaming(NamingStyle.capitalized)
+  }
 
   test("derived reads and writes: None omitted, missing reads as None") {
     import Default._
@@ -64,27 +71,21 @@ class PlayJsonConfigTests extends AnyFunSuite with Matchers {
     Json.parse("""{"some-field":1,"another-field-name":"a","field1-name":2,"http-url":"u"}""")
   }
 
-  test("snakified preset") {
-    import pl.iterators.kebs.playjson.snakified._
+  test("snake case field names") {
+    import SnakeCase._
     Json.toJson(Naming(1, "a", 2, "u")) shouldBe
     Json.parse("""{"some_field":1,"another_field_name":"a","field1_name":2,"http_url":"u"}""")
   }
 
-  test("capitalized preset") {
-    import pl.iterators.kebs.playjson.capitalized._
+  test("capitalized field names") {
+    import Capitalized._
     Json.toJson(Naming(1, "a", 2, "u")) shouldBe
     Json.parse("""{"SomeField":1,"AnotherFieldName":"a","Field1Name":2,"HttpURL":"u"}""")
   }
 
-  test("a preset keeps the config of the protocol it is mixed into") {
-    locally {
-      import WriteNullsSnakified._
-      Json.toJson(Page(1, None)) shouldBe Json.parse("""{"page_number":1,"last_page":null}""")
-    }
-    locally {
-      import WriteNullsCapitalized._
-      Json.toJson(Page(1, None)) shouldBe Json.parse("""{"PageNumber":1,"LastPage":null}""")
-    }
+  test("a naming added to the config of a parent trait") {
+    import WriteNullsSnakeCase._
+    Json.toJson(Page(1, None)) shouldBe Json.parse("""{"page_number":1,"last_page":null}""")
   }
 
   test("withDefaults: a missing key takes the default") {

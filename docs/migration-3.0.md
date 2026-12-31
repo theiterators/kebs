@@ -149,15 +149,15 @@ One object for a service is the simplest. Where you import several into one scop
 
 The objects that kebs offered for import still work. They are deprecated, and kebs 4 will not have them:
 
-- the package objects of the modules: `pl.iterators.kebs.circe._`, `sprayjson._`, `playjson._`, `jsoniter._`, `doobie._`, `baklava.params._` and `baklava.schema._`, each with its `enums._`; `enums._` and `enumeratum._`; `http4s._`, `pureconfig._`, `tagged.circe._`, `core.support._`; `matchers._` and `unmarshallers._` of `pekkohttp` and `http4sstir`
-- their presets: `snakified`, `capitalized`, `semiauto`, `enums.uppercase`, `enums.lowercase`
+- the package objects of the modules: `pl.iterators.kebs.circe._`, `sprayjson._`, `playjson._` and `doobie._`, each with its `enums._`; `baklava.params.enums._` and `baklava.schema.enums._`; `enums._` and `enumeratum._`; `http4s._`, `pureconfig._`, `tagged.circe._`, `core.support._`; `matchers._` and `unmarshallers._` of `pekkohttp` and `http4sstir`
+- their presets: `snakified` and `capitalized` of circe and spray-json, `enums.uppercase` and `enums.lowercase`
 - the objects `KebsInstances`, `TimeInstances`, `UtilInstances`, `NetInstances`, `KebsArbitrarySupport` and `CaseClass1ToValueClass`. The traits of the same names are what to mix in.
 
 The warning names the traits to extend. **The compilers do not report every use**, so search your code for these imports as well:
 
 | Import | Scala 2.13 | Scala 3 |
 |---|---|---|
-| `circe._`, `sprayjson._`, `playjson._`, `jsoniter._`, where an instance of a case class is derived | reported | reported |
+| `circe._`, `sprayjson._`, `playjson._`, where an instance of a case class is derived | reported | reported |
 | a preset or one of the named objects (`circe.snakified._`, `enums.uppercase._`, `KebsInstances._`) | reported where its implicits are used, except `CaseClass1ToValueClass._` and some types of `KebsArbitrarySupport._` | reported at the import |
 | the other packages: `circe.enums._`, `doobie._`, `pureconfig._`, `core.support._`, `matchers._` and so on | reported where its implicits are used | not reported |
 | `pl.iterators.kebs.enums._`, `pl.iterators.kebs.enumeratum._` | not reported | not reported |
@@ -166,16 +166,20 @@ Scala 2 reports a use only if the compiled code still refers to the object, and 
 
 A class or a trait imported from one of these packages (`import pl.iterators.kebs.circe.KebsCirce`) is not deprecated.
 
+These are the objects that kebs 2 had. kebs-jsoniter is new and has none. If you used a 3.0 snapshot: `jsoniter._` and `jsoniter.enums._`, the `semiauto` objects of the four JSON modules, `baklava.params._` and `baklava.schema._` are gone. Extend the trait of the same purpose (`KebsJsoniter`, `KebsCirceSemiauto`, `KebsBaklavaParams`) in an object of your own.
+
 ### The presets are deprecated
 
 A trait adds instances; how they are written is a member of your object. A trait that only set such a member still works and is deprecated, and kebs 4 will not have it. The same goes for the methods that built an instance for one of two casings. Both compilers report every use.
 
+kebs-jsoniter is new and has no presets, and play-json has those of its enums only, as in kebs 2. If you used a 3.0 snapshot: `KebsJsoniterSnakified`, `KebsJsoniterCapitalized`, `KebsJsoniterEnumsUppercase`, `KebsJsoniterEnumsLowercase`, `KebsPlayJsonSnakified` and `KebsPlayJsonCapitalized` are gone, with the objects made of them: override the member, as below. So are `uppercaseEnumCodec` and `lowercaseEnumCodec` of kebs-jsoniter, `uppercaseEnumReads`, `uppercaseEnumWrites` and their `lowercase` counterparts of play-json, for which there are `namedEnumCodec`, `namedEnumReads` and `namedEnumWrites`, and `KebsJsoniterEnumsBase`, which is `KebsJsoniterEnums` now.
+
 | Deprecated | Instead |
 |---|---|
-| `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`; their counterparts in spray-json, play-json, jsoniter, doobie and baklava (`KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` and so on) | the trait without the casing (`KebsCirceEnums`), with the member of its usage overridden: `kebsJsonEnumNaming`, `kebsDatabaseEnumNaming`, `kebsSchemaEnumNaming`, and the three of baklava's parameters. In an object with that usage only, `kebsEnumNaming` does the same |
+| `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`; their counterparts in spray-json, play-json, doobie and baklava (`KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` and so on) | the trait without the casing (`KebsCirceEnums`), with the member of its usage overridden: `kebsJsonEnumNaming`, `kebsDatabaseEnumNaming`, `kebsSchemaEnumNaming`, and the three of baklava's parameters. In an object with that usage only, `kebsEnumNaming` does the same |
 | slick: `KebsUppercaseEnumImplicits` and `KebsLowercaseEnumImplicits` | `KebsSlickEnums`, with `kebsDatabaseEnumNaming` or `kebsEnumNaming` overridden, and `KebsSlickValueEnums` for value enums |
-| `KebsCirceSnakified` and `KebsCirceCapitalized`; their counterparts in spray-json, play-json and jsoniter | the protocol trait (`KebsCirce`), with `kebsJsonConfig` overridden |
-| the methods for one enum: `lowercaseEnumDecoder`, `uppercaseEnumEncoder` (circe), `lowercaseJsonFormat` (spray-json), `lowercaseEnumReads` (play-json), `lowercaseEnumCodec` (jsoniter), `lowercaseEnumColumn` (slick) and their `uppercase` counterparts | the method that takes a naming: `namedEnumDecoder(enum, EnumNaming.lowercase)`, `namedJsonFormat`, `namedEnumReads`, `namedEnumCodec`, `namedEnumColumn` |
+| `KebsCirceSnakified` and `KebsCirceCapitalized`; `KebsSprayJsonSnakified` and `KebsSprayJsonCapitalized` | the protocol trait (`KebsCirce`), with `kebsJsonConfig` overridden |
+| the methods for one enum: `lowercaseEnumDecoder`, `uppercaseEnumEncoder` (circe, play-json), `lowercaseJsonFormat` (spray-json), `lowercaseEnumColumn` (slick) and their `uppercase` counterparts | the method that takes a naming: `namedEnumDecoder(enum, EnumNaming.lowercase)`, `namedJsonFormat`, `namedEnumReads` (play-json), `namedEnumColumn` |
 
 ```scala
 // before
@@ -240,7 +244,7 @@ The same goes for an object that has a module's enum trait and never had a suppo
 
 ### Core
 
-- `ValueClassLike`, `ValueClass` and `CaseClass1ToValueClass` moved from `pl.iterators.kebs.core.macros` to `pl.iterators.kebs.core.valueclasses`. The old paths are deprecated aliases: change the import.
+- `ValueClassLike` and `CaseClass1ToValueClass` moved from `pl.iterators.kebs.core.macros` to `pl.iterators.kebs.core.valueclasses`. The old paths are deprecated aliases: change the import. `ValueClass`, which is new, is there only: a 3.0 snapshot had it in `core.macros` too.
 - `SnakifyVariant` and `CapitalizeVariant` are deprecated: use `Naming.snakeCase` and `Naming.capitalized`.
 - Removed: `core.macros.MacroUtils` (Scala 2), a helper of kebs' own macros. If your macros use it, copy it from kebs 2.
 - `InstanceConverter.DecodeErrorException` is final.
@@ -256,7 +260,7 @@ The same goes for an object that has a module's enum trait and never had a suppo
 ### spray-json
 
 - **`jsonFormatN` is not implicit any more.** A selective import of it must import `kebsAutoJsonFormat` (and `kebsAutoJsonFormatSealed` for sealed hierarchies).
-- `jsonFormatN`, `jsonFormatSealed` and `jsonFormatRec` are deprecated: use `deriveFormat`, or nothing. On both Scala versions `jsonFormatN` and `jsonFormatRec` accept only case classes, and `jsonFormatSealed` only sealed hierarchies.
+- `jsonFormatN` and `jsonFormatRec` are deprecated: use `deriveFormat`, or nothing. On both Scala versions they accept only case classes. If you used a 3.0 snapshot: `jsonFormatSealed` is gone, and `deriveFormat` derives a sealed hierarchy.
 - Removed: `FieldNamingStrategy`, `namingStrategy`, `nullOptions` (Scala 3), `snakifiedJsonFormatN`, `capitalizedJsonFormatN`, `_kebs_getField` (Scala 2). Override [`kebsJsonConfig`](json.md#configuration), or mix in `NullOptions`.
 - To hide derivation, hide `kebsAutoJsonFormat` and `kebsAutoJsonFormatSealed`. Hiding `jsonFormatN` has no effect any more.
 - `KebsSprayJsonEnums` and `KebsSprayJsonValueEnums` are in `pl.iterators.kebs.sprayjson.enums`, like their variants. The old imports still compile and are deprecated.
@@ -265,7 +269,7 @@ The same goes for an object that has a module's enum trait and never had a suppo
 ### play-json
 
 - The existing import now derives `Reads` and `OWrites`. Formats you have still win, so nothing has to change. `Json.format` of a case class with several fields can go, unless it uses a `JsonConfiguration` of its own.
-- The methods that make `Reads` and `Writes` from an enum are named after them: `enumDecoder` is `enumReads`, `enumEncoder` is `enumWrites`, and likewise the `valueEnum…` ones. The old names are deprecated and final: override the new ones. The `lowercase…` and `uppercase…` ones are deprecated under both names, as [presets](#the-presets-are-deprecated).
+- The methods that make `Reads` and `Writes` from an enum are named after them: `enumDecoder` is `enumReads`, `enumEncoder` is `enumWrites`, and likewise the `valueEnum…` ones. The old names are deprecated and final: override the new ones. The `lowercase…` and `uppercase…` ones are deprecated as [presets](#the-presets-are-deprecated) and have no new name: `namedEnumReads` and `namedEnumWrites` take the naming.
 
 ### scalacheck
 

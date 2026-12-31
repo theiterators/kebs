@@ -21,8 +21,6 @@ private[sprayjson] trait KebsSprayJsonDeriveCompat { self: KebsSprayJsonSemiauto
 
   @deprecated("use deriveFormat", "3.0.0")
   def jsonFormatN[T]: RootJsonFormat[T] = macro KebsSprayJsonMacros.explicitProduct[T]
-  @deprecated("use deriveFormat", "3.0.0")
-  def jsonFormatSealed[T]: RootJsonFormat[T] = macro KebsSprayJsonMacros.explicitSealed[T]
   @deprecated("use deriveFormat, which handles recursive types", "3.0.0")
   final def jsonFormatRec[T]: RootJsonFormat[T] = macro KebsSprayJsonMacros.explicitProduct[T]
 }
@@ -89,11 +87,6 @@ final private[sprayjson] class KebsSprayJsonMacros(val c: whitebox.Context)
 
   def explicitAny[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = {
     requireDerivable[T](Type[JsonFormat[T]].plainPrint)
-    explicitly[T]
-  }
-
-  def explicitSealed[T: c.WeakTypeTag]: c.Expr[RootJsonFormat[T]] = {
-    if (!isSealed(weakTypeOf[T])) abort(s"${weakTypeOf[T]} is not a sealed hierarchy")
     explicitly[T]
   }
 

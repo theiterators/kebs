@@ -4,7 +4,7 @@ import com.github.plokhotnyuk.jsoniter_scala.core._
 
 object JsoniterCompanionTestDomain {
   import JsoniterAaCompanion.Named
-  import pl.iterators.kebs.jsoniter.snakified.deriveCodec
+  import SnakeCase.deriveCodec
 
   def inMethod = {
     val codec: JsonValueCodec[Named] = deriveCodec[Named]
