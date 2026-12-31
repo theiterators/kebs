@@ -59,7 +59,7 @@ There are readers and writers of:
 
 - value classes, the case classes with one field that are [marked](core-concepts.md#valueclasslikevc-f1), as the wrapped value
 - types with an `InstanceConverter` (see [instances](instances.md))
-- enums, with `KebsPureConfigEnums`, and value enums, with `KebsPureConfigValueEnums`, [as in every module](enums.md#enums-in-a-module). [`kebsEnumNaming`](enums.md#naming-styles) of the object sets the names, or `kebsConfigEnumNaming` for configuration alone, and `namedEnumReader` and `namedEnumWriter` make those of [one enum that is named differently](enums.md#one-enum-that-is-named-differently)
+- enums, with `KebsPureConfigEnums`, and value enums, with `KebsPureConfigValueEnums`, [as in every module](enums.md#enums-in-a-module); without its trait an enum [does not compile](#an-enum-without-the-enum-trait). [`kebsEnumNaming`](enums.md#naming-styles) of the object sets the names, or `kebsConfigEnumNaming` for configuration alone, and `namedEnumReader` and `namedEnumWriter` make those of [one enum that is named differently](enums.md#one-enum-that-is-named-differently)
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.instances.UtilInstances
@@ -144,11 +144,28 @@ The reader of `Disk` does not help: an imported instance is found before one in 
 
 ### An enum without the enum trait
 
-Without `KebsPureConfigEnums` an enum still has a reader. PureConfig derives it, as for any sealed hierarchy, and it reads `mode { type = fast }` where you meant `mode = fast`:
+PureConfig derives a reader for every sealed hierarchy, and an enum is one: left to PureConfig it is read from `mode { type = fast }` where you meant `mode = fast`. So where `KebsPureConfig` is in scope, an enum without `KebsPureConfigEnums` does not compile, and neither does a value enum without `KebsPureConfigValueEnums`:
+
+```scala
+object Conf extends KebsPureConfig
+import Conf._
+
+final case class Settings(mode: Mode) derives ConfigReader
+```
+
+```
+No ConfigReader of the enum com.example.Mode in scope or in its companion: mix in KebsPureConfigEnums to read it by its name, or KebsPureConfigValueEnums if it is a value enum, or import from an object that does, or define or import an implicit ConfigReader of it
+```
+
+Of the enums of a class, the first without a reader is reported; the next shows once that one is dealt with.
+
+A reader of your own is left alone: one in the companion of the enum, one in scope where the class is derived, and those of pureconfig-enumeratum (`import pureconfig.module.enumeratum._`). That is also how an enum stays PureConfig's sealed hierarchy. Give it a derived reader:
 
 ```scala mdoc:compile-only
 object Conf extends KebsPureConfig
 import Conf._
+
+given ConfigReader[Mode] = ConfigReader.derived
 
 final case class Settings(mode: Mode) derives ConfigReader
 
@@ -157,13 +174,19 @@ val section = ConfigSource.string("mode { type = fast }").load[Settings] // Righ
 ```
 
 ```scala mdoc:invisible
-object NoEnumTraitChecks {
+object OwnEnumReaderChecks {
   object Conf extends KebsPureConfig
   import Conf._
+  given ConfigReader[Mode] = ConfigReader.derived
   final case class Settings(mode: Mode) derives ConfigReader
 }
-assert(ConfigSource.string("mode = fast").load[NoEnumTraitChecks.Settings].isLeft)
-assert(ConfigSource.string("mode { type = fast }").load[NoEnumTraitChecks.Settings] == Right(NoEnumTraitChecks.Settings(Mode.Fast)))
+assert(ConfigSource.string("mode = fast").load[OwnEnumReaderChecks.Settings].isLeft)
+assert(ConfigSource.string("mode { type = fast }").load[OwnEnumReaderChecks.Settings] == Right(OwnEnumReaderChecks.Settings(Mode.Fast)))
 ```
 
-The compiler reports nothing: the derivation is PureConfig's. On Scala 2 it is so with `pureconfig.generic.auto._`. In JSON, where the derivation is kebs', the same mistake is a compile [error](enums.md#enums-in-a-module).
+On Scala 2 that reader is `implicit val mode: ConfigReader[Mode] = deriveReader[Mode]`, with `pureconfig.generic.auto._` in scope for the readers of its cases.
+
+Two things are different on Scala 2:
+
+- For a field of a class whose reader is derived, the text does not name the enum: "No ConfigReader or ConfigWriter of an enum in scope or in its companion: mix in KebsPureConfigEnums to read and write it by its name, or KebsPureConfigValueEnums if it is a value enum, or import from an object that does, or define or import an implicit ConfigReader or ConfigWriter of it". shapeless types again the code it finds, as it does [in JSON](enums.md#enums-in-a-module).
+- Two imported objects that both extend `KebsPureConfig` hide each other's implicits, this error among them: with `pureconfig.generic.auto._` the enum is PureConfig's sealed hierarchy then, and nothing is reported. Import one object.

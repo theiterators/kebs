@@ -14,7 +14,6 @@ import java.util.Currency
 object PureConfigAutoTestDomain {
   final case class Settings(id: Id, color: Color, level: Level, currency: Currency, others: List[Color], nested: Nested)
   final case class Nested(level: Option[Level], byName: Map[String, Color])
-  final case class Palette(color: Color, level: Level)
 }
 
 class PureConfigAutoTests extends AnyFunSuite with Matchers {
@@ -41,19 +40,5 @@ class PureConfigAutoTests extends AnyFunSuite with Matchers {
         Nested(Some(Level.Low), Map("a" -> Color.DarkBlue))
       )
     )
-  }
-}
-
-class PureConfigAutoWithoutEnumTraitsTests extends AnyFunSuite with Matchers {
-  import PureConfigAutoTestDomain._
-
-  object Protocol extends KebsPureConfig with UtilInstances
-  import Protocol._
-
-  test("without the enum traits, an enum is pureconfig's sealed hierarchy") {
-    ConfigSource.string("color { type = dark-blue }, level { type = high }").load[Palette] shouldBe Right(
-      Palette(Color.DarkBlue, Level.High)
-    )
-    ConfigSource.string("color = darkBlue, level = 2").load[Palette].isLeft shouldBe true
   }
 }
