@@ -235,6 +235,8 @@ Start from `super.kebsJsonConfig`: `JsonConfig.default` writes `null`s, in spray
 
 The presets `snakified` and `capitalized` of each module set the field naming. Their traits (`KebsCirceSnakified` and so on), mixed into a protocol of yours, keep its other settings.
 
+How enum entries are named is not part of `JsonConfig`: it is `kebsEnumNaming` of the same object, which the HTTP, database and other modules read too (see [naming styles](enums.md#naming-styles)).
+
 ## Annotations
 
 Each module has `fieldName` and `transientField` in its `annotations` package:

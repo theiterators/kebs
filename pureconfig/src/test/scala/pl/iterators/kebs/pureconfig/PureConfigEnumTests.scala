@@ -2,7 +2,6 @@ package pl.iterators.kebs.pureconfig
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.enums.EnumNaming
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Color, Level, Paint}
 import pureconfig.error.{CannotConvert, ConvertFailure}
@@ -24,12 +23,6 @@ class PureConfigEnumTests extends AnyFunSuite with Matchers {
     read[Color]("DarkBlue") shouldBe Right(Color.DarkBlue)
     read[Color]("darkblue") shouldBe Right(Color.DarkBlue)
     written[Color](Color.DarkBlue) shouldBe "DarkBlue"
-  }
-
-  test("enums with an EnumNaming in scope") {
-    implicit val naming: EnumNaming = EnumNaming.screamingSnakeCase
-    read[Color]("dark_blue") shouldBe Right(Color.DarkBlue)
-    written[Color](Color.DarkBlue) shouldBe "DARK_BLUE"
   }
 
   test("a value enum is read and written by its value") {

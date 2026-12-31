@@ -9,18 +9,19 @@ import scala.compiletime.testing.typeCheckErrors
 
 // Scala 2 rejects these too, in a phase that ScalaTest's macros do not run
 class SlickEnumMixingTests extends AnyFunSuite with Matchers {
-  test("mixing KebsEnumImplicits with a casing variant does not compile") {
+  // they differ in how a Scala 3 enum with a value is stored, so neither can silently win
+  test("KebsEnumImplicits and a casing preset do not mix") {
     typeCheckErrors(
       "trait P extends ExPostgresProfile with KebsSlickSupport { trait API extends KebsEnumImplicits with KebsUppercaseEnumImplicits }"
-    ).map(_.message).mkString should include("kebsSlickEnums")
+    ).map(_.message).mkString should include("enumEntryColumn")
     typeCheckErrors(
       "trait P extends ExPostgresProfile with KebsSlickSupport { trait API extends KebsEnumImplicits with KebsLowercaseEnumImplicits }"
-    ).map(_.message).mkString should include("kebsSlickEnums")
+    ).map(_.message).mkString should include("enumEntryColumn")
   }
 
-  test("mixing two casing variants does not compile") {
+  test("of two casing presets the one mixed in last counts") {
     typeCheckErrors(
       "trait P extends ExPostgresProfile with KebsSlickSupport { trait API extends KebsUppercaseEnumImplicits with KebsLowercaseEnumImplicits }"
-    ).map(_.message).mkString should include("inherits conflicting members")
+    ) shouldBe empty
   }
 }

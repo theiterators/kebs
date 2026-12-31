@@ -1,7 +1,7 @@
 package pl.iterators.kebs.jsoniter.formats
 
 import com.github.plokhotnyuk.jsoniter_scala.core._
-import pl.iterators.kebs.core.enums.{EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
+import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterEnumsLowercase, KebsJsoniterEnumsUppercase, KebsJsoniterValueEnums}
@@ -56,12 +56,5 @@ class JsoniterEnumTests extends JsoniterTestBase {
       import Lowercase._
       roundTrip[Color](Color.DarkBlue, "\"darkblue\"")
     }
-  }
-
-  test("an EnumNaming in scope renames the entries, also of enums in fields") {
-    import Protocol._
-    implicit val naming: EnumNaming = EnumNaming.screamingSnakeCase
-    writeToString(Paint(Color.DarkBlue, Level.High)) shouldBe """{"color":"DARK_BLUE","level":2}"""
-    readFromString[Paint]("""{"color":"dark_blue","level":2}""") shouldBe Paint(Color.DarkBlue, Level.High)
   }
 }

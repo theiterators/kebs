@@ -124,7 +124,7 @@ object ThingProtocol extends KebsCirce
 
 `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
-To write the names in upper or lower case, `KebsCirceEnumsUppercase` or `KebsCirceEnumsLowercase` takes the place of `KebsCirceEnums`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase` are `KebsCirceEnums` with upper and lower case set.
 
 Or, without a protocol of your own, import:
 

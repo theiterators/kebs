@@ -57,7 +57,7 @@ import pl.iterators.kebs.doobie.enums.uppercase._  // stores as UPPERCASE
 import pl.iterators.kebs.doobie.enums.lowercase._  // stores as lowercase
 ```
 
-Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+For other naming styles, mix the traits in and override [`kebsEnumNaming`](enums.md#naming-styles), as below.
 
 ### Value enums
 
@@ -74,4 +74,14 @@ import pl.iterators.kebs.doobie.enums.{KebsDoobieEnums, KebsDoobieValueEnums}
 class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums
 ```
 
-For the casing variants, mix in `KebsDoobieEnumsUppercase` or `KebsDoobieEnumsLowercase` instead of `KebsDoobieEnums`.
+`KebsDoobieEnumsUppercase` and `KebsDoobieEnumsLowercase` are `KebsDoobieEnums` with upper and lower case set. For another naming style, override `kebsEnumNaming`:
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.core.enums.EnumNaming
+import pl.iterators.kebs.doobie.KebsDoobie
+import pl.iterators.kebs.doobie.enums.{KebsDoobieEnums, KebsDoobieValueEnums}
+
+class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums {
+  override def kebsEnumNaming: EnumNaming = EnumNaming.snakeCase // DarkBlue <-> "dark_blue"
+}
+```

@@ -1,20 +1,40 @@
 package pl.iterators.kebs.baklava
 
-import org.scalatest.funsuite.AnyFunSuite
-import org.scalatest.matchers.should.Matchers
 import pl.iterators.baklava._
+import pl.iterators.kebs.baklava.params.enums.{
+  KebsBaklavaEnumsLowercaseParams,
+  KebsBaklavaEnumsParams,
+  KebsBaklavaEnumsParamsBase,
+  KebsBaklavaEnumsUppercaseParams
+}
+import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
 import pl.iterators.kebs.core.enums.EnumNaming
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
-import pl.iterators.kebs.testkit.model.Color
+import pl.iterators.kebs.testkit.EnumNamingSpec
+import pl.iterators.kebs.testkit.EnumNamingSpec.Shade
 
-class BaklavaEnumNamingTests extends AnyFunSuite with Matchers with KebsEnumeratum {
-  test("enum schema and params use the EnumNaming in scope") {
-    import pl.iterators.kebs.baklava.params.enums._
-    import pl.iterators.kebs.baklava.schema.enums._
-    implicit val enumNaming: EnumNaming = EnumNaming.screamingSnakeCase
-    implicitly[Schema[Color]].`enum` shouldBe Some(Set("RED", "DARK_BLUE"))
-    implicitly[ToQueryParam[Color]].apply(Color.DarkBlue) shouldBe Seq("DARK_BLUE")
-    implicitly[ToPathParam[Color]].apply(Color.DarkBlue) shouldBe "DARK_BLUE"
-    implicitly[ToHeader[Color]].unapply("dark_blue") shouldBe Some(Color.DarkBlue)
+// a path parameter written, a header read: a name that no entry has is not read, and there is no message
+class BaklavaEnumNamingTests extends EnumNamingSpec {
+  private def wire(protocol: KebsBaklavaEnumsParamsBase): Wire = new Wire {
+    import protocol._
+    override def write(shade: Shade): String               = implicitly[ToPathParam[Shade]].apply(shade)
+    override def read(name: String): Either[String, Shade] = implicitly[ToHeader[Shade]].unapply(name).toRight("")
+  }
+
+  override protected def explains: Boolean           = false
+  protected def default: Wire                        = wire(new KebsBaklavaEnumsParams {})
+  protected def configured(naming: EnumNaming): Wire = wire(new KebsBaklavaEnumsParams {
+    override def kebsEnumNaming: EnumNaming = naming
+  })
+  override protected def uppercase: Wire = wire(new KebsBaklavaEnumsUppercaseParams {})
+  override protected def lowercase: Wire = wire(new KebsBaklavaEnumsLowercaseParams {})
+
+  test("the schema and the parameters of one object share its kebsEnumNaming") {
+    object Docs extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema {
+      override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
+    }
+    import Docs._
+    implicitly[Schema[Shade]].`enum` shouldBe Some(Set("RED", "DARK_BLUE", "MB"))
+    implicitly[ToQueryParam[Shade]].apply(Shade.DarkBlue) shouldBe Seq("DARK_BLUE")
+    implicitly[ToHeader[Shade]].apply(Shade.DarkBlue) shouldBe Some("DARK_BLUE")
   }
 }

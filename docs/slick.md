@@ -156,7 +156,21 @@ object MyPostgresProfile extends MyPostgresProfile
 
 ### Enum casing strategies
 
-By default, enums are stored using their entry name. For lowercase or uppercase storage, mix in `KebsLowercaseEnumImplicits` or `KebsUppercaseEnumImplicits`, also inner traits of `KebsSlickSupport`, instead of `KebsEnumImplicits`. Other naming styles: an implicit [`EnumNaming`](enums.md#naming-styles).
+By default, enums are stored using their entry name. For [another naming style](enums.md#naming-styles), override `kebsEnumNaming` in the `API` trait:
+
+```scala mdoc:compile-only
+import pl.iterators.kebs.core.enums.EnumNaming
+import pl.iterators.kebs.enums.KebsEnum
+
+trait SnakeCaseProfile extends ExPostgresProfile with KebsSlickSupport {
+  override val api: API = new API {}
+  trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits with KebsEnum {
+    override def kebsEnumNaming: EnumNaming = EnumNaming.snakeCase // DarkBlue <-> "dark_blue"
+  }
+}
+```
+
+`KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, also inner traits of `KebsSlickSupport`, take the place of `KebsEnumImplicits` for lower and upper case. They cannot be mixed in next to it: they also store value enums differently (below).
 
 ### Value enums
 

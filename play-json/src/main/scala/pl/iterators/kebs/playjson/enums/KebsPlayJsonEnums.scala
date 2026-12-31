@@ -3,7 +3,7 @@ package pl.iterators.kebs.playjson.enums
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import play.api.libs.json.{JsError, JsSuccess, Reads, Writes}
 
-trait KebsPlayJsonEnumsBase {
+trait KebsPlayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   protected final def enumReads[E](`enum`: EnumLike[E], _comap: String => Option[E]): Reads[E] =
     Reads.StringReads.flatMapResult { str =>
       _comap(str) match {
@@ -30,15 +30,12 @@ trait KebsPlayJsonEnumsBase {
   def lowercaseEnumWrites[E](`enum`: EnumLike[E]): Writes[E] = namedEnumWrites(`enum`, EnumNaming.lowercase)
   def uppercaseEnumReads[E](`enum`: EnumLike[E]): Reads[E]   = namedEnumReads(`enum`, EnumNaming.uppercase)
   def uppercaseEnumWrites[E](`enum`: EnumLike[E]): Writes[E] = namedEnumWrites(`enum`, EnumNaming.uppercase)
+
+  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Reads[E]  = namedEnumReads(ev, kebsEnumNaming)
+  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Writes[E] = namedEnumWrites(ev, kebsEnumNaming)
 }
 
 trait KebsPlayJsonEnums extends KebsPlayJsonEnumsBase {
-  // in each of the three traits and not in their base, so that two of them do not mix (one would silently win)
-  protected def kebsPlayJsonEnums: Unit = ()
-
-  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E], naming: EnumNaming): Reads[E]  = namedEnumReads(ev, naming)
-  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E], naming: EnumNaming): Writes[E] = namedEnumWrites(ev, naming)
-
   // final: the implicits do not call the deprecated methods, so an override would be ignored
   @deprecated("Use enumReads", "3.0.0")
   protected final def enumDecoder[E](`enum`: EnumLike[E], _comap: String => Option[E]): Reads[E] = enumReads(`enum`, _comap)
@@ -59,17 +56,11 @@ trait KebsPlayJsonEnums extends KebsPlayJsonEnumsBase {
 }
 
 trait KebsPlayJsonEnumsUppercase extends KebsPlayJsonEnumsBase {
-  protected def kebsPlayJsonEnums: Unit = ()
-
-  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Reads[E]  = uppercaseEnumReads(ev)
-  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Writes[E] = uppercaseEnumWrites(ev)
+  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 trait KebsPlayJsonEnumsLowercase extends KebsPlayJsonEnumsBase {
-  protected def kebsPlayJsonEnums: Unit = ()
-
-  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Reads[E]  = lowercaseEnumReads(ev)
-  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Writes[E] = lowercaseEnumWrites(ev)
+  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsPlayJsonValueEnums {

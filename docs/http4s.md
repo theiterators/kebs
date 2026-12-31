@@ -92,6 +92,8 @@ The same import also provides automatic `QueryParamDecoder` instances for:
 - Any type with an `InstanceConverter` (java.time types, UUID, etc.)
 - Any type with an `EnumLike` or a `ValueEnumLike`
 
+Enums are read by name, here and in `EnumString`, as [`kebsEnumNaming`](enums.md#naming-styles) of the object with `KebsHttp4s` says.
+
 ```scala mdoc:compile-only
 object AgeQueryParamMatcher extends QueryParamDecoderMatcher[Age]("age")
 object ColorQueryParamMatcher extends ValidatingQueryParamDecoderMatcher[Color]("color")

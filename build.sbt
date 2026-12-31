@@ -766,7 +766,7 @@ lazy val testkit = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     name        := "testkit",
     description := "Shared test models and contract suites (not published)",
     moduleName  := "kebs-testkit",
-    libraryDependencies += enumeratum.value
+    libraryDependencies ++= Seq(enumeratum.value, scalaTest.value)
   )
 
 lazy val kebs = tlCrossRootProject

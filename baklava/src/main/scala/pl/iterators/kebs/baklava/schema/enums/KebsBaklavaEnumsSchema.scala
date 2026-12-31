@@ -5,7 +5,7 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 
 import scala.reflect.ClassTag
 
-trait KebsBaklavaEnumsSchemaBase {
+trait KebsBaklavaEnumsSchemaBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   protected def namedEnumSchema[T](enumLike: EnumLike[T], naming: EnumNaming)(implicit cls: ClassTag[T]): Schema[T] =
     new Schema[T] {
       val className: String                  = cls.runtimeClass.getName
@@ -19,28 +19,19 @@ trait KebsBaklavaEnumsSchemaBase {
       val default: Option[T]                 = None
       val description: Option[String]        = None
     }
-}
-
-trait KebsBaklavaEnumsSchema extends KebsBaklavaEnumsSchemaBase {
-  // mixing the base trait with one of its presets must not compile (it would silently pick one of them)
-  protected def kebsBaklavaEnumsSchema: Unit = ()
-
-  implicit def enumLikeSchema[T](implicit enumLike: EnumLike[T], naming: EnumNaming, cls: ClassTag[T]): Schema[T] =
-    namedEnumSchema(enumLike, naming)
-}
-
-trait KebsBaklavaEnumsUppercaseSchema extends KebsBaklavaEnumsSchemaBase {
-  protected def kebsBaklavaEnumsSchema: Unit = ()
 
   implicit def enumLikeSchema[T](implicit enumLike: EnumLike[T], cls: ClassTag[T]): Schema[T] =
-    namedEnumSchema(enumLike, EnumNaming.uppercase)
+    namedEnumSchema(enumLike, kebsEnumNaming)
+}
+
+trait KebsBaklavaEnumsSchema extends KebsBaklavaEnumsSchemaBase
+
+trait KebsBaklavaEnumsUppercaseSchema extends KebsBaklavaEnumsSchemaBase {
+  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 trait KebsBaklavaEnumsLowercaseSchema extends KebsBaklavaEnumsSchemaBase {
-  protected def kebsBaklavaEnumsSchema: Unit = ()
-
-  implicit def enumLikeSchema[T](implicit enumLike: EnumLike[T], cls: ClassTag[T]): Schema[T] =
-    namedEnumSchema(enumLike, EnumNaming.lowercase)
+  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsBaklavaValueEnumsSchema {

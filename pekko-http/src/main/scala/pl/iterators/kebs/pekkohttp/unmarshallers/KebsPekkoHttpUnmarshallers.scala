@@ -7,7 +7,7 @@ import org.apache.pekko.http.scaladsl.unmarshalling.PredefinedFromStringUnmarsha
 import org.apache.pekko.http.scaladsl.util.FastFuture
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
-trait KebsPekkoHttpEnumUnmarshallers {
+trait KebsPekkoHttpEnumUnmarshallers extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   final def enumUnmarshaller[E](`enum`: EnumLike[E]): FromStringUnmarshaller[E] = namedEnumUnmarshaller(`enum`, EnumNaming.default)
 
   final def namedEnumUnmarshaller[E](`enum`: EnumLike[E], naming: EnumNaming): FromStringUnmarshaller[E] = {
@@ -20,8 +20,8 @@ trait KebsPekkoHttpEnumUnmarshallers {
     }
   }
 
-  implicit def kebsEnumUnmarshaller[E](implicit ev: EnumLike[E], naming: EnumNaming): FromStringUnmarshaller[E] =
-    namedEnumUnmarshaller(ev, naming)
+  implicit def kebsEnumUnmarshaller[E](implicit ev: EnumLike[E]): FromStringUnmarshaller[E] =
+    namedEnumUnmarshaller(ev, kebsEnumNaming)
 }
 
 private[pekkohttp] trait LowerPriorityKebsPekkoHttpValueEnumUnmarshallers {

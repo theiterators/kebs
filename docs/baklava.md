@@ -67,4 +67,4 @@ import pl.iterators.kebs.baklava.schema.enums.uppercase._
 import pl.iterators.kebs.baklava.schema.enums.lowercase._
 ```
 
-In a class or object of your own, mix in `KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` or their `Lowercase` counterparts instead of `KebsBaklavaEnumsParams` and `KebsBaklavaEnumsSchema`.
+In a class or object of your own, mix in `KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` or their `Lowercase` counterparts instead of `KebsBaklavaEnumsParams` and `KebsBaklavaEnumsSchema`. For another [naming style](enums.md#naming-styles), override `kebsEnumNaming` there: the parameters and the schemas of one object have the same names.

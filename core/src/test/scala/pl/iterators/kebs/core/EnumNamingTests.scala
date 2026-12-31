@@ -2,7 +2,7 @@ package pl.iterators.kebs.core
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
+import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, KebsEnumNaming}
 import pl.iterators.kebs.core.naming.Naming
 
 object EnumNamingTestDomain {
@@ -15,15 +15,6 @@ object EnumNamingTestDomain {
   case object Megabit  extends DataUnit
   case object Megabyte extends DataUnit
   val units: EnumLike[DataUnit] = EnumLike[DataUnit](List(Megabit, Megabyte), { case Megabit => "Mb"; case Megabyte => "MB" })
-
-  class Scoped {
-    implicit val enumNaming: EnumNaming = EnumNaming.snakeCase
-    def outer: EnumNaming               = implicitly[EnumNaming]
-    def inner: EnumNaming               = {
-      implicit val enumNaming: EnumNaming = EnumNaming.kebabCase
-      implicitly[EnumNaming]
-    }
-  }
 }
 
 class EnumNamingTests extends AnyFunSuite with Matchers {
@@ -69,23 +60,14 @@ class EnumNamingTests extends AnyFunSuite with Matchers {
     EnumNaming.default.lookup(units, "mB") shouldBe Some(Megabit)
   }
 
-  test("importing EnumNaming's members does not make the default ambiguous") {
-    import EnumNaming._
-    implicit val enumNaming: EnumNaming = kebabCase
-    implicitly[EnumNaming] shouldBe kebabCase
+  test("an object's kebsEnumNaming is the default until it is overridden") {
+    object Plain   extends KebsEnumNaming
+    object Renamed extends KebsEnumNaming { override def kebsEnumNaming: EnumNaming = EnumNaming.kebabCase }
+    Plain.kebsEnumNaming should be theSameInstanceAs EnumNaming.default
+    Renamed.kebsEnumNaming should be theSameInstanceAs EnumNaming.kebabCase
   }
 
-  test("an EnumNaming is overridden by shadowing the same name") {
-    val scoped = new Scoped
-    scoped.outer shouldBe EnumNaming.snakeCase
-    scoped.inner shouldBe EnumNaming.kebabCase
-  }
-
-  test("an implicit EnumNaming in scope beats the default") {
-    implicitly[EnumNaming] shouldBe EnumNaming.default
-    locally {
-      implicit val enumNaming: EnumNaming = EnumNaming.kebabCase
-      implicitly[EnumNaming] shouldBe EnumNaming.kebabCase
-    }
+  test("there is no implicit EnumNaming: the object's kebsEnumNaming is the one way in") {
+    assertDoesNotCompile("implicitly[EnumNaming]")
   }
 }

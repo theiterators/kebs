@@ -3,7 +3,7 @@ package pl.iterators.kebs.circe.enums
 import io.circe._
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 
-trait KebsCirceEnumsBase {
+trait KebsCirceEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   @inline protected final def enumValueDeserializationError[E](`enum`: EnumLike[E], value: Json): String = {
     val enumNames = `enum`.names.mkString(", ")
     s"$value should be a string of value $enumNames"
@@ -34,28 +34,19 @@ trait KebsCirceEnumsBase {
   def lowercaseEnumEncoder[E](`enum`: EnumLike[E]): Encoder[E] = namedEnumEncoder(`enum`, EnumNaming.lowercase)
   def uppercaseEnumDecoder[E](`enum`: EnumLike[E]): Decoder[E] = namedEnumDecoder(`enum`, EnumNaming.uppercase)
   def uppercaseEnumEncoder[E](`enum`: EnumLike[E]): Encoder[E] = namedEnumEncoder(`enum`, EnumNaming.uppercase)
+
+  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Decoder[E] = namedEnumDecoder(ev, kebsEnumNaming)
+  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Encoder[E] = namedEnumEncoder(ev, kebsEnumNaming)
 }
 
-trait KebsCirceEnums extends KebsCirceEnumsBase {
-  // in each of the three traits and not in their base, so that two of them do not mix (one would silently win)
-  protected def kebsCirceEnums: Unit = ()
-
-  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E], naming: EnumNaming): Decoder[E] = namedEnumDecoder(ev, naming)
-  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E], naming: EnumNaming): Encoder[E] = namedEnumEncoder(ev, naming)
-}
+trait KebsCirceEnums extends KebsCirceEnumsBase
 
 trait KebsCirceEnumsUppercase extends KebsCirceEnumsBase {
-  protected def kebsCirceEnums: Unit = ()
-
-  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Decoder[E] = uppercaseEnumDecoder(ev)
-  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Encoder[E] = uppercaseEnumEncoder(ev)
+  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 trait KebsCirceEnumsLowercase extends KebsCirceEnumsBase {
-  protected def kebsCirceEnums: Unit = ()
-
-  implicit def enumDecoderImpl[E](implicit ev: EnumLike[E]): Decoder[E] = lowercaseEnumDecoder(ev)
-  implicit def enumEncoderImpl[E](implicit ev: EnumLike[E]): Encoder[E] = lowercaseEnumEncoder(ev)
+  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsCirceValueEnums {

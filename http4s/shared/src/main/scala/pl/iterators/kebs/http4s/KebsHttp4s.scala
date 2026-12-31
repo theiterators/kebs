@@ -1,7 +1,7 @@
 package pl.iterators.kebs.http4s
 
 import org.http4s._
-import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
+import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.valueclasses.ValueClassLike
 
@@ -14,7 +14,7 @@ final class PathVar[A] private[http4s] (read: String => Option[A]) {
     if (str.nonEmpty) Try(read(str)).toOption.flatten else None
 }
 
-trait KebsHttp4s {
+trait KebsHttp4s extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
   object WrappedString {
     def apply[T](implicit rep: ValueClassLike[T, String]): PathVar[T] = new PathVar(str => rep.from(str).toOption)
   }
@@ -24,8 +24,9 @@ trait KebsHttp4s {
   }
 
   object EnumString {
-    def apply[T](implicit e: EnumLike[T], naming: EnumNaming): PathVar[T] = {
-      val named = naming.applyTo(e)
+    def apply[T](implicit e: EnumLike[T]): PathVar[T] = {
+      val naming = kebsEnumNaming
+      val named  = naming.applyTo(e)
       new PathVar(naming.lookup(named, _))
     }
   }
@@ -91,8 +92,9 @@ trait KebsHttp4s {
       rep: InstanceConverter[T, U],
       qpd: QueryParamDecoder[U]
   ): QueryParamDecoder[T] = qpd.emap(InstanceConverter.reading(rep)(_).left.map(parseFailure))
-  implicit def enumQueryParamDecoder[E](implicit e: EnumLike[E], naming: EnumNaming): QueryParamDecoder[E] = {
-    val named = naming.applyTo(e)
+  implicit def enumQueryParamDecoder[E](implicit e: EnumLike[E]): QueryParamDecoder[E] = {
+    val naming = kebsEnumNaming
+    val named  = naming.applyTo(e)
     QueryParamDecoder[String].emap(str => naming.lookup(named, str).toRight(parseFailure(named.unknownNameMessage(str))))
   }
   implicit def valueEnumQueryParamDecoder[V, E <: ValueEnumLikeEntry[V]](implicit
