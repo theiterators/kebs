@@ -4,6 +4,8 @@ import com.github.plokhotnyuk.jsoniter_scala.core.*
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.formats.JsoniterTestBase
 
+import scala.annotation.nowarn
+
 object JsoniterScala3AdtTestDomain {
   enum Color { case Red, DarkBlue }
   enum Shape {
@@ -24,7 +26,7 @@ class JsoniterScala3AdtTests extends JsoniterTestBase {
   import Protocol.*
 
   test("enums without enum codecs") {
-    roundTrip[Color](Color.DarkBlue, """{"DarkBlue":{}}""")
+    (roundTrip[Color](Color.DarkBlue, """{"DarkBlue":{}}"""): @nowarn("msg=derived as for a sealed hierarchy"))
     roundTrip[Shape](Shape.Circle(1.0), """{"Circle":{"r":1.0}}""")
     roundTrip[Shape](Shape.Nothing, """{"Nothing":{}}""")
   }

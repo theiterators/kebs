@@ -1,5 +1,6 @@
 package pl.iterators.kebs.core.macros.internal
 
+import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.core.instances.InstanceConverter
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.valueclasses.ValueClassLike
@@ -70,15 +71,43 @@ private[kebs] trait JsonDerivationMacrosScala2 extends JsonDerivationMacrosImpl 
 
   // Without a fresh search, an outer one can make a search diverge, and an instance would be missed without a word. Failing
   // here would be taken for the lack of an instance too, so the search goes on with something that does not compile.
-  protected def unlessInsideSearch(ownSearches: Int, result: c.Type)(derived: => Tree): Tree = {
-    val openSearches = c match {
-      case whitebox: scala.reflect.macros.whitebox.Context => whitebox.enclosingImplicits.size
-      case _                                               => 0
-    }
+  protected def unlessInsideSearch(ownSearches: Int, result: c.Type)(derived: => Tree): Tree =
     if (openSearches > ownSearches && !FreshSearch.isAvailable(c))
       q"_root_.pl.iterators.kebs.core.macros.internal.JsonPlaceholder.unavailable[$result]"
     else derived
+
+  private def openSearches: Int = c match {
+    case whitebox: scala.reflect.macros.whitebox.Context => whitebox.enclosingImplicits.size
+    case _                                               => 0
   }
+
+  // The compiler drops what an expansion warns about inside an implicit search. There the code refers to something
+  // deprecated, which is reported once the code is in the program. A deprecated definition silences the deprecations at its
+  // own position, and all of an expansion has one position, so the definition is given another: the start of the file.
+  override protected def warned[A: Type](message: String)(expr: Expr[A]): Expr[A] =
+    if (openSearches == 0) super.warned[A](message)(expr)
+    else {
+      val elsewhere = c.enclosingPosition.focus.withPoint(0)
+      val marker    = atPos(elsewhere)(q"""@_root_.scala.deprecated($message, "") def kebsWarning(): _root_.scala.Unit = ()""")
+      c.Expr[Any](q"{ $marker; kebsWarning(); ${expr.tree} }").asInstanceOf[Expr[A]]
+    }
+
+  override protected def isEnum[A: Type]: Boolean =
+    hasInstance(appliedType(typeOf[EnumLike[Any]].typeConstructor, Type[A].tpe.asInstanceOf[c.Type]))
+
+  override protected def isValueEnum[A: Type]: Boolean = {
+    val tpe = Type[A].tpe.asInstanceOf[c.Type]
+    tpe.baseType(typeOf[ValueEnumLikeEntry[Any]].typeSymbol).typeArgs.headOption.exists { value =>
+      hasInstance(appliedType(typeOf[ValueEnumLike[Any, ValueEnumLikeEntry[Any]]].typeConstructor, value, tpe))
+    }
+  }
+
+  // typecheck, because inferImplicitValue reports an ambiguity as an error of the program
+  private def hasInstance(wanted: c.Type): Boolean =
+    try {
+      JsonDerivationState.searching(expansionOwner)(withFreshSearch(c.typecheck(q"_root_.scala.Predef.implicitly[$wanted]")))
+      true
+    } catch { case _: TypecheckException => false }
 
   override protected def expansionOwner: AnyRef = c.internal.enclosingOwner
 

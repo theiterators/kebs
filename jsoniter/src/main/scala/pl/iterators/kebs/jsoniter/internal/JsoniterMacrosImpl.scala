@@ -18,6 +18,8 @@ private[jsoniter] case object JsoniterTypeClass extends TypeClass("JsonValueCode
 
 private[jsoniter] trait JsoniterMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
+  override protected def enumTraits: Option[(String, String)] = Some("KebsJsoniterEnums" -> "KebsJsoniterValueEnums")
+
   private lazy val derivationEntryPoints = methodsNamed(Set("kebsAutoJsonValueCodec"))(using Type.of[KebsJsoniter])
 
   def entryRole[T: Type](config: Expr[JsonConfig]): EntryPointRole =

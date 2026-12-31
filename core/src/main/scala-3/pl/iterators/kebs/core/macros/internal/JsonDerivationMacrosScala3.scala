@@ -88,6 +88,30 @@ private[kebs] trait JsonDerivationMacrosScala3 extends JsonDerivationMacrosImpl 
     }
   }
 
+  override protected def isEnum[A: Type]: Boolean = {
+    import quotes.reflect.*
+    val enumLike = Symbol.requiredClass("pl.iterators.kebs.core.enums.EnumLike")
+    hasInstance(enumLike.typeRef.appliedTo(TypeRepr.of(using summon[Type[A]])))
+  }
+
+  override protected def isValueEnum[A: Type]: Boolean = {
+    import quotes.reflect.*
+    val tpe = TypeRepr.of(using summon[Type[A]])
+    tpe.baseType(Symbol.requiredClass("pl.iterators.kebs.core.enums.ValueEnumLikeEntry")) match {
+      case AppliedType(_, List(value)) =>
+        hasInstance(Symbol.requiredClass("pl.iterators.kebs.core.enums.ValueEnumLike").typeRef.appliedTo(List(value, tpe)))
+      case _ => false
+    }
+  }
+
+  private def hasInstance(wanted: quotes.reflect.TypeRepr): Boolean = {
+    import quotes.reflect.*
+    JsonDerivationState.searching(expansionOwner)(Implicits.search(wanted)) match {
+      case _: ImplicitSearchSuccess => true
+      case _                        => false
+    }
+  }
+
   override protected def placeholderKeys[A](expr: Expr[A]): Set[String] = {
     import quotes.reflect.*
     val placeholder = Symbol.requiredMethod("pl.iterators.kebs.core.macros.internal.JsonPlaceholder.apply")
@@ -201,8 +225,12 @@ private[kebs] object LocalInstances {
     val instances = definitions.zipWithIndex.map { (definition, index) =>
       instanceAt(owner, definition, index, isImplicit = index > 0 || needed.rootIsImplicit, Ref(codecsSymbol).asExprOf[LocalCodecs])
     }
-    val creators    = Expr.ofList(definitions.map(_.creator))
-    val codecsValue = ValDef(codecsSymbol, Some('{ LocalCodecs($creators) }.asTerm.changeOwner(codecsSymbol)))
+    val creators = Expr.ofList(definitions.map(_.creator))
+    // Typing an application, the compiler collects what the levels inside it report, and reports it with the source of the
+    // application: by that source it tells the files of a build apart when it hides a diagnostic at a place that has one.
+    // Made by a quote, the application would have this file as its source for every file of the build.
+    val codecs      = Apply(Select.unique('{ LocalCodecs }.asTerm, "apply"), List(creators.asTerm))
+    val codecsValue = ValDef(codecsSymbol, Some(codecs.changeOwner(codecsSymbol)))
     Block(configValue :: codecsValue :: instances, result.fold[Term](Ref(instances.head.symbol))(_.asTerm)).asExprOf[R]
   }
 

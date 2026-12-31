@@ -261,6 +261,21 @@ lazy val generatedCodeTestSettings = Seq(
                             else Seq("-Xlint:implicit-recursion", "-Wconf:msg=Implicit resolves to enclosing:e"))
 )
 
+// For the tests that compile snippets to see kebs' warnings and errors, with testkit's SnippetCompiler. The compiler runs
+// in the tests' JVM; next to other compilations in sbt's, it saw jars closed under it.
+lazy val snippetCompilerSettings = Seq(
+  Test / fork := true,
+  libraryDependencies += (if (tlIsScala3.value) "org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test"
+                          else "org.scala-lang"                   % "scala-compiler"  % scalaVersion.value % "test"),
+  Test / unmanagedSourceDirectories += (LocalRootProject / baseDirectory).value / "testkit" / "snippet-compiler" /
+    (if (tlIsScala3.value) "scala-3" else "scala-2"),
+  Test / resourceGenerators += Def.task {
+    val file = (Test / resourceManaged).value / "kebs-test-classpath.txt"
+    IO.write(file, (Test / dependencyClasspath).value.files.mkString(java.io.File.pathSeparator))
+    Seq(file)
+  }
+)
+
 // for the deprecated modules' own tests and tests that use them
 lazy val deprecatedModulesTestSettings = Seq(
   Test / scalacOptions += "-Wconf:msg=kebs-(tagged-meta|jsonschema) is deprecated:s"
@@ -416,6 +431,7 @@ lazy val sprayJsonSupport = project
     description := "Automatic generation of Spray json formats for case-classes",
     moduleName  := "kebs-spray-json"
   )
+  .settings(snippetCompilerSettings *)
 
 lazy val playJsonSupport = crossProject(JSPlatform, JVMPlatform)
   .withoutSuffixFor(JVMPlatform)
@@ -434,6 +450,7 @@ lazy val playJsonSupport = crossProject(JSPlatform, JVMPlatform)
     description := "Automatic generation of Play json formats for case-classes",
     moduleName  := "kebs-play-json"
   )
+  .jvmSettings(snippetCompilerSettings *)
 
 lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .withoutSuffixFor(JVMPlatform)
@@ -456,17 +473,9 @@ lazy val circeSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     libraryDependencies += pekkoStream    % "test",
     libraryDependencies += pekkoHttp      % "test",
     libraryDependencies += pekkoHttpCirce % "test",
-    libraryDependencies += "io.circe"    %% "circe-generic" % circeV % "test",
-    // a test compiles snippets to see kebs' warnings
-    libraryDependencies ++= (if (tlIsScala3.value)
-                               Seq("org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test")
-                             else Nil),
-    Test / resourceGenerators += Def.task {
-      val file = (Test / resourceManaged).value / "kebs-test-classpath.txt"
-      IO.write(file, (Test / dependencyClasspath).value.files.mkString(java.io.File.pathSeparator))
-      Seq(file)
-    }
+    libraryDependencies += "io.circe"    %% "circe-generic" % circeV % "test"
   )
+  .jvmSettings(snippetCompilerSettings *)
 
 lazy val jsoniterSettings = commonSettings ++ hearthMacroSettings ++ generatedCodeTestSettings ++ Seq(
   libraryDependencies += jsoniter.value,
@@ -499,6 +508,7 @@ lazy val jsoniterSupport = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     libraryDependencies += pekkoHttp            % "test",
     libraryDependencies += pekkoHttpJsoniter    % "test"
   )
+  .jvmSettings(snippetCompilerSettings *)
 
 lazy val pekkoHttpSupport = project
   .in(file("pekko-http"))
@@ -594,18 +604,7 @@ lazy val scalacheckSupport = crossProject(JSPlatform, NativePlatform, JVMPlatfor
     description := "Automatic generation of scalacheck generators for case classes",
     moduleName  := "kebs-scalacheck"
   )
-  .jvmSettings(
-    // the snippets' compiler runs in the tests' JVM; next to other compilations in sbt's, it saw jars closed under it
-    Test / fork := true,
-    // for the tests that compile snippets to see the errors
-    libraryDependencies += (if (tlIsScala3.value) "org.scala-lang" %% "scala3-compiler" % scalaVersion.value % "test"
-                            else "org.scala-lang"                   % "scala-compiler"  % scalaVersion.value % "test"),
-    Test / resourceGenerators += Def.task {
-      val file = (Test / resourceManaged).value / "kebs-test-classpath.txt"
-      IO.write(file, (Test / dependencyClasspath).value.files.mkString(java.io.File.pathSeparator))
-      Seq(file)
-    }
-  )
+  .jvmSettings(snippetCompilerSettings *)
   .platformsSettings(JSPlatform, NativePlatform)(
     libraryDependencies += scalaJavaTime.value,
     Compile / unmanagedSourceDirectories += baseDirectory.value.getParentFile / "js-native" / "src" / "main" / "scala"

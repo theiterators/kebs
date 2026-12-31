@@ -59,6 +59,7 @@ object BasicChecks {
   val thing = Thing(ThingId("x"), List("a"), None)
   def protocol = { import ThingProtocol._; (writeToString(thing), readFromString[Thing](writeToString(thing))) }
   def things = { import ThingProtocol._; readFromString[List[Thing]](writeToString(List(thing))) }
+  @annotation.nowarn("msg=derived as for a sealed hierarchy")
   def color = { import ThingProtocol._; writeToString[Color](Color.Red) }
 }
 assert(BasicChecks.protocol == ("""{"id":"x","tags":["a"],"size":null}""", BasicChecks.thing))

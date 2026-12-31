@@ -11,6 +11,8 @@ private[sprayjson] case object SprayTypeClass extends TypeClass("JsonFormat")
 
 private[sprayjson] trait SprayFormatMacrosImpl extends JsonDerivationMacrosImpl { this: MacroCommons & StdExtensions =>
 
+  override protected def enumTraits: Option[(String, String)] = Some("KebsSprayJsonEnums" -> "KebsSprayJsonValueEnums")
+
   private def protocolMethods(names: String*): Ignored = methodsNamed(names.toSet)(using Type.of[KebsSprayJson])
 
   private lazy val derivationEntryPoints = protocolMethods("kebsAutoJsonFormat", "kebsAutoJsonFormatSealed")

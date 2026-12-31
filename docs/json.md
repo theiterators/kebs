@@ -69,7 +69,7 @@ Each module has a trait (`KebsCirce`, `KebsSprayJson`, `KebsPlayJson`, `KebsJson
 - **Sealed hierarchies**, as an object with the name of the case: `{"Rect":{"w":1.0,"h":2.0}}`, `{"Empty":{}}`. Nested hierarchies are flattened to their leaves.
 - **Value classes**, as the wrapped value: `"x"`, not `{"value":"x"}`. These are the single-field case classes that are [marked](core-concepts.md#valueclasslikevc-f1), one by one with `derives ValueClass` or all of them with `CaseClass1ToValueClass` in the protocol; without a mark, they are objects like other case classes. [Opaque](opaque.md) types are written as the wrapped value too, and on Scala 2 [tagged](tagged.md) types declared with `@tagged`. A case of a sealed hierarchy can be a value class as well: `{"Dot":2.0}`. With a discriminator, writing such a case fails.
 - **Types with an `InstanceConverter`**, as the converted value (see [instances](instances.md)).
-- **[Enums and value enums](enums.md)**, as their name or value, when the module's [enum traits](enums.md#enums-in-a-module) are mixed in. Without them an enum is a sealed hierarchy: `{"Red":{}}`.
+- **[Enums and value enums](enums.md)**, as their name or value, when the module's [enum traits](enums.md#enums-in-a-module) are mixed in. Without them an enum is a sealed hierarchy, `{"Red":{}}`, and the compiler [warns](enums.md#enums-in-a-module).
 
 ```scala mdoc:invisible
 {
@@ -79,7 +79,7 @@ Each module has a trait (`KebsCirce`, `KebsSprayJson`, `KebsPlayJson`, `KebsJson
   assert((Rect(1, 2): Shape).asJson.noSpaces == """{"Rect":{"w":1.0,"h":2.0}}""")
   assert((Empty: Shape).asJson.noSpaces == """{"Empty":{}}""")
   assert((Dot(2): Shape).asJson.noSpaces == """{"Dot":2.0}""")
-  assert((Color.Red: Color).asJson.noSpaces == """{"Red":{}}""")
+  assert(((Color.Red: Color).asJson.noSpaces: @annotation.nowarn("msg=derived as for a sealed hierarchy")) == """{"Red":{}}""")
 }
 ```
 
