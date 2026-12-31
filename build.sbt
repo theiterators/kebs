@@ -217,6 +217,7 @@ val pureConfigVersion       = "0.17.12"
 val pureConfig              = "com.github.pureconfig" %% "pureconfig-core"           % pureConfigVersion
 val pureConfigGeneric       = "com.github.pureconfig" %% "pureconfig-generic"        % pureConfigVersion
 val pureConfigGenericScala3 = "com.github.pureconfig" %% "pureconfig-generic-scala3" % pureConfigVersion
+val pureConfigEnumeratum    = "com.github.pureconfig" %% "pureconfig-enumeratum"     % pureConfigVersion
 
 val scalaJavaTime = Def.setting("io.github.cquiroz" %%% "scala-java-time" % "2.11.0")
 
@@ -366,7 +367,8 @@ lazy val instancesSettings = commonSettings
 
 lazy val pureConfigSettings = commonSettings ++ Seq(
   libraryDependencies += pureConfig,
-  libraryDependencies += (if (tlIsScala3.value) pureConfigGenericScala3 else pureConfigGeneric) % "test"
+  libraryDependencies += (if (tlIsScala3.value) pureConfigGenericScala3 else pureConfigGeneric) % "test",
+  libraryDependencies += pureConfigEnumeratum                                                   % "test"
 )
 
 lazy val core = crossProject(JSPlatform, NativePlatform, JVMPlatform)
@@ -714,6 +716,7 @@ lazy val pureConfigSupport = project
     description := "Library to eliminate the boilerplate code that comes with the use of PureConfig",
     moduleName  := "kebs-pureconfig"
   )
+  .settings(snippetCompilerSettings *)
 
 // the examples in docs/ are compiled by mdoc, on Scala 3
 lazy val docs = project

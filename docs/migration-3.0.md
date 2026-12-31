@@ -357,6 +357,10 @@ If you used a 3.0 snapshot: `KebsHttp4sEnums` and `KebsHttp4sValueEnums` are in 
 - **http4s:** the type of `WrappedInt[T]`, `EnumString[T]` and the others is the public class `pl.iterators.kebs.http4s.PathVar[T]`. It was a protected class in `KebsHttp4s`; it cannot be instantiated or extended any more.
 - **http4s:** the implicit `vcLikeQueryParamDecoder` is `valueClassLikeQueryParamDecoder`. The old name is a deprecated method that is not implicit: where you hid or overrode it, use the new name.
 
+### pureconfig
+
+- **An enum that was left to PureConfig does not compile.** `KebsPureConfig` of kebs 2 had nothing for enums, so next to it an enum field without a reader of its own was derived by PureConfig, as a sealed hierarchy: `mode { type = fast }`. On Scala 2 that was so with `pureconfig.generic.auto._`. With `KebsPureConfig` in scope, the import of `pl.iterators.kebs.pureconfig._` included, that is now an [error](pureconfig.md#an-enum-without-the-enum-trait) that names the enum traits. There are two ways forward. Mix in `KebsPureConfigEnums`, and `KebsPureConfigValueEnums` for value enums: the enum is then read by its name, `mode = fast`, so the configuration files change with the code. Or keep the format with a reader of your own for the enum: `given ConfigReader[Mode] = ConfigReader.derived`, or on Scala 2 `implicit val mode: ConfigReader[Mode] = deriveReader[Mode]` next to the import of `auto`. An enum with a reader in its companion, in scope or from pureconfig-enumeratum compiles as before.
+
 ### instances
 
 - `PeriodDays` is now `PeriodDaysInt`, like `PeriodMonthsInt` and `PeriodYearsInt`. The old name is deprecated.
@@ -411,6 +415,6 @@ Import one protocol per scope. Two of them cancel each other's implicits, and th
 - [value classes per type](core-concepts.md#valueclasslikevc-f1): `derives ValueClass` (Scala 3) or an implicit `ValueClass.derived` in the companion, instead of `CaseClass1ToValueClass` for a whole scope
 - enums [without a support trait](enums.md#what-an-enum-is): kebs finds Scala 3 enums, `scala.Enumeration`, Enumeratum enums and value enums by itself. `scala.Enumeration` on Scala 3, and value enums of case objects on Scala 2
 - value enums in http4s, enums in scalacheck, and in pureconfig converters and enums (`KebsPureConfigEnums`, `KebsPureConfigValueEnums`)
-- enums are [switched on the same way in every module](enums.md#enums-in-a-module): a trait for enums and a trait for value enums. In JSON, and as a parameter in pekko-http and http4s-stir, an enum without its trait does not compile, and the error names the trait
+- enums are [switched on the same way in every module](enums.md#enums-in-a-module): a trait for enums and a trait for value enums. In JSON, in pureconfig, and as a parameter in pekko-http and http4s-stir, an enum without its trait does not compile, and the error names the trait
 - slick columns for value enums also in `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits`, and for a `List` or `Seq` of them
 - kebs-tagged: circe encoders and decoders for a tagged value of any type that has them (`Long`, `Instant`, …). Kebs 2 had them for `String`, `UUID`, `BigDecimal`, `Int` and `Json` only. An instance of your own wins over the new ones.

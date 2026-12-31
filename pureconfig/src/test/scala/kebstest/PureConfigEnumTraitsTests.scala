@@ -7,35 +7,25 @@ import pl.iterators.kebs.pureconfig.enums.{KebsPureConfigEnums, KebsPureConfigVa
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Rank, Size}
 import pureconfig.{ConfigReader, ConfigSource, ConfigWriter}
 
+// what does not compile without a trait is in PureConfigEnumRequiredTests
 class PureConfigEnumTraitsTests extends AnyFunSuite with Matchers {
-  object ValueClasses extends KebsPureConfig
-  object Names        extends KebsPureConfig with KebsPureConfigEnums
-  object Values       extends KebsPureConfig with KebsPureConfigValueEnums
-  object Both         extends KebsPureConfig with KebsPureConfigEnums with KebsPureConfigValueEnums
+  object Names  extends KebsPureConfig with KebsPureConfigEnums
+  object Values extends KebsPureConfig with KebsPureConfigValueEnums
+  object Both   extends KebsPureConfig with KebsPureConfigEnums with KebsPureConfigValueEnums
 
   private def read[T: ConfigReader](value: String): Option[T] = ConfigSource.string(s"key = $value").at("key").load[T].toOption
   private def written[T: ConfigWriter](value: T): Any         = ConfigWriter[T].to(value).unwrapped
-
-  test("KebsPureConfig alone has no readers and writers of enums") {
-    import ValueClasses._
-    "implicitly[ConfigReader[Color]]" shouldNot typeCheck
-    "implicitly[ConfigWriter[Color]]" shouldNot typeCheck
-    "implicitly[ConfigReader[Level]]" shouldNot typeCheck
-    "implicitly[ConfigWriter[Grade]]" shouldNot typeCheck
-  }
 
   test("KebsPureConfigEnums adds those of enums") {
     import Names._
     read[Color]("darkblue") shouldBe Some(Color.DarkBlue)
     written[Color](Color.DarkBlue) shouldBe "DarkBlue"
-    "implicitly[ConfigReader[Level]]" shouldNot typeCheck
   }
 
   test("KebsPureConfigValueEnums adds those of value enums") {
     import Values._
     read[Level]("2") shouldBe Some(Level.High)
     written[Grade](Grade.B) shouldBe "b"
-    "implicitly[ConfigReader[Color]]" shouldNot typeCheck
   }
 
   test("entries with a name and a value are read and written by value where both traits are mixed in") {
