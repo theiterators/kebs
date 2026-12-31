@@ -104,8 +104,8 @@ lazy val baseSettings = Seq(
   ) ++ (if (tlIsScala3.value)
           Seq("-Xmax-inlines", "64", "-Yretain-trees")
         else Seq("-Xsource:3", "-Wconf:cat=scala3-migration:s")),
-  // the tests use the ready-made objects, the presets and slick's KebsEnumImplicits too: these work until kebs 4
-  Test / scalacOptions += "-Wconf:msg=(the (ready-made objects|preset traits|preset methods) are|KebsEnumImplicits is) removed in kebs 4:s"
+  // the tests use the ready-made objects, the presets, the enum support traits of kebs 2 and slick's KebsEnumImplicits too: these work until kebs 4
+  Test / scalacOptions += "-Wconf:msg=([Tt]he (ready-made objects|preset traits|preset methods|support traits of kebs 2) are|KebsEnumImplicits is) removed in kebs 4:s"
 )
 
 lazy val commonMacroSettings = baseSettings ++ Seq(

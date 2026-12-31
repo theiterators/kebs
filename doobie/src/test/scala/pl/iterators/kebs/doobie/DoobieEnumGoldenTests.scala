@@ -4,13 +4,12 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import org.typelevel.doobie.Get
 import pl.iterators.kebs.doobie.H2.stored
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Shipping}
 
 import scala.util.Try
 
 // kebs 2.x enum strings (verified against v2.3.0); a deliberate change goes to the migration guide, not into these expectations
-class DoobieEnumGoldenTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class DoobieEnumGoldenTests extends AnyFunSuite with Matchers {
   private def read[A: Get](name: String, column: String = "varchar(32)"): Option[A] = Try(H2.read[A](s"'$name'", column)).toOption
 
   test("enum names are stored as they are") {

@@ -4,7 +4,6 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.doobie.H2.{read, stored}
 import pl.iterators.kebs.doobie.enums.{KebsDoobieEnumsLowercase, KebsDoobieEnumsUppercase, KebsDoobieValueEnums}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Color, Level}
 
 object DoobieEnumVariantsTests {
@@ -12,7 +11,7 @@ object DoobieEnumVariantsTests {
   object Lowercase extends KebsDoobieEnumsLowercase with KebsDoobieValueEnums
 }
 
-class DoobieEnumVariantsTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class DoobieEnumVariantsTests extends AnyFunSuite with Matchers {
   import DoobieEnumVariantsTests._
 
   test("a casing variant mixed into an object of one's own - uppercase") {

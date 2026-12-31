@@ -2,12 +2,11 @@ package pl.iterators.kebs.slick.enums
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.slick.KebsSlickSupport
 import pl.iterators.kebs.testkit.model.{Color, Level}
 import slick.jdbc.PostgresProfile
 
-class SlickEnumTableTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class SlickEnumTableTests extends AnyFunSuite with Matchers {
   // without slick-pg
   object MyPostgresProfile extends PostgresProfile with KebsSlickSupport {
     override val api: EnumAPI = new EnumAPI {}

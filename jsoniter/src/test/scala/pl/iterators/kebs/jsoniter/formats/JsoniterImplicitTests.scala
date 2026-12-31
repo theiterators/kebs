@@ -2,7 +2,6 @@ package pl.iterators.kebs.jsoniter.formats
 
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.KebsJsoniterEnums
 import pl.iterators.kebs.testkit.model._
@@ -18,7 +17,7 @@ class JsoniterImplicitTests extends JsoniterTestBase {
   import JsoniterImplicitTestDomain._
 
   object Protocol extends KebsJsoniter
-  object Enums    extends KebsJsoniter with KebsEnumeratum with KebsJsoniterEnums
+  object Enums    extends KebsJsoniter with KebsJsoniterEnums
   object Flat     extends KebsJsoniter with CaseClass1ToValueClass
 
   private val item = Item("i", 1)

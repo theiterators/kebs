@@ -2,7 +2,6 @@ package pl.iterators.kebs.pureconfig
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.pureconfig.enums.{KebsPureConfigEnums, KebsPureConfigValueEnums}
 import pl.iterators.kebs.testkit.model.{Color, Level, Paint}
 import pureconfig.error.{CannotConvert, ConvertFailure}
@@ -10,12 +9,7 @@ import pureconfig.generic.semiauto._
 import pureconfig.{ConfigReader, ConfigSource, ConfigWriter}
 
 class PureConfigEnumTests extends AnyFunSuite with Matchers {
-  object Protocol
-      extends KebsPureConfig
-      with KebsPureConfigEnums
-      with KebsPureConfigValueEnums
-      with KebsEnumeratum
-      with KebsValueEnumeratum
+  object Protocol extends KebsPureConfig with KebsPureConfigEnums with KebsPureConfigValueEnums
   import Protocol._
 
   private def read[T: ConfigReader](value: String)           = ConfigSource.string(s"key = $value").at("key").load[T]

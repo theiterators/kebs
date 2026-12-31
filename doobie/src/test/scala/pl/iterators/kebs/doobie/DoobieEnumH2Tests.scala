@@ -3,7 +3,6 @@ package pl.iterators.kebs.doobie
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.doobie.H2.{read, stored}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Color, Level}
 
 object DoobieEnumH2Tests {
@@ -15,7 +14,7 @@ object DoobieEnumH2Tests {
   }
 }
 
-class DoobieEnumH2Tests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class DoobieEnumH2Tests extends AnyFunSuite with Matchers {
   test("enum names stored and read back") {
     import pl.iterators.kebs.doobie.enums._
     stored[Color](Color.DarkBlue) shouldBe "DarkBlue"

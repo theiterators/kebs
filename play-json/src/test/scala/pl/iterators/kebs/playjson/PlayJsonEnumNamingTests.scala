@@ -1,7 +1,6 @@
 package pl.iterators.kebs.playjson
 
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.playjson.enums.{
   KebsPlayJsonEnums,
   KebsPlayJsonEnumsBase,
@@ -48,7 +47,7 @@ class PlayJsonEnumNamingTests extends EnumNamingSpec {
     wireOf(implicitly[Writes[Shade]], implicitly[Reads[Shade]])
   }
 
-  object Protocol extends KebsEnumeratum with KebsValueEnumeratum with KebsPlayJsonEnums with KebsPlayJsonValueEnums {
+  object Protocol extends KebsPlayJsonEnums with KebsPlayJsonValueEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
   }
 

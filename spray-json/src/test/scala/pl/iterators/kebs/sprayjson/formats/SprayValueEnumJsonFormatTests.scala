@@ -4,12 +4,11 @@ import enumeratum.values.{LongEnum, LongEnumEntry}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
-import pl.iterators.kebs.enumeratum.KebsValueEnumeratum
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonValueEnums}
 import spray.json._
 
-class SprayValueEnumJsonFormatTests extends AnyFunSuite with Matchers with KebsValueEnumeratum {
+class SprayValueEnumJsonFormatTests extends AnyFunSuite with Matchers {
   sealed abstract class LongGreeting(val value: Long) extends LongEnumEntry with ValueEnumLikeEntry[Long]
 
   object LongGreeting extends LongEnum[LongGreeting] {

@@ -6,7 +6,6 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.circe.enums.{KebsCirceEnums, KebsCirceEnumsLowercase, KebsCirceEnumsUppercase, KebsCirceValueEnums}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.testkit.model._
 
@@ -21,30 +20,12 @@ class CirceGoldenTests extends AnyFunSuite with Matchers {
     decoder.decodeJson(json(expected)) shouldBe Right(value)
   }
 
-  object Default  extends KebsCirce
-  object Flat     extends KebsCirce with CaseClass1ToValueClass
-  object FlatTime extends KebsCirce with CaseClass1ToValueClass with TimeInstances
-  object FlatEnums
-      extends KebsCirce
-      with CaseClass1ToValueClass
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsCirceEnums
-      with KebsCirceValueEnums
-  object FlatEnumsUppercase
-      extends KebsCirce
-      with CaseClass1ToValueClass
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsCirceEnumsUppercase
-      with KebsCirceValueEnums
-  object FlatEnumsLowercase
-      extends KebsCirce
-      with CaseClass1ToValueClass
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsCirceEnumsLowercase
-      with KebsCirceValueEnums
+  object Default            extends KebsCirce
+  object Flat               extends KebsCirce with CaseClass1ToValueClass
+  object FlatTime           extends KebsCirce with CaseClass1ToValueClass with TimeInstances
+  object FlatEnums          extends KebsCirce with CaseClass1ToValueClass with KebsCirceEnums with KebsCirceValueEnums
+  object FlatEnumsUppercase extends KebsCirce with CaseClass1ToValueClass with KebsCirceEnumsUppercase with KebsCirceValueEnums
+  object FlatEnumsLowercase extends KebsCirce with CaseClass1ToValueClass with KebsCirceEnumsLowercase with KebsCirceValueEnums
 
   test("a value class field is an object without CaseClass1ToValueClass") {
     import Default._

@@ -8,7 +8,6 @@ import pl.iterators.kebs.circe.enums.{KebsCirceEnums, KebsCirceValueEnums}
 import pl.iterators.kebs.core.json.{JsonConfig, NoneHandling}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterValueEnums}
 import pl.iterators.kebs.testkit.model._
@@ -29,7 +28,6 @@ object JsoniterCirceAgreementTestDomain {
   object Defaults extends Pair(JsonConfig.default.withDefaults)
   object Typed    extends Pair(JsonConfig.default.withDiscriminator("$type"))
   object Flat     extends CaseClass1ToValueClass
-  object Enums    extends KebsEnumeratum with KebsValueEnumeratum
   object Enum1    extends KebsJsoniter with KebsJsoniterEnums with KebsJsoniterValueEnums
   object Enum2    extends KebsCirce with KebsCirceEnums with KebsCirceValueEnums
 }
@@ -131,7 +129,7 @@ class JsoniterCirceAgreementTests extends JsoniterCirceTestBase {
   }
 
   test("enums by name and value enums by value") {
-    import Enum1._, Enum2._, Enums._
+    import Enum1._, Enum2._
     agree(Paint(Color.DarkBlue, Level.High))
   }
 

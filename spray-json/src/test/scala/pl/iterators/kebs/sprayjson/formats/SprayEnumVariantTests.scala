@@ -3,29 +3,15 @@ package pl.iterators.kebs.sprayjson.formats
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnumsLowercase, KebsSprayJsonEnumsUppercase, KebsSprayJsonValueEnums}
 import pl.iterators.kebs.testkit.model._
 import spray.json._
 
 class SprayEnumVariantTests extends AnyFunSuite with Matchers {
-  object Enums extends KebsEnumeratum with KebsValueEnumeratum
-  object Uppercase
-      extends DefaultJsonProtocol
-      with KebsSprayJson
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsSprayJsonEnumsUppercase
-      with KebsSprayJsonValueEnums
-  object Lowercase
-      extends DefaultJsonProtocol
-      with KebsSprayJson
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsSprayJsonEnumsLowercase
-      with KebsSprayJsonValueEnums
-  object Renaming extends KebsEnumeratum with KebsSprayJsonEnumsUppercase {
+  object Uppercase extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnumsUppercase with KebsSprayJsonValueEnums
+  object Lowercase extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnumsLowercase with KebsSprayJsonValueEnums
+  object Renaming  extends KebsSprayJsonEnumsUppercase {
     override def namedJsonFormat[E](`enum`: EnumLike[E], naming: EnumNaming): JsonFormat[E] =
       super.namedJsonFormat(`enum`, EnumNaming.screamingSnakeCase)
   }
@@ -49,7 +35,6 @@ class SprayEnumVariantTests extends AnyFunSuite with Matchers {
 
   test("a variant imported from its package") {
     import DefaultJsonProtocol._
-    import Enums._
     locally {
       import pl.iterators.kebs.sprayjson.enums.uppercase._
       (Color.DarkBlue: Color).toJson shouldBe JsString("DARKBLUE")
@@ -64,7 +49,6 @@ class SprayEnumVariantTests extends AnyFunSuite with Matchers {
 
   test("spray's jsonFormat can be called next to an imported variant") {
     import DefaultJsonProtocol._
-    import Enums._
     import pl.iterators.kebs.sprayjson.enums.uppercase._
     implicit val paintFormat: RootJsonFormat[Paint] = jsonFormat(Paint.apply, "c", "l")
     paint.toJson shouldBe JsObject("c" -> JsString("DARKBLUE"), "l" -> JsNumber(2))

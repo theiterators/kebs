@@ -3,7 +3,6 @@ package pl.iterators.kebs.playjson.golden
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.testkit.model._
@@ -18,7 +17,7 @@ class PlayJsonGoldenTests extends AnyFunSuite with Matchers {
     format.reads(Json.parse(expected)) shouldBe JsSuccess(value)
   }
 
-  object Flat extends KebsPlayJson with CaseClass1ToValueClass with KebsEnumeratum with KebsValueEnumeratum with TimeInstances
+  object Flat extends KebsPlayJson with CaseClass1ToValueClass with TimeInstances
 
   test("a value class is flat") {
     import Flat._

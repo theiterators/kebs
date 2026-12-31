@@ -4,10 +4,9 @@ import com.github.tminglei.slickpg._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import pl.iterators.kebs.testkit.model.Color
 
-class SlickPgArrayColumnTypeTests extends AnyFunSuite with Matchers with KebsEnumeratum {
+class SlickPgArrayColumnTypeTests extends AnyFunSuite with Matchers {
   case class Institution(value: Long)
   case class MarketFinancialProduct(value: String)
 

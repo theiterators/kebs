@@ -2,10 +2,9 @@ package pl.iterators.kebs.slick.enums
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import pl.iterators.kebs.testkit.model.Color
 
-class SlickEnumNamesTests extends AnyFunSuite with Matchers with KebsEnumeratum {
+class SlickEnumNamesTests extends AnyFunSuite with Matchers {
   import EnumProfiles._
 
   test("enum names stored and read back") {

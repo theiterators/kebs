@@ -10,7 +10,6 @@ import pl.iterators.kebs.circe.enums.{
   KebsCirceValueEnums
 }
 import pl.iterators.kebs.core.enums.EnumNaming
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.EnumNamingSpec
 import pl.iterators.kebs.testkit.EnumNamingSpec.Shade
 import pl.iterators.kebs.testkit.model._
@@ -47,7 +46,7 @@ class CirceEnumNamingTests extends EnumNamingSpec {
 
   private def json(s: String): Json = io.circe.parser.parse(s).fold(throw _, identity)
 
-  object Protocol extends KebsCirce with KebsEnumeratum with KebsValueEnumeratum with KebsCirceEnums with KebsCirceValueEnums {
+  object Protocol extends KebsCirce with KebsCirceEnums with KebsCirceValueEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
   }
 

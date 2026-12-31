@@ -3,7 +3,6 @@ package pl.iterators.kebs.playjson
 import enumeratum.{Enum, EnumEntry}
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import play.api.libs.json._
 
 object PlayJsonEnumEntryNameTests {
@@ -15,7 +14,7 @@ object PlayJsonEnumEntryNameTests {
   }
 }
 
-class PlayJsonEnumEntryNameTests extends AnyFunSuite with Matchers with KebsEnumeratum {
+class PlayJsonEnumEntryNameTests extends AnyFunSuite with Matchers {
   import PlayJsonEnumEntryNameTests._
 
   test("enum Reads / Writes use entryName") {

@@ -5,7 +5,6 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.sprayjson.enums.{KebsSprayJsonEnums, KebsSprayJsonValueEnums}
 import pl.iterators.kebs.testkit.model._
@@ -22,13 +21,7 @@ class SprayAdtGoldenTests extends AnyFunSuite with Matchers {
   object SnakeConstructors extends DefaultJsonProtocol with KebsSprayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withConstructorNaming(NamingStyle.snakeCase)
   }
-  object Enums
-      extends DefaultJsonProtocol
-      with KebsSprayJson
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsSprayJsonEnums
-      with KebsSprayJsonValueEnums
+  object Enums extends DefaultJsonProtocol with KebsSprayJson with KebsSprayJsonEnums with KebsSprayJsonValueEnums
 
   private def roundTrip[T](value: T, expected: String)(implicit format: JsonFormat[T]) = {
     format.write(value) shouldBe expected.parseJson

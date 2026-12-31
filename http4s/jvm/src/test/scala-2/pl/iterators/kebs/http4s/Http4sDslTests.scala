@@ -10,7 +10,6 @@ import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.KebsInstances._
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import pl.iterators.kebs.http.HttpTags.Age
 import pl.iterators.kebs.testkit.http.UserId
 
@@ -28,7 +27,7 @@ object Http4sDslTests {
   }
 }
 
-class Http4sDslTests extends AnyFunSuite with Matchers with KebsEnumeratum with CaseClass1ToValueClass {
+class Http4sDslTests extends AnyFunSuite with Matchers with CaseClass1ToValueClass {
   import Http4sDslTests._
 
   implicit val runtime: IORuntime = cats.effect.unsafe.IORuntime.global

@@ -9,7 +9,6 @@ import org.apache.pekko.http.scaladsl.unmarshalling.{FromEntityUnmarshaller, Unm
 import org.apache.pekko.util.ByteString
 import org.scalatest.BeforeAndAfterAll
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.KebsEnumeratum
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.KebsJsoniterEnums
 import pl.iterators.kebs.jsoniter.formats.JsoniterTestBase
@@ -19,7 +18,7 @@ import scala.concurrent.duration._
 import scala.concurrent.{Await, Future}
 
 object JsoniterPekkoHttpTestDomain {
-  object Protocol extends JsoniterScalaSupport with KebsJsoniter with CaseClass1ToValueClass with KebsEnumeratum with KebsJsoniterEnums
+  object Protocol extends JsoniterScalaSupport with KebsJsoniter with CaseClass1ToValueClass with KebsJsoniterEnums
 
   case class Thing(a: Int, b: String)
   case class Id(value: String)

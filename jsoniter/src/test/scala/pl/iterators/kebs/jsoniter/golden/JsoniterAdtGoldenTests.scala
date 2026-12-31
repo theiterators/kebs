@@ -4,7 +4,6 @@ import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterValueEnums}
 import pl.iterators.kebs.jsoniter.formats.JsoniterTestBase
@@ -34,7 +33,7 @@ class JsoniterAdtGoldenTests extends JsoniterTestBase {
   object SnakeConstructors extends KebsJsoniter {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withConstructorNaming(NamingStyle.snakeCase)
   }
-  object Enums extends KebsJsoniter with KebsEnumeratum with KebsValueEnumeratum with KebsJsoniterEnums with KebsJsoniterValueEnums
+  object Enums extends KebsJsoniter with KebsJsoniterEnums with KebsJsoniterValueEnums
 
   test("case class child (wrapper object)") {
     import Default._

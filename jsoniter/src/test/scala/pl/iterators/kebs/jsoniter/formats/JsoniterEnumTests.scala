@@ -2,20 +2,14 @@ package pl.iterators.kebs.jsoniter.formats
 
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import pl.iterators.kebs.core.enums.{ValueEnumLike, ValueEnumLikeEntry}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterEnumsLowercase, KebsJsoniterEnumsUppercase, KebsJsoniterValueEnums}
 import pl.iterators.kebs.testkit.model._
 
 class JsoniterEnumTests extends JsoniterTestBase {
-  object Protocol extends KebsJsoniter with KebsEnumeratum with KebsValueEnumeratum with KebsJsoniterEnums with KebsJsoniterValueEnums
-  object Uppercase
-      extends KebsJsoniter
-      with KebsEnumeratum
-      with KebsValueEnumeratum
-      with KebsJsoniterEnumsUppercase
-      with KebsJsoniterValueEnums
-  object Lowercase extends KebsJsoniter with KebsEnumeratum with KebsJsoniterEnumsLowercase
+  object Protocol  extends KebsJsoniter with KebsJsoniterEnums with KebsJsoniterValueEnums
+  object Uppercase extends KebsJsoniter with KebsJsoniterEnumsUppercase with KebsJsoniterValueEnums
+  object Lowercase extends KebsJsoniter with KebsJsoniterEnumsLowercase
 
   test("an enum is written by name and read whatever the case, and nothing else is read") {
     import Protocol._

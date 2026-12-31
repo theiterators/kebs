@@ -5,7 +5,6 @@ import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.json.JsonConfig
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.core.naming.{Naming => NamingStyle}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.playjson.enums.{KebsPlayJsonEnums, KebsPlayJsonValueEnums}
 import pl.iterators.kebs.testkit.model._
@@ -22,7 +21,7 @@ class PlayJsonAdtGoldenTests extends AnyFunSuite with Matchers {
   object SnakeConstructors extends KebsPlayJson {
     override def kebsJsonConfig: JsonConfig = super.kebsJsonConfig.withConstructorNaming(NamingStyle.snakeCase)
   }
-  object Enums extends KebsPlayJson with KebsEnumeratum with KebsValueEnumeratum with KebsPlayJsonEnums with KebsPlayJsonValueEnums
+  object Enums extends KebsPlayJson with KebsPlayJsonEnums with KebsPlayJsonValueEnums
 
   private def roundTrip[T](value: T, expected: String)(implicit reads: Reads[T], writes: Writes[T]) = {
     writes.writes(value) shouldBe Json.parse(expected)

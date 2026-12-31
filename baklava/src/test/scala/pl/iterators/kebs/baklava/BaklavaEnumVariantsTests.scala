@@ -13,7 +13,6 @@ import pl.iterators.kebs.baklava.schema.enums.{
   KebsBaklavaEnumsUppercaseSchema,
   KebsBaklavaValueEnumsSchema
 }
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.testkit.model.{Color, Level}
 
 object BaklavaEnumVariantsTests {
@@ -23,7 +22,7 @@ object BaklavaEnumVariantsTests {
   object Lowercase extends KebsBaklavaEnumsLowercaseParams with KebsBaklavaEnumsLowercaseSchema with ValueEnums
 }
 
-class BaklavaEnumVariantsTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class BaklavaEnumVariantsTests extends AnyFunSuite with Matchers {
   import BaklavaEnumVariantsTests._
 
   test("casing variants mixed into an object of one's own - uppercase") {

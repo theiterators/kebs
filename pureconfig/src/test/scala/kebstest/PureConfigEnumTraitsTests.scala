@@ -2,13 +2,12 @@ package kebstest
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.pureconfig.KebsPureConfig
 import pl.iterators.kebs.pureconfig.enums.{KebsPureConfigEnums, KebsPureConfigValueEnums}
 import pl.iterators.kebs.testkit.model.{Color, Grade, Level, Rank, Size}
 import pureconfig.{ConfigReader, ConfigSource, ConfigWriter}
 
-class PureConfigEnumTraitsTests extends AnyFunSuite with Matchers with KebsEnumeratum with KebsValueEnumeratum {
+class PureConfigEnumTraitsTests extends AnyFunSuite with Matchers {
   object ValueClasses extends KebsPureConfig
   object Names        extends KebsPureConfig with KebsPureConfigEnums
   object Values       extends KebsPureConfig with KebsPureConfigValueEnums

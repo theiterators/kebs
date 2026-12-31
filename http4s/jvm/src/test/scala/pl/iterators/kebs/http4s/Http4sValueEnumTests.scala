@@ -9,7 +9,6 @@ import org.http4s.implicits._
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
-import pl.iterators.kebs.enumeratum.KebsValueEnumeratum
 import pl.iterators.kebs.testkit.model.Level
 
 object Http4sValueEnumTestDomain {
@@ -36,7 +35,7 @@ object Http4sValueEnumTestDomain {
   }
 }
 
-class Http4sValueEnumTests extends AnyFunSuite with Matchers with KebsValueEnumeratum {
+class Http4sValueEnumTests extends AnyFunSuite with Matchers {
   import Http4sValueEnumTestDomain._
 
   implicit private val runtime: IORuntime = IORuntime.global

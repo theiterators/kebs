@@ -3,7 +3,6 @@ package pl.iterators.kebs.sprayjson.golden
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.TimeInstances
 import pl.iterators.kebs.sprayjson.KebsSprayJson
 import pl.iterators.kebs.sprayjson.enums.{
@@ -36,24 +35,18 @@ class SprayGoldenTests extends AnyFunSuite with Matchers {
       extends DefaultJsonProtocol
       with KebsSprayJson
       with CaseClass1ToValueClass
-      with KebsEnumeratum
-      with KebsValueEnumeratum
       with KebsSprayJsonEnums
       with KebsSprayJsonValueEnums
   object FlatEnumsUppercase
       extends DefaultJsonProtocol
       with KebsSprayJson
       with CaseClass1ToValueClass
-      with KebsEnumeratum
-      with KebsValueEnumeratum
       with KebsSprayJsonEnumsUppercase
       with KebsSprayJsonValueEnums
   object FlatEnumsLowercase
       extends DefaultJsonProtocol
       with KebsSprayJson
       with CaseClass1ToValueClass
-      with KebsEnumeratum
-      with KebsValueEnumeratum
       with KebsSprayJsonEnumsLowercase
       with KebsSprayJsonValueEnums
 
