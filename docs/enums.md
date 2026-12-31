@@ -91,13 +91,14 @@ The trait of a module (`KebsCirce`, `KebsDoobie`, `KebsPekkoHttpUnmarshallers`, 
 | play-json | `playjson.enums.KebsPlayJsonEnums` | `playjson.enums.KebsPlayJsonValueEnums` |
 | jsoniter | `jsoniter.enums.KebsJsoniterEnums` | `jsoniter.enums.KebsJsoniterValueEnums` |
 | doobie | `doobie.enums.KebsDoobieEnums` | `doobie.enums.KebsDoobieValueEnums` |
+| slick | `KebsSlickEnums` | `KebsSlickValueEnums` |
 | pureconfig | `pureconfig.enums.KebsPureConfigEnums` | `pureconfig.enums.KebsPureConfigValueEnums` |
 | baklava | `baklava.params.enums.KebsBaklavaEnumsParams`, `baklava.schema.enums.KebsBaklavaEnumsSchema` | `baklava.params.enums.KebsBaklavaValueEnumsParams`, `baklava.schema.enums.KebsBaklavaValueEnumsSchema` |
 | pekko-http | `pekkohttp.unmarshallers.KebsPekkoHttpEnumUnmarshallers` | `pekkohttp.unmarshallers.KebsPekkoHttpValueEnumUnmarshallers` |
 | http4s-stir | `http4sstir.unmarshallers.KebsHttp4sStirEnumUnmarshallers` | `http4sstir.unmarshallers.KebsHttp4sStirValueEnumUnmarshallers` |
 | http4s | `http4s.KebsHttp4sEnumQueryParamDecoders` | `http4s.KebsHttp4sValueEnumQueryParamDecoders` |
 
-All are in `pl.iterators.kebs`. With both traits, an entry that has a name and a value is written by its value in these modules.
+All are in `pl.iterators.kebs`, except those of slick: they are members of `KebsSlickSupport`, for the `API` trait of the [profile](slick.md#enum-support). With both traits, an entry that has a name and a value is written by its value in these modules.
 
 ```scala mdoc:compile-only
 import pl.iterators.kebs.doobie.KebsDoobie
@@ -107,9 +108,8 @@ import pl.iterators.kebs.enums.KebsValueEnum
 object Database extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums with KebsEnum with KebsValueEnum
 ```
 
-Three things are different:
+Two things are different:
 
-- **slick** has one trait for both, `KebsEnumImplicits`, in the `API` trait of the [profile](slick.md#enum-support).
 - What you call by name needs no trait: the path matchers `.asEnum` and `.asValueEnum` of pekko-http and http4s-stir, and the path variables `EnumString` and `ValueEnumInt` of http4s.
 - **kebs-scalacheck** generates enums with `KebsArbitrarySupport` alone.
 
@@ -164,7 +164,7 @@ Each usage has a member of its own, with the same name in every module. It is `k
 | a query parameter or a form field | `kebsQueryEnumNaming` | `KebsPekkoHttpEnumUnmarshallers`, `KebsHttp4sStirEnumUnmarshallers`, `KebsHttp4sEnumQueryParamDecoders`, `KebsBaklavaEnumsQueryParams` |
 | a header | `kebsHeaderEnumNaming` | `KebsBaklavaEnumsHeaders` |
 | a schema | `kebsSchemaEnumNaming` | `KebsBaklavaEnumsSchema` |
-| a database column | `kebsDatabaseEnumNaming` | `KebsDoobieEnums`, `KebsEnumImplicits` of slick |
+| a database column | `kebsDatabaseEnumNaming` | `KebsDoobieEnums`, `KebsSlickEnums` |
 | configuration | `kebsConfigEnumNaming` | `KebsPureConfigEnums` |
 
 One object can therefore name each of them. Where an API is in snake case and its paths in kebab case:

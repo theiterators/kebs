@@ -171,7 +171,7 @@ A trait adds instances; how they are written is a member of your object. A trait
 | Deprecated | Instead |
 |---|---|
 | `KebsCirceEnumsUppercase` and `KebsCirceEnumsLowercase`; their counterparts in spray-json, play-json, jsoniter, doobie and baklava (`KebsBaklavaEnumsUppercaseParams`, `KebsBaklavaEnumsUppercaseSchema` and so on) | the trait without the casing (`KebsCirceEnums`), with the member of its usage overridden: `kebsJsonEnumNaming`, `kebsDatabaseEnumNaming`, `kebsSchemaEnumNaming`, and the three of baklava's parameters. In an object with that usage only, `kebsEnumNaming` does the same |
-| slick: `KebsUppercaseEnumImplicits` and `KebsLowercaseEnumImplicits` | `KebsEnumImplicits`, with `kebsDatabaseEnumNaming` or `kebsEnumNaming` overridden |
+| slick: `KebsUppercaseEnumImplicits` and `KebsLowercaseEnumImplicits` | `KebsSlickEnums`, with `kebsDatabaseEnumNaming` or `kebsEnumNaming` overridden, and `KebsSlickValueEnums` for value enums |
 | `KebsCirceSnakified` and `KebsCirceCapitalized`; their counterparts in spray-json, play-json and jsoniter | the protocol trait (`KebsCirce`), with `kebsJsonConfig` overridden |
 | the methods for one enum: `lowercaseEnumDecoder`, `uppercaseEnumEncoder` (circe), `lowercaseJsonFormat` (spray-json), `lowercaseEnumReads` (play-json), `lowercaseEnumCodec` (jsoniter), `lowercaseEnumColumn` (slick) and their `uppercase` counterparts | the method that takes a naming: `namedEnumDecoder(enum, EnumNaming.lowercase)`, `namedJsonFormat`, `namedEnumReads`, `namedEnumCodec`, `namedEnumColumn` |
 
@@ -188,7 +188,31 @@ object JsonProtocol extends KebsCirce with KebsCirceEnums with KebsEnumeratum {
 
 A deprecated trait names its own usage only, as in kebs 2: `KebsCirceEnumsUppercase with KebsDoobieEnumsLowercase` in one object writes JSON in upper case and stores lower case, and `kebsEnumNaming` of that object changes neither. Of two for one usage (`KebsCirceEnumsUppercase with KebsSprayJsonEnumsLowercase`), the one mixed in last counts for both; in kebs 2 each had its own.
 
-**slick:** with `KebsEnumImplicits`, a Scala 3 enum with a value is stored by its value in ordinary and hstore columns where `KebsValueEnum` is in scope too. The deprecated traits store its name. To keep the name, leave `KebsValueEnum` out of that `API` trait.
+**slick:** the deprecated traits store a Scala 3 enum with a value by its name, and so does `KebsSlickEnums` alone. With `KebsSlickValueEnums` next to it, such an enum is stored by its value where `KebsValueEnum` is in scope too. To keep the name, leave `KebsValueEnum` out of that `API` trait, or give the enum a column type of its own there with `namedEnumColumn`.
+
+### slick: two enum traits
+
+`KebsEnumImplicits` still works and is deprecated, and kebs 4 will not have it. Mix in `KebsSlickEnums` for enums, stored by name, and `KebsSlickValueEnums` for value enums, stored by value, as in [every other module](enums.md#enums-in-a-module). Both compilers report every use.
+
+```scala
+// before
+trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsEnumImplicits with KebsEnumeratum with KebsValueEnumeratum
+
+// after
+trait API extends ExtPostgresAPI with KebsBasicImplicits with KebsSlickEnums with KebsSlickValueEnums
+    with KebsEnumeratum with KebsValueEnumeratum
+```
+
+The two traits store what `KebsEnumImplicits` stores, with one exception: an entry that has a name and a value, which is a Scala 3 enum with a value where both `KebsEnum` and `KebsValueEnum` are in scope. `KebsEnumImplicits` stores its value in ordinary and hstore columns and its name in `List` and `Seq` columns. The two traits store its value in all of them. Where such a `List` column holds names, define its column type in the `API` trait:
+
+```scala
+implicit lazy val sizeListColumn: BaseColumnType[List[Size]] =
+  namedEnumListColumn(implicitly[EnumLike[Size]], kebsDatabaseEnumNaming)
+```
+
+On Scala 2, give it a name that none of your columns or parameters has: one of the same name hides the implicit.
+
+`KebsEnumImplicits` and `KebsSlickEnums` in one `API` trait do not compile.
 
 ### Core
 
@@ -253,7 +277,7 @@ A deprecated trait names its own usage only, as in kebs 2: `KebsCirceEnumsUpperc
 
 - `+>` on hstore columns has one type parameter; the second was never used. Remove the second type argument if you wrote it.
 - Some implicits have new names, which matters only where they are hidden, called or overridden: `listValueColumnType` is `listValueClassLikeColumnType`, `seqValueColumnType` is `seqValueClassLikeColumnType`, and `enumValueColumn` is `enumEntryColumn`.
-- **Scala 2:** a type with an `EnumLike` and a `ValueEnumLike` of your own is ambiguous in `List` and `Seq` columns, and with `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits` in every column. They stored its name. Define its column yourself, for example with `namedEnumColumn`.
+- **Scala 2:** with `KebsEnumImplicits`, a type with an `EnumLike` and a `ValueEnumLike` of your own is ambiguous in `List` and `Seq` columns, and with `KebsLowercaseEnumImplicits` and `KebsUppercaseEnumImplicits` in every column. They stored its name. Define its column yourself, for example with `namedEnumColumn`, or mix in `KebsSlickEnums with KebsSlickValueEnums`, which store its value.
 
 ### baklava
 
