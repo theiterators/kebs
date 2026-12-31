@@ -49,7 +49,7 @@ The schemas of converted types have a `format`: `"date"` for `LocalDate`, `"date
 
 ### Enum casing
 
-For another [naming style](enums.md#naming-styles), override `kebsEnumNaming` in the object: its parameters and its schemas have the same names.
+For another [naming style](enums.md#naming-styles), override `kebsEnumNaming` in the object: its parameters and its schemas have the same names. Path parameters, query parameters, headers and the schema each have a [member of their own](enums.md#different-names-in-different-places) too (`kebsPathEnumNaming`, `kebsQueryEnumNaming`, `kebsHeaderEnumNaming`, `kebsSchemaEnumNaming`), the same ones that the traits of the routes read.
 
 [One enum that is named differently](enums.md#one-enum-that-is-named-differently) gets instances of its own, made with `namedEnumQueryParam`, `namedEnumPathParam`, `namedEnumHeader` and `namedEnumSchema`.
 

@@ -36,6 +36,10 @@ class Http4sStirEnumNamingTests extends EnumNamingSpec with Directives with Scal
   protected def configured(naming: EnumNaming): Wire = wire(new KebsHttp4sStirEnumUnmarshallers {
     override def kebsEnumNaming: EnumNaming = naming
   })
+  protected def usage(naming: EnumNaming): Wire = wire(new KebsHttp4sStirEnumUnmarshallers {
+    override def kebsEnumNaming: EnumNaming      = elsewhere
+    override def kebsQueryEnumNaming: EnumNaming = naming
+  })
 
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsHttp4sStirEnumUnmarshallers {
@@ -44,6 +48,19 @@ class Http4sStirEnumNamingTests extends EnumNamingSpec with Directives with Scal
     }
     import Own._
     wireOf(parameter("shade".as[Shade])(shade => complete(shade.name)))
+  }
+
+  test("one object names path segments and parameters differently") {
+    object Api extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsHttp4sStirMatchers {
+      override def kebsPathEnumNaming: EnumNaming  = EnumNaming.kebabCase
+      override def kebsQueryEnumNaming: EnumNaming = EnumNaming.snakeCase
+    }
+    import Api._
+    val route =
+      path("shades" / Segment.asEnum[Shade])(inPath => parameter("other".as[Shade])(inQuery => complete(inPath.name + " " + inQuery.name)))
+    Get("/shades/dark-blue?other=dark_blue") ~> route ~> check(responseAs[String] shouldEqual "DarkBlue DarkBlue")
+    Get("/shades/dark_blue?other=dark_blue") ~> route ~> check(handled shouldBe false)
+    Get("/shades/dark-blue?other=dark-blue") ~> route ~> check(handled shouldBe false)
   }
 
   test("parameters and path segments of one object share its kebsEnumNaming") {
@@ -89,6 +106,10 @@ class Http4sStirEnumSegmentNamingTests extends EnumNamingSpec with Directives wi
   protected def default: Wire                        = wire(new KebsHttp4sStirMatchers {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsHttp4sStirMatchers {
     override def kebsEnumNaming: EnumNaming = naming
+  })
+  protected def usage(naming: EnumNaming): Wire = wire(new KebsHttp4sStirMatchers {
+    override def kebsEnumNaming: EnumNaming     = elsewhere
+    override def kebsPathEnumNaming: EnumNaming = naming
   })
   protected def own(naming: EnumNaming): Wire = {
     val protocol = new KebsHttp4sStirMatchers { override def kebsEnumNaming: EnumNaming = elsewhere }

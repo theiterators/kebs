@@ -245,7 +245,7 @@ Start from `super.kebsJsonConfig`: `JsonConfig.default` writes `null`s, in spray
 
 `Naming` has `identity`, `snakeCase`, `screamingSnakeCase`, `kebabCase`, `camelCase`, `pascalCase` (`httpURL` becomes `HttpUrl`), `capitalized` (only the first letter changes: `HttpURL`), `lowercase`, `uppercase` and `custom(f)`. None of the built-in ones depends on the JVM's default locale.
 
-How enum entries are named is not part of `JsonConfig`: it is `kebsEnumNaming` of the same object, which the HTTP, database and other modules read too (see [naming styles](enums.md#naming-styles)).
+How enum entries are named is not part of `JsonConfig`: it is `kebsEnumNaming` of the same object, which the HTTP, database and other modules read too, or `kebsJsonEnumNaming` for JSON alone (see [naming styles](enums.md#naming-styles)).
 
 ## Annotations
 

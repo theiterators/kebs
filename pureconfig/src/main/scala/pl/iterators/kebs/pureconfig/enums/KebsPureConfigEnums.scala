@@ -4,7 +4,7 @@ import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueE
 import pureconfig.error.CannotConvert
 import pureconfig.{ConfigReader, ConfigWriter}
 
-trait KebsPureConfigEnums extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsPureConfigEnums extends _root_.pl.iterators.kebs.core.enums.KebsConfigEnumNaming {
   def namedEnumReader[E](`enum`: EnumLike[E], naming: EnumNaming): ConfigReader[E] = {
     val named = naming.applyTo(`enum`)
     ConfigReader[String].emap(name => naming.lookup(named, name).toRight(KebsPureConfigEnums.notOneOf(name, named.names)))
@@ -14,8 +14,8 @@ trait KebsPureConfigEnums extends _root_.pl.iterators.kebs.core.enums.KebsEnumNa
     ConfigWriter[String].contramap(named.getName)
   }
 
-  implicit def enumReader[E](implicit e: EnumLike[E]): ConfigReader[E] = namedEnumReader(e, kebsEnumNaming)
-  implicit def enumWriter[E](implicit e: EnumLike[E]): ConfigWriter[E] = namedEnumWriter(e, kebsEnumNaming)
+  implicit def enumReader[E](implicit e: EnumLike[E]): ConfigReader[E] = namedEnumReader(e, kebsConfigEnumNaming)
+  implicit def enumWriter[E](implicit e: EnumLike[E]): ConfigWriter[E] = namedEnumWriter(e, kebsConfigEnumNaming)
 }
 
 trait KebsPureConfigValueEnums {

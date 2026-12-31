@@ -23,6 +23,10 @@ class Http4sEnumNamingTests extends EnumNamingSpec {
   protected def configured(naming: EnumNaming): Wire = wire(new KebsHttp4sEnumQueryParamDecoders {
     override def kebsEnumNaming: EnumNaming = naming
   })
+  protected def usage(naming: EnumNaming): Wire = wire(new KebsHttp4sEnumQueryParamDecoders {
+    override def kebsEnumNaming: EnumNaming      = elsewhere
+    override def kebsQueryEnumNaming: EnumNaming = naming
+  })
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsHttp4sEnumQueryParamDecoders {
       override def kebsEnumNaming: EnumNaming             = elsewhere
@@ -30,6 +34,19 @@ class Http4sEnumNamingTests extends EnumNamingSpec {
     }
     import Own._
     wireOf(implicitly[QueryParamDecoder[Shade]])
+  }
+
+  test("one object names path variables and query parameters differently") {
+    object Http extends KebsHttp4s with KebsHttp4sEnumQueryParamDecoders {
+      override def kebsPathEnumNaming: EnumNaming  = EnumNaming.kebabCase
+      override def kebsQueryEnumNaming: EnumNaming = EnumNaming.snakeCase
+    }
+    import Http._
+    def query(name: String): Option[Shade] = implicitly[QueryParamDecoder[Shade]].decode(QueryParameterValue(name)).toOption
+    EnumString[Shade].unapply("dark-blue") shouldBe Some(Shade.DarkBlue)
+    EnumString[Shade].unapply("dark_blue") shouldBe None
+    query("dark_blue") shouldBe Some(Shade.DarkBlue)
+    query("dark-blue") shouldBe None
   }
 
   test("path variables and query parameters of different objects are named differently") {
@@ -56,7 +73,11 @@ class Http4sEnumStringNamingTests extends EnumNamingSpec {
   override protected def explains: Boolean           = false
   protected def default: Wire                        = wire(new KebsHttp4s {})
   protected def configured(naming: EnumNaming): Wire = wire(new KebsHttp4s { override def kebsEnumNaming: EnumNaming = naming })
-  protected def own(naming: EnumNaming): Wire        = {
+  protected def usage(naming: EnumNaming): Wire      = wire(new KebsHttp4s {
+    override def kebsEnumNaming: EnumNaming     = elsewhere
+    override def kebsPathEnumNaming: EnumNaming = naming
+  })
+  protected def own(naming: EnumNaming): Wire = {
     val protocol = new KebsHttp4sPathVars { override def kebsEnumNaming: EnumNaming = elsewhere }
     wireOf(protocol.NamedEnumString[Shade](naming))
   }

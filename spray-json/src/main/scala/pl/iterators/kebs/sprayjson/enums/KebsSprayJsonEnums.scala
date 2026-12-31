@@ -3,7 +3,7 @@ package pl.iterators.kebs.sprayjson.enums
 import pl.iterators.kebs.core.enums.{EnumLike, EnumNaming, ValueEnumLike, ValueEnumLikeEntry}
 import spray.json.{JsString, JsValue, JsonFormat}
 
-trait KebsSprayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnumNaming {
+trait KebsSprayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsJsonEnumNaming {
   @inline protected final def enumNameDeserializationError[E](`enum`: EnumLike[E], name: String): Nothing =
     spray.json.deserializationError(`enum`.unknownNameMessage(name))
 
@@ -31,7 +31,7 @@ trait KebsSprayJsonEnumsBase extends _root_.pl.iterators.kebs.core.enums.KebsEnu
   @deprecated("use namedJsonFormat with EnumNaming.uppercase: the preset methods are removed in kebs 4", "3.0.0")
   def uppercaseJsonFormat[E](`enum`: EnumLike[E]): JsonFormat[E] = namedJsonFormat(`enum`, EnumNaming.uppercase)
 
-  implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = namedJsonFormat(ev, kebsEnumNaming)
+  implicit def jsonEnumFormat[E](implicit ev: EnumLike[E]): JsonFormat[E] = namedJsonFormat(ev, kebsJsonEnumNaming)
 }
 
 trait KebsSprayJsonEnums extends KebsSprayJsonEnumsBase {
@@ -40,19 +40,19 @@ trait KebsSprayJsonEnums extends KebsSprayJsonEnumsBase {
 }
 
 @deprecated(
-  "extend KebsSprayJsonEnums and override kebsEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
+  "extend KebsSprayJsonEnums and override kebsJsonEnumNaming with EnumNaming.uppercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsSprayJsonEnumsUppercase extends KebsSprayJsonEnumsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
+  override def kebsJsonEnumNaming: EnumNaming = EnumNaming.uppercase
 }
 
 @deprecated(
-  "extend KebsSprayJsonEnums and override kebsEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
+  "extend KebsSprayJsonEnums and override kebsJsonEnumNaming with EnumNaming.lowercase: the preset traits are removed in kebs 4",
   "3.0.0"
 )
 trait KebsSprayJsonEnumsLowercase extends KebsSprayJsonEnumsBase {
-  override def kebsEnumNaming: EnumNaming = EnumNaming.lowercase
+  override def kebsJsonEnumNaming: EnumNaming = EnumNaming.lowercase
 }
 
 trait KebsSprayJsonValueEnums {

@@ -10,7 +10,7 @@ import pl.iterators.kebs.baklava.params.enums.{
   KebsBaklavaEnumsQueryParams,
   KebsBaklavaEnumsUppercaseParams
 }
-import pl.iterators.kebs.baklava.schema.enums.KebsBaklavaEnumsSchema
+import pl.iterators.kebs.baklava.schema.enums.{KebsBaklavaEnumsLowercaseSchema, KebsBaklavaEnumsSchema}
 import pl.iterators.kebs.core.enums.EnumNaming
 import pl.iterators.kebs.testkit.EnumNamingSpec
 import pl.iterators.kebs.testkit.EnumNamingSpec.Shade
@@ -31,7 +31,14 @@ class BaklavaEnumNamingTests extends EnumNamingSpec {
   protected def configured(naming: EnumNaming): Wire = wire(new KebsBaklavaEnumsParams {
     override def kebsEnumNaming: EnumNaming = naming
   })
-  override protected def uppercase: Wire      = wire(new KebsBaklavaEnumsUppercaseParams {})
+  protected def usage(naming: EnumNaming): Wire = wire(new KebsBaklavaEnumsParams {
+    override def kebsEnumNaming: EnumNaming       = elsewhere
+    override def kebsPathEnumNaming: EnumNaming   = naming
+    override def kebsHeaderEnumNaming: EnumNaming = naming
+  })
+  override protected def uppercase: Wire                               = wire(new KebsBaklavaEnumsUppercaseParams {})
+  override protected def uppercasePresetIn: Option[EnumNaming => Wire] =
+    Some(general => wire(new KebsBaklavaEnumsUppercaseParams { override def kebsEnumNaming: EnumNaming = general }))
   override protected def lowercase: Wire      = wire(new KebsBaklavaEnumsLowercaseParams {})
   protected def own(naming: EnumNaming): Wire = {
     object Own extends KebsBaklavaEnumsParams {
@@ -59,6 +66,36 @@ class BaklavaEnumNamingTests extends EnumNamingSpec {
     implicitly[Schema[Shade]].`enum` shouldBe Some(Set("RED", "DARK_BLUE", "MB"))
     implicitly[ToQueryParam[Shade]].apply(Shade.DarkBlue) shouldBe Seq("DARK_BLUE")
     implicitly[ToHeader[Shade]].apply(Shade.DarkBlue) shouldBe Some("DARK_BLUE")
+  }
+
+  test("one object names path parameters, query parameters, headers and the schema differently") {
+    object Docs extends KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema {
+      override def kebsPathEnumNaming: EnumNaming   = EnumNaming.kebabCase
+      override def kebsQueryEnumNaming: EnumNaming  = EnumNaming.snakeCase
+      override def kebsHeaderEnumNaming: EnumNaming = EnumNaming.screamingSnakeCase
+      override def kebsSchemaEnumNaming: EnumNaming = EnumNaming.lowercase
+    }
+    import Docs._
+    implicitly[ToPathParam[Shade]].apply(Shade.DarkBlue) shouldBe "dark-blue"
+    implicitly[ToQueryParam[Shade]].apply(Shade.DarkBlue) shouldBe Seq("dark_blue")
+    implicitly[ToHeader[Shade]].apply(Shade.DarkBlue) shouldBe Some("DARK_BLUE")
+    implicitly[ToHeader[Shade]].unapply("dark-blue") shouldBe None
+    implicitly[Schema[Shade]].`enum` shouldBe Some(Set("red", "darkblue", "mb"))
+  }
+
+  test("a preset of the parameters does not rename the schema, nor one of the schema the parameters") {
+    object Loud  extends KebsBaklavaEnumsUppercaseParams with KebsBaklavaEnumsSchema
+    object Quiet extends KebsBaklavaEnumsParams with KebsBaklavaEnumsLowercaseSchema
+    locally {
+      import Loud._
+      implicitly[ToPathParam[Shade]].apply(Shade.DarkBlue) shouldBe "DARKBLUE"
+      implicitly[Schema[Shade]].`enum` shouldBe Some(Set("Red", "DarkBlue", "Mb", "MB"))
+    }
+    locally {
+      import Quiet._
+      implicitly[ToPathParam[Shade]].apply(Shade.DarkBlue) shouldBe "DarkBlue"
+      implicitly[Schema[Shade]].`enum` shouldBe Some(Set("red", "darkblue", "mb"))
+    }
   }
 
   test("path parameters, query parameters and headers of different objects are named differently") {
