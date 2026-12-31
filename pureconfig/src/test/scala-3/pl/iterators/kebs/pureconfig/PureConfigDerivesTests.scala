@@ -6,7 +6,6 @@ import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.pureconfig.enums.{KebsPureConfigEnums, KebsPureConfigValueEnums}
 import pl.iterators.kebs.instances.UtilInstances
 import pl.iterators.kebs.testkit.model.{Color, Id, Level}
-import pureconfig.generic.derivation.default.*
 import pureconfig.{ConfigReader, ConfigSource}
 
 import java.util.Currency
