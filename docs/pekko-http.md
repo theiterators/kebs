@@ -12,12 +12,8 @@ Automatic unmarshallers and path matchers for Pekko HTTP.
 ```scala
 libraryDependencies += "pl.iterators" %% "kebs-pekko-http" % "@VERSION@"
 
-// optional: add the ones you use
-libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
-  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
-)
+// optional: java.time types, UUID, URI, Currency, Locale
+libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 ```
 
 It is built on pekko 2.0 and pekko-http 2.0.
@@ -49,16 +45,12 @@ object SortOrder extends Enum[SortOrder] {
 import pl.iterators.kebs.pekkohttp.unmarshallers.{
   KebsPekkoHttpEnumUnmarshallers, KebsPekkoHttpUnmarshallers, KebsPekkoHttpValueEnumUnmarshallers
 }
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.instances.time.YearMonthString
 
-// For Scala 3 enums and scala.Enumeration, use instead:
-// import pl.iterators.kebs.enums.{KebsEnum, KebsValueEnum}
-
 object Unmarshallers extends KebsPekkoHttpUnmarshallers
     with KebsPekkoHttpEnumUnmarshallers with KebsPekkoHttpValueEnumUnmarshallers
-    with CaseClass1ToValueClass with KebsEnumeratum with KebsValueEnumeratum with YearMonthString
+    with CaseClass1ToValueClass with YearMonthString
 import Unmarshallers._
 
 case class Offset(value: Int)
@@ -98,8 +90,6 @@ import java.time.{DayOfWeek, Instant, ZonedDateTime}
 import java.util.UUID
 import pl.iterators.kebs.core.enums.ValueEnumLikeEntry
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.KebsValueEnumeratum
-import pl.iterators.kebs.enums.KebsEnum
 import pl.iterators.kebs.instances.net.URIString
 import pl.iterators.kebs.instances.time.{DayOfWeekInt, ZonedDateTimeString}
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
@@ -117,7 +107,7 @@ object LibraryItem extends IntEnum[LibraryItem] {
   val values = findValues
 }
 
-object Matchers extends org.apache.pekko.http.scaladsl.server.Directives with KebsPekkoHttpMatchers with CaseClass1ToValueClass with KebsEnum with KebsValueEnumeratum
+object Matchers extends org.apache.pekko.http.scaladsl.server.Directives with KebsPekkoHttpMatchers with CaseClass1ToValueClass
     with URIString with DayOfWeekInt with ZonedDateTimeString with InstantEpochMilliLong
 import Matchers._
 ```

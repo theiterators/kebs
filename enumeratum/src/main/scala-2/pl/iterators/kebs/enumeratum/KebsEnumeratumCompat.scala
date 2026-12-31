@@ -2,17 +2,19 @@ package pl.iterators.kebs.enumeratum
 
 import enumeratum.EnumEntry
 import enumeratum.values.ValueEnumEntry
-import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
+import pl.iterators.kebs.core.enums.{EnumLike, EnumSupportTrait, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.enumeratum.internal.EnumeratumMacrosImpl
 
 import scala.language.experimental.macros
 import scala.reflect.macros.blackbox
 
 trait KebsEnumeratum {
+  implicit final def kebsEnumeratumInScope: EnumSupportTrait.KebsEnumeratum[Any] = EnumSupportTrait.KebsEnumeratum
   implicit def enumLikeFromEnumeratum[E <: EnumEntry]: EnumLike[E] = macro EnumeratumMacros.enumLikeImpl[E]
 }
 
 trait KebsValueEnumeratum {
+  implicit final def kebsValueEnumeratumInScope: EnumSupportTrait.KebsValueEnumeratum[Any] = EnumSupportTrait.KebsValueEnumeratum
   // the evidence is what lets Scala 2 infer V in codecs shaped like valueEnumCodec[V, E <: ValueEnumLikeEntry[V]]
   // format: off
   implicit def valueEnumLikeFromEnumeratum[V, E <: ValueEnumEntry[V] with ValueEnumLikeEntry[V]](implicit ev: E <:< ValueEnumLikeEntry[V]): ValueEnumLike[V, E] = macro EnumeratumMacros.valueEnumLikeImpl[V, E]

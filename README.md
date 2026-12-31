@@ -75,7 +75,7 @@ libraryDependencies ++= Seq(
 
 On Scala.js and Scala Native, write `%%%` instead of `%%`.
 
-An integration module, such as `kebs-circe`, brings `kebs-core` but no other kebs module. Add `kebs-enum` or `kebs-enumeratum` for enums, and `kebs-instances` for types such as those of `java.time`.
+An integration module, such as `kebs-circe`, brings `kebs-core` but no other kebs module. Add `kebs-instances` for types such as those of `java.time`. Enums need no module of their own.
 
 ### Available modules
 
@@ -98,8 +98,8 @@ An integration module, such as `kebs-circe`, brings `kebs-core` but no other keb
 | `kebs-tagged` | Tagged types (`String @@ Tag`), with circe support and, on the JVM, Slick support | JVM, JS, Native |
 | `kebs-tagged-meta` | `@tagged` code generation (Scala 2 only, deprecated) | JVM, JS, Native |
 | `kebs-opaque` | Opaque types with validation (Scala 3 only) | JVM, JS, Native |
-| `kebs-enum` | Scala 3 enums and `scala.Enumeration` | JVM, JS, Native |
-| `kebs-enumeratum` | Enumeratum enums | JVM, JS, Native |
+| `kebs-enum` | `KebsEnum` and `KebsValueEnum` of kebs 2; kebs 3 finds enums without them | JVM, JS, Native |
+| `kebs-enumeratum` | `KebsEnumeratum` and `KebsValueEnumeratum` of kebs 2; kebs 3 finds enums without them | JVM, JS, Native |
 | `kebs-instances` | Converters for `java.time` types, `UUID`, `URI`, `Currency` and `Locale` | JVM, JS, Native |
 
 Unless the table says otherwise, a module is published for Scala 2.13 and 3.

@@ -2,7 +2,7 @@ package pl.iterators.kebs.enumeratum
 
 import enumeratum.EnumEntry
 import enumeratum.values.ValueEnumEntry
-import pl.iterators.kebs.core.enums.{EnumLike, ValueEnumLike, ValueEnumLikeEntry}
+import pl.iterators.kebs.core.enums.{EnumLike, EnumSupportTrait, ValueEnumLike, ValueEnumLikeEntry}
 import pl.iterators.kebs.enumeratum.internal.EnumeratumMacrosImpl
 
 import scala.deriving.Mirror
@@ -10,10 +10,12 @@ import scala.quoted.*
 
 // selected via the Mirror, so never abort: without an Enum companion the case objects are listed (kebs 2 behaviour)
 trait KebsEnumeratum {
+  implicit final def kebsEnumeratumInScope: EnumSupportTrait.KebsEnumeratum[Any]                    = EnumSupportTrait.KebsEnumeratum
   inline implicit def enumLikeFromEnumeratum[E <: EnumEntry](using m: Mirror.SumOf[E]): EnumLike[E] = ${ EnumeratumMacros.enumLike[E] }
 }
 
 trait KebsValueEnumeratum {
+  implicit final def kebsValueEnumeratumInScope: EnumSupportTrait.KebsValueEnumeratum[Any] = EnumSupportTrait.KebsValueEnumeratum
   inline implicit def valueEnumLikeFromEnumeratum[V, E <: ValueEnumEntry[V] & ValueEnumLikeEntry[V]](using
       m: Mirror.SumOf[E]
   ): ValueEnumLike[V, E] = ${ EnumeratumMacros.valueEnumLike[V, E] }

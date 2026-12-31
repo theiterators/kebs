@@ -23,12 +23,8 @@ Automatic `Encoder` / `Decoder` derivation for Circe, on JVM, [Scala.js and Scal
 ```scala
 libraryDependencies += "pl.iterators" %% "kebs-circe" % "@VERSION@"
 
-// optional: add the ones you use
-libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
-  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
-)
+// optional: java.time types, UUID, URI, Currency, Locale
+libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 ```
 
 kebs-circe does not depend on circe-generic. Add it yourself if you use `io.circe.generic.semiauto` or `@JsonCodec`.
@@ -103,13 +99,10 @@ The other styles and settings are in the [configuration](json.md#configuration).
 ```scala mdoc:compile-only
 import pl.iterators.kebs.circe.KebsCirce
 import pl.iterators.kebs.circe.enums.{KebsCirceEnums, KebsCirceValueEnums}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 
 object ThingProtocol extends KebsCirce
-    with KebsEnumeratum with KebsValueEnumeratum with KebsCirceEnums with KebsCirceValueEnums
+    with KebsCirceEnums with KebsCirceValueEnums
 ```
-
-`KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
 The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `kebsJsonEnumNaming` is the member for JSON alone, where the object has [other usages](enums.md#different-names-in-different-places) too.
 
@@ -119,9 +112,8 @@ object EnumChecks {
   import io.circe.syntax._
   import pl.iterators.kebs.core.enums.EnumNaming
   import pl.iterators.kebs.circe.enums.KebsCirceEnums
-  import pl.iterators.kebs.enums.KebsEnum
-  object Names     extends KebsCirce with KebsEnum with KebsCirceEnums
-  object Uppercase extends KebsCirce with KebsEnum with KebsCirceEnums {
+  object Names     extends KebsCirce with KebsCirceEnums
+  object Uppercase extends KebsCirce with KebsCirceEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
   }
   def names     = { import Names._; (Shade.DarkBlue: Shade).asJson.noSpaces }

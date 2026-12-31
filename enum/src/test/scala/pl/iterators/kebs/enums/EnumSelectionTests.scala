@@ -10,6 +10,7 @@ object EnumSelectionTestDomain {
   object Planet  extends Enumeration {
     val Mercury, Venus = Value
   }
+
 }
 
 class EnumSelectionTests extends AnyFunSuite with Matchers with KebsEnum {

@@ -24,7 +24,7 @@ trait ValueEnumLike[ValueType, EntryType <: ValueEnumLikeEntry[ValueType]] {
   def unknownValueMessage(value: ValueType): String = s"$value is not a member of ${values.map(_.value).mkString(", ")}"
 }
 
-object ValueEnumLike {
+object ValueEnumLike extends ValueEnumLikeDerivation {
   def apply[ValueType, EntryType <: ValueEnumLikeEntry[ValueType]](
       entries: => immutable.Seq[EntryType]
   ): ValueEnumLike[ValueType, EntryType] = new ValueEnumLike[ValueType, EntryType] {

@@ -50,9 +50,12 @@ class EnumGeneratorsTests extends AnyFunSuite with Matchers {
     holders.flatMap(_.color) shouldBe Color.values.toSet
   }
 
-  test("without its support in scope, an enum is derived as a sealed hierarchy: every entry is generated") {
+  test("with KebsArbitrarySupport alone, the values of an enum are generated: kebs finds them by itself") {
     import Derived._
+    generated[Priority.Value] shouldBe Priority.values.toSet
     generated[Color] shouldBe Color.values.toSet
-    generated[Stage] shouldBe Set(Stage.Current, Stage.Retired)
+    generated[Level] shouldBe Level.values.toSet
+    generated[Stage] shouldBe Set(Stage.Current)
+    generated[Holder].map(_.stage) shouldBe Set(Stage.Current)
   }
 }

@@ -23,12 +23,8 @@ Automatic `Reads` / `OWrites` / `Format` derivation for Play JSON, on JVM and [S
 ```scala
 libraryDependencies += "pl.iterators" %% "kebs-play-json" % "@VERSION@"
 
-// optional: add the ones you use
-libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
-  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
-)
+// optional: java.time types, UUID, URI, Currency, Locale
+libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 ```
 
 ## Basic usage
@@ -104,15 +100,12 @@ The other styles and settings are in the [configuration](json.md#configuration).
 ## Enum support
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.playjson.KebsPlayJson
 import pl.iterators.kebs.playjson.enums.{KebsPlayJsonEnums, KebsPlayJsonValueEnums}
 
 object ThingProtocol extends KebsPlayJson
-    with KebsEnumeratum with KebsValueEnumeratum with KebsPlayJsonEnums with KebsPlayJsonValueEnums
+    with KebsPlayJsonEnums with KebsPlayJsonValueEnums
 ```
-
-`KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
 The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `kebsJsonEnumNaming` is the member for JSON alone, where the object has [other usages](enums.md#different-names-in-different-places) too.
 
@@ -121,9 +114,8 @@ enum Shade { case DarkBlue }
 object EnumChecks {
   import pl.iterators.kebs.core.enums.EnumNaming
   import pl.iterators.kebs.playjson.enums.KebsPlayJsonEnums
-  import pl.iterators.kebs.enums.KebsEnum
-  object Names     extends KebsPlayJson with KebsEnum with KebsPlayJsonEnums
-  object Uppercase extends KebsPlayJson with KebsEnum with KebsPlayJsonEnums {
+  object Names     extends KebsPlayJson with KebsPlayJsonEnums
+  object Uppercase extends KebsPlayJson with KebsPlayJsonEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
   }
   def names     = { import Names._; Json.stringify(Json.toJson(Shade.DarkBlue: Shade)) }

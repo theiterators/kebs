@@ -376,7 +376,13 @@ lazy val baklavaSupport = project
 
 lazy val slickSupport = project
   .in(file("slick"))
-  .dependsOn(core.jvm, enumeratumSupport.jvm % "test -> compile", instances.jvm % "test -> test", testkit.jvm % "test -> compile")
+  .dependsOn(
+    core.jvm,
+    enumSupport.jvm       % "test -> compile",
+    enumeratumSupport.jvm % "test -> compile",
+    instances.jvm         % "test -> test",
+    testkit.jvm           % "test -> compile"
+  )
   .settings(slickSettings *)
   .settings(publishSettings *)
   .settings(

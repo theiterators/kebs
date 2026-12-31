@@ -31,12 +31,8 @@ Automatic `JsonValueCodec` derivation for [jsoniter-scala](https://github.com/pl
 ```scala
 libraryDependencies += "pl.iterators" %% "kebs-jsoniter" % "@VERSION@"
 
-// optional: add the ones you use
-libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
-  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
-)
+// optional: java.time types, UUID, URI, Currency, Locale
+libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 ```
 
 kebs-jsoniter does not depend on jsoniter-scala-macros. Add it yourself if you use `JsonCodecMaker`.
@@ -159,15 +155,12 @@ The other styles and settings are in the [configuration](json.md#configuration).
 ## Enum support
 
 ```scala mdoc:compile-only
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.jsoniter.KebsJsoniter
 import pl.iterators.kebs.jsoniter.enums.{KebsJsoniterEnums, KebsJsoniterValueEnums}
 
 object ThingProtocol extends KebsJsoniter
-    with KebsEnumeratum with KebsValueEnumeratum with KebsJsoniterEnums with KebsJsoniterValueEnums
+    with KebsJsoniterEnums with KebsJsoniterValueEnums
 ```
-
-`KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
 The names are written and read as `kebsEnumNaming` of the protocol says: override it for [another naming style](enums.md#naming-styles). `kebsJsonEnumNaming` is the member for JSON alone, where the object has [other usages](enums.md#different-names-in-different-places) too.
 
@@ -175,9 +168,8 @@ The names are written and read as `kebsEnumNaming` of the protocol says: overrid
 object EnumChecks {
   import pl.iterators.kebs.core.enums.EnumNaming
   import pl.iterators.kebs.jsoniter.enums.KebsJsoniterEnums
-  import pl.iterators.kebs.enums.KebsEnum
-  object Names     extends KebsJsoniter with KebsEnum with KebsJsoniterEnums
-  object Uppercase extends KebsJsoniter with KebsEnum with KebsJsoniterEnums {
+  object Names     extends KebsJsoniter with KebsJsoniterEnums
+  object Uppercase extends KebsJsoniter with KebsJsoniterEnums {
     override def kebsEnumNaming: EnumNaming = EnumNaming.uppercase
   }
   def names     = { import Names._; writeToString[Color](Color.Red) }

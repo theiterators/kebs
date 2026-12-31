@@ -18,10 +18,8 @@ libraryDependencies += "pl.iterators" %% "kebs-http4s-stir" % "@VERSION@"
 
 // optional: add the ones you use
 libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
-  "pl.iterators" %% "kebs-instances"  % "@VERSION@", // java.time types, UUID, URI, Currency, Locale
-  "pl.iterators" %% "kebs-opaque"     % "@VERSION@"  // opaque types (Scala 3)
+  "pl.iterators" %% "kebs-instances" % "@VERSION@", // java.time types, UUID, URI, Currency, Locale
+  "pl.iterators" %% "kebs-opaque"    % "@VERSION@"  // opaque types (Scala 3)
 )
 ```
 
@@ -39,7 +37,6 @@ import pl.iterators.kebs.core.valueclasses.ValueClass
 ```
 
 ```scala mdoc:silent
-import pl.iterators.kebs.enums.KebsEnum
 import pl.iterators.kebs.http4s.{KebsHttp4s, KebsHttp4sEnumQueryParamDecoders}
 import pl.iterators.kebs.instances.KebsInstances
 import pl.iterators.kebs.instances.time.mixins.InstantEpochMilliLong
@@ -56,7 +53,7 @@ object Domain {
 import Domain._
 
 object Http extends KebsHttp4s with KebsHttp4sEnumQueryParamDecoders
-    with KebsEnum with KebsInstances with InstantEpochMilliLong // Instant as epoch millis
+    with KebsInstances with InstantEpochMilliLong // Instant as epoch millis
 import Http.{given, *}
 
 val routes = HttpRoutes.of[IO] {
@@ -123,7 +120,7 @@ val routes = HttpRoutes.of[IO] {
 }
 ```
 
-Scala 2 has no `derives` and no opaque types either: use [value classes](core-concepts.md), marked with `CaseClass1ToValueClass`. Enums come from `KebsEnumeratum`, or from `KebsEnum` for `scala.Enumeration`. The [Scala 2 tests](https://github.com/theiterators/kebs/blob/master/http4s/jvm/src/test/scala-2/pl/iterators/kebs/http4s/Http4sDslTests.scala) are a full example.
+Scala 2 has no `derives` and no opaque types either: use [value classes](core-concepts.md), marked with `CaseClass1ToValueClass`. Enums are those of Enumeratum, or `scala.Enumeration`. The [Scala 2 tests](https://github.com/theiterators/kebs/blob/master/http4s/jvm/src/test/scala-2/pl/iterators/kebs/http4s/Http4sDslTests.scala) are a full example.
 
 ## kebs-http4s-stir
 
@@ -154,7 +151,7 @@ enum Column { case Name, Date }
 enum SortOrder { case Asc, Desc }
 case class Offset(value: Int) derives ValueClass
 
-object StirUnmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with KebsEnum with YearMonthString
+object StirUnmarshallers extends KebsHttp4sStirUnmarshallers with KebsHttp4sStirEnumUnmarshallers with YearMonthString
 import StirUnmarshallers._
 ```
 

@@ -50,7 +50,7 @@ trait EnumLike[T] {
     }
 }
 
-object EnumLike {
+object EnumLike extends EnumLikeDerivation {
   def apply[T](entries: => immutable.Seq[T], name: T => String): EnumLike[T] = new EnumLike[T] {
     override lazy val values: immutable.Seq[T] = entries
     override def getName(e: T): String         = name(e)

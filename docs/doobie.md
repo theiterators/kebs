@@ -14,12 +14,8 @@ Automatic `Meta` / `Get` / `Put` instances for Doobie.
 ```scala
 libraryDependencies += "pl.iterators" %% "kebs-doobie" % "@VERSION@"
 
-// optional: add the ones you use
-libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
-  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
-)
+// optional: java.time types, UUID, URI, Currency, Locale
+libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 ```
 
 ## Usage
@@ -30,14 +26,11 @@ Mix the traits you need into the class that holds your queries, or into an objec
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
 import pl.iterators.kebs.doobie.KebsDoobie
 import pl.iterators.kebs.doobie.enums.{KebsDoobieEnums, KebsDoobieValueEnums}
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.KebsInstances
 
 class MyRepo extends KebsDoobie with KebsDoobieEnums with KebsDoobieValueEnums
-    with CaseClass1ToValueClass with KebsEnumeratum with KebsValueEnumeratum with KebsInstances
+    with CaseClass1ToValueClass with KebsInstances
 ```
-
-`KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
 
 This provides Doobie `Meta` instances for:
 - Types with a `ValueClassLike` (value classes, opaque types, tagged types declared with [`@tagged`](tagged.md#code-generation-with-tagged))

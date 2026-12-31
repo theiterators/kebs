@@ -12,12 +12,8 @@ Integration with [Baklava](https://github.com/theiterators/baklava) for schema a
 ```scala
 libraryDependencies += "pl.iterators" %% "kebs-baklava" % "@VERSION@"
 
-// optional: add the ones you use
-libraryDependencies ++= Seq(
-  "pl.iterators" %% "kebs-enumeratum" % "@VERSION@", // Enumeratum enums
-  "pl.iterators" %% "kebs-enum"       % "@VERSION@", // Scala 3 enums and scala.Enumeration
-  "pl.iterators" %% "kebs-instances"  % "@VERSION@"  // java.time types, UUID, URI, Currency, Locale
-)
+// optional: java.time types, UUID, URI, Currency, Locale
+libraryDependencies += "pl.iterators" %% "kebs-instances" % "@VERSION@"
 ```
 
 ## Usage
@@ -30,16 +26,15 @@ import pl.iterators.kebs.baklava.params.enums.{KebsBaklavaEnumsParams, KebsBakla
 import pl.iterators.kebs.baklava.schema.KebsBaklavaSchema
 import pl.iterators.kebs.baklava.schema.enums.{KebsBaklavaEnumsSchema, KebsBaklavaValueEnumsSchema}
 import pl.iterators.kebs.core.valueclasses.CaseClass1ToValueClass
-import pl.iterators.kebs.enumeratum.{KebsEnumeratum, KebsValueEnumeratum}
 import pl.iterators.kebs.instances.KebsInstances
 
 object BaklavaInstances extends KebsBaklavaParams with KebsBaklavaSchema with CaseClass1ToValueClass with KebsInstances
-    with KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema with KebsEnumeratum
-    with KebsBaklavaValueEnumsParams with KebsBaklavaValueEnumsSchema with KebsValueEnumeratum
+    with KebsBaklavaEnumsParams with KebsBaklavaEnumsSchema
+    with KebsBaklavaValueEnumsParams with KebsBaklavaValueEnumsSchema
 import BaklavaInstances._
 ```
 
-`KebsBaklavaParams` gives `ToQueryParam`, `ToPathParam` and `ToHeader`, and `KebsBaklavaSchema` gives `Schema`, for value classes and types with an `InstanceConverter`. The `Enums` and `ValueEnums` traits give the same for enums and value enums. `KebsEnum` and `KebsValueEnum` take the place of `KebsEnumeratum` and `KebsValueEnumeratum` for Scala 3 enums and `scala.Enumeration`.
+`KebsBaklavaParams` gives `ToQueryParam`, `ToPathParam` and `ToHeader`, and `KebsBaklavaSchema` gives `Schema`, for value classes and types with an `InstanceConverter`. The `Enums` and `ValueEnums` traits give the same for enums and value enums.
 
 A header value that the value class or the converter rejects, or that is not one of the enum's, is not read: `ToHeader.unapply` returns `None`.
 
